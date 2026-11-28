@@ -147,7 +147,7 @@ jobs:
 
   release:
     name: Deploy
-    if: vars.CI_DEPLOY != '0' && github.event_name != 'merge_group' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: format('{0}', vars.CI_DEPLOY) != '0' && github.event_name != 'merge_group' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     needs: [build]
     runs-on: ubuntu-latest
     continue-on-error: true
