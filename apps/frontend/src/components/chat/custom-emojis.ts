@@ -1,3 +1,4 @@
+import { customEmoji } from "~/features";
 import EmojiBonk from "~/static/emoji/bonk.gif";
 import EmojiChad from "~/static/emoji/chad.png";
 import EmojiCool from "~/static/emoji/cool.png";
@@ -18,27 +19,29 @@ import EmojiYonk from "~/static/emoji/yonk.png";
 import EmojiFlirtual from "~/static/icon-color.svg?w=64&h=64&fit=contain&background=transparent&imagetools";
 import EmojiDeveloper from "~/static/mascot-hardhat.png?w=64&h=64&fit=contain&background=transparent&imagetools";
 
-const emojis: Array<{ name: string; url: string; hidden?: boolean }> = [
-	{ name: "bonk", url: EmojiBonk },
-	{ name: "chad", url: EmojiChad },
-	{ name: "cool", url: EmojiCool },
-	{ name: "cupid", url: EmojiCupid },
-	{ name: "developer", url: EmojiDeveloper },
-	{ name: "dj", url: EmojiDj },
-	{ name: "etto", url: EmojiEtto },
-	{ name: "ew", url: EmojiEw },
-	{ name: "flirtual", url: EmojiFlirtual },
-	{ name: "headphones", url: EmojiHeadphones },
-	{ name: "long", url: EmojiLong },
-	{ name: "nerd", url: EmojiNerd },
-	{ name: "pat", url: EmojiPat },
-	{ name: "patient", url: EmojiPatient },
-	{ name: "pride", url: EmojiPride },
-	{ name: "rose", url: EmojiRose },
-	{ name: "think", url: EmojiThink },
-	{ name: "thumbsup", url: EmojiThumbsup },
-	{ name: "yonk", url: EmojiYonk }
-];
+const emojis: Array<{ name: string; url: string; hidden?: boolean }> = customEmoji
+	? [
+			{ name: "bonk", url: EmojiBonk },
+			{ name: "chad", url: EmojiChad },
+			{ name: "cool", url: EmojiCool },
+			{ name: "cupid", url: EmojiCupid },
+			{ name: "developer", url: EmojiDeveloper },
+			{ name: "dj", url: EmojiDj },
+			{ name: "etto", url: EmojiEtto },
+			{ name: "ew", url: EmojiEw },
+			{ name: "flirtual", url: EmojiFlirtual },
+			{ name: "headphones", url: EmojiHeadphones },
+			{ name: "long", url: EmojiLong },
+			{ name: "nerd", url: EmojiNerd },
+			{ name: "pat", url: EmojiPat },
+			{ name: "patient", url: EmojiPatient },
+			{ name: "pride", url: EmojiPride },
+			{ name: "rose", url: EmojiRose },
+			{ name: "think", url: EmojiThink },
+			{ name: "thumbsup", url: EmojiThumbsup },
+			{ name: "yonk", url: EmojiYonk }
+		]
+	: [];
 
 export const customEmojis = Object.fromEntries(
 	emojis.map(({ name, url, hidden = false }) => [
