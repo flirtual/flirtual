@@ -1,6 +1,7 @@
 {
 	"name": "@flirtual/pulumi-dynamic-chargebee",
 	"private": true,
+	"license": "ISC",
 	"description": "Pulumi dynamic resources for Chargebee, typed from its OpenAPI spec.",
 	"type": "module",
 	"exports": "./src/index.ts",

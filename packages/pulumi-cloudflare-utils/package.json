@@ -1,6 +1,7 @@
 {
 	"name": "@flirtual/pulumi-cloudflare-utils",
 	"private": true,
+	"license": "ISC",
 	"description": "Pulumi dynamic resources for Cloudflare Workers, deployed from cf Build Output through the cf CLI.",
 	"type": "module",
 	"exports": {

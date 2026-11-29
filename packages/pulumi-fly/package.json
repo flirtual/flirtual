@@ -1,6 +1,7 @@
 {
 	"name": "@flirtual/pulumi-fly",
 	"private": true,
+	"license": "ISC",
 	"description": "Pulumi dynamic resources for Fly.io, driven through flyctl.",
 	"type": "module",
 	"exports": "./src/index.ts",

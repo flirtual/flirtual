@@ -1,6 +1,7 @@
 {
 	"name": "@flirtual/pulumi-dynamic-revenuecat",
 	"private": true,
+	"license": "ISC",
 	"description": "Pulumi dynamic resources for RevenueCat, typed from its OpenAPI spec.",
 	"type": "module",
 	"exports": "./src/index.ts",
