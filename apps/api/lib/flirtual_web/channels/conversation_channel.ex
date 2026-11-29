@@ -34,7 +34,7 @@ defmodule FlirtualWeb.ConversationChannel do
     end
   end
 
-  defp render_options(role), do: [unmasked: role == :moderator]
+  defp render_options(role), do: [unmasked: role == :observer]
 
   defp snapshot(conversation_id, after_version, role) when is_integer(after_version) do
     case Chat.changes(conversation_id, after_version) do
@@ -114,7 +114,7 @@ defmodule FlirtualWeb.ConversationChannel do
      socket}
   end
 
-  defp handle(_, _, %{assigns: %{role: :moderator}} = socket),
+  defp handle(_, _, %{assigns: %{role: :observer}} = socket),
     do: {:reply, {:error, %{reason: "read_only"}}, socket}
 
   defp handle("read", params, socket) do

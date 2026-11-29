@@ -6,7 +6,7 @@ defmodule Flirtual.ChatTest do
 
   @endpoint FlirtualWeb.Endpoint
 
-  alias Flirtual.{Chat, Repo, User, Users}
+  alias Flirtual.{Chat, Report, Repo, User, Users}
   alias Flirtual.Chat.{Conversation, Participant}
   alias Flirtual.User.Profile.{Block, LikesAndPasses}
   alias Flirtual.User.Session
@@ -268,32 +268,48 @@ defmodule Flirtual.ChatTest do
     assert {:ok, %{text: "new"}} = Chat.edit_message(sender, @conversation, message.id, "new")
   end
 
-  test "a moderator outside the conversation may read it but not write", %{
+  defp insert_admin(slug) do
+    Repo.insert!(%User{
+      email: "#{slug}@chat.test",
+      slug: "chattest#{slug}",
+      status: :visible,
+      tags: [:moderator, :admin],
+      password_hash: "x"
+    })
+  end
+
+  defp report(user, target) do
+    Repo.insert!(%Report{user_id: user.id, target_id: target.id, reason_id: "spam"})
+  end
+
+  test "an admin may read, not write, while a report between the two is unreviewed", %{
     sender: sender,
     recipient: recipient
   } do
     moderator = %User{id: Ecto.ShortUUID.generate(), tags: [:moderator]}
-    stranger = %User{id: Ecto.ShortUUID.generate(), tags: []}
+    admin = insert_admin("admin")
     participants = [sender.id, recipient.id]
 
-    assert {:ok, :moderator, _} = Chat.authorize(moderator, participants, :read)
-    assert :error = Chat.authorize(moderator, participants, :write)
-    assert :error = Chat.authorize(stranger, participants, :read)
+    assert :error = Chat.authorize(admin, participants, :read)
+
+    report = report(recipient, sender)
+    assert :error = Chat.authorize(moderator, participants, :read)
+    assert {:ok, :observer, _} = Chat.authorize(admin, participants, :read)
+    assert :error = Chat.authorize(admin, participants, :write)
     assert {:ok, :participant, [_]} = Chat.authorize(sender, participants, :write)
+
+    Repo.update!(
+      Ecto.Changeset.change(report, reviewed_at: DateTime.truncate(DateTime.utc_now(), :second))
+    )
+
+    assert :error = Chat.authorize(admin, participants, :read)
   end
 
-  test "a live message is masked for a participant and readable for a watching moderator", %{
+  test "a live message is masked for a participant and readable for an observing admin", %{
     sender: sender,
     recipient: recipient
   } do
-    moderator =
-      Repo.insert!(%User{
-        email: "moderator@chat.test",
-        slug: "chattestmoderator",
-        status: :visible,
-        tags: [:moderator],
-        password_hash: "x"
-      })
+    admin = insert_admin("watcher")
 
     join = fn user ->
       FlirtualWeb.ChatSocket
@@ -307,7 +323,10 @@ defmodule Flirtual.ChatTest do
     Process.unlink(participant.channel_pid)
     assert_reply leave(participant), :ok
 
-    {:ok, %{read_only: true}, _} = join.(moderator)
+    assert {:error, %{reason: "not_found"}} = join.(admin)
+
+    report(sender, recipient)
+    {:ok, %{read_only: true}, _} = join.(admin)
     {:ok, _} = send_message(sender, %{"text" => "go to evil.com"})
     assert_push "message", %{message: %{text: "go to evil.com", links: []}}
   end

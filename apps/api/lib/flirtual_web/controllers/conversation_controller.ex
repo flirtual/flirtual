@@ -214,7 +214,7 @@ defmodule FlirtualWeb.ConversationController do
       not Chat.enabled?() ->
         observe_talkjs(conn, user, user_id, target_id)
 
-      :moderator in user.tags ->
+      match?({:ok, :observer, _}, Chat.authorize(user, [user_id, target_id], :read)) ->
         json(conn, %{success: true})
 
       true ->

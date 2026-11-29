@@ -4,7 +4,7 @@ defmodule Flirtual.Chat do
   import Ecto.Query
 
   alias Flirtual.Chat.{Conversation, Links, Message, Participant, Reaction}
-  alias Flirtual.{ObanWorkers, Repo, Talkjs, User, Users}
+  alias Flirtual.{ObanWorkers, Report, Repo, Talkjs, User, Users}
   alias Flirtual.User.Profile.Block
 
   @match_message "It's a match!"
@@ -187,10 +187,25 @@ defmodule Flirtual.Chat do
     cond do
       participant? and reachable?(user, other_ids) -> {:ok, :participant, other_ids}
       participant? -> :error
-      action == :read and :moderator in user.tags -> {:ok, :moderator, other_ids}
+      action == :read and observable?(user, participant_ids) -> {:ok, :observer, other_ids}
       true -> :error
     end
   end
+
+  # Admins may read a conversation while a report between its two people is unreviewed.
+  defp observable?(%User{} = user, [user_a, user_b]) do
+    :admin in user.tags and
+      Report
+      |> where(
+        [report],
+        is_nil(report.reviewed_at) and
+          ((report.user_id == ^user_a and report.target_id == ^user_b) or
+             (report.user_id == ^user_b and report.target_id == ^user_a))
+      )
+      |> Repo.exists?()
+  end
+
+  defp observable?(_, _), do: false
 
   defp reachable?(%User{} = user, [other_id]) do
     case Users.get(other_id, []) do
