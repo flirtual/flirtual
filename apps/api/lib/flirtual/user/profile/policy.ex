@@ -286,6 +286,14 @@ defmodule Flirtual.User.Profile.Policy do
       when key in @nsfw_keys,
       do: profile[key]
 
+  def transform(:images, conn, %Profile{images: images} = profile) when is_list(images) do
+    conn
+    |> visible_images(profile)
+    |> then(
+      &Flirtual.Policy.transform(conn, &1, reference_key: :profile, reference_value: profile)
+    )
+  end
+
   @moderator_property_keys [
     :preferences
   ]
@@ -304,6 +312,22 @@ defmodule Flirtual.User.Profile.Policy do
   end
 
   def transform(key, _, _) when key in @own_property_keys, do: nil
+
+  if Mix.env() == :dev do
+    defp visible_images(_, profile), do: profile.images
+  else
+    defp visible_images(%Plug.Conn{assigns: %{session: %{user: %User{} = user}}}, profile)
+         when user.id == profile.user_id,
+         do: profile.images
+
+    defp visible_images(%Plug.Conn{assigns: %{session: %{user: %User{} = user}}}, profile) do
+      if :moderator in user.tags, do: profile.images, else: processed_images(profile)
+    end
+
+    defp visible_images(_, profile), do: processed_images(profile)
+
+    defp processed_images(profile), do: Enum.filter(profile.images, & &1.external_id)
+  end
 
   defp visible_to_others?(:kinks, privacy, matched), do: visible?(privacy.kinks, matched)
 
