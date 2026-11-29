@@ -50,5 +50,12 @@ distribution through Apple's App Store.
 The Pulumi packages (`packages/pulumi-*`) are under the ISC License; see
 the `LICENSE` file in each.
 
+`apps/tus-server` incorporates
+[tus-server](https://github.com/signalapp/tus-server) by Signal
+Messenger, LLC, which is licensed under version 3 of the GNU Affero
+General Public License only. Accordingly, `apps/tus-server` is licensed
+under version 3 only, without the option of any later version, and the
+additional permission for Apple's App Store does not apply to it.
+
 The Flirtual name and logos are trademarks of ROVR Labs Inc. None of these
 licenses grant permission to use them.
