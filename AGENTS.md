@@ -93,9 +93,8 @@ One workspace at the repo root: `pnpm-workspace.yaml` (`apps/*`, `packages/*`, `
 single `pnpm-lock.yaml`. `pnpm install` from anywhere installs every app; `packageManager` lives
 only in the root `package.json`.
 
-- `packages/` holds libraries used by other members: `packages/pulumi-fly` and
-  `packages/pulumi-listmonk` are the Fly.io and Listmonk dynamic providers behind the `pulumi`
-  submodule. CI doesn't check out the submodule, and a frozen install skips it once its empty
+- `packages/` holds libraries used by other members, such as the `packages/pulumi-*` packages
+  behind the `pulumi` submodule. CI doesn't check out the submodule, and a frozen install skips it once its empty
   directory is removed; every job that installs the whole workspace runs `rmdir pulumi` first
   until pnpm/pnpm#17712 is fixed.
 - `frozenLockfile` is on, so `pnpm install` never rewrites `pnpm-lock.yaml`: a resolving install
