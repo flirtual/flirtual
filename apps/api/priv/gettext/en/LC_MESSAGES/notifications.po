@@ -200,12 +200,12 @@ msgstr "Browse profiles"
 #: lib/flirtual/user/email.ex:324
 #, elixir-autogen, elixir-format, fuzzy
 msgid "browse_profiles_to_see_if_its_a_match_html"
-msgstr "<a href=\"%{action_url}\">Browse profiles</a> to see if it's a match.</p> <p>Or <a href=\"https://flirtu.al/subscription\">upgrade to Premium</a> to see who likes you right away and never miss another match."
+msgstr "<a href=\"%{action_url}\">Browse profiles</a> to see if it's a match.</p> <p>Or <a href=\"%{subscription_url}\">upgrade to Premium</a> to see who likes you right away and never miss another match."
 
 #: lib/flirtual/user/email.ex:317
 #, elixir-autogen, elixir-format
 msgid "or_upgrade_to_premium"
-msgstr "Or upgrade to Premium to see who likes you right away and never miss another match: https://flirtu.al/subscription"
+msgstr "Or upgrade to Premium to see who likes you right away and never miss another match: %{subscription_url}"
 
 #: lib/flirtual/user/email.ex:313
 #: lib/flirtual/user/email.ex:323

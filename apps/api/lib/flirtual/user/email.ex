@@ -288,6 +288,11 @@ defmodule Flirtual.User.Email do
             |> URI.to_string()
         )
 
+      subscription_url =
+        Application.fetch_env!(:flirtual, :frontend_origin)
+        |> URI.merge("/subscription")
+        |> URI.to_string()
+
       thumbnails =
         likes
         |> Enum.take(3)
@@ -321,14 +326,16 @@ defmodule Flirtual.User.Email do
         else: dgettext("notifications", "browse_profiles_to_see_if_its_a_match"))}
         #{action_url}
 
-        #{if(is_premium?, do: "", else: dgettext("notifications", "or_upgrade_to_premium"))}
+        #{if(is_premium?, do: "", else: dgettext("notifications", "or_upgrade_to_premium", subscription_url: subscription_url))}
         """,
         "body_html" => """
         <p>#{dngettext("notifications", "this_week_1_person_liked_you", "this_week_x_people_liked_you", like_count, %{count: like_count})}</p>
 
         <p>#{if(is_premium?,
         do: "<a href=\"#{action_url}\">#{dgettext("notifications", "see_who_likes_you")}</a>",
-        else: dgettext("notifications", "browse_profiles_to_see_if_its_a_match_html", action_url: action_url))}
+        else: dgettext("notifications", "browse_profiles_to_see_if_its_a_match_html",
+        action_url: action_url,
+        subscription_url: subscription_url))}
         </p>
 
         #{Enum.map_join(thumbnails, "", &"<img src=\"#{&1}\" style=\"width: 50px; height: 50px; border-radius: 50%; margin: 0 5px;\" />")}
