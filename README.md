@@ -44,5 +44,8 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 You should have received a copy of the GNU Affero General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+An [additional permission](/LICENSE-APP-STORE.md) under section 7 covers
+distribution through Apple's App Store.
+
 The Pulumi packages (`packages/pulumi-*`) are under the ISC License; see
 the `LICENSE` file in each.
