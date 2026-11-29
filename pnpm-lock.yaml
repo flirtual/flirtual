@@ -547,7 +547,7 @@ importers:
         version: 3.5.0
       exifreader:
         specifier: ^4.41.3
-        version: 4.55.1
+        version: 4.56.0
       fast-fuzzy:
         specifier: ^1.12.0
         version: 1.12.0
@@ -6258,8 +6258,8 @@ packages:
   exifr@7.1.3:
     resolution: {integrity: sha512-g/aje2noHivrRSLbAUtBPWFbxKdKhgj/xr1vATDdUXPOFYJlQ62Ft0oy+72V6XLIpDJfHs6gXLbBLAolqOXYRw==}
 
-  exifreader@4.55.1:
-    resolution: {integrity: sha512-nbV2tCR3yjrzGuXWCFkZiKWbHos2SKUMZHHZ9HfdGUnn6uxWGb8grwoXiqDE0FddpuRAQqwyhAHB1KxECc3nzA==}
+  exifreader@4.56.0:
+    resolution: {integrity: sha512-RRj73ODOn9GnJmE0DSU0kYE+7IfInS+fMFlh9GDN8Zs5DXBaR7XE6ShG1ItM6XtaiWZI5MvEAHZPRFEvDUMo7A==}
     hasBin: true
 
   exit-hook@5.1.0:
@@ -14246,7 +14246,7 @@ snapshots:
 
   exifr@7.1.3: {}
 
-  exifreader@4.55.1:
+  exifreader@4.56.0:
     optionalDependencies:
       '@xmldom/xmldom': 0.9.12
 
