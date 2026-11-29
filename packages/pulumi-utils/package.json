@@ -1,8 +1,8 @@
 {
 	"name": "@flirtual/pulumi-utils",
 	"private": true,
-	"license": "ISC",
 	"description": "Small helpers for Pulumi programs: fingerprinting files and typing deeply nested inputs.",
+	"license": "ISC",
 	"type": "module",
 	"exports": "./src/index.ts",
 	"scripts": {

@@ -1,8 +1,8 @@
 {
 	"name": "@flirtual/pulumi-dynamic-fetch",
 	"private": true,
-	"license": "ISC",
 	"description": "Pulumi dynamic resources for any HTTP API, defined by a function per lifecycle step.",
+	"license": "ISC",
 	"type": "module",
 	"exports": "./src/index.ts",
 	"scripts": {
