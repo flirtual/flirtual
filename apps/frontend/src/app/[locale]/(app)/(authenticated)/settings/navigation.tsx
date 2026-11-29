@@ -94,7 +94,6 @@ export const SettingsNavigation: FC = () => {
 					)}
 					<NavigationCategory name={t("profile")}>
 						<NavigationLink
-							newBadge
 							href={urls.settings.matchmaking()}
 							Icon={SlidersHorizontal}
 						>
@@ -103,7 +102,7 @@ export const SettingsNavigation: FC = () => {
 						<NavigationLink href={urls.settings.bio} Icon={PenSquare}>
 							{t("bio_pics")}
 						</NavigationLink>
-						<NavigationLink newBadge href={urls.settings.info()} Icon={Contact}>
+						<NavigationLink href={urls.settings.info()} Icon={Contact}>
 							{t("basic_info")}
 						</NavigationLink>
 						<NavigationLink href={urls.settings.interests} Icon={Tag}>
@@ -119,7 +118,6 @@ export const SettingsNavigation: FC = () => {
 						</NavigationLink>
 						{connectionSettings && (
 							<NavigationLink
-								newBadge
 								href={urls.settings.connections}
 								Icon={Users}
 							>

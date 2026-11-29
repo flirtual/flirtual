@@ -14,7 +14,7 @@ import { Profile } from "~/api/user/profile";
 import type { ProfileColors } from "~/api/user/profile";
 import * as brand from "~/brand";
 import { gradientTextColor, profileColors } from "~/colors";
-import { NewBadge, PremiumBadge } from "~/components/badge";
+import { PremiumBadge } from "~/components/badge";
 import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
 import { Slider } from "~/components/inputs/slider";
@@ -283,8 +283,6 @@ const InputFontSize: FC = () => {
 			)}
 			>
 				{t("font_size")}
-				{" "}
-				<NewBadge className="inline-block" />
 			</InputLabel>
 			<Slider
 				max={fontSizes.length - 1}
@@ -347,11 +345,7 @@ export const AppearanceForm: FC = () => {
 							</InputLabelHint>
 						)}
 					>
-						<span className="flex gap-2">
-							{t("language")}
-							{" "}
-							<NewBadge className="inline-block" />
-						</span>
+						{t("language")}
 					</InputLabel>
 					<InputLanguageSelect />
 				</div>
