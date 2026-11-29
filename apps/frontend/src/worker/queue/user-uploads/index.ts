@@ -18,7 +18,7 @@ export const queue: ExportedHandler<Env, {
 		}
 		catch (reason) {
 			console.error(reason);
-			message.retry({ delaySeconds: Math.min(attempts ** 2, 900) });
+			message.retry({ delaySeconds: Math.round(2 ** attempts * (0.75 + Math.random() / 2)) });
 		}
 	}));
 };
