@@ -700,8 +700,8 @@ importers:
         specifier: 'catalog:'
         version: 1.0.0-rc.1(@types/node@26.6.10)
       emoji-picker-element:
-        specifier: 1.29.1
-        version: 1.29.1
+        specifier: 1.30.0
+        version: 1.30.0
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)(supports-color@10.2.2)
@@ -5830,8 +5830,8 @@ packages:
     resolution: {integrity: sha512-wkgGT6kugeQk/P6VZ/f4T+4HB41BVgNBq5CDIZVbQ02nvTVqAiVTbskxxu3eA/X96lMlfYOwnLQpN2v5E1zDEg==}
     engines: {node: '>= 0.4.0'}
 
-  emoji-picker-element@1.29.1:
-    resolution: {integrity: sha512-TOiHzu9Dqib3x4MwcAi3wi3RdyT4SoeB4b15AvH1ks4SBwTl7DeebhZ0d3x6dNi4XfNU7IGRZ7NBQllj0RqwrQ==}
+  emoji-picker-element@1.30.0:
+    resolution: {integrity: sha512-np3TpZdaUds3k+mb+uPssnqifDjOSo9ZMzFl/xqLif4qPEZXCgtzuz2AmgP1KBmptOAmxUURJnzK/l14qHuF4A==}
 
   emoji-regex@8.0.0:
     resolution: {integrity: sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==}
@@ -13591,7 +13591,7 @@ snapshots:
     dependencies:
       sax: 1.1.4
 
-  emoji-picker-element@1.29.1: {}
+  emoji-picker-element@1.30.0: {}
 
   emoji-regex@8.0.0: {}
 
