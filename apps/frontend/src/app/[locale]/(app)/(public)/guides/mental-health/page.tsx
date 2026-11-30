@@ -100,7 +100,7 @@ export default function MentalHealthPage() {
 					</p>
 				</div>
 				<div className="flex flex-col gap-4">
-					<h1 className="text-2xl font-semibold">VR/PC/iOS</h1>
+					<h1 className="text-2xl font-semibold">{t("vr_mobile")}</h1>
 					<p className="select-children">
 						<InlineLink href="https://www.inner.world/">Innerworld</InlineLink>
 						:
