@@ -86,36 +86,61 @@ defmodule Flirtual.Discord do
     wait = Keyword.get(opts, :wait, false)
     query = "?with_components=true" <> if(wait, do: "&wait=true", else: "")
 
-    case Req.request(
-           method: :post,
-           url: url("webhooks/" <> token <> query),
-           body: Jason.encode!(body),
-           headers: [{"content-type", "application/json"}],
-           decode_body: false,
-           retry: false,
-           finch: [name: Flirtual.Finch]
-         ) do
-      {:ok, %Req.Response{status: 204}} ->
-        :ok
+    with {:ok, guild_id} <- if(wait, do: webhook_guild_id(name, token), else: {:ok, nil}) do
+      case Req.request(
+             method: :post,
+             url: url("webhooks/" <> token <> query),
+             body: Jason.encode!(body),
+             headers: [{"content-type", "application/json"}],
+             decode_body: false,
+             retry: false,
+             finch: [name: Flirtual.Finch]
+           ) do
+        {:ok, %Req.Response{status: 204}} ->
+          :ok
 
-      {:ok, %Req.Response{status: 200, body: response_body}} when wait ->
-        case Jason.decode(response_body) do
-          {:ok, %{"id" => message_id, "channel_id" => channel_id}} ->
-            {:ok, "https://discord.com/channels/455219574036496404/#{channel_id}/#{message_id}"}
+        {:ok, %Req.Response{status: 200, body: response_body}} when wait ->
+          case Jason.decode(response_body) do
+            {:ok, %{"id" => message_id, "channel_id" => channel_id}} ->
+              {:ok, "https://discord.com/channels/#{guild_id}/#{channel_id}/#{message_id}"}
 
-          _ ->
-            :ok
+            _ ->
+              :ok
+          end
+
+        {:ok, %Req.Response{} = response} ->
+          log(:error, ["webhook", name], response)
+          {:error, :upstream}
+
+        {:error, reason} ->
+          {:error, reason}
+
+        reason ->
+          reason
+      end
+    end
+  end
+
+  defp webhook_guild_id(name, token) do
+    key = {__MODULE__, :webhook_guild_id, token}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        case Req.get(url("webhooks/" <> token), retry: false, finch: [name: Flirtual.Finch]) do
+          {:ok, %Req.Response{status: 200, body: %{"guild_id" => guild_id}}} ->
+            :persistent_term.put(key, guild_id)
+            {:ok, guild_id}
+
+          {:ok, %Req.Response{} = response} ->
+            log(:error, ["webhook", name], response)
+            {:error, :upstream}
+
+          {:error, reason} ->
+            {:error, reason}
         end
 
-      {:ok, %Req.Response{} = response} ->
-        log(:error, ["webhook", name], response)
-        {:error, :upstream}
-
-      {:error, reason} ->
-        {:error, reason}
-
-      reason ->
-        reason
+      guild_id ->
+        {:ok, guild_id}
     end
   end
 
