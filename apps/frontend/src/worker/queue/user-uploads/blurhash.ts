@@ -1,7 +1,7 @@
 import { encode as encodeBlurhash } from "blurhash";
 import { env } from "cloudflare:workers";
 
-const blurhashSize = 1024;
+const blurhashSize = 64;
 
 export async function computeBlurhash(source: ReadableStream<Uint8Array>): Promise<string> {
 	const output = await env.IMAGES

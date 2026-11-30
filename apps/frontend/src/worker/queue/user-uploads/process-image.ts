@@ -65,7 +65,7 @@ export async function processImage(key: string): Promise<void> {
 		await updateVariants({ originalFile: key, externalId, blurId, blurhash });
 	}
 	catch (reason) {
-		await env.DESTINATION_BUCKET.delete(written);
+		if (written.length) await env.DESTINATION_BUCKET.delete(written);
 		throw reason;
 	}
 }
