@@ -147,7 +147,7 @@
 		"@types/react-dom": "19.3.0",
 		"@typescript/native": "catalog:",
 		"cf": "catalog:",
-		"emoji-picker-element": "1.29.1",
+		"emoji-picker-element": "1.30.0",
 		"eslint": "catalog:",
 		"eslint-plugin-react-hooks": "7.1.1",
 		"eslint-plugin-react-refresh": "0.5.8",
