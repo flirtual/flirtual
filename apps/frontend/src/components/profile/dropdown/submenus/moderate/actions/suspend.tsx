@@ -1,10 +1,12 @@
+import { queryOptions, useSuspenseQueries } from "@tanstack/react-query";
 import { Gavel, Languages } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { withSuspense } from "with-suspense";
 
+import { banReasonsOptions, byId, languagesOptions } from "~/api/data";
 import type { ProspectKind } from "~/api/matchmaking";
 import { OpenAI } from "~/api/openai";
 import { User } from "~/api/user";
@@ -21,17 +23,58 @@ import { DropdownMenuItem } from "~/components/dropdown";
 import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
-import {
-	useAttributes,
-	useAttributeTranslation
-} from "~/hooks/use-attribute";
-import type { AttributeTranslation } from "~/hooks/use-attribute";
 import { useDialog } from "~/hooks/use-dialog";
+import { useGlobalEventListener } from "~/hooks/use-event-listener";
 import { useQueue } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
-import { defaultLocale, i18n, useLocale } from "~/i18n";
+import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
-import { mutate, userKey } from "~/query";
+import { mutate, queryClient, userKey } from "~/query";
+
+const openOverlaySelector = "[role=\"dialog\"][data-state=\"open\"], [role=\"alertdialog\"][data-state=\"open\"], [role=\"menu\"][data-state=\"open\"], [role=\"listbox\"][data-state=\"open\"]";
+
+function isTyping(event: KeyboardEvent): boolean {
+	return event.target instanceof HTMLElement
+		&& (event.target.isContentEditable || event.target.matches("input, textarea, select"));
+}
+
+// The number row, then the start of the row below, by physical key so one typed with Shift still held counts.
+const reasonKeys = [
+	["Digit1", "Numpad1"],
+	["Digit2", "Numpad2"],
+	["Digit3", "Numpad3"],
+	["Digit4", "Numpad4"],
+	["Digit5", "Numpad5"],
+	["Digit6", "Numpad6"],
+	["Digit7", "Numpad7"],
+	["Digit8", "Numpad8"],
+	["Digit9", "Numpad9"],
+	["Digit0", "Numpad0"],
+	["Minus", "NumpadSubtract"],
+	["Equal", "NumpadAdd"],
+	["KeyQ"],
+	["KeyW"],
+	["KeyE"]
+];
+
+const ReasonShortcuts: FC<{ count: number; onSelect: (index: number) => void }> = ({ count, onSelect }) => {
+	useGlobalEventListener(
+		"document",
+		"keydown",
+		useCallback((event) => {
+			if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return;
+			if (document.querySelector("[role=\"listbox\"][data-state=\"open\"]")) return;
+
+			const index = reasonKeys.findIndex((codes) => codes.includes(event.code));
+			if (index === -1 || index >= count) return;
+
+			event.preventDefault();
+			onSelect(index);
+		}, [count, onSelect])
+	);
+
+	return null;
+};
 
 const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ user, onClose }) => {
 	const toasts = useToast();
@@ -48,13 +91,15 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 		[locale]
 	);
 
-	const reasons = useAttributes("ban-reason");
-	const defaultReason = reasons[0] as string;
+	const [{ data: reasons }, { data: languages }] = useSuspenseQueries({
+		queries: [banReasonsOptions({ locale }), queryOptions({ ...languagesOptions({ locale }), select: byId })]
+	});
+	const reasonsById = byId(reasons);
+	const defaultReason = reasons[0]?.id;
 	const { t } = useTranslation();
-	const tAttribute = useAttributeTranslation("ban-reason");
 
-	const expectedLanguageName = tAttribute[user.preferences?.language ?? "en"]?.name
-		?? languageNames.of(user.preferences?.language ?? "en")
+	const expectedLanguageName = languages[user.preferences?.language ?? defaultLocale]?.name
+		?? languageNames.of(user.preferences?.language ?? defaultLocale)
 		?? user.preferences?.language;
 
 	return (
@@ -75,21 +120,18 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 						fields={{
 							targetId: user.id,
 							reasonId: defaultReason,
-							message: tAttribute[defaultReason]!.details
+							message: (defaultReason && reasonsById[defaultReason]?.details) || ""
 						}}
 						className="flex flex-col gap-8"
 						requireChange={false}
 						onSubmit={async ({ targetId, reasonId, message }) => {
-							const messageChanged = message !== tAttribute[reasonId]?.details;
+							const messageChanged = message !== reasonsById[reasonId]?.details;
 
 							if (!messageChanged) {
 								const targetLocale = user.preferences?.language ?? defaultLocale;
-								await i18n.loadLanguages(targetLocale);
+								const reasons = await queryClient.fetchQuery(banReasonsOptions({ locale: targetLocale }));
 
-								const targetT = i18n.getFixedT(user.preferences?.language ?? defaultLocale);
-								const attributes = targetT("attributes", { returnObjects: true });
-
-								message = (attributes[reasonId] as AttributeTranslation<"ban-reason">)?.details || message;
+								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
 							const newTarget = await User.suspend(targetId, { reasonId, message });
@@ -125,23 +167,26 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 									{({ props }) => (
 										<InputSelect
 											{...props}
-											options={reasons.map((reason) => {
-												const id = typeof reason === "string" ? reason : reason.id;
-
-												return ({
-													id,
-													name: tAttribute[id]?.name || id
-												});
-											})}
+											options={reasons.map(({ id, name }) => ({ id, name: name || id }))}
 											onChange={(value) => {
 												props.onChange(value);
 												message.props.onChange(
-													tAttribute[value]?.details || ""
+													reasonsById[value]?.details || ""
 												);
 											}}
 										/>
 									)}
 								</FormField>
+								<ReasonShortcuts
+									count={reasons.length}
+									onSelect={(index) => {
+										const reason = reasons[index];
+										if (!reason) return;
+
+										reasonId.props.onChange(reason.id);
+										message.props.onChange(reason.details || "");
+									}}
+								/>
 								<FormField name="message">
 									{(field) => (
 										<>
@@ -154,7 +199,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 										</>
 									)}
 								</FormField>
-								{message.props.value !== tAttribute[reasonId.props.value]?.details
+								{message.props.value !== reasonsById[reasonId.props.value]?.details
 									&& user.preferences?.language && user.preferences?.language !== locale && (
 									<div className="flex flex-col gap-4">
 										<FormMessage size="sm" type="warning">
@@ -169,7 +214,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 											size="sm"
 											onClick={async () => {
 												const { text } = await OpenAI.translate({
-													language: user.preferences?.language ?? "en",
+													language: user.preferences?.language ?? defaultLocale,
 													text: message.props.value
 												});
 
@@ -201,18 +246,58 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 	);
 });
 
+function canSuspend(user: User): boolean {
+	return !user.bannedAt && !user.tags?.includes("review");
+}
+
+function useOpenSuspendDialog(user: User) {
+	const { add, remove } = useDialog();
+
+	return useCallback(() => {
+		const dialog = <SuspendDialog user={user} onClose={() => remove(dialog)} />;
+		add(dialog);
+	}, [user, add, remove]);
+}
+
+// Shift+B opens the ban dialog; a key from `reasonKeys` after it picks that reason.
+export const SuspendShortcut: FC<{ user: User }> = ({ user }) => {
+	const open = useOpenSuspendDialog(user);
+	const enabled = canSuspend(user);
+
+	useGlobalEventListener(
+		"document",
+		"keydown",
+		useCallback((event) => {
+			if (
+				event.code !== "KeyB"
+				|| !event.shiftKey
+				|| event.ctrlKey
+				|| event.metaKey
+				|| event.altKey
+				|| event.repeat
+				|| isTyping(event)
+				|| document.querySelector(openOverlaySelector)
+			)
+				return;
+
+			event.preventDefault();
+			open();
+		}, [open]),
+		enabled
+	);
+
+	return null;
+};
+
 export const SuspendAction: FC<{ user: User }> = ({ user }) => {
-	const dialogs = useDialog();
+	const open = useOpenSuspendDialog(user);
 
 	return (
 		<DropdownMenuItem
 			asChild
 			className="text-red-500"
-			disabled={!!user.bannedAt || !!user.tags?.includes("review")}
-			onSelect={() => {
-				const dialog = <SuspendDialog user={user} onClose={() => dialogs.remove(dialog)} />;
-				dialogs.add(dialog);
-			}}
+			disabled={!canSuspend(user)}
+			onSelect={open}
 		>
 			<button className="w-full gap-2" type="button">
 				<Gavel className="size-5" />

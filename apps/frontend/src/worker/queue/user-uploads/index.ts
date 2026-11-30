@@ -1,5 +1,11 @@
 import { processImage } from "./process-image";
 
+const undecodable = 9516;
+
+function isUndecodable(reason: unknown): boolean {
+	return reason instanceof Error && "code" in reason && reason.code === undecodable;
+}
+
 export const queue: ExportedHandler<Env, {
 	bucket: string;
 	object: {
@@ -18,7 +24,9 @@ export const queue: ExportedHandler<Env, {
 		}
 		catch (reason) {
 			console.error(reason);
-			message.retry({ delaySeconds: Math.min(attempts ** 2, 900) });
+			if (isUndecodable(reason)) return message.ack();
+
+			message.retry({ delaySeconds: Math.round(2 ** attempts * (0.75 + Math.random() / 2)) });
 		}
 	}));
 };

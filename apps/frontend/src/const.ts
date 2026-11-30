@@ -1,13 +1,7 @@
-import {
-	sha as commitId,
-	abbreviatedSha as commitIdShort,
-	github as gitUrl
-} from "~build/git";
 import invariant from "tiny-invariant";
 
+import { repositoryUrl } from "./brand";
 import type { DevicePlatform } from "./hooks/use-device";
-
-export { default as builtAt } from "~build/time";
 
 export const siteOrigin = import.meta.env.VITE_ORIGIN as string;
 invariant(siteOrigin, "VITE_ORIGIN is required");
@@ -64,7 +58,21 @@ invariant(embedOrigin !== new URL(siteOrigin).origin, "VITE_EMBED_ORIGIN must no
 export const klipyAppKey = import.meta.env.VITE_KLIPY_APP_KEY as string || undefined;
 
 // Miscellaneous
-export const freshworksWidgetId = import.meta.env.VITE_FRESHWORKS_WIDGET_ID as string;
+export const freshworksWidgetId = import.meta.env.VITE_FRESHWORKS_WIDGET_ID as string || undefined;
+
+const freshdeskWebChatHost = import.meta.env.VITE_FRESHDESK_WEB_CHAT_HOST as string || undefined;
+const freshdeskWebChatToken = import.meta.env.VITE_FRESHDESK_WEB_CHAT_TOKEN as string || undefined;
+const freshdeskWebChatWidgetId = import.meta.env.VITE_FRESHDESK_WEB_CHAT_WIDGET_ID as string || undefined;
+
+export const freshdeskWebChat = freshdeskWebChatHost && freshdeskWebChatToken && freshdeskWebChatWidgetId
+	? {
+			host: new URL(freshdeskWebChatHost).origin,
+			token: freshdeskWebChatToken,
+			widgetId: freshdeskWebChatWidgetId
+		}
+	: undefined;
+
+export const supportWidget = !!(freshdeskWebChat || freshworksWidgetId);
 
 export const chargebeeNamespace = import.meta.env.VITE_CHARGEBEE_NAMESPACE as string;
 export const rcAppleKey = import.meta.env.VITE_RC_APPL_PUBLIC_KEY as string;
@@ -88,10 +96,11 @@ export const maintenance = false;
 export const server = import.meta.env.SSR;
 export const client = !server;
 
-export { commitId, commitIdShort };
+export const commitId = __COMMIT_ID__;
+export const commitIdShort = commitId.slice(0, 7);
 
-export const commitUrl = `${gitUrl}/commit/${commitId}`;
+export const commitUrl = `${repositoryUrl}/commit/${commitId}`;
 
 // Like "2026.10.30-beta.1+656d3d3", from the Version resource in the pulumi submodule
 // (src/resources/version.ts).
-export const version = import.meta.env.VITE_RELEASE_NAME as string || commitId.slice(0, 7);
+export const version = import.meta.env.VITE_RELEASE_NAME as string || commitIdShort;

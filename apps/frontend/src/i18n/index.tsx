@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components, no-restricted-imports */
 import deepmerge from "deepmerge";
 import i18n from "i18next";
-import type { BackendModule, ResourceKey } from "i18next";
+import type { BackendModule } from "i18next";
 import icu from "i18next-icu";
 import { useCallback, useSyncExternalStore } from "react";
 import { initReactI18next, useTranslation } from "react-i18next";
@@ -19,9 +19,7 @@ import type {
 	To
 } from "react-router";
 
-import * as brand from "~/brand";
 import { server } from "~/const";
-import { polyfillForLanguage } from "~/polyfill";
 import { isInternalHref } from "~/urls";
 
 import { log as _log } from "../log";
@@ -36,6 +34,7 @@ import {
 	replaceLanguage
 } from "./languages";
 import type { AnyLocale, Locale } from "./languages";
+import { messageVariables } from "./variables";
 
 const log = _log.extend("i18n");
 
@@ -67,46 +66,13 @@ declare module "i18next" {
 	}
 }
 
-function flat1<T extends Record<string, Record<string, ResourceKey>>>(value: T) {
-	return Object.values(value).reduce((previous, current) => {
-		return { ...previous, ...current };
-	}, {});
-}
-
 async function load(locale: AnyLocale) {
-	// Aries: Keep this in sync with `getManualChunk` from `vite.config.ts`.
-	// For performance, we bundle all translations into a single file per locale.
-	const [default_, attributes, uppy] = await Promise.all([
-		import(`../../messages/${locale}.json`)
-			.then(({ default: messages }) => messages) as unknown as typeof import("../../messages/en.json"),
-		import(`../../messages/attributes.${locale}.json`)
-			.then(({ default: attributes }) => flat1(attributes)),
-		(async () => {
-			// https://github.com/rollup/plugins/tree/master/packages/dynamic-import-vars#limitations
-			// Widened to string so cases for locales not yet enabled in `languages.ts` still type-check.
-			switch (locale as string) {
-				case "en": return (await import("@uppy/locales/lib/en_US.js")).default.strings;
-				case "de": return (await import("@uppy/locales/lib/de_DE.js")).default.strings;
-				case "es": return (await import("@uppy/locales/lib/es_ES.js")).default.strings;
-				case "fr": return (await import("@uppy/locales/lib/fr_FR.js")).default.strings;
-				case "ja": return (await import("@uppy/locales/lib/ja_JP.js")).default.strings;
-				case "ko": return (await import("@uppy/locales/lib/ko_KR.js")).default.strings;
-				case "nl": return (await import("@uppy/locales/lib/nl_NL.js")).default.strings;
-				case "pt": return (await import("@uppy/locales/lib/pt_PT.js")).default.strings;
-				case "pt-BR": return (await import("@uppy/locales/lib/pt_BR.js")).default.strings;
-				case "ru": return (await import("@uppy/locales/lib/ru_RU.js")).default.strings;
-				case "sv": return (await import("@uppy/locales/lib/sv_SE.js")).default.strings;
-				default: return {};
-			}
-		})(),
-		polyfillForLanguage(locale),
-	]);
+	const { messages, uppy } = await (import(`./locales/${locale}.ts`) as Promise<typeof import("./locales/en.ts")>);
 
 	return {
 		[defaultNamespace]: {
-			...default_,
-			attributes,
-			uppy
+			...messages,
+			uppy: uppy.strings
 		},
 	};
 }
@@ -217,7 +183,7 @@ i18n
 
 		interpolation: {
 			escapeValue: false,
-			defaultVariables: { brand_name: brand.name, legal_name: brand.legalName }
+			defaultVariables: messageVariables
 		},
 	});
 

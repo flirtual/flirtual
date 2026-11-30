@@ -11,7 +11,7 @@ import { useBreakpoint } from "~/hooks/use-breakpoint";
 import { useHasConversations } from "~/hooks/use-conversations";
 import { goUp, knownInTab, previousInTab, useUpTarget } from "~/hooks/use-history-tabs";
 import { restoreScroll, useTabMemory } from "~/hooks/use-tab-memory";
-import { useUnreadConversations } from "~/hooks/use-talkjs";
+import { useUnreadConversations } from "~/hooks/use-unread-conversations";
 import { replaceLanguage, useLocale, useMatch, useNavigate } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
 import { NativeNavigationPlugin } from "~/native-navigation";
@@ -189,7 +189,7 @@ export const NativeNavigation: FC<{ user: User }> = ({ user }) => {
 		: `${new Intl.NumberFormat(intlLocale(locale)).format(conversationCount)}${loadedAllUnreadConversations ? "" : "+"}`;
 
 	const tabs = useMemo(() => [
-		{ id: "dates", title: t("dates"), icon: "heart", href: urls.discover("dates") },
+		{ id: "dates", title: homieMode ? t("dates") : t("browse"), icon: "heart", href: urls.discover("dates") },
 		{ id: "homies", title: t("homies"), icon: "peace", href: urls.discover("homies") },
 		{ id: "matches", title: t("matches"), icon: "bubble.fill", href: urls.conversations.list(), badge },
 		{ id: "settings", title: t("settings"), icon: "gearshape.fill", href: isDesktop ? urls.settings.matchmaking() : urls.settings.list() },

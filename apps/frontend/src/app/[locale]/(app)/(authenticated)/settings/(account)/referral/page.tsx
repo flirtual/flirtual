@@ -1,3 +1,4 @@
+import * as brand from "~/brand";
 import { ModelCard } from "~/components/model-card";
 import { defaultLocale, i18n } from "~/i18n";
 import { metaMerge, rootMeta } from "~/meta";
@@ -30,7 +31,11 @@ export default function SettingsAccountReferralPage() {
 			<div className="flex flex-col gap-8">
 				<div className="flex flex-col gap-4">
 					<span>
-						Share the love! Invite a friend to Flirtual and you&apos;ll both get
+						Share the love! Invite a friend to
+						{" "}
+						{brand.name}
+						{" "}
+						and you&apos;ll both get
 						??? when they sign up.
 					</span>
 					<ReferralTicket code="ABCD1234" />

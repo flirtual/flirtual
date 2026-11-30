@@ -16,7 +16,8 @@
 			"queues": {
 				"consumers": [
 					{
-						"queue": "pfp-upload"
+						"queue": "pfp-upload",
+						"max_retries": 15
 					}
 				]
 			},
@@ -49,7 +50,8 @@
 			"queues": {
 				"consumers": [
 					{
-						"queue": "pfp-upload-canary"
+						"queue": "pfp-upload-canary",
+						"max_retries": 15
 					}
 				]
 			},
@@ -80,7 +82,8 @@
 	"queues": {
 		"consumers": [
 			{
-				"queue": "pfp-upload"
+				"queue": "pfp-upload",
+				"max_retries": 15
 			}
 		]
 	},

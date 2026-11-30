@@ -1,3 +1,4 @@
+import * as brand from "~/brand";
 import { Form, FormButton } from "~/components/forms";
 import { InputLabel, InputText } from "~/components/inputs";
 
@@ -17,7 +18,7 @@ export const ReferralForm: React.FC = () => {
 							<>
 								<InputLabel
 									inline
-									hint="Has a friend invited you to Flirtual? Enter their referral code here and get ???."
+									hint={`Has a friend invited you to ${brand.name}? Enter their referral code here and get ???.`}
 								>
 									Redeem a code
 								</InputLabel>

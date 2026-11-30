@@ -9,12 +9,15 @@ export const news = import.meta.env.VITE_FEATURE_NEWS !== "0";
 export const press = import.meta.env.VITE_FEATURE_PRESS !== "0";
 export const apk = import.meta.env.VITE_FEATURE_APK !== "0";
 export const landing = import.meta.env.VITE_FEATURE_LANDING !== "0";
+export const profileSharing = import.meta.env.VITE_FEATURE_PROFILE_SHARING !== "0";
+export const customEmoji = import.meta.env.VITE_FEATURE_CUSTOM_EMOJI !== "0";
 export const playlists = import.meta.env.VITE_FEATURE_PLAYLISTS !== "0";
 export const timezones = import.meta.env.VITE_FEATURE_TIMEZONES !== "0";
+export const customInterests = import.meta.env.VITE_FEATURE_CUSTOM_INTERESTS !== "0";
 export const advancedFilters = import.meta.env.VITE_FEATURE_ADVANCED_FILTERS !== "0";
 
 export const connectionProviders = (
-	import.meta.env.VITE_FEATURE_CONNECTIONS as string || "discord,vrchat,google,apple,meta"
+	import.meta.env.VITE_FEATURE_CONNECTIONS as string | undefined ?? "discord,vrchat,google,apple,meta"
 ).split(",").map((type) => type.trim()).filter(Boolean);
 
 export const fun = (
@@ -24,3 +27,5 @@ export const fun = (
 export function connectionProvider(type: string) {
 	return connectionProviders.includes(type) && (type !== "vrchat" || vrchat);
 }
+
+export const connectionSettings = connectionProviders.some(connectionProvider) || playlists;

@@ -16,7 +16,6 @@ import {
 	SlidersHorizontal,
 	Sparkles,
 	Tag,
-	Tags,
 	Users,
 	VenetianMask,
 	X
@@ -29,12 +28,12 @@ import { twMerge } from "tailwind-merge";
 import { useEmailLogin } from "~/app/[locale]/(minimal)/(guest)/login/last-connection";
 import { InlineLink } from "~/components/inline-link";
 import { IdeasDialog } from "~/components/modals/ideas";
-import { freshworksWidgetId, version } from "~/const";
-import { events, news, personality, press } from "~/features";
+import { supportWidget, version } from "~/const";
+import { connectionSettings, events, news, personality, press } from "~/features";
 import { useDevice } from "~/hooks/use-device";
 import { useDialog } from "~/hooks/use-dialog";
-import { useFreshworks } from "~/hooks/use-freshworks";
 import { logout, revokeImpersonate, useSession } from "~/hooks/use-session";
+import { useSupport } from "~/hooks/use-support";
 import { urls } from "~/urls";
 
 import { NavigationCategory } from "./navigation-category";
@@ -48,7 +47,7 @@ export const SettingsNavigation: FC = () => {
 	const matches = useMatches();
 	const listOnly = matches.at(-1)?.pathname.endsWith(urls.settings.list()) || false;
 
-	const { openFreshworks } = useFreshworks();
+	const { openSupport } = useSupport();
 	const { t } = useTranslation();
 	const dialogs = useDialog();
 	const emailLogin = useEmailLogin();
@@ -79,14 +78,9 @@ export const SettingsNavigation: FC = () => {
 								</>
 							)}
 							{user.tags?.includes("admin") && (
-								<>
-									<NavigationLink href={urls.admin.attributes} Icon={Tags}>
-										{t("attributes_admin")}
-									</NavigationLink>
-									<NavigationLink href={urls.admin.stats} Icon={LineChart}>
-										{t("stats")}
-									</NavigationLink>
-								</>
+								<NavigationLink href={urls.admin.stats} Icon={LineChart}>
+									{t("stats")}
+								</NavigationLink>
 							)}
 							{sudoerId && (
 								<NavigationLink
@@ -100,7 +94,6 @@ export const SettingsNavigation: FC = () => {
 					)}
 					<NavigationCategory name={t("profile")}>
 						<NavigationLink
-							newBadge
 							href={urls.settings.matchmaking()}
 							Icon={SlidersHorizontal}
 						>
@@ -109,7 +102,7 @@ export const SettingsNavigation: FC = () => {
 						<NavigationLink href={urls.settings.bio} Icon={PenSquare}>
 							{t("bio_pics")}
 						</NavigationLink>
-						<NavigationLink newBadge href={urls.settings.info()} Icon={Contact}>
+						<NavigationLink href={urls.settings.info()} Icon={Contact}>
 							{t("basic_info")}
 						</NavigationLink>
 						<NavigationLink href={urls.settings.interests} Icon={Tag}>
@@ -123,13 +116,14 @@ export const SettingsNavigation: FC = () => {
 						<NavigationLink href={urls.settings.nsfw} Icon={Flame}>
 							{t("nsfw")}
 						</NavigationLink>
-						<NavigationLink
-							newBadge
-							href={urls.settings.connections}
-							Icon={Users}
-						>
-							{t("connections")}
-						</NavigationLink>
+						{connectionSettings && (
+							<NavigationLink
+								href={urls.settings.connections}
+								Icon={Users}
+							>
+								{t("connections")}
+							</NavigationLink>
+						)}
 					</NavigationCategory>
 					<NavigationCategory name={t("account")}>
 						{/* <NavigationLink href={urls.settings.referral} Icon={Gift}>
@@ -199,10 +193,10 @@ export const SettingsNavigation: FC = () => {
 						)}
 					</div>
 					<div className="desktop:hidden">
-						{(freshworksWidgetId || urls.socials.discord || urls.resources.networkStatus) && (
+						{(supportWidget || urls.socials.discord || urls.resources.networkStatus) && (
 							<NavigationCategory name={t("help")}>
-								{freshworksWidgetId && (
-									<NavigationLink onClick={openFreshworks}>{t("support")}</NavigationLink>
+								{supportWidget && (
+									<NavigationLink onClick={openSupport}>{t("support")}</NavigationLink>
 								)}
 								{urls.socials.discord && (
 									<NavigationLink

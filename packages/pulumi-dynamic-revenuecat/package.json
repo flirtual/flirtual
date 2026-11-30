@@ -2,6 +2,7 @@
 	"name": "@flirtual/pulumi-dynamic-revenuecat",
 	"private": true,
 	"description": "Pulumi dynamic resources for RevenueCat, typed from its OpenAPI spec.",
+	"license": "ISC",
 	"type": "module",
 	"exports": "./src/index.ts",
 	"scripts": {
@@ -20,7 +21,7 @@
 		"@pulumi/pulumi": "catalog:pulumi",
 		"@types/node": "catalog:",
 		"@typescript/native": "catalog:",
-		"marked": "18.2.1",
+		"marked": "18.3.0",
 		"oxfmt": "catalog:",
 		"oxlint": "catalog:",
 		"typed-openapi": "catalog:",

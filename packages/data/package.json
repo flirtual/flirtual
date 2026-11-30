@@ -1,0 +1,17 @@
+{
+	"name": "@flirtual/data",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*": "./content/*.json"
+	},
+	"scripts": {
+		"lint": "oxlint && oxfmt --check && node scripts/sort-keys.ts --check",
+		"fmt": "node scripts/sort-keys.ts && oxfmt"
+	},
+	"devDependencies": {
+		"@flirtual/config": "workspace:*",
+		"oxfmt": "catalog:",
+		"oxlint": "catalog:"
+	}
+}

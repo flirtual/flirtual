@@ -2,6 +2,7 @@
 	"name": "@flirtual/pulumi-dynamic-listmonk",
 	"private": true,
 	"description": "Pulumi dynamic resources for Listmonk, driven through its REST API.",
+	"license": "ISC",
 	"type": "module",
 	"exports": "./src/index.ts",
 	"scripts": {

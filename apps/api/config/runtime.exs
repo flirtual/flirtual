@@ -118,7 +118,7 @@ config :flirtual, :buckets, %{
 }
 
 feature_list = fn name, default ->
-  Env.get(name, default: default)
+  (System.get_env(name) || default)
   |> String.split(",")
   |> Enum.map(&String.trim/1)
   |> Enum.reject(&(&1 == ""))
@@ -133,6 +133,7 @@ config :flirtual, :features,
   vrchat?: Env.bool("FEATURE_VRCHAT", default: true),
   playlists?: Env.bool("FEATURE_PLAYLISTS", default: true),
   timezones?: Env.bool("FEATURE_TIMEZONES", default: true),
+  custom_interests?: Env.bool("FEATURE_CUSTOM_INTERESTS", default: true),
   advanced_filters?: Env.bool("FEATURE_ADVANCED_FILTERS", default: true),
   login: feature_list.("FEATURE_LOGIN", "email,discord,google,apple"),
   connections: feature_connections
@@ -304,6 +305,18 @@ if fcm_project_id do
     auth: Flirtual.Goth
 end
 
+chat_allowed_hosts = Env.get("CHAT_ALLOWED_HOSTS")
+
+if chat_allowed_hosts do
+  config :flirtual, Flirtual.Chat.Links, hosts: String.split(chat_allowed_hosts, ",", trim: true)
+end
+
+chat_allowed_matches = Env.get("CHAT_ALLOWED_MATCHES")
+
+if chat_allowed_matches do
+  config :flirtual, Flirtual.Chat.Links, matches: JSON.decode!(chat_allowed_matches)
+end
+
 talkjs_app_id = Env.get("TALKJS_APP_ID")
 
 if talkjs_app_id do
@@ -396,19 +409,15 @@ config :flirtual, Flirtual.ObanWorkers,
     if(prod?,
       do: [
         :like_digest,
-        :update_disposable,
         :prune_sessions,
         :prune_banned,
         :prune_inactive,
-        :update_attribute_order,
         :reconcile_entitlements,
         :refresh_connections
       ],
       else: [
         :like_digest,
-        :update_disposable,
-        :prune_sessions,
-        :update_attribute_order
+        :prune_sessions
       ]
     ),
   email_rate_limit: Env.get("EMAIL_RATE_LIMIT", default: "1") |> String.to_integer()
