@@ -76,7 +76,8 @@ other locale's file, so never hand-edit `messages/<locale>.json`, `packages/data
 non-English `.po` files. After adding or changing keys, run `/translate`: it writes context for
 the new keys, drafts translations of new or changed English with the translator agents, and
 uploads them to Weblate as "needs editing" after you approve, replacing any translation of the
-old English.
+old English. It first asks whether to bill the drafting to Claude Code or to an Anthropic API key
+(`i18n/scripts/translate-api.ts`, with an optional spend limit).
 
 Each locale loads from `src/i18n/locales/<locale>.ts`, which re-exports its `messages/<locale>.json`
 and Uppy's strings for it, so both arrive as one chunk. A new locale needs one of these modules.
