@@ -362,7 +362,7 @@ async function upload(session: string, apply: boolean) {
 				const form = new FormData();
 				form.append("name", name);
 				form.append("project_slug", project);
-				form.append("component_slug", component);
+				form.append("component_slug", component.slice(component.lastIndexOf("/") + 1));
 				form.append("language_code", "en");
 				form.append("image", image, basename(path));
 				// The create response has no id, only the screenshot's API url.

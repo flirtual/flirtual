@@ -147,8 +147,9 @@ Text lives beside each file in overlays, `<name>.<locale>.json`: the same ids, h
 is shown to people (`name`, `details`, `definition`, …) and never a field of the base entry.
 English is an overlay too, and as the default locale (`"default": true` in `locales.json`) it
 fills in whatever another locale lacks. In Weblate each file is a component `data/<name>` under
-the `data` category, made by component discovery from the English overlays; Weblate owns every
-other locale. Text is ICU message format, as everywhere else (`{brand_name}`): the frontend formats
+the `data` category, linked to the `flirtual` component's repository. Component discovery on
+`flirtual` creates one for each new English overlay, but Weblate puts discovered components at the
+project's top level; move each into `data`. Weblate owns every other locale. Text is ICU message format, as everywhere else (`{brand_name}`): the frontend formats
 it in `Data.list`, and the API with `Flirtual.ICU.format/3`.
 
 - **Adding**: append an entry under a new id and ship its English text in `<name>.en.json` with
