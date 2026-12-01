@@ -149,7 +149,9 @@ English is an overlay too, and as the default locale (`"default": true` in `loca
 fills in whatever another locale lacks. In Weblate each file is a component `data/<name>` under
 the `data` category, linked to the `flirtual` component's repository. Component discovery on
 `flirtual` creates one for each new English overlay, but Weblate puts discovered components at the
-project's top level; move each into `data`. Weblate owns every other locale. Text is ICU message format, as everywhere else (`{brand_name}`): the frontend formats
+project's top level; the Weblate workflow (`weblate.yaml`, needing the `WEBLATE_TOKEN` secret)
+moves each into `data` after the push that adds it; if Weblate is too slow and the run fails, rerun
+it from Actions. Weblate owns every other locale. Text is ICU message format, as everywhere else (`{brand_name}`): the frontend formats
 it in `Data.list`, and the API with `Flirtual.ICU.format/3`.
 
 - **Adding**: append an entry under a new id and ship its English text in `<name>.en.json` with

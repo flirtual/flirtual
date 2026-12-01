@@ -1,0 +1,38 @@
+name: Weblate
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/data/content/*.en.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  data-components:
+    name: Keep data components in the data category
+    runs-on: ubuntu-latest
+    env:
+      WEBLATE_TOKEN: ${{ secrets.WEBLATE_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@26.13.1
+          install: false
+
+      - name: Move discovered components into data
+        run: |
+          if [ -z "$WEBLATE_TOKEN" ]; then
+            echo "No WEBLATE_TOKEN secret; skipping."
+            exit 0
+          fi
+          node apps/frontend/i18n/scripts/data-components.ts --apply --wait 20
