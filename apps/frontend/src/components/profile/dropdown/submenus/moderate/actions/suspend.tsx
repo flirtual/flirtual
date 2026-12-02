@@ -24,57 +24,13 @@ import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
 import { useDialog } from "~/hooks/use-dialog";
-import { useGlobalEventListener } from "~/hooks/use-event-listener";
 import { useQueue } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
 import { mutate, queryClient, userKey } from "~/query";
 
-const openOverlaySelector = "[role=\"dialog\"][data-state=\"open\"], [role=\"alertdialog\"][data-state=\"open\"], [role=\"menu\"][data-state=\"open\"], [role=\"listbox\"][data-state=\"open\"]";
-
-function isTyping(event: KeyboardEvent): boolean {
-	return event.target instanceof HTMLElement
-		&& (event.target.isContentEditable || event.target.matches("input, textarea, select"));
-}
-
-// The number row, then the start of the row below, by physical key so one typed with Shift still held counts.
-const reasonKeys = [
-	["Digit1", "Numpad1"],
-	["Digit2", "Numpad2"],
-	["Digit3", "Numpad3"],
-	["Digit4", "Numpad4"],
-	["Digit5", "Numpad5"],
-	["Digit6", "Numpad6"],
-	["Digit7", "Numpad7"],
-	["Digit8", "Numpad8"],
-	["Digit9", "Numpad9"],
-	["Digit0", "Numpad0"],
-	["Minus", "NumpadSubtract"],
-	["Equal", "NumpadAdd"],
-	["KeyQ"],
-	["KeyW"],
-	["KeyE"]
-];
-
-const ReasonShortcuts: FC<{ count: number; onSelect: (index: number) => void }> = ({ count, onSelect }) => {
-	useGlobalEventListener(
-		"document",
-		"keydown",
-		useCallback((event) => {
-			if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event)) return;
-			if (document.querySelector("[role=\"listbox\"][data-state=\"open\"]")) return;
-
-			const index = reasonKeys.findIndex((codes) => codes.includes(event.code));
-			if (index === -1 || index >= count) return;
-
-			event.preventDefault();
-			onSelect(index);
-		}, [count, onSelect])
-	);
-
-	return null;
-};
+import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
 
 const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ user, onClose }) => {
 	const toasts = useToast();
@@ -259,34 +215,10 @@ function useOpenSuspendDialog(user: User) {
 	}, [user, add, remove]);
 }
 
-// Shift+B opens the ban dialog; a key from `reasonKeys` after it picks that reason.
 export const SuspendShortcut: FC<{ user: User }> = ({ user }) => {
 	const open = useOpenSuspendDialog(user);
-	const enabled = canSuspend(user);
 
-	useGlobalEventListener(
-		"document",
-		"keydown",
-		useCallback((event) => {
-			if (
-				event.code !== "KeyB"
-				|| !event.shiftKey
-				|| event.ctrlKey
-				|| event.metaKey
-				|| event.altKey
-				|| event.repeat
-				|| isTyping(event)
-				|| document.querySelector(openOverlaySelector)
-			)
-				return;
-
-			event.preventDefault();
-			open();
-		}, [open]),
-		enabled
-	);
-
-	return null;
+	return <DialogShortcut code="KeyB" enabled={canSuspend(user)} open={open} />;
 };
 
 export const SuspendAction: FC<{ user: User }> = ({ user }) => {
