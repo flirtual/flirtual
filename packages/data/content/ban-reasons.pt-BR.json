@@ -1,7 +1,7 @@
 {
 	"advertising": {
 		"details": "Anúnciando. Seu perfil aparenta ser focado em promover uma conta ou serviço externo. Você é livre para mencionar suas redes sociais ou trabalho no seu perfil, mas o propósito principal do seu perfil deve ser encontrar amigos ou pares. Você pode responder esse email para apelar seu ban e atualizar seu perfil para desbanir sua conta.",
-		"name": "Anúnciando"
+		"name": "Publicidade"
 	},
 	"ban_evasion": {
 		"details": "Evasão de Ban. Pareçe que você criou uma nova conta ou ignorou um banimento anterior. Se você gostaria de apelar seu ban anterior e ter sua conta desbanida, responda ao email do ban original.",
@@ -17,7 +17,7 @@
 	},
 	"hateful_content": {
 		"details": "Conteúdo odioso. Mensagens e conteúdo de ódio não são bem-vindos no {brand_name}. Se você acredita que este ban foi um erro responda este email para apelar e ter sua conta desbanida.",
-		"name": "Conteúdo Odioso"
+		"name": "Conteúdo odioso"
 	},
 	"illegal_content": {
 		"details": "Conteúdo ilegal. Seu perfil ou atividade aparenta violar as leis Canadenses ou locais. Se você acredita ter sido banido por erro, responda este email para apelar.",
