@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
+import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useToast } from "~/hooks/use-toast";
 import { conversationKey, invalidate } from "~/query";
@@ -48,6 +49,8 @@ const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind })
 
 	useEffect(() => {
 		store.handleErrors((reason) => {
+			if (reason === "warning_unacknowledged") refreshModeratorMessage();
+
 			const message = reason === "rate_limited"
 				? t("errors.message_rate_limit")
 				: reason === "message_too_long"
