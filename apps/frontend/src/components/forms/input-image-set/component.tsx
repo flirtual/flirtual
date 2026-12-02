@@ -42,6 +42,7 @@ import {
 import { UserImage } from "../../user-avatar";
 import { SortableGrid, SortableItem } from "../sortable";
 import StereoMetadata from "./stereo-metadata";
+import StripMetadata from "./strip-metadata";
 import VRChatMetadata from "./vrchat-metadata";
 
 import "@uppy/core/dist/style.min.css";
@@ -295,7 +296,8 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 				maxHeight: maxImageDimension,
 				maxWidth: maxImageDimension,
 				quality: 0.6
-			});
+			})
+			.use(StripMetadata, {});
 
 		if (!(native && apple)) {
 			uppyInstance.use(GoldenRetriever, {});
