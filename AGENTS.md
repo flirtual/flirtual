@@ -16,7 +16,7 @@ Other services, all under `apps/`:
 - **image-classification/**: TensorFlow image moderation (NSFW/inappropriate).
 - **session-transfer/**: carries a logged-in session across the flirtu.al → flirtual.com migration via a single-use, API-minted token.
 - **app-redirect/**: Worker that sends a link into the native app, or to the right store listing when it isn't installed.
-- **maintenance/**: Worker serving a 503 maintenance page; a `flirtual-maintenance` cookie matching `TOKEN` passes through. Also holds the static legal pages and `.well-known/` files.
+- **maintenance/**: Worker serving a 503 maintenance page; a `flirtual-maintenance` cookie matching `TOKEN` passes through. Also holds the static legal pages and `.well-known/` files; it fills their `{privacy_email}` from `PRIVACY_EMAIL`, else `privacy@` the request's host.
 - **posthog-proxy/**: Worker proxying PostHog ingest and caching its static assets.
 - **preview-router/**: Worker routing preview hostnames (PR number or commit SHA) to the matching preview deployment.
 - **embed/**: Worker behind chat link embeds (`embed.flirtual.net`, `embed-beta.flirtual.net` for canary); see below.
@@ -252,7 +252,7 @@ vars, read separately by each app:
 
 - **Brand**: `VITE_BRAND_*` → `apps/frontend/src/brand.ts` (defaults in `src/brand.defaults.json`,
   also read by tailwind, capacitor, gradle and watchOS); `BRAND_*` → `Flirtual.Brand`
-  (defaults in `config/runtime.exs`). Only the name, colours, background and GIF searches have defaults. `VITE_BRAND_ASSET_DOMAIN` and `VITE_BRAND_REPOSITORY_URL` (AGPL) are required; every
+  (defaults in `config/runtime.exs`). Only the name, colours, background, GIF searches and the privacy/safety emails have defaults. `VITE_BRAND_ASSET_DOMAIN` and `VITE_BRAND_REPOSITORY_URL` (AGPL) are required; every
   other value is optional, and whatever links to an unset one must disappear, not break.
 - **Flags**: `VITE_FEATURE_*` → `src/features.ts`; `FEATURE_*` → `Flirtual.Features`. Homie Mode,
   personality, VR tags (platform + game), VRChat, playlists, timezones, custom interests, advanced filters, the list of connection providers (empty, with playlists off, removes the

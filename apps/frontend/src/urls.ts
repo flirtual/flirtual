@@ -264,7 +264,8 @@ export const urls = {
 		networkStatus: brand.statusUrl,
 		press: "/press",
 		pressEmail: brand.pressEmail && `mailto:${brand.pressEmail}`,
-		privacyEmail: brand.privacyEmail && `mailto:${brand.privacyEmail}`,
+		privacyEmail: `mailto:${brand.privacyEmail}`,
+		safetyEmail: `mailto:${brand.safetyEmail}`,
 		branding: "/branding",
 		developers: brand.repositoryUrl,
 		translate: (locale?: Locale) =>

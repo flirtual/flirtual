@@ -33,6 +33,10 @@ invariant(assetDomain, "VITE_BRAND_ASSET_DOMAIN is required");
 export const repositoryUrl = import.meta.env.VITE_BRAND_REPOSITORY_URL as string;
 invariant(repositoryUrl, "VITE_BRAND_REPOSITORY_URL is required");
 
+const siteHost = new URL(import.meta.env.VITE_ORIGIN as string).hostname;
+export const privacyEmail = import.meta.env.VITE_BRAND_EMAIL_PRIVACY as string || `privacy@${siteHost}`;
+export const safetyEmail = import.meta.env.VITE_BRAND_EMAIL_SAFETY as string || `safety@${siteHost}`;
+
 // Optional: null hides whatever links to it.
 const optional = (value: unknown) => (value as string | undefined) || null;
 
@@ -42,7 +46,6 @@ export const statusUrl = optional(import.meta.env.VITE_BRAND_STATUS_URL);
 export const weblateUrl = optional(import.meta.env.VITE_BRAND_WEBLATE_URL);
 
 export const pressEmail = optional(import.meta.env.VITE_BRAND_EMAIL_PRESS);
-export const privacyEmail = optional(import.meta.env.VITE_BRAND_EMAIL_PRIVACY);
 
 export const socials = {
 	bluesky: optional(import.meta.env.VITE_BRAND_SOCIAL_BLUESKY),

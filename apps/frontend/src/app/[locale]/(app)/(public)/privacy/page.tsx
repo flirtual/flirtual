@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
+import * as brand from "~/brand";
 import { InlineLink } from "~/components/inline-link";
 import { MachineTranslatedLegal } from "~/components/machine-translated";
 import { ModelCard } from "~/components/model-card";
@@ -51,6 +52,7 @@ export default function PrivacyPage() {
 					"complaint-us-ca": <InlineLink href="https://oag.ca.gov/" />
 				}}
 				i18nKey="privacy_policy_body"
+				values={{ privacy_email: brand.privacyEmail }}
 			/>
 		</ModelCard>
 	);
