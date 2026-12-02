@@ -109,7 +109,6 @@ export type User = {
 	stripeId?: string;
 	revenuecatId?: string;
 	moderatorMessage?: string;
-	disabledUntilAcknowledged?: boolean;
 	moderatorNote?: string;
 	status: UserStatus;
 	// relationship?: Relationship;
