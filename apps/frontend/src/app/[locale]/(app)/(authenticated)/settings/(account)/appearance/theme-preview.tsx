@@ -4,6 +4,9 @@ import { ChevronDown, Moon, Sun, SunMoon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import DarkThemeImage from "@flirtual/assets/themes/dark.png";
+import LightThemeImage from "@flirtual/assets/themes/light.png";
+import SystemThemeImage from "@flirtual/assets/themes/system.png";
 import { PreferenceThemes } from "~/api/user/preferences";
 import type { PreferenceTheme } from "~/api/user/preferences";
 import { Image } from "~/components/image";
@@ -14,9 +17,6 @@ import {
 } from "~/components/inputs/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { useTheme } from "~/hooks/use-theme";
-import DarkThemeImage from "~/static/themes/dark.png";
-import LightThemeImage from "~/static/themes/light.png";
-import SystemThemeImage from "~/static/themes/system.png";
 
 const themeImages: Record<PreferenceTheme, string> = {
 	light: LightThemeImage,

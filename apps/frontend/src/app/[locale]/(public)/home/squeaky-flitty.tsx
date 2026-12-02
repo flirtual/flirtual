@@ -3,10 +3,10 @@ import { useState } from "react";
 import type { FC, PropsWithChildren } from "react";
 import useSound from "use-sound";
 
+import Squeak from "@flirtual/assets/easter-eggs/squeak.mp3";
 import { Mark } from "~/components/mark";
 import { useToast } from "~/hooks/use-toast";
 import { useMessages } from "~/i18n";
-import Squeak from "~/static/easter-eggs/squeak.mp3";
 
 export const SqueakyFlitty: FC<PropsWithChildren> = ({ children }) => {
 	const { flitty_reactions: flittyMessages } = useMessages();

@@ -38,6 +38,25 @@ export default configure({
 			}
 		],
 
+		"perfectionist/sort-imports": [
+			"error",
+			{
+				// Preserved from the base config, which this rule would otherwise replace.
+				newlinesBetween: "always",
+				groups: [
+					"builtin",
+					"external",
+					["internal", "internal-type"],
+					["parent", "parent-type", "sibling", "sibling-type", "index", "index-type"],
+					"side-effect",
+					"object",
+					"unknown"
+				],
+				// Workspace packages are ours, so they sort with "~/" rather than with dependencies.
+				internalPattern: ["^~/.+", "^@flirtual/.+"]
+			}
+		],
+
 		"node/prefer-global/buffer": "off",
 		"node/prefer-global/process": "off",
 		// "antfu/no-top-level-await": "off",

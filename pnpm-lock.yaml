@@ -395,6 +395,9 @@ importers:
       '@dnd-kit/sortable':
         specifier: ^10.0.0
         version: 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@flirtual/assets':
+        specifier: workspace:*
+        version: link:../../packages/assets
       '@flirtual/data':
         specifier: workspace:*
         version: link:../../packages/data
@@ -896,6 +899,8 @@ importers:
       wrangler:
         specifier: 'catalog:'
         version: 4.169.0(@cloudflare/workers-types@5.20261127.1)(@types/node@26.6.10)(vitest@5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.10)(jsdom@31.0.1)(vite@8.4.0(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.108.2)(tsx@4.23.12)(yaml@2.9.1)))
+
+  packages/assets: {}
 
   packages/config:
     devDependencies:

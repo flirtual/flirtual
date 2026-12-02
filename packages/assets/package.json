@@ -1,0 +1,7 @@
+{
+	"name": "@flirtual/assets",
+	"private": true,
+	"exports": {
+		"./*": "./*"
+	}
+}

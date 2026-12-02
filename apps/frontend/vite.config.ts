@@ -76,6 +76,8 @@ export default defineConfig(async (config): Promise<UserConfig> => {
 			noExternal: ["posthog-js"]
 		},
 		resolve: {
+			// import.meta.glob takes aliases but not package names (https://vite.dev/guide/features#glob-import).
+			alias: { "@flirtual/assets": fileURLToPath(new URL(".", import.meta.resolve("@flirtual/assets/package.json"))) },
 			tsconfigPaths: true
 		},
 		build: {

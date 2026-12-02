@@ -75,7 +75,7 @@ TalkJS-free helpers.
   counts, so the API over-masks.
 - **Notifications**: `ObanWorkers.ChatPush` and `ChatEmail` are enqueued with the message. APNs
   payloads are mutable and handled by the `Notifications` extension (GIF attachment, sender avatar,
-  custom emoji from `static/emoji`); FCM payloads are data-only and drawn by `NotificationService.java`.
+  custom emoji from `packages/assets/emoji`); FCM payloads are data-only and drawn by `NotificationService.java`.
   iOS can't attach the animated WebP a GIF message holds, so the client sends Klipy's small GIF
   rendition with the message (`gif.preview`) and it rides in the push job, never stored. A reply from
   an iOS notification is posted natively with the session cookies `WatchSession` caches in the Keychain,
@@ -216,10 +216,10 @@ A new file gets its struct and getters on the next compile.
   Changing a column means a new table name (`config :flirtual, Flirtual.Search, table:`): each node
   creates the table at boot and reindexes it while it's empty.
 
-## Static assets
+## Assets
 
-`static/` holds the frontend's logos, icons and art, imported as `~/static/...` and bundled at
-build time under hashed names. Logos and icons are `logo-*.svg` and `icon-*.svg`, named for their
+`packages/assets` (`@flirtual/assets`) holds the logos, icons and art, imported as
+`@flirtual/assets/...` and bundled at build time under hashed names. Logos and icons are `logo-*.svg` and `icon-*.svg`, named for their
 own colour: `light` is white text (or a white icon) for dark backgrounds, `dark` is black for
 light ones, `color` is the full-colour icon, and `background` sits on the brand gradient.
 
@@ -227,11 +227,11 @@ Anything that needs a stable URL gets an alias in `src/app/_redirects.ts` instea
 `/bimi.svg`, and every logo and icon as a PNG at 128, 256, 512 and 1024 pixels wide, as in
 `/logo-dark-512x.png`. The API builds the email header's from `FRONTEND_ORIGIN`. Keep those
 redirects temporary, since the target changes with every build. The maintenance worker copies
-what it shows from `static/` when it deploys.
+what it shows from `packages/assets` when it deploys.
 
 Flirtual's static bucket (`static.flirtual.com`, the `global` stack's `staticBucket`) holds public
 files that live outside the repo: images the Discord bot and its posts link to, and the Android APK
-that `android-apk.yaml` publishes. The frontend's own art comes from `static/`, never the bucket.
+that `android-apk.yaml` publishes. The apps' own art comes from `packages/assets`, never the bucket.
 Other brands have none, so anything a brand needs from it must be optional.
 
 ## Image uploads

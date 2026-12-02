@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
+import LogoBackground from "@flirtual/assets/logo-background.svg";
 import { ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { useGuest } from "~/hooks/use-session";
 import { hideNativeNavigation } from "~/native-navigation";
-import LogoBackground from "~/static/logo-background.svg";
 import { urls } from "~/urls";
 
 const legalLinkClassName = "font-semibold text-white-10 underline";

@@ -17,9 +17,6 @@
 		"paths": {
 			"~/*": [
 				"./src/*"
-			],
-			"~/static/*": [
-				"../../static/*"
 			]
 		},
 		"resolveJsonModule": true,

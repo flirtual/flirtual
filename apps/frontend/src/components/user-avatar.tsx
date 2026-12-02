@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import IconLightSVG from "@flirtual/assets/icon-light.svg";
 import type { User } from "~/api/user";
 import { blurHashToDataUrl } from "~/blurhash";
-import IconLightSVG from "~/static/icon-light.svg";
 import { urls } from "~/urls";
 
 import { Image } from "./image";

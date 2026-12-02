@@ -4,10 +4,10 @@ import { useState } from "react";
 import type { PropsWithChildren } from "react";
 import { twMerge } from "tailwind-merge";
 
+import LogoDark from "@flirtual/assets/logo-dark.svg";
+import LogoLight from "@flirtual/assets/logo-light.svg";
 import { Image } from "~/components/image";
 import { useTimeout } from "~/hooks/use-interval";
-import LogoDark from "~/static/logo-dark.svg";
-import LogoLight from "~/static/logo-light.svg";
 
 import { LongerThanUsual } from "./longer-than-usual";
 

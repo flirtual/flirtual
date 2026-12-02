@@ -4,7 +4,7 @@
 	"private": true,
 	"license": "AGPL-3.0-or-later",
 	"scripts": {
-		"assets": "cp ../../static/logo-light.svg ../../static/mascot-hardhat.png public/",
+		"assets": "cp ../../packages/assets/logo-light.svg ../../packages/assets/mascot-hardhat.png public/",
 		"deploy": "pnpm assets && wrangler deploy",
 		"dev": "pnpm assets && wrangler dev",
 		"start": "pnpm dev"
