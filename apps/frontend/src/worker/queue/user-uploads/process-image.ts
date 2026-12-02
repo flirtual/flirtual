@@ -4,23 +4,20 @@ import { env } from "cloudflare:workers";
 import { updateVariants } from "./api";
 import { computeBlurhash } from "./blurhash";
 import { bucketUploadsOrigin } from "./environment";
-import { cropStereo } from "./stereo";
-import { imageVariants, supportedTypes } from "./variants";
+import { stripWebpMetadata } from "./metadata";
+import { fromBucket, fromTransformations, transform } from "./original";
+import type { Variant } from "./original";
+import { fullVariant, profileVariant, profileVariants, supportedTypes } from "./variants";
 
-function fork(stream: ReadableStream<Uint8Array>, count: number): Array<ReadableStream<Uint8Array>> {
-	if (count <= 1) return [stream];
-
-	const [head, tail] = stream.tee();
-	return [head, ...fork(tail, count - 1)];
-}
+const imagesInputLimit = 20_000_000;
 
 export async function processImage(key: string): Promise<void> {
 	const originalUrl = new URL(key, bucketUploadsOrigin).href;
 
-	const object = await env.SOURCE_BUCKET.get(key);
+	const head = await env.SOURCE_BUCKET.head(key);
 
-	if (!object?.httpMetadata?.contentType) return;
-	const { body, httpMetadata: { contentType }, customMetadata } = object;
+	if (!head?.httpMetadata?.contentType) return;
+	const { size, httpMetadata: { contentType }, customMetadata } = head;
 
 	if (!supportedTypes.includes(contentType)) {
 		console.log(`Skipping ${originalUrl} due to unsupported type ${contentType}`);
@@ -30,36 +27,44 @@ export async function processImage(key: string): Promise<void> {
 	const externalId = crypto.randomUUID();
 	const blurId = crypto.randomUUID();
 
-	console.log(`${originalUrl} → ${JSON.stringify({ externalId, blurId, contentType })}`);
+	console.log(`${originalUrl} → ${JSON.stringify({ externalId, blurId, contentType, size })}`);
 
-	const source = customMetadata?.stereo === "sbs"
-		? await cropStereo(body)
-		: body;
+	const original = size > imagesInputLimit
+		? fromTransformations(key)
+		: fromBucket(key, contentType);
 
-	const streams = fork(source, imageVariants.length + 1);
 	const written: Array<string> = [];
 
+	const put = async (name: string, { bytes, contentType }: Variant) => {
+		const destinationKey = `${name === "blur" ? blurId : externalId}/${name}`;
+
+		await env.DESTINATION_BUCKET.put(destinationKey, stripWebpMetadata(bytes), {
+			httpMetadata: {
+				contentType,
+				cacheControl: "public, max-age=31536000, immutable"
+			}
+		});
+		written.push(destinationKey);
+	};
+
 	try {
+		const width = customMetadata?.stereo === "sbs" ? await original.width() : undefined;
+		const trim = width ? { right: width - Math.floor(width / 2) } : undefined;
+
+		const { name: fullName, ...fullOptions } = fullVariant;
+		const { name: profileName, ...profileOptions } = profileVariant;
+
+		const [full, profile] = await Promise.all([
+			original.resize({ ...fullOptions, trim }),
+			original.resize({ ...profileOptions, trim })
+		]);
+
 		const [blurhash] = await Promise.all([
-			computeBlurhash(streams[0]),
-			Promise.all(imageVariants.map(async ({ name, ...transform }, index) => {
-				console.log(`↓ ${name}`);
-
-				const destinationKey = `${name === "blur" ? blurId : externalId}/${name}`;
-
-				const result = await env.IMAGES
-					.input(streams[index + 1])
-					.transform(transform)
-					.output({ format: "image/webp", quality: 90 });
-
-				await env.DESTINATION_BUCKET.put(destinationKey, result.image(), {
-					httpMetadata: {
-						contentType: result.contentType(),
-						cacheControl: "public, max-age=31536000, immutable"
-					}
-				});
-				written.push(destinationKey);
-			}))
+			computeBlurhash(new Blob([profile.bytes]).stream()),
+			put(fullName, full),
+			put(profileName, profile),
+			...profileVariants.map(async ({ name, ...options }) =>
+				put(name, await transform(new Blob([profile.bytes]).stream(), options)))
 		]);
 
 		await updateVariants({ originalFile: key, externalId, blurId, blurhash });
