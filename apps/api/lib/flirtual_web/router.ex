@@ -77,7 +77,7 @@ defmodule FlirtualWeb.Router do
   end
 
   def require_acknowledged_user(conn, _opts) do
-    if conn.assigns[:session].user.disabled_until_acknowledged do
+    if conn.assigns[:session].user.moderator_message do
       conn
       |> put_error(:forbidden, :warning_unacknowledged)
       |> halt()

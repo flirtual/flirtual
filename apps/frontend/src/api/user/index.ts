@@ -333,7 +333,6 @@ export const User = {
 			reasonId: string;
 			message: string;
 			shadowban: boolean;
-			disable: boolean;
 		}
 	) {
 		return this.api.url(`/${userId}/warn`).json(options).post().json<User>();
