@@ -106,6 +106,10 @@ minimumReleaseAgeExclude:
   - "@cloudflare/workerd-*"
   - miniflare
   - workerd
+trustPolicyExclude:
+  # Solid 2.x publishes with provenance from GitHub Actions; 1.x is still published by hand, by
+  # the same maintainer, so the newest 1.x reads as a downgrade.
+  - solid-js@1.9.20
 patchedDependencies:
   "@talkjs/core": patches/talkjs-core-reconnect.patch
   attachments: patches/signal-tus-server.patch
