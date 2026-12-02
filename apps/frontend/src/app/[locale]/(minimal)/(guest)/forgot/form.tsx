@@ -9,7 +9,6 @@ import { Form, FormInputMessages } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputText } from "~/components/inputs";
-import { supportWidget } from "~/const";
 import { useSupport } from "~/hooks/use-support";
 import { urls } from "~/urls";
 
@@ -19,7 +18,7 @@ export const ForgotPasswordForm: React.FC = () => {
 	const { t } = useTranslation();
 
 	const [success, setSuccess] = useState(false);
-	const { openSupport } = useSupport();
+	const { available: supportAvailable, openSupport } = useSupport();
 
 	const token = useSearchParams()[0].get("");
 	if (token) return <ConfirmPasswordResetForm token={token} />;
@@ -52,7 +51,7 @@ export const ForgotPasswordForm: React.FC = () => {
 								</p>
 								<div className="flex gap-2">
 									<ButtonLink className="min-w-44" href={urls.login()} size="sm">{t("login")}</ButtonLink>
-									{supportWidget && (
+									{supportAvailable && (
 										<Button
 											className="flex w-fit flex-row gap-2 opacity-75"
 											kind="tertiary"

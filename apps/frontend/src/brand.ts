@@ -37,6 +37,7 @@ invariant(repositoryUrl, "VITE_BRAND_REPOSITORY_URL is required");
 const optional = (value: unknown) => (value as string | undefined) || null;
 
 export const supportOrigin = optional(import.meta.env.VITE_BRAND_SUPPORT_ORIGIN);
+export const knowledgeBase = import.meta.env.VITE_BRAND_KNOWLEDGE_BASE !== "0";
 export const statusUrl = optional(import.meta.env.VITE_BRAND_STATUS_URL);
 export const weblateUrl = optional(import.meta.env.VITE_BRAND_WEBLATE_URL);
 

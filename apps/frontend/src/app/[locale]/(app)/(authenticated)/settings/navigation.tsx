@@ -28,7 +28,7 @@ import { twMerge } from "tailwind-merge";
 import { useEmailLogin } from "~/app/[locale]/(minimal)/(guest)/login/last-connection";
 import { InlineLink } from "~/components/inline-link";
 import { IdeasDialog } from "~/components/modals/ideas";
-import { supportWidget, version } from "~/const";
+import { version } from "~/const";
 import { connectionSettings, events, ideas, news, personality, press } from "~/features";
 import { useDevice } from "~/hooks/use-device";
 import { useDialog } from "~/hooks/use-dialog";
@@ -47,7 +47,7 @@ export const SettingsNavigation: FC = () => {
 	const matches = useMatches();
 	const listOnly = matches.at(-1)?.pathname.endsWith(urls.settings.list()) || false;
 
-	const { openSupport } = useSupport();
+	const { available: supportAvailable, openSupport } = useSupport();
 	const { t } = useTranslation();
 	const dialogs = useDialog();
 	const emailLogin = useEmailLogin();
@@ -193,9 +193,9 @@ export const SettingsNavigation: FC = () => {
 						)}
 					</div>
 					<div className="desktop:hidden">
-						{(supportWidget || (ideas && urls.socials.discord) || urls.resources.networkStatus) && (
+						{(supportAvailable || (ideas && urls.socials.discord) || urls.resources.networkStatus) && (
 							<NavigationCategory name={t("help")}>
-								{supportWidget && (
+								{supportAvailable && (
 									<NavigationLink onClick={openSupport}>{t("support")}</NavigationLink>
 								)}
 								{ideas && urls.socials.discord && (

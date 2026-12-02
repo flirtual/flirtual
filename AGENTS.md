@@ -81,6 +81,22 @@ TalkJS-free helpers.
   an iOS notification is posted natively with the session cookies `WatchSession` caches in the Keychain,
   since the web view's cookie store doesn't answer in the background.
 
+## Support
+
+The support widget (`components/support`, opened with `useSupport({ title, knowledgeBase, group })`)
+talks to Freshdesk only through the API, which needs `FRESHDESK_DOMAIN` and `FRESHDESK_API_KEY`;
+without them `/v1/config`'s `support` is false and every support link hides.
+
+- **Knowledge base**: `Flirtual.Support.Articles` holds every published article in a folder visible
+  to all users in ETS, reloaded daily, and answers `GET /v1/support/articles?q=` from it.
+  Article links to the app navigate in place, and links to the portal's ticket form or another
+  article stay in the widget. Until articles load, or with none published, `/v1/config`'s
+  `knowledge_base` is false; it and `VITE_BRAND_KNOWLEDGE_BASE=0` both open every widget on the
+  contact form.
+- **Tickets**: `POST /v1/support/tickets` (multipart, up to 5 attachments) files one directly, with
+  a Turnstile check for visitors who aren't signed in. `group` names a configured group
+  (`moderation`: `FRESHDESK_MODERATION_GROUP_ID`).
+
 ## Data flow
 
 Frontend → `/v1/*` (wretch) → Phoenix router (`lib/flirtual_web/router.ex`, auth pipelines) →

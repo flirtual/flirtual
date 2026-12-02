@@ -9,7 +9,7 @@ import {
 	XIcon
 } from "~/components/icons";
 import type { IconComponent } from "~/components/icons";
-import { supportWidget, version } from "~/const";
+import { version } from "~/const";
 import { events, ideas, news, press } from "~/features";
 import { useDialog } from "~/hooks/use-dialog";
 import type { Theme } from "~/hooks/use-theme";
@@ -128,7 +128,7 @@ export const Footer: React.FC<FooterProps> = ({
 							<Logo className="w-36" theme={logoTheme} />
 						</Link>
 						<div className="flex items-center gap-4">
-							{supportWidget && <FooterIconSupportLink />}
+							<FooterIconSupportLink />
 							<FooterListIconLink
 								href={urls.socials.discord}
 								Icon={DiscordIcon}
@@ -152,7 +152,7 @@ export const Footer: React.FC<FooterProps> = ({
 				<div className="grid max-w-desktop grid-cols-3 gap-x-4 desktop:justify-center">
 					<ul>
 						{events && <FooterListLink href={urls.resources.events} label={t("events")} />}
-						{supportWidget && <FooterSupportLink />}
+						<FooterSupportLink />
 						{ideas && urls.socials.discord && (
 							<FooterListLink
 								label={t("ideas")}

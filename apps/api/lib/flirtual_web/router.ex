@@ -147,6 +147,11 @@ defmodule FlirtualWeb.Router do
 
       get("/timezones", DataController, :timezones)
 
+      scope "/support/articles" do
+        get("/", SupportController, :list_articles)
+        get("/:article_id", SupportController, :get_article)
+      end
+
       for module <- Flirtual.Data.modules(),
           function_exported?(Code.ensure_loaded!(module), :endpoint, 0) do
         get("/#{module.file()}", DataController, :list, assigns: %{data: module})
@@ -257,6 +262,8 @@ defmodule FlirtualWeb.Router do
 
           post("/", AppealController, :create)
         end
+
+        post("/support/tickets", SupportController, :create_ticket)
 
         scope "/age-verification" do
           pipe_through(:require_verifiable_user)
