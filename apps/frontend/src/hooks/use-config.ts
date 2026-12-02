@@ -13,6 +13,17 @@ export function useConfig(): Config {
 	});
 }
 
+export function useOptionalConfig(): Config | null {
+	return useQuery({
+		queryKey: configKey(),
+		queryFn: configFetcher,
+		placeholderData: null,
+		staleTime: ms("15m"),
+		refetchInterval: ms("15m"),
+		refetchOnWindowFocus: "always"
+	});
+}
+
 export function ConfigSubscriber() {
 	useConfig();
 	return null;
