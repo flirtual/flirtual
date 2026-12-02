@@ -1,4 +1,5 @@
 import ms from "ms" with { type: "macro" };
+import { useEffect, useState } from "react";
 import type { Dispatch, FC, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
@@ -7,8 +8,8 @@ import type { Session } from "~/api/auth";
 import { User } from "~/api/user";
 import * as brand from "~/brand";
 import { Image } from "~/components/image";
-import { dismissModeratorMessage, useDismissedModeratorMessage, useModeratorMessageReopen } from "~/hooks/use-dismissed-moderator-message";
 import { useInterruption } from "~/hooks/use-interruption";
+import { useModeratorMessageRefresh } from "~/hooks/use-moderator-message-refresh";
 import { useOptionalSession, useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
@@ -26,20 +27,14 @@ export const ModerationMessageDialog: FC = withSuspense(() => {
 	const session = useOptionalSession();
 	const toasts = useToast();
 	const { t } = useTranslation();
-	const dismissedMessage = useDismissedModeratorMessage();
-	useModeratorMessageReopen(() => invalidate({ queryKey: sessionKey() }));
+	useModeratorMessageRefresh(() => invalidate({ queryKey: sessionKey() }));
 
-	const active = useInterruption(
-		"moderator_message",
-		!!session?.user.moderatorMessage && session.user.moderatorMessage !== dismissedMessage
-	);
+	const active = useInterruption("moderator_message", !!session?.user.moderatorMessage);
 
 	if (!active || !session?.user.moderatorMessage) return null;
-	const { moderatorMessage, disabledUntilAcknowledged = false } = session.user;
 
 	return (
 		<TrustAndSafetyDialog
-			closable={disabledUntilAcknowledged}
 			onAcknowledge={async (silently = false) => {
 				if (silently) {
 					await mutate<Session>(sessionKey(), (session) => ({ ...session, user: { ...session.user, moderatorMessage: null } }));
@@ -53,11 +48,8 @@ export const ModerationMessageDialog: FC = withSuspense(() => {
 					})
 					.catch(toasts.addError);
 			}}
-			onOpenChange={(open) => {
-				if (!open) dismissModeratorMessage(moderatorMessage);
-			}}
 		>
-			{moderatorMessage}
+			{session.user.moderatorMessage}
 		</TrustAndSafetyDialog>
 	);
 });
@@ -133,6 +125,8 @@ export const DiscordSpamDialog: FC = withSuspense(() => {
 	);
 });
 
+const acknowledgeDelay = 5;
+
 export const TrustAndSafetyDialog: FC<{
 	children: ReactNode;
 	onAcknowledge?: (silently?: boolean) => void;
@@ -142,6 +136,13 @@ export const TrustAndSafetyDialog: FC<{
 }> = ({ children, actions, closable = false, onAcknowledge, onOpenChange }) => {
 	const { sudoerId } = useSession();
 	const { t } = useTranslation();
+	const [wait, setWait] = useState(acknowledgeDelay);
+
+	useEffect(() => {
+		if (wait <= 0) return;
+		const timeout = setTimeout(() => setWait((wait) => wait - 1), 1000);
+		return () => clearTimeout(timeout);
+	}, [wait]);
 
 	return (
 		<DrawerOrDialog open closable={closable} onOpenChange={onOpenChange}>
@@ -177,8 +178,8 @@ export const TrustAndSafetyDialog: FC<{
 								<>
 									{onAcknowledge && (
 										<>
-											<Button size="sm" onClick={() => onAcknowledge?.()}>
-												{t("i_acknowledge")}
+											<Button disabled={wait > 0} size="sm" onClick={() => onAcknowledge?.()}>
+												{wait > 0 ? `${t("i_acknowledge")} (${wait})` : t("i_acknowledge")}
 											</Button>
 											{sudoerId && (
 												<Button kind="tertiary" size="sm" onClick={() => onAcknowledge?.(true)}>

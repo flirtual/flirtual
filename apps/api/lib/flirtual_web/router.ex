@@ -77,7 +77,7 @@ defmodule FlirtualWeb.Router do
   end
 
   def require_acknowledged_user(conn, _opts) do
-    if conn.assigns[:session].user.disabled_until_acknowledged do
+    if conn.assigns[:session].user.moderator_message do
       conn
       |> put_error(:forbidden, :warning_unacknowledged)
       |> halt()
@@ -146,6 +146,11 @@ defmodule FlirtualWeb.Router do
       get("/config", ConfigController, :get)
 
       get("/timezones", DataController, :timezones)
+
+      scope "/support/articles" do
+        get("/", SupportController, :list_articles)
+        get("/:article_id", SupportController, :get_article)
+      end
 
       for module <- Flirtual.Data.modules(),
           function_exported?(Code.ensure_loaded!(module), :endpoint, 0) do
@@ -257,6 +262,8 @@ defmodule FlirtualWeb.Router do
 
           post("/", AppealController, :create)
         end
+
+        post("/support/tickets", SupportController, :create_ticket)
 
         scope "/age-verification" do
           pipe_through(:require_verifiable_user)

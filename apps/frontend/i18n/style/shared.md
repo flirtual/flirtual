@@ -54,6 +54,9 @@ and the context.
 - **Errors:** say what happened and what to do, calmly. No blame.
 - **Toasts and notices:** short and clear.
 - **Emails and push:** the first words matter most (they show in previews).
+- **Definition links** (`definition_link` on genders, sexualities, kinks): use a trusted page in
+  your language (e.g. that language's Wikipedia article) only when it covers the same identity;
+  otherwise copy the English URL unchanged. Keep bdsmtest.org links exactly as in English.
 
 ## Placeholders, tags and ICU
 

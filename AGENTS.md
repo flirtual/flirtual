@@ -81,6 +81,22 @@ TalkJS-free helpers.
   an iOS notification is posted natively with the session cookies `WatchSession` caches in the Keychain,
   since the web view's cookie store doesn't answer in the background.
 
+## Support
+
+The support widget (`components/support`, opened with `useSupport({ title, knowledgeBase, group })`)
+talks to Freshdesk only through the API, which needs `FRESHDESK_DOMAIN` and `FRESHDESK_API_KEY`;
+without them `/v1/config`'s `support` is false and every support link hides.
+
+- **Knowledge base**: `Flirtual.Support.Articles` holds every published article in a folder visible
+  to all users in ETS, reloaded daily, and answers `GET /v1/support/articles?q=` from it.
+  Article links to the app navigate in place, and links to the portal's ticket form or another
+  article stay in the widget. Until articles load, or with none published, `/v1/config`'s
+  `knowledge_base` is false; it and `VITE_BRAND_KNOWLEDGE_BASE=0` both open every widget on the
+  contact form.
+- **Tickets**: `POST /v1/support/tickets` (multipart, up to 5 attachments) files one directly, with
+  a Turnstile check for visitors who aren't signed in. `group` names a configured group
+  (`moderation`: `FRESHDESK_MODERATION_GROUP_ID`).
+
 ## Data flow
 
 Frontend → `/v1/*` (wretch) → Phoenix router (`lib/flirtual_web/router.ex`, auth pipelines) →
@@ -147,8 +163,11 @@ Text lives beside each file in overlays, `<name>.<locale>.json`: the same ids, h
 is shown to people (`name`, `details`, `definition`, …) and never a field of the base entry.
 English is an overlay too, and as the default locale (`"default": true` in `locales.json`) it
 fills in whatever another locale lacks. In Weblate each file is a component `data/<name>` under
-the `data` category, made by component discovery from the English overlays; Weblate owns every
-other locale. Text is ICU message format, as everywhere else (`{brand_name}`): the frontend formats
+the `data` category, linked to the `flirtual` component's repository. Component discovery on
+`flirtual` creates one for each new English overlay, but Weblate puts discovered components at the
+project's top level; the Weblate workflow (`weblate.yaml`, needing the `WEBLATE_TOKEN` secret)
+moves each into `data` after the push that adds it; if Weblate is too slow and the run fails, rerun
+it from Actions. Weblate owns every other locale. Text is ICU message format, as everywhere else (`{brand_name}`): the frontend formats
 it in `Data.list`, and the API with `Flirtual.ICU.format/3`.
 
 - **Adding**: append an entry under a new id and ship its English text in `<name>.en.json` with
@@ -238,7 +257,7 @@ vars, read separately by each app:
 - **Flags**: `VITE_FEATURE_*` → `src/features.ts`; `FEATURE_*` → `Flirtual.Features`. Homie Mode,
   personality, VR tags (platform + game), VRChat, playlists, timezones, custom interests, advanced filters, the list of connection providers (empty, with playlists off, removes the
   connections page), and (frontend
-  only) the events, news and press pages, the APK download link, the landing page, without
+  only) the events, news and press pages, the Ideas link (also needs a Discord invite), the APK download link, the landing page, without
   which `/` is a welcome screen with sign-up and login, the Share button on your own profile,
   custom emoji in chat, and the list of fun features
   (`VITE_FEATURE_FUN`: snowfall, assistant, ranked; empty removes the fun settings page). Login methods are API-only

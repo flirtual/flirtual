@@ -6,6 +6,8 @@ import type { ConnectionType } from "./connections";
 export interface Config {
 	country: string | null;
 	loginProviders: Array<LoginProvider>;
+	support: boolean;
+	knowledgeBase: boolean;
 	dataVersion: string;
 }
 

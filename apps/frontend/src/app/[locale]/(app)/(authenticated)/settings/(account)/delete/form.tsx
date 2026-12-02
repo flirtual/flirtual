@@ -12,9 +12,9 @@ import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputSelect, InputText } from "~/components/inputs";
 import { InputTextArea } from "~/components/inputs/textarea";
 import { SupportButton } from "~/components/layout/support-button";
-import { supportWidget } from "~/const";
 import { useDevice } from "~/hooks/use-device";
 import { useSession } from "~/hooks/use-session";
+import { useSupport } from "~/hooks/use-support";
 import { useLocale } from "~/i18n";
 import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
@@ -22,6 +22,7 @@ import { urls } from "~/urls";
 export const DeleteForm: FC = () => {
 	const { native } = useDevice();
 	const { t } = useTranslation();
+	const support = useSupport();
 	const [locale] = useLocale();
 	const { data: deleteReasons } = useSuspenseQuery(deleteReasonsOptions({ locale }));
 
@@ -119,7 +120,7 @@ export const DeleteForm: FC = () => {
 												{" "}
 											</p>
 										)
-									: field.props.value === "technical_issues" && supportWidget
+									: field.props.value === "technical_issues" && support.available
 										? (
 												<p>
 													{t("need_help")}

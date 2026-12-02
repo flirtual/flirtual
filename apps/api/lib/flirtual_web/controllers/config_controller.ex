@@ -5,6 +5,7 @@ defmodule FlirtualWeb.ConfigController do
   import Phoenix.Controller
   import FlirtualWeb.Utilities
 
+  alias Flirtual.Support
   alias Flirtual.User.Login
 
   action_fallback(FlirtualWeb.FallbackController)
@@ -31,6 +32,8 @@ defmodule FlirtualWeb.ConfigController do
     json_with_etag(conn, %{
       country: country,
       login_providers: Login.providers(),
+      support: Support.available?(),
+      knowledge_base: Support.knowledge_base?(),
       data_version: Flirtual.Data.version()
     })
   end

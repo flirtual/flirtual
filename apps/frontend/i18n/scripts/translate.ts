@@ -1,15 +1,15 @@
 // Translation planning and staging. Usage: node i18n/scripts/translate.ts <command>
 //
-//   plan --locales ja,ko [--mode incremental|full] [--ids a,b] [--name run]
-//       pick keys, write each locale's prompt bundle and batches
+//   plan --locales ja,ko [--ids a,b] [--name run]
+//       pick keys that are new or whose English changed since the lock (or exactly --ids),
+//       write each locale's prompt bundle and batches
 //   accept --locale ja --batch 03 --file out.json [--name run] [--no-lock]
 //       validate a translator's output; stage what passes, queue retries
 //   queue --locale ja [--name run]
 //       move strings that still fail after retries to the maintainer's queue
-//   review --locale ja --file review.json [--human] [--name run]
+//   review --locale ja --file review.json [--name run]
 //       apply a reviewer's output: validated fixes replace staged drafts, disagreements are
-//       collected for the maintainer; with --human, fixes to people's translations become
-//       Weblate suggestions with a comment
+//       collected for the maintainer
 //   status [--name run]
 //
 // Staged drafts live in .staging/translate/<run>/<locale>/; `weblate.ts drafts` uploads them.
@@ -23,7 +23,6 @@ import type { ContextEntry } from "./context.ts";
 import { loadContext } from "./context.ts";
 import type { GlossaryEntry } from "./validate.ts";
 import { loadGlossary, validateAll } from "./validate.ts";
-import { loadPulled } from "./weblate.ts";
 
 export const lockPath = join(i18nRoot, "translate.lock.json");
 
@@ -180,8 +179,6 @@ function catalogSelection(focus: Array<Id>, source: Map<Id, Message>, context: R
 function bundle(locale: TargetLocale, focus?: Array<Id>) {
 	const source = loadSource();
 	const context = loadContext();
-	const pulled = loadPulled(locale);
-	const humans = Object.entries(pulled).filter(([, unit]) => unit.human && unit.target[0]);
 	const selection = focus && catalogSelection(focus, source, context);
 
 	const lines = [
@@ -195,11 +192,9 @@ function bundle(locale: TargetLocale, focus?: Array<Id>) {
 		"",
 		glossaryFor(locale, loadGlossary()),
 		"",
-		`# Human translations (${locale})`,
+		`# Existing translations (${locale})`,
 		"",
-		"Written by native speakers. Match their terminology and voice. Every other existing translation is unreviewed machine output and isn't shown.",
-		"",
-		...humans.map(([key, unit]) => `- \`${key}\`: ${JSON.stringify(englishText(source.get(key as Id) ?? ""))} → ${JSON.stringify(unit.target.length > 1 ? unit.target : unit.target[0])}`),
+		`The app's current ${locale} text is in apps/frontend/messages/${locale}.json, packages/data/content/<name>.${locale}.json and apps/api/priv/gettext/${locale.replace("-", "_")}/LC_MESSAGES/notifications.po. Much of it is unreviewed machine output, so don't take its style or terminology from there: the style guide and glossary decide those. But when a string quotes or names another part of the app (a button, a page, a link, a setting), use that element's current translation from these files so the two match.`,
 		"",
 		"# English catalog with context",
 		"",
@@ -248,7 +243,7 @@ function catalog(source: Map<Id, Message>, context: Record<Id, ContextEntry>, se
 	return lines;
 }
 
-function plan(locales: Array<TargetLocale>, mode: string, ids: Array<string> | undefined, name: string) {
+function plan(locales: Array<TargetLocale>, ids: Array<string> | undefined, name: string) {
 	const source = loadSource();
 	const context = loadContext();
 	const lock = loadLock();
@@ -257,19 +252,15 @@ function plan(locales: Array<TargetLocale>, mode: string, ids: Array<string> | u
 		const directory = runDirectory(name, locale);
 		rmSync(join(directory, "batches"), { recursive: true, force: true });
 
-		const pulled = loadPulled(locale);
 		const candidates = (ids ?? [...source.keys()]) as Array<Id>;
 		const toTranslate: Array<Id> = [];
-		const humanReview: Array<Id> = [];
 
 		for (const key of candidates) {
 			const english = source.get(key);
 			if (english === undefined) throw new Error(`Unknown key: ${key}`);
 			if (context[key]?.readOnly) continue;
-			if (!ids && mode === "incremental" && lock[key]?.[locale] === hash(english)) continue;
-			// People's translations are never redrafted; they get an objective-errors review instead.
-			if (pulled[key]?.human) humanReview.push(key);
-			else toTranslate.push(key);
+			if (!ids && lock[key]?.[locale] === hash(english)) continue;
+			toTranslate.push(key);
 		}
 
 		const batches = batch(toTranslate, context);
@@ -278,18 +269,11 @@ function plan(locales: Array<TargetLocale>, mode: string, ids: Array<string> | u
 			en: source.get(key),
 			context: contextNotes(context[key])
 		}))));
-		writeJson(join(directory, "human-review.json"), humanReview.map((key) => ({
-			id: key,
-			en: source.get(key),
-			context: contextNotes(context[key]),
-			translation: pulled[key]!.target.length > 1 ? pulled[key]!.target : pulled[key]!.target[0],
-			author: pulled[key]!.human
-		})));
-		const { text, catalog } = bundle(locale, mode === "incremental" || ids ? [...toTranslate, ...humanReview] : undefined);
-		writeJson(join(directory, "bundle.json"), { locale, mode, catalog, createdAt: new Date().toISOString() });
+		const { text, catalog } = bundle(locale, toTranslate);
+		writeJson(join(directory, "bundle.json"), { locale, catalog, createdAt: new Date().toISOString() });
 		writeText(join(directory, "bundle.md"), text);
 
-		console.log(`${locale}: ${toTranslate.length} to translate in ${batches.length} batches, ${humanReview.length} human translations to review → ${directory}`);
+		console.log(`${locale}: ${toTranslate.length} to translate in ${batches.length} batches → ${directory}`);
 	}
 }
 
@@ -367,32 +351,11 @@ interface Review {
 	suggestion?: Message;
 }
 
-function review(locale: TargetLocale, file: string, human: boolean, name: string) {
+function review(locale: TargetLocale, file: string, name: string) {
 	const directory = runDirectory(name, locale);
 	const reviews = readJson<{ reviews: Record<string, Review> }>(file).reviews;
 	const suggestions = Object.fromEntries(Object.entries(reviews).filter(([, item]) => item.suggestion !== undefined).map(([key, item]) => [key, item.suggestion!]));
 	const results = validateAll(suggestions, locale);
-
-	if (human) {
-		// Only objective errors reach here; the suggestion goes up beside the person's text, never over it.
-		const path = join(directory, "human-review-results.json");
-		const collected = readJson<Record<string, { suggestion?: Message; comment: string }>>(path, {});
-		for (const [key, item] of Object.entries(reviews)) {
-			if (item.verdict === "ok") continue;
-			const valid = item.suggestion !== undefined && results[key]?.errors.length === 0;
-			collected[key] = { suggestion: valid ? item.suggestion : undefined, comment: `${item.category ? `[${item.category}] ` : ""}${item.comment ?? ""}` };
-		}
-		writeJson(path, collected);
-
-		// Reviewed once per English; `plan` queues them again only when the English changes.
-		const source = loadSource();
-		const lock = loadLock();
-		for (const key of Object.keys(reviews) as Array<Id>) (lock[key] ??= {})[locale] = hash(source.get(key)!);
-		saveLock(lock);
-
-		console.log(`${locale}: ${Object.keys(collected).length} human translations flagged → ${path}`);
-		return;
-	}
 
 	const draftsPath = join(directory, "drafts.json");
 	const drafts = readJson<Record<string, { text: Message; hash: string; reviewed?: string }>>(draftsPath, {});
@@ -434,7 +397,7 @@ function main() {
 
 	switch (command) {
 		case "plan":
-			plan(localesFlag(flags.locales), String(flags.mode ?? "incremental"), typeof flags.ids === "string" ? flags.ids.split(",") : undefined, name);
+			plan(localesFlag(flags.locales), typeof flags.ids === "string" ? flags.ids.split(",") : undefined, name);
 			break;
 		case "accept":
 			if (!isTargetLocale(locale) || typeof flags.batch !== "string" || typeof flags.file !== "string") throw new Error("accept --locale <locale> --batch <nn> --file <output.json>");
@@ -445,8 +408,8 @@ function main() {
 			queue(locale, name);
 			break;
 		case "review":
-			if (!isTargetLocale(locale) || typeof flags.file !== "string") throw new Error("review --locale <locale> --file <review.json> [--human]");
-			review(locale, flags.file, flags.human === true, name);
+			if (!isTargetLocale(locale) || typeof flags.file !== "string") throw new Error("review --locale <locale> --file <review.json>");
+			review(locale, flags.file, name);
 			break;
 		case "status":
 			status(name);

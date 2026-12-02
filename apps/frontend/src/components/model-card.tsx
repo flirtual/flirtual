@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
 import { InlineThemeSelect } from "~/app/[locale]/(app)/(authenticated)/settings/(account)/appearance/theme-preview";
-import { supportWidget, version } from "~/const";
+import { version } from "~/const";
 import { useBack } from "~/hooks/use-back";
 import { useOptionalSession } from "~/hooks/use-session";
 import { urls } from "~/urls";
@@ -115,13 +115,11 @@ export const ModelCard: React.FC<ModelCardProps> = ({
 					<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
 						<InlineLanguageSelect />
 						<InlineThemeSelect />
-						{supportWidget && (
-							<SupportButton className="flex items-center gap-0.5em whitespace-nowrap">
-								<Info className="inline-block size-em" />
-								{" "}
-								{t("need_help")}
-							</SupportButton>
-						)}
+						<SupportButton className="flex items-center gap-0.5em whitespace-nowrap">
+							<Info className="inline-block size-em" />
+							{" "}
+							{t("need_help")}
+						</SupportButton>
 					</div>
 					<InlineLink
 						className="text-sm opacity-75"

@@ -72,6 +72,10 @@ defmodule Flirtual.Application do
           [{2, {Goth, name: Flirtual.Goth}}, {2, Flirtual.FCM}]
         },
         {
+          has_config?(Flirtual.Freshdesk, [:domain, :api_key]),
+          [{2, Flirtual.Support.Articles}]
+        },
+        {
           has_config?(Flirtual.Yoti, [:sdk_id, :private_key]),
           [{2, Flirtual.Yoti.Token}]
         }

@@ -242,7 +242,9 @@ defmodule Flirtual.Chat do
   def can_write(%User{deactivated_at: deactivated_at}) when not is_nil(deactivated_at),
     do: {:error, :account_deactivated}
 
-  def can_write(%User{disabled_until_acknowledged: true}), do: {:error, :warning_unacknowledged}
+  def can_write(%User{moderator_message: message}) when not is_nil(message),
+    do: {:error, :warning_unacknowledged}
+
   def can_write(%User{}), do: :ok
 
   def list_conversations(user_id, options \\ []) do

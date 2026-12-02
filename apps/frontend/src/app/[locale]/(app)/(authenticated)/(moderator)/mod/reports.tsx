@@ -93,7 +93,13 @@ const UserShadowban: FC<{ userId?: string }> = withSuspense(({ userId = "" }) =>
 		);
 	}
 
-	if (user.shadowbannedAt) {
+	if (user.warnShadowbannedAt) {
+		return (
+			<span className="font-bold text-red-600">Shadowbanned until acknowledged</span>
+		);
+	}
+
+	if (user.autoShadowbannedAt) {
 		return (
 			<span className="font-bold text-red-600">Shadowbanned</span>
 		);

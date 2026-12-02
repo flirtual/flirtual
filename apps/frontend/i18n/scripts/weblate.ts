@@ -1,12 +1,11 @@
 // Weblate sync. Run from apps/frontend: node --env-file=.env.weblate i18n/scripts/weblate.ts <command>
 //
-//   pull [--locales ja,ko]                     units, history and human authorship → .staging/weblate
+//   pull [--locales ja,ko]                     units and explanations → .staging/weblate
 //   locales [--apply]                          add missing target locales to components
 //   context [--apply]                          source-string explanations and read-only flags from context.json
 //   glossary [--apply]                         sync style/glossary.json to the Weblate glossary
 //   drafts --name <run> [--locales ja] [--apply]
-//       upload staged drafts: "needs editing" where the text is empty or not written by a person,
-//       a suggestion where a person wrote it; human-review fixes become suggestions with a comment
+//       upload staged drafts as "needs editing", replacing a translation of English that changed
 //
 // Commands that write print a per-locale plan first and change nothing unless given --apply.
 // Screenshots are uploaded by screenshots.ts, only after approval.
@@ -19,8 +18,8 @@ import type { ContextEntry } from "./context.ts";
 import { loadContext } from "./context.ts";
 import type { GlossaryEntry } from "./validate.ts";
 import { loadGlossary } from "./validate.ts";
-import type { Change, Unit } from "./weblate-api.ts";
-import { AgreementError, contentActions, isHuman, list, markedForEdit, project, request, states, username } from "./weblate-api.ts";
+import type { Unit } from "./weblate-api.ts";
+import { AgreementError, list, project, request, states } from "./weblate-api.ts";
 
 const weblateDirectory = join(staging, "weblate");
 
@@ -28,8 +27,6 @@ export interface PulledUnit {
 	unit: number;
 	target: Array<string>;
 	state: number;
-	// Set when a person (not MT, an add-on, a git import or a bot) wrote the current text.
-	human?: string;
 }
 
 export type Pulled = Record<Id, PulledUnit>;
@@ -40,46 +37,6 @@ export function pulledPath(component: ComponentName, locale: string) {
 
 export function loadPulled(locale: TargetLocale): Pulled {
 	return Object.assign({}, ...componentNames.map((component) => readJson<Pulled>(pulledPath(component, locale), {} as Pulled)));
-}
-
-// History is append-only, so only fetch what's new since the last pull.
-async function changes(component: string) {
-	const path = join(weblateDirectory, `changes-${component}.json`);
-	const cached = readJson<Array<Change>>(path, []);
-	const after = cached.at(-1)?.timestamp;
-	const fresh = await list<Change>(`components/${project}/${weblateSlug(component)}/changes/${after ? `?timestamp_after=${encodeURIComponent(after)}` : ""}`);
-	const seen = new Set(cached.map((change) => `${change.timestamp}|${change.unit}|${change.action}`));
-	const merged = [...cached, ...fresh.filter((change) => !seen.has(`${change.timestamp}|${change.unit}|${change.action}`))]
-		.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-	writeJson(path, merged);
-	return merged;
-}
-
-// The text of each unit that people have written, keyed by unit URL, with who wrote it.
-function humanTexts(history: Array<Change>) {
-	const texts = new Map<string, Map<string, string>>();
-	for (const change of history) {
-		if (!change.unit) continue;
-		if (!contentActions.has(change.action) && !(change.action === markedForEdit && change.old !== change.target)) continue;
-		// An accepted suggestion belongs to whoever suggested it.
-		const author = username(change.action === 7 ? change.author ?? change.user : change.user);
-		if (!isHuman(author)) continue;
-		const byText = texts.get(change.unit) ?? new Map<string, string>();
-		byText.set(change.target, author!);
-		texts.set(change.unit, byText);
-	}
-	return texts;
-}
-
-// People wrote "Flirtual" where the placeholder now stands; 8b06b24a4 moved it outside Weblate.
-const beforeBrandName = (text: string) => text.replaceAll(/%?\{brand_name\}/g, "Flirtual");
-
-function humanAuthor(unit: Unit, texts: Map<string, string> | undefined) {
-	if (!unit.target[0]) return;
-	for (const target of [unit.target, unit.target.map(beforeBrandName)]) {
-		const author = texts?.get(target.join("\u001E")) ?? texts?.get(target[0]!);
-		if (author) return author;
-	}
 }
 
 async function availableLocales(component: string) {
@@ -100,7 +57,6 @@ async function pull(locales: Array<TargetLocale>) {
 			{ unit: unit.id, explanation: unit.explanation, extraFlags: unit.extra_flags }
 		])));
 
-		const human = humanTexts(await changes(component));
 		const available = await availableLocales(component);
 
 		for (const locale of locales) {
@@ -109,13 +65,11 @@ async function pull(locales: Array<TargetLocale>) {
 				continue;
 			}
 			const units = await list<Unit>(`translations/${project}/${weblateSlug(component)}/${weblateLanguage(locale)}/units/`);
-			const pulled: Pulled = {};
-			for (const unit of units) {
-				pulled[id(component, unit.context)] = { unit: unit.id, target: unit.target, state: unit.state, human: humanAuthor(unit, human.get(unit.url)) };
-			}
-			writeJson(pulledPath(component, locale), pulled);
-			const humans = Object.values(pulled).filter((unit) => unit.human).length;
-			console.log(`${component}/${locale}: ${units.length} units, ${humans} written by people`);
+			writeJson(pulledPath(component, locale), Object.fromEntries(units.map((unit) => [
+				id(component, unit.context),
+				{ unit: unit.id, target: unit.target, state: unit.state }
+			])));
+			console.log(`${component}/${locale}: ${units.length} units`);
 		}
 	}
 
@@ -254,7 +208,6 @@ function sameTerm(a: string | undefined, b: string) {
 async function glossary(apply: boolean) {
 	const entries = loadGlossary();
 	const component = "glossary";
-	const human = humanTexts(await changes(component));
 	const sources = await list<Unit>(`translations/${project}/${weblateSlug(component)}/en/units/`);
 	const writes = [];
 	const plan: Array<string> = [];
@@ -289,12 +242,6 @@ async function glossary(apply: boolean) {
 			const state = (term.status ?? entry.status) === "decided" ? states.translated : states.needsEditing;
 			if (unit && unit.target[0] === term.term && unit.state === state) continue;
 
-			const author = unit ? humanAuthor(unit, human.get(unit.url)) : undefined;
-			if (author) {
-				plan.push(`${locale}: suggest "${term.term}" for "${entry.en}" (current "${unit!.target[0]}" by ${author})`);
-				writes.push({ label: `${locale} ${entry.en}`, run: () => request("POST", `units/${unit!.id}/suggestions/`, { target: [term.term] }) });
-				continue;
-			}
 			plan.push(`${locale}: "${entry.en}" → "${term.term}"${state === states.needsEditing ? " (needs editing)" : ""}`);
 			writes.push({
 				label: `${locale} ${entry.en}`,
@@ -317,22 +264,16 @@ interface StagedDraft {
 	hash: string;
 }
 
-interface HumanReviewResult {
-	suggestion?: Message;
-	comment: string;
-}
-
 async function drafts(name: string, locales: Array<TargetLocale>, apply: boolean) {
 	await pull(locales);
 
 	for (const locale of locales) {
 		const directory = runDirectory(name, locale);
 		const staged = readJson<Record<Id, StagedDraft>>(join(directory, "drafts.json"), {});
-		const reviewed = readJson<Record<Id, HumanReviewResult>>(join(directory, "human-review-results.json"), {});
 		const uploadedPath = join(directory, "uploaded.json");
 		const uploaded = readJson<Record<string, string>>(uploadedPath, {});
 		const pulled = loadPulled(locale);
-		const counts = { empty: 0, replaceMachine: 0, suggestion: 0, comment: 0, same: 0, unavailable: 0, readOnly: 0, done: 0 };
+		const counts = { empty: 0, replaced: 0, same: 0, unavailable: 0, readOnly: 0, done: 0 };
 		const writes = [];
 
 		for (const [key, draft] of Object.entries(staged) as Array<[Id, StagedDraft]>) {
@@ -355,40 +296,15 @@ async function drafts(name: string, locales: Array<TargetLocale>, apply: boolean
 				counts.same++;
 				continue;
 			}
-			const record = () => {
+			if (unit.target[0]) counts.replaced++;
+			else counts.empty++;
+			writes.push({ label: key, run: async () => {
+				await request("PATCH", `units/${unit.unit}/`, { target, state: states.needsEditing });
 				uploaded[key] = textHash;
-			};
-			if (unit.human) {
-				counts.suggestion++;
-				writes.push({ label: key, run: async () => {
-					await request("POST", `units/${unit.unit}/suggestions/`, { target });
-					record();
-				} });
-			}
-			else {
-				if (unit.target[0]) counts.replaceMachine++;
-				else counts.empty++;
-				writes.push({ label: key, run: async () => {
-					await request("PATCH", `units/${unit.unit}/`, { target, state: states.needsEditing });
-					record();
-				} });
-			}
-		}
-
-		for (const [key, result] of Object.entries(reviewed) as Array<[Id, HumanReviewResult]>) {
-			const unit = pulled[key];
-			const reviewHash = hash([result.comment, ...(Array.isArray(result.suggestion) ? result.suggestion : [result.suggestion ?? ""])]);
-			if (!unit || uploaded[`review:${key}`] === reviewHash) continue;
-			if (result.suggestion) counts.suggestion++;
-			counts.comment++;
-			writes.push({ label: `review ${key}`, run: async () => {
-				if (result.suggestion) await request("POST", `units/${unit.unit}/suggestions/`, { target: Array.isArray(result.suggestion) ? result.suggestion : [result.suggestion] });
-				await request("POST", `units/${unit.unit}/comments/`, { scope: "translation", comment: result.comment.slice(0, 1000) });
-				uploaded[`review:${key}`] = reviewHash;
 			} });
 		}
 
-		console.log(`${locale}: ${counts.empty} new (needs editing), ${counts.replaceMachine} replacing machine text (needs editing), ${counts.suggestion} suggestions on human text, ${counts.comment} review comments, ${counts.same} unchanged, ${counts.done} already uploaded, ${counts.unavailable} not in Weblate, ${counts.readOnly} read-only`);
+		console.log(`${locale}: ${counts.empty} new, ${counts.replaced} replacing a translation of changed English (all needs editing), ${counts.same} unchanged, ${counts.done} already uploaded, ${counts.unavailable} not in Weblate, ${counts.readOnly} read-only`);
 		if (apply) {
 			try {
 				await runWrites(writes);

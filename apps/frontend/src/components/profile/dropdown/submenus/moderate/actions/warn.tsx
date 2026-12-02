@@ -22,7 +22,6 @@ import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputCheckbox, InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
 import { useDialog } from "~/hooks/use-dialog";
-import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
@@ -30,11 +29,10 @@ import { invalidate, queryClient, userKey } from "~/query";
 
 export const WarnDialog: FC<{
 	user: User;
-	initial?: { reasonId: string; message: string; shadowban: boolean; disable: boolean };
+	initial?: { reasonId: string; message: string; shadowban: boolean };
 	onWarn?: () => unknown;
 	onClose: () => void;
 }> = withSuspense(({ user, initial, onWarn, onClose }) => {
-	const session = useSession();
 	const toasts = useToast();
 	const { t } = useTranslation();
 	const [locale] = useLocale();
@@ -75,12 +73,11 @@ export const WarnDialog: FC<{
 							targetId: user.id,
 							reasonId: initial?.reasonId ?? defaultReason,
 							message: initial?.message ?? (user.moderatorMessage || (defaultReason && reasonsById[defaultReason]?.details) || ""),
-							shadowban: initial?.shadowban ?? defaultShadowban,
-							disable: initial?.disable ?? user.disabledUntilAcknowledged ?? false
+							shadowban: initial?.shadowban ?? defaultShadowban
 						}}
 						className="flex flex-col gap-8"
 						requireChange={false}
-						onSubmit={async ({ targetId, message, reasonId, shadowban, disable }) => {
+						onSubmit={async ({ targetId, message, reasonId, shadowban }) => {
 							if (!message) {
 								await User.deleteWarn(targetId);
 								await invalidate({ queryKey: userKey(user.id) });
@@ -100,7 +97,7 @@ export const WarnDialog: FC<{
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							await User.warn(targetId, { reasonId, message, shadowban, disable });
+							await User.warn(targetId, { reasonId, message, shadowban });
 							await invalidate({ queryKey: userKey(user.id) });
 							await onWarn?.();
 
@@ -208,18 +205,6 @@ export const WarnDialog: FC<{
 										</div>
 									)}
 								</FormField>
-								{session.user.tags?.includes("admin") && (
-									<FormField name="disable">
-										{(field) => (
-											<div className="flex items-center gap-4">
-												<InputCheckbox {...field.props} />
-												<InputLabel {...field.labelProps}>
-													Disable account until acknowledged
-												</InputLabel>
-											</div>
-										)}
-									</FormField>
-								)}
 								{!!user.moderatorMessage && message.changed && (
 									<FormMessage
 										size="sm"

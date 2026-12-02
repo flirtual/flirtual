@@ -109,7 +109,6 @@ export type User = {
 	stripeId?: string;
 	revenuecatId?: string;
 	moderatorMessage?: string;
-	disabledUntilAcknowledged?: boolean;
 	moderatorNote?: string;
 	status: UserStatus;
 	// relationship?: Relationship;
@@ -118,8 +117,9 @@ export type User = {
 	activeAt?: string;
 	emailConfirmedAt?: string;
 	previousEmail?: string;
-	shadowbannedAt?: string;
+	autoShadowbannedAt?: string;
 	indefShadowbannedAt?: string;
+	warnShadowbannedAt?: string;
 	paymentsBannedAt?: string;
 	bannedAt?: string;
 	ban?: UserBan;
@@ -154,8 +154,9 @@ export const searchSortKeys = [
 	"active_at",
 	"born_at",
 	"email_confirmed_at",
-	"shadowbanned_at",
+	"auto_shadowbanned_at",
 	"indef_shadowbanned_at",
+	"warn_shadowbanned_at",
 	"payments_banned_at",
 	"banned_at",
 	"deactivated_at"
@@ -331,7 +332,6 @@ export const User = {
 			reasonId: string;
 			message: string;
 			shadowban: boolean;
-			disable: boolean;
 		}
 	) {
 		return this.api.url(`/${userId}/warn`).json(options).post().json<User>();

@@ -8,6 +8,9 @@ type Options = DefinePluginOpts<StereoMetadataOptions, keyof StereoMetadataOptio
 // HEIC metadata ('meta' box with stereo-pair grouping) is within the first chunk.
 const heicScanBytes = 262144;
 
+// Standard XMP, which names the GImage properties, sits in the first APP1 segments.
+const vrPhotoScanBytes = 131072;
+
 // Detect if an image is stereoscopic at upload so the API queues it for spatial
 // HEIC generation.
 export default class StereoMetadata<M extends Meta, B extends Body> extends BasePlugin<Options, M, B> {
@@ -23,8 +26,11 @@ export default class StereoMetadata<M extends Meta, B extends Body> extends Base
 		const name = (file.name ?? "").toLowerCase();
 		const extension = (file.extension ?? name.split(".").pop() ?? "").toLowerCase();
 
-		// JPS/PNS, Google VR Photo, and SteamVR screenshots: side-by-side.
-		if (["jps", "pns"].includes(extension) || /[._]vr\.jpe?g$/.test(name)) return "sbs";
+		// JPS/PNS and SteamVR screenshots: side-by-side.
+		if (["jps", "pns"].includes(extension) || /_vr\.jpe?g$/.test(name)) return "sbs";
+
+		// Google VR Photo: the left eye, with the right eye in its XMP.
+		if (/\.vr\.jpe?g$/.test(name)) return (await this.hasRightEyeXmp(file.data)) ? "stereo" : "sbs";
 
 		// MPO: two separate JPEG frames.
 		if (extension === "mpo") return "stereo";
@@ -33,6 +39,17 @@ export default class StereoMetadata<M extends Meta, B extends Body> extends Base
 		if (extension === "heic") return (await this.isStereoHeic(file.data)) ? "stereo" : null;
 
 		return null;
+	}
+
+	private async hasRightEyeXmp(blob: Blob): Promise<boolean> {
+		try {
+			const head = await blob.slice(0, vrPhotoScanBytes).arrayBuffer();
+			return new TextDecoder("latin1").decode(head).includes("GImage:");
+		}
+		catch (reason: any) {
+			console.warn("[Stereo]", new Error("Failed to inspect VR photo", { cause: reason }));
+			return false;
+		}
 	}
 
 	// A stereo HEIC has a 'ster' entity group inside 'grpl' in its metadata.
@@ -55,6 +72,7 @@ export default class StereoMetadata<M extends Meta, B extends Body> extends Base
 
 			if (layout) {
 				this.uppy.setFileState(fileID, {
+					type: "application/octet-stream",
 					meta: { ...file.meta, stereo: true, sbs: layout === "sbs" }
 				});
 

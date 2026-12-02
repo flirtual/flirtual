@@ -93,7 +93,6 @@ defmodule Flirtual.User do
     field(:revenuecat_id, Ecto.ShortUUID)
     field(:status, Ecto.Enum, values: @status_atoms, default: :registered)
     field(:moderator_message, :string)
-    field(:disabled_until_acknowledged, :boolean, default: false)
     field(:moderator_note, :string)
     field(:tns_discord_in_biography, :utc_datetime)
     field(:likes_count, :integer, default: 0)
@@ -120,8 +119,9 @@ defmodule Flirtual.User do
     field(:phone_confirmed_at, :utc_datetime)
     field(:deactivated_at, :utc_datetime)
     field(:banned_at, :utc_datetime)
-    field(:shadowbanned_at, :utc_datetime)
+    field(:auto_shadowbanned_at, :utc_datetime)
     field(:indef_shadowbanned_at, :utc_datetime)
+    field(:warn_shadowbanned_at, :utc_datetime)
     field(:payments_banned_at, :utc_datetime)
     field(:active_at, :utc_datetime)
 
@@ -246,9 +246,9 @@ defmodule Flirtual.User do
     finished_profile?(user) and
       contact_confirmed?(user) and
       is_nil(user.banned_at) and
-      is_nil(user.shadowbanned_at) and
+      is_nil(user.auto_shadowbanned_at) and
       is_nil(user.indef_shadowbanned_at) and
-      not user.disabled_until_acknowledged and
+      is_nil(user.warn_shadowbanned_at) and
       is_nil(user.deactivated_at)
   end
 
@@ -947,7 +947,12 @@ defmodule Flirtual.User do
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{banned_at: nil, shadowbanned_at: nil, indef_shadowbanned_at: nil})
+             |> change(%{
+               banned_at: nil,
+               auto_shadowbanned_at: nil,
+               indef_shadowbanned_at: nil,
+               warn_shadowbanned_at: nil
+             })
              |> Repo.update(),
            {:ok, _} <-
              ModerationEvent.create(:unbanned, %{
@@ -1014,7 +1019,11 @@ defmodule Flirtual.User do
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{indef_shadowbanned_at: nil, shadowbanned_at: nil})
+             |> change(%{
+               auto_shadowbanned_at: nil,
+               indef_shadowbanned_at: nil,
+               warn_shadowbanned_at: nil
+             })
              |> Repo.update(),
            {:ok, _} <-
              ModerationEvent.create(:unindef_shadowbanned, %{user: user, moderator: moderator}),
@@ -1080,7 +1089,6 @@ defmodule Flirtual.User do
         reason,
         message,
         shadowban,
-        disable,
         %User{} = moderator
       ) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
@@ -1090,8 +1098,7 @@ defmodule Flirtual.User do
              user
              |> change(%{
                moderator_message: message,
-               shadowbanned_at: if(shadowban, do: now, else: user.shadowbanned_at),
-               disabled_until_acknowledged: disable
+               warn_shadowbanned_at: if(shadowban, do: now, else: user.warn_shadowbanned_at)
              })
              |> Repo.update(),
            {:ok, _} <-
@@ -1100,12 +1107,12 @@ defmodule Flirtual.User do
                moderator: moderator,
                reason: reason,
                message: message,
-               details: %{shadowbanned: shadowban, disabled: disable}
+               details: %{shadowbanned: shadowban}
              }),
            {_, _} <- ModerationEvent.review_warned(user.id, moderator),
            {:ok, user} <- User.update_status(user),
            {:ok, _} <-
-             ObanWorkers.update_user(if(shadowban or disable, do: user.id, else: []), [
+             ObanWorkers.update_user(if(shadowban, do: user.id, else: []), [
                :search_index,
                :talkjs
              ]),
@@ -1116,7 +1123,6 @@ defmodule Flirtual.User do
                reason: reason,
                message: message,
                shadowbanned: shadowban,
-               disabled: disable,
                at: now
              ) do
         user
@@ -1132,18 +1138,17 @@ defmodule Flirtual.User do
         %User{} = moderator
       ) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
-    was_disabled = user.disabled_until_acknowledged
+    was_shadowbanned = not is_nil(user.warn_shadowbanned_at)
 
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{moderator_message: nil, disabled_until_acknowledged: false})
+             |> change(%{moderator_message: nil, warn_shadowbanned_at: nil})
              |> Repo.update(),
-           {:ok, _} <- maybe_enable(user, was_disabled),
+           {:ok, _} <- maybe_unshadowban(user, was_shadowbanned),
            {:ok, _} <-
              ModerationEvent.create(:warn_revoked, %{user: user, moderator: moderator}),
            {_, _} <- ModerationEvent.revoke(user.id, [:warned], moderator),
-           {:ok, _} <- Report.maybe_resolve_shadowban(user.id),
            :ok <-
              Discord.deliver_webhook(:warn_revoked,
                user: user,
@@ -1163,18 +1168,17 @@ defmodule Flirtual.User do
   def acknowledge_warn(%User{} = user) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     message = user.moderator_message
-    was_disabled = user.disabled_until_acknowledged
+    was_shadowbanned = not is_nil(user.warn_shadowbanned_at)
 
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{moderator_message: nil, disabled_until_acknowledged: false})
+             |> change(%{moderator_message: nil, warn_shadowbanned_at: nil})
              |> Repo.update(),
-           {:ok, _} <- maybe_enable(user, was_disabled),
+           {:ok, _} <- maybe_unshadowban(user, was_shadowbanned),
            {:ok, _} <-
              ModerationEvent.create(:warn_acknowledged, %{user: user, message: message}),
            {_, _} <- ModerationEvent.acknowledge(user.id, [:warned]),
-           {:ok, _} <- Report.maybe_resolve_shadowban(user.id),
            :ok <-
              Discord.deliver_webhook(:warn_acknowledged,
                user: user,
@@ -1189,14 +1193,14 @@ defmodule Flirtual.User do
     end)
   end
 
-  defp maybe_enable(%User{} = user, true) do
+  defp maybe_unshadowban(%User{} = user, true) do
     with {:ok, user} <- User.update_status(user),
          {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :talkjs]) do
       {:ok, user}
     end
   end
 
-  defp maybe_enable(%User{} = user, false), do: {:ok, user}
+  defp maybe_unshadowban(%User{} = user, false), do: {:ok, user}
 
   def add_note(
         %User{} = user,
@@ -1583,9 +1587,9 @@ defimpl Jason.Encoder, for: Flirtual.User do
       :last_login_method,
       :match_count,
       :blocked_by_count,
-      :shadowbanned_at,
+      :auto_shadowbanned_at,
       :indef_shadowbanned_at,
-      :disabled_until_acknowledged,
+      :warn_shadowbanned_at,
       :payments_banned_at,
       :email_confirmed_at,
       :deactivated_at,

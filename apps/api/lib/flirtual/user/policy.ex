@@ -108,8 +108,7 @@ defmodule Flirtual.User.Policy do
     :update_tags,
     :manage_subscription,
     :sudo,
-    :delete,
-    :disable_until_acknowledged
+    :delete
   ]
 
   def authorize(
@@ -197,7 +196,6 @@ defmodule Flirtual.User.Policy do
     :email,
     :phone_number,
     :phone_confirmed_at,
-    :disabled_until_acknowledged,
     :language,
     :talkjs_signature,
     :apns_tokens,
@@ -257,9 +255,9 @@ defmodule Flirtual.User.Policy do
     :phone_confirmed_at,
     :moderator_message,
     :moderator_note,
-    :disabled_until_acknowledged,
-    :shadowbanned_at,
+    :auto_shadowbanned_at,
     :indef_shadowbanned_at,
+    :warn_shadowbanned_at,
     :payments_banned_at,
     :banned_at,
     :deactivated_at,

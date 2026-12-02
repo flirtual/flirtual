@@ -42,6 +42,7 @@ import {
 import { UserImage } from "../../user-avatar";
 import { SortableGrid, SortableItem } from "../sortable";
 import StereoMetadata from "./stereo-metadata";
+import StripMetadata from "./strip-metadata";
 import VRChatMetadata from "./vrchat-metadata";
 
 import "@uppy/core/dist/style.min.css";
@@ -147,7 +148,29 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 	useEffect(() => {
 		if (!authenticated) return;
 
+		let uncompressedFileId: string | undefined;
+		const logger = {
+			debug: () => {},
+			warn: (message: unknown) => {
+				if (typeof message === "string") {
+					uncompressedFileId = /^\[Image Compressor\] Failed to compress (.+):$/.exec(message)?.[1];
+					return;
+				}
+
+				if (!uncompressedFileId) return;
+				const file = uppyInstance.getFile(uncompressedFileId);
+				uncompressedFileId = undefined;
+
+				captureException(message, {
+					tags: { stage: "compress" },
+					extra: { type: file?.type, size: file?.size }
+				});
+			},
+			error: (...messages: Array<unknown>) => console.error("[Uppy]", ...messages)
+		};
+
 		const uppyInstance = new Uppy<UppyfileMeta, UppyfileData>({
+			logger,
 			autoProceed: type === "report",
 			restrictions: {
 				maxNumberOfFiles: 15,
@@ -295,7 +318,8 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 				maxHeight: maxImageDimension,
 				maxWidth: maxImageDimension,
 				quality: 0.6
-			});
+			})
+			.use(StripMetadata, {});
 
 		if (!(native && apple)) {
 			uppyInstance.use(GoldenRetriever, {});
@@ -305,7 +329,8 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 		uppyInstance.addPreProcessor(reportProgress(async (fileIds) => {
 			for (const fileId of fileIds) {
 				const file = uppyInstance.getFile(fileId);
-				const type = file && extensionContentTypes[file.extension?.toLowerCase() ?? ""];
+				const type = file && (extensionContentTypes[file.extension?.toLowerCase() ?? ""]
+					?? (file.meta.stereo ? file.meta.type : undefined));
 				if (type && file.type !== type)
 					uppyInstance.setFileState(fileId, { type, meta: { ...file.meta, type } });
 			}

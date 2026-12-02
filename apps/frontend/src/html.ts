@@ -209,3 +209,56 @@ const sanitizeForTheme = {
 export function html(value: string, { theme }: { theme?: Theme } = {}) {
 	return theme ? sanitizeForTheme[theme](value) : sanitize(value);
 }
+
+const articleTags = [
+	"a",
+	"b",
+	"blockquote",
+	"br",
+	"code",
+	"em",
+	"h1",
+	"h2",
+	"h3",
+	"h4",
+	"hr",
+	"i",
+	"li",
+	"ol",
+	"p",
+	"pre",
+	"strong",
+	"table",
+	"tbody",
+	"td",
+	"th",
+	"thead",
+	"tr",
+	"u",
+	"ul"
+];
+
+function createArticleSanitizer() {
+	const purify = createDOMPurify();
+	if (!purify.isSupported) return () => "";
+
+	purify.addHook("afterSanitizeElements", (node) => {
+		if (node.nodeName === "P" && !node.textContent?.trim()) node.parentNode?.removeChild(node);
+	});
+
+	purify.addHook("afterSanitizeAttributes", (element) => {
+		if (element.tagName !== "A") return;
+
+		element.setAttribute("target", "_blank");
+		element.setAttribute("rel", "noopener noreferrer");
+	});
+
+	return (value: string) => purify.sanitize(value, {
+		ALLOWED_TAGS: articleTags,
+		ALLOWED_ATTR: ["href"],
+		ALLOW_ARIA_ATTR: false,
+		ALLOW_DATA_ATTR: false
+	});
+}
+
+export const articleHtml = createArticleSanitizer();

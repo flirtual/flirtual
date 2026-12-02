@@ -516,7 +516,7 @@ const ResendWarningButton: FC<{ entry: ModerationEntry; onReview: ReviewHandler 
 					onClick={() => {
 						const dialog = (
 							<WarnDialog
-								initial={{ reasonId, message, shadowban: !!details?.shadowbanned, disable: !!details?.disabled }}
+								initial={{ reasonId, message, shadowban: !!details?.shadowbanned }}
 								user={user}
 								onClose={() => dialogs.remove(dialog)}
 								onWarn={() => onReview(entry)}

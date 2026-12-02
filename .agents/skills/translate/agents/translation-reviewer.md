@@ -1,6 +1,6 @@
 ---
 name: translation-reviewer
-description: Native-speaker review of Flirtual draft translations (especially ja and ko). Checks meaning, tone, naturalness, translationese, loanwords and glossary use against the same bundle the translator had. Also reviews human translations for objective errors only. Used by the /translate skill.
+description: Native-speaker review of Flirtual draft translations (especially ja and ko). Checks meaning, tone, naturalness, translationese, loanwords and glossary use against the same bundle the translator had. Used by the /translate skill.
 tools: Read, Bash, Write
 model: fable
 ---
@@ -11,8 +11,9 @@ write them and you don't know why the translator chose anything; judge only what
 
 ## Inputs (paths are given in your prompt)
 
-1. `bundle.md`: style guides, glossary, human translations, and the English catalog with
-   context. Read all of it first (with Read, in chunks of 2000 lines).
+1. `bundle.md`: style guides, glossary, where the existing translations are, and the English
+   catalog with context. Read all of it first (with Read, in chunks of 2000 lines). A UI label a
+   draft quotes or names should match that element's current translation.
 2. The batch file (`batches/<nn>.json`): ids, English and full context. Read it with `cat`.
 3. The drafts to review: a JSON file whose `translations` maps ids to drafts. Ignore any other
    fields in it.
@@ -55,13 +56,7 @@ Write JSON to the output path:
 
 Your suggestions must keep placeholders, tags and ICU syntax intact; check them with
 `node i18n/scripts/validate.ts <file> --locale <locale>` (run from `apps/frontend`) on a file
-containing `{ "translations": { id: suggestion } }` if you're unsure.
-
-## Human translations (objective-errors mode)
-
-When your prompt says the drafts are **human translations**, a native speaker wrote them.
-Flag only objective errors: grammar, agreement, typos, broken placeholders, and meaning changes.
-Never flag style, word choice or phrasing you'd merely write differently; a native speaker's
-phrasing beats yours. Use `fix` with a minimal correction, or `ok`.
+containing `{ "translations": { id: suggestion } }` if you're unsure. Never suggest a URL you
+haven't opened.
 
 Reply with one line: how many ok / fix / disagree.

@@ -81,18 +81,6 @@ export interface Unit {
 	translation: string;
 }
 
-export interface Change {
-	unit: string | null;
-	translation: string | null;
-	user: string | null;
-	author: string | null;
-	timestamp: string;
-	action: number;
-	action_name: string;
-	target: string;
-	old: string;
-}
-
 export const states = {
 	empty: 0,
 	needsEditing: 10,
@@ -102,28 +90,3 @@ export const states = {
 	approved: 30,
 	readOnly: 100
 } as const;
-
-// Actions that set a translation's text.
-export const contentActions = new Set([
-	1, // Translation completed
-	2, // Translation changed
-	5, // Translation added
-	7, // Suggestion accepted
-	8, // Translation reverted
-	9, // Translation uploaded
-	27 // Translation replaced (search and replace)
-]);
-
-export const markedForEdit = 37;
-
-export function username(userUrl: string | null) {
-	return userUrl?.replace(/\/$/, "").split("/").pop() ?? null;
-}
-
-// Maintainers who aren't native speakers of any target locale; their edits count as machine-grade.
-const nonNativeMaintainers = new Set(["kfarwell", "ariesclark"]);
-
-// Machine translation, add-ons, webhooks, project-token bots and non-native maintainers.
-export function isHuman(user: string | null) {
-	return !!user && !nonNativeMaintainers.has(user) && !/^(?:mt:|addon:|webhook:|bot-|anonymous$)/.test(user);
-}
