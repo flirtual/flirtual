@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-16 18:18+0200\n"
-"PO-Revision-Date: 2026-10-28 01:51+0000\n"
+"PO-Revision-Date: 2026-11-30 18:51+0000\n"
 "Last-Translator: Claude <bot-flirtual-claude@bots.noreply.weblate.org>\n"
 "Language-Team: Korean <https://hosted.weblate.org/projects/flirtual/"
 "notifications/ko/>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 ## This file is a PO Template file.
@@ -280,17 +280,16 @@ msgstr "프로필 둘러보기"
 #, elixir-autogen, elixir-format, fuzzy
 msgid "browse_profiles_to_see_if_its_a_match_html"
 msgstr ""
-"<a href=\"%{action_url}\">프로필을 둘러보고</a> 매칭이 되는지 확인해 "
-"보세요.<p></p> <p>또는 <a href=\"https://flirtu.al/subscription\">"
-"프리미엄으로 업그레이드</a>해서 누가 좋아요를 보냈는지 바로 확인하고, 매칭을 "
-"놓치지 마세요.</p>"
+"<a href=\"%{action_url}\">프로필을 둘러보고</a> 매칭되는지 확인해 보세요.<p>"
+"</p> <p>아니면 <a href=\"%{subscription_url}\">프리미엄으로 업그레이드</a>"
+"해서 누가 좋아요를 보냈는지 바로 확인하고, 매칭 기회를 놓치지 마세요.</p>"
 
 #: lib/flirtual/user/email.ex:268
 #, elixir-autogen, elixir-format, fuzzy
 msgid "or_upgrade_to_premium"
 msgstr ""
-"또는 프리미엄으로 업그레이드하면 누가 좋아요를 보냈는지 바로 확인하고 더 "
-"이상 매칭을 놓치지 않을 수 있어요: https://flirtu.al/subscription"
+"아니면 프리미엄으로 업그레이드해서 누가 좋아요를 보냈는지 바로 확인하고, "
+"매칭 기회를 놓치지 마세요: %{subscription_url}"
 
 #: lib/flirtual/user/email.ex:264
 #: lib/flirtual/user/email.ex:274
@@ -471,3 +470,27 @@ msgstr "Bluesky"
 #, elixir-autogen, elixir-format, fuzzy
 msgid "instagram"
 msgstr "Instagram"
+
+#: lib/flirtual/user/email.ex:253
+#, elixir-autogen, elixir-format
+msgid "new_message.action"
+msgstr "메시지 보기"
+
+#: lib/flirtual/user/email.ex:243
+#: lib/flirtual/user/email.ex:248
+#, elixir-autogen, elixir-format
+msgid "new_message.body"
+msgstr ""
+"%{name}님, 안녕하세요.\n"
+"\n"
+"%{sender}님이 %{app}에서 메시지를 보냈어요."
+
+#: lib/flirtual/user/email.ex:240
+#, elixir-autogen, elixir-format
+msgid "new_message.subject"
+msgstr "%{name}님이 %{app}에서 메시지를 보냈어요!"
+
+#: lib/flirtual/push_notification.ex:80
+#, elixir-autogen, elixir-format
+msgid "gif"
+msgstr "GIF"

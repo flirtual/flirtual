@@ -17,10 +17,10 @@
 	},
 	"hateful_content": {
 		"details": "Contenido de odio. En {brand_name} no se admiten perfiles ni mensajes con contenido de odio. Si cree que se trata de un error, puede responder a este correo para apelar y recuperar su cuenta.",
-		"name": "Contenido de odio"
+		"name": "Contenido de promoción al odio"
 	},
 	"illegal_content": {
-		"details": "Contenido ilegal. Su perfil o su actividad parecen infringir la legislación canadiense o local. Si cree que se trata de un error, puede responder a este correo para apelar.",
+		"details": "Contenido ilegal. Su perfil o su actividad parecen infringir la legislación canadiense o local. Si cree que se puede tratar de un error, puede responder a este correo para apelar la decisión.",
 		"name": "Contenido ilegal"
 	},
 	"impersonation": {
@@ -36,7 +36,7 @@
 	},
 	"scam": {
 		"details": "Estafa, malware o enlaces dañinos. Su perfil parece contener enlaces o actividad maliciosos. Si cree que se trata de un error, puede responder a este correo para apelar.",
-		"name": "Estafa, malware o enlaces dañinos"
+		"name": "Estafa, malware o enlaces peligrosos"
 	},
 	"self_harm": {
 		"details": "Contenido de autolesiones. Su perfil o su actividad se han marcado por contener referencias a autolesiones que pueden resultar perturbadoras para otras personas. En https://flirtu.al/mentalhealth tenemos algunos recursos de salud mental que pueden serle de ayuda. Cuídese mucho. Si desea apelar esta suspensión, responda a este correo.",
@@ -44,7 +44,7 @@
 	},
 	"soliciting_money": {
 		"details": "Petición de dinero. No está permitido pedir dinero en {brand_name}. Puede responder a este correo para apelar la suspensión y, una vez que haya eliminado de su perfil cualquier petición de dinero, recuperar su cuenta.",
-		"name": "Petición de dinero"
+		"name": "Solicitando dinero"
 	},
 	"spam": {
 		"details": "Perfil de spam. El contenido de su perfil se ha marcado como spam. Puede responder a este correo para apelar la suspensión y recuperar su cuenta. Es posible que le pidamos que añada más información a su perfil.",

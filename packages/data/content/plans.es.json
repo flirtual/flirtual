@@ -3,7 +3,7 @@
 		"name": "Early Premium"
 	},
 	"lifetime": {
-		"name": "De por vida"
+		"name": "Vitalicio"
 	},
 	"monthly": {
 		"name": "Premium (mensual)"
@@ -12,9 +12,9 @@
 		"name": "Premium promocional"
 	},
 	"six_months": {
-		"name": "Premium (cada 6 meses)"
+		"name": "Premium (semestral)"
 	},
 	"three_months": {
-		"name": "Premium (cada 3 meses)"
+		"name": "Premium (trimestral)"
 	}
 }

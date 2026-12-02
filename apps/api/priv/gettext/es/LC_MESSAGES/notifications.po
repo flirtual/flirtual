@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-16 18:18+0200\n"
-"PO-Revision-Date: 2026-10-22 03:52+0000\n"
+"PO-Revision-Date: 2026-11-30 18:52+0000\n"
 "Last-Translator: Claude <bot-flirtual-claude@bots.noreply.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/flirtual/"
 "notifications/es/>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 
 ## This file is a PO Template file.
@@ -290,16 +290,16 @@ msgstr "Explorar perfiles"
 #, elixir-autogen, elixir-format, fuzzy
 msgid "browse_profiles_to_see_if_its_a_match_html"
 msgstr ""
-"<a href=\"%{action_url}\">Explora perfiles</a> para ver si hay match.</p> <p>"
-"O <a href=\"https://flirtu.al/subscription\">pásate a Premium</a> para ver "
-"al instante quién te dio Me gusta y no perderte ningún match más."
+"<a href=\"%{action_url}\">Explora perfiles</a> para ver si hay match.<p></p> "
+"<p>O <a href=\"%{subscription_url}\">hazte Premium</a> para ver al instante "
+"a quién le gustas y no perderte ningún match.</p>"
 
 #: lib/flirtual/user/email.ex:268
 #, elixir-autogen, elixir-format, fuzzy
 msgid "or_upgrade_to_premium"
 msgstr ""
-"O pásate a Premium para ver al instante quién te dio Me gusta y no perderte "
-"ningún match más: https://flirtu.al/subscription"
+"O hazte Premium para ver al instante a quién le gustas y no perderte ningún "
+"match: %{subscription_url}"
 
 #: lib/flirtual/user/email.ex:264
 #: lib/flirtual/user/email.ex:274
@@ -496,3 +496,27 @@ msgstr "Bluesky"
 #, elixir-autogen, elixir-format, fuzzy
 msgid "instagram"
 msgstr "Instagram"
+
+#: lib/flirtual/user/email.ex:253
+#, elixir-autogen, elixir-format
+msgid "new_message.action"
+msgstr "Ver mensajes"
+
+#: lib/flirtual/user/email.ex:243
+#: lib/flirtual/user/email.ex:248
+#, elixir-autogen, elixir-format
+msgid "new_message.body"
+msgstr ""
+"Hola, %{name}:\n"
+"\n"
+"%{sender} te ha enviado un mensaje en %{app}."
+
+#: lib/flirtual/user/email.ex:240
+#, elixir-autogen, elixir-format
+msgid "new_message.subject"
+msgstr "¡%{name} te ha enviado un mensaje en %{app}!"
+
+#: lib/flirtual/push_notification.ex:80
+#, elixir-autogen, elixir-format
+msgid "gif"
+msgstr "GIF"
