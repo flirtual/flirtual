@@ -148,7 +148,29 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 	useEffect(() => {
 		if (!authenticated) return;
 
+		let uncompressedFileId: string | undefined;
+		const logger = {
+			debug: () => {},
+			warn: (message: unknown) => {
+				if (typeof message === "string") {
+					uncompressedFileId = /^\[Image Compressor\] Failed to compress (.+):$/.exec(message)?.[1];
+					return;
+				}
+
+				if (!uncompressedFileId) return;
+				const file = uppyInstance.getFile(uncompressedFileId);
+				uncompressedFileId = undefined;
+
+				captureException(message, {
+					tags: { stage: "compress" },
+					extra: { type: file?.type, size: file?.size }
+				});
+			},
+			error: (...messages: Array<unknown>) => console.error("[Uppy]", ...messages)
+		};
+
 		const uppyInstance = new Uppy<UppyfileMeta, UppyfileData>({
+			logger,
 			autoProceed: type === "report",
 			restrictions: {
 				maxNumberOfFiles: 15,
