@@ -20796,16 +20796,16 @@
 		"ko": "e480aa814f3dc4da"
 	},
 	"flirtual:guidelines_body": {
-		"de": "85b7aba3432ffc58",
-		"es": "85b7aba3432ffc58",
-		"fr": "85b7aba3432ffc58",
-		"nl": "85b7aba3432ffc58",
-		"pt": "85b7aba3432ffc58",
-		"pt-BR": "85b7aba3432ffc58",
-		"ru": "85b7aba3432ffc58",
-		"sv": "85b7aba3432ffc58",
-		"ja": "85b7aba3432ffc58",
-		"ko": "85b7aba3432ffc58"
+		"de": "77a9135686282265",
+		"es": "77a9135686282265",
+		"fr": "77a9135686282265",
+		"nl": "77a9135686282265",
+		"pt": "77a9135686282265",
+		"pt-BR": "77a9135686282265",
+		"ru": "77a9135686282265",
+		"sv": "77a9135686282265",
+		"ja": "77a9135686282265",
+		"ko": "77a9135686282265"
 	},
 	"flirtual:guides": {
 		"de": "892d5dd34372028b",
@@ -22006,6 +22006,18 @@
 		"pt-BR": "34acb1d3de3e60f3",
 		"ja": "34acb1d3de3e60f3",
 		"ko": "34acb1d3de3e60f3"
+	},
+	"flirtual:make_a_report": {
+		"es": "e2dff064916f23a6",
+		"pt-BR": "e2dff064916f23a6",
+		"pt": "e2dff064916f23a6",
+		"nl": "e2dff064916f23a6",
+		"ru": "e2dff064916f23a6",
+		"fr": "e2dff064916f23a6",
+		"de": "e2dff064916f23a6",
+		"sv": "e2dff064916f23a6",
+		"ja": "e2dff064916f23a6",
+		"ko": "e2dff064916f23a6"
 	},
 	"flirtual:manage": {
 		"de": "b5d526a2f73dbfab",
@@ -26398,6 +26410,114 @@
 		"ja": "7744c89b4e37c0a5",
 		"ko": "7744c89b4e37c0a5",
 		"pt-BR": "7744c89b4e37c0a5"
+	},
+	"flirtual:support_add_attachments": {
+		"es": "03f96dd06173b2d1",
+		"pt-BR": "03f96dd06173b2d1",
+		"pt": "03f96dd06173b2d1",
+		"nl": "03f96dd06173b2d1",
+		"ru": "03f96dd06173b2d1",
+		"fr": "03f96dd06173b2d1",
+		"de": "03f96dd06173b2d1",
+		"sv": "03f96dd06173b2d1",
+		"ja": "03f96dd06173b2d1",
+		"ko": "03f96dd06173b2d1"
+	},
+	"flirtual:support_attachments_hint": {
+		"es": "a12297b678b7751d",
+		"pt-BR": "a12297b678b7751d",
+		"pt": "a12297b678b7751d",
+		"nl": "a12297b678b7751d",
+		"ru": "a12297b678b7751d",
+		"fr": "a12297b678b7751d",
+		"de": "a12297b678b7751d",
+		"sv": "a12297b678b7751d",
+		"ja": "a12297b678b7751d",
+		"ko": "a12297b678b7751d"
+	},
+	"flirtual:support_message": {
+		"es": "be1af94c8c00110d",
+		"pt-BR": "be1af94c8c00110d",
+		"pt": "be1af94c8c00110d",
+		"nl": "be1af94c8c00110d",
+		"ru": "be1af94c8c00110d",
+		"fr": "be1af94c8c00110d",
+		"de": "be1af94c8c00110d",
+		"sv": "be1af94c8c00110d",
+		"ja": "be1af94c8c00110d",
+		"ko": "be1af94c8c00110d"
+	},
+	"flirtual:support_name": {
+		"es": "d0d5c79e5fad4ab7",
+		"pt-BR": "d0d5c79e5fad4ab7",
+		"pt": "d0d5c79e5fad4ab7",
+		"nl": "d0d5c79e5fad4ab7",
+		"ru": "d0d5c79e5fad4ab7",
+		"fr": "d0d5c79e5fad4ab7",
+		"de": "d0d5c79e5fad4ab7",
+		"sv": "d0d5c79e5fad4ab7",
+		"ja": "d0d5c79e5fad4ab7",
+		"ko": "d0d5c79e5fad4ab7"
+	},
+	"flirtual:support_sent_description": {
+		"es": "fbb818ec1db0d95c",
+		"pt-BR": "fbb818ec1db0d95c",
+		"pt": "fbb818ec1db0d95c",
+		"nl": "fbb818ec1db0d95c",
+		"ru": "fbb818ec1db0d95c",
+		"fr": "fbb818ec1db0d95c",
+		"de": "fbb818ec1db0d95c",
+		"sv": "fbb818ec1db0d95c",
+		"ja": "fbb818ec1db0d95c",
+		"ko": "fbb818ec1db0d95c"
+	},
+	"flirtual:support_sent_title": {
+		"es": "fedb921963446a37",
+		"pt-BR": "fedb921963446a37",
+		"pt": "fedb921963446a37",
+		"nl": "fedb921963446a37",
+		"ru": "fedb921963446a37",
+		"fr": "fedb921963446a37",
+		"de": "fedb921963446a37",
+		"sv": "fedb921963446a37",
+		"ja": "fedb921963446a37",
+		"ko": "fedb921963446a37"
+	},
+	"flirtual:support_still_need_help": {
+		"es": "ff0cba83cbb93478",
+		"pt-BR": "ff0cba83cbb93478",
+		"pt": "ff0cba83cbb93478",
+		"nl": "ff0cba83cbb93478",
+		"ru": "ff0cba83cbb93478",
+		"fr": "ff0cba83cbb93478",
+		"de": "ff0cba83cbb93478",
+		"sv": "ff0cba83cbb93478",
+		"ja": "ff0cba83cbb93478",
+		"ko": "ff0cba83cbb93478"
+	},
+	"flirtual:support_subject": {
+		"es": "0036e68889501d06",
+		"pt-BR": "0036e68889501d06",
+		"pt": "0036e68889501d06",
+		"nl": "0036e68889501d06",
+		"ru": "0036e68889501d06",
+		"fr": "0036e68889501d06",
+		"de": "0036e68889501d06",
+		"sv": "0036e68889501d06",
+		"ja": "0036e68889501d06",
+		"ko": "0036e68889501d06"
+	},
+	"flirtual:support_suggested_articles": {
+		"es": "7c7eb1b9a1f61283",
+		"pt-BR": "7c7eb1b9a1f61283",
+		"pt": "7c7eb1b9a1f61283",
+		"nl": "7c7eb1b9a1f61283",
+		"ru": "7c7eb1b9a1f61283",
+		"fr": "7c7eb1b9a1f61283",
+		"de": "7c7eb1b9a1f61283",
+		"sv": "7c7eb1b9a1f61283",
+		"ja": "7c7eb1b9a1f61283",
+		"ko": "7c7eb1b9a1f61283"
 	},
 	"flirtual:switch": {
 		"de": "a42e3a8ba6afa6c5",

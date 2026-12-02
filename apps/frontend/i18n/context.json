@@ -22358,7 +22358,7 @@
 			"/guidelines"
 		],
 		"element": "legal",
-		"description": "Full text of the Community Guidelines page: rules, the child-safety policy, and how to report and appeal. Keep all tags and their structure. \"Report\" in quotes is the label of the report button at the bottom of profiles; match that translation. Canada is where Flirtual (the company) is based; the sentence now says \"based\", not \"hosted\".",
+		"description": "Full text of the Community Guidelines page: rules, the child-safety policy, and how to report and appeal. Keep all tags and their structure. \"Report\" in quotes is the label of the report button at the bottom of profiles; match that translation. Canada is where Flirtual (the company) is based; the sentence now says \"based\", not \"hosted\". In the \"Make a report\" section, the <report> link opens an in-app report form for people who can't find the profile they want to report; its \"Make a report\" heading should match the translation of the key make_a_report.",
 		"tags": {
 			"p": "Paragraph",
 			"section": "A page section block",
@@ -22370,10 +22370,11 @@
 			"terms": "Link to the Terms of Service; wraps the link text",
 			"privacy": "Link to the Privacy Policy; wraps the link text",
 			"vulnerability": "Link to the GitHub vulnerability-report page; wraps \"GitHub\"",
-			"email": "Link to the support ticket form; wraps the link text"
+			"email": "Link to the support ticket form, used for reporting bugs; wraps \"email\"",
+			"report": "Clickable text that opens the in-app \"Make a report\" form (a support dialog that files the report with the moderation team); wraps \"submit a report here\". If in-app support isn't available, it links to the support ticket form instead"
 		},
 		"tone": "Clear, firm, policy",
-		"hash": "85b7aba3432ffc58"
+		"hash": "77a9135686282265"
 	},
 	"flirtual:guides": {
 		"group": "guides",
@@ -23485,6 +23486,17 @@
 		},
 		"tone": "Calm, reassuring",
 		"hash": "34acb1d3de3e60f3"
+	},
+	"flirtual:make_a_report": {
+		"group": "support",
+		"screens": [
+			"dialog: support",
+			"/guidelines"
+		],
+		"element": "title",
+		"description": "Title of the support dialog when it is opened from the \"submit a report here\" link at the end of the Community Guidelines page. The dialog goes straight to a contact form that sends a report to the moderation team, for reporting someone whose profile can't be found. Same wording as the \"Make a report\" heading in the guidelines text (guidelines_body); keep the two consistent.",
+		"lengthNote": "Dialog title; can sit next to a back button on mobile",
+		"hash": "e2dff064916f23a6"
 	},
 	"flirtual:manage": {
 		"group": "premium",
@@ -27537,6 +27549,102 @@
 		"element": "link",
 		"description": "Link that opens the customer-support contact widget (or the contact page from the error/maintenance screen). Noun meaning customer support/help, not the verb \"to support\". In the settings list it sits under the \"Help\" heading; after a password reset request it is a small button next to \"Login\".",
 		"hash": "7744c89b4e37c0a5"
+	},
+	"flirtual:support_add_attachments": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "button",
+		"description": "Button on the support contact form that opens the file picker to attach files to the ticket. Hidden once the maximum number of files is attached.",
+		"placeholders": {
+			"count": {
+				"meaning": "Maximum number of files that can be attached (currently always 5); not an ICU plural",
+				"example": "5"
+			}
+		},
+		"hash": "03f96dd06173b2d1"
+	},
+	"flirtual:support_attachments_hint": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "label",
+		"description": "Small hint shown inline after the \"Attachments\" label on the support contact form, explaining what can be attached and the total size limit. Accepted files are images, videos, PDFs and plain text.",
+		"lengthNote": "Inline hint beside a label in a narrow dialog",
+		"hash": "a12297b678b7751d"
+	},
+	"flirtual:support_message": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "label",
+		"description": "Label of the main text area on the support contact form, where the person describes their issue. Noun: the message they write to support.",
+		"hash": "be1af94c8c00110d"
+	},
+	"flirtual:support_name": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "label",
+		"description": "Label of the name field on the support contact form, asking the person contacting support for their own name. Only shown to people who aren't signed in.",
+		"hash": "d0d5c79e5fad4ab7"
+	},
+	"flirtual:support_sent_description": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "body",
+		"description": "Confirmation text under \"Message sent\" after someone sends the support contact form. Not shown for reports from the Community Guidelines page, which show a different confirmation.",
+		"placeholders": {
+			"email": {
+				"meaning": "Email address the person entered, or their account email, where support will reply",
+				"example": "alex@example.com"
+			}
+		},
+		"tone": "Warm, friendly",
+		"hash": "fbb818ec1db0d95c"
+	},
+	"flirtual:support_sent_title": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "heading",
+		"description": "Heading of the confirmation screen in the support dialog after the contact form has been sent and the support ticket filed.",
+		"hash": "fedb921963446a37"
+	},
+	"flirtual:support_still_need_help": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "body",
+		"description": "Short prompt shown under help-center search results and at the end of an open article in the support dialog, directly above a \"Contact us\" button that opens the contact form.",
+		"tone": "Friendly",
+		"hash": "ff0cba83cbb93478"
+	},
+	"flirtual:support_subject": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "label",
+		"description": "Label of the subject field on the support contact form (the subject line of the support ticket). Prefilled with whatever the person searched for in the help center.",
+		"hash": "0036e68889501d06"
+	},
+	"flirtual:support_suggested_articles": {
+		"group": "support",
+		"screens": [
+			"dialog: support"
+		],
+		"element": "heading",
+		"description": "Heading above a list of help-center articles in the support dialog, shown when the search box is empty. Tapping an article opens it inside the dialog.",
+		"hash": "7c7eb1b9a1f61283"
 	},
 	"flirtual:switch": {
 		"group": "nsfw/domsub",
