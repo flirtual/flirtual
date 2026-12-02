@@ -4,7 +4,7 @@ import { useMutation as _useMutation, useQuery as _useQuery, hashKey, MutationCa
 import i18n from "i18next";
 import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
-import { use, useDebugValue, useSyncExternalStore } from "react";
+import { useDebugValue, useSyncExternalStore } from "react";
 
 import { getAgeRange } from "./age-range";
 import { AgeVerification } from "./api/age-verification";
@@ -123,7 +123,6 @@ export const queryClient = new QueryClient({
 	mutationCache: new MutationCache({ onError: reportAppOutdated }),
 	defaultOptions: {
 		queries: {
-			experimental_prefetchInRender: true,
 			throwOnError: true,
 			retry: development
 				// Never retry failed queries in development.
@@ -190,7 +189,7 @@ export function useQuery<
 
 	const prerenderPlaceholder = server && placeholderData !== undefined;
 
-	const { promise } = _useQuery({
+	const result = _useQuery({
 		queryKey,
 		queryFn,
 		placeholderData,
@@ -199,7 +198,14 @@ export function useQuery<
 	}, queryClient);
 
 	if (prerenderPlaceholder) return placeholderData as T;
-	return use(promise);
+
+	// Placeholder data counts, so a query with a placeholder never suspends.
+	if (result.data !== undefined) return result.data;
+	if (result.isError) throw result.error;
+
+	// Suspend until the fetch settles, as useSuspenseQuery does; a failure is
+	// thrown from the next render, as above.
+	throw queryClient.fetchQuery({ queryKey, queryFn, ...options }).catch(() => {});
 }
 
 const emptyQueryState = {};
