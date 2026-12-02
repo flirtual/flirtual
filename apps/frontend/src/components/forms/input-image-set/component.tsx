@@ -307,7 +307,8 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 		uppyInstance.addPreProcessor(reportProgress(async (fileIds) => {
 			for (const fileId of fileIds) {
 				const file = uppyInstance.getFile(fileId);
-				const type = file && extensionContentTypes[file.extension?.toLowerCase() ?? ""];
+				const type = file && (extensionContentTypes[file.extension?.toLowerCase() ?? ""]
+					?? (file.meta.stereo ? file.meta.type : undefined));
 				if (type && file.type !== type)
 					uppyInstance.setFileState(fileId, { type, meta: { ...file.meta, type } });
 			}
