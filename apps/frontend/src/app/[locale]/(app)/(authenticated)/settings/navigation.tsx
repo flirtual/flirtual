@@ -29,7 +29,7 @@ import { useEmailLogin } from "~/app/[locale]/(minimal)/(guest)/login/last-conne
 import { InlineLink } from "~/components/inline-link";
 import { IdeasDialog } from "~/components/modals/ideas";
 import { supportWidget, version } from "~/const";
-import { connectionSettings, events, news, personality, press } from "~/features";
+import { connectionSettings, events, ideas, news, personality, press } from "~/features";
 import { useDevice } from "~/hooks/use-device";
 import { useDialog } from "~/hooks/use-dialog";
 import { logout, revokeImpersonate, useSession } from "~/hooks/use-session";
@@ -193,12 +193,12 @@ export const SettingsNavigation: FC = () => {
 						)}
 					</div>
 					<div className="desktop:hidden">
-						{(supportWidget || urls.socials.discord || urls.resources.networkStatus) && (
+						{(supportWidget || (ideas && urls.socials.discord) || urls.resources.networkStatus) && (
 							<NavigationCategory name={t("help")}>
 								{supportWidget && (
 									<NavigationLink onClick={openSupport}>{t("support")}</NavigationLink>
 								)}
-								{urls.socials.discord && (
+								{ideas && urls.socials.discord && (
 									<NavigationLink
 										onClick={() => {
 											const dialog = <IdeasDialog onClose={() => dialogs.remove(dialog)} />;

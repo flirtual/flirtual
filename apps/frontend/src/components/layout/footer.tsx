@@ -10,7 +10,7 @@ import {
 } from "~/components/icons";
 import type { IconComponent } from "~/components/icons";
 import { supportWidget, version } from "~/const";
-import { events, news, press } from "~/features";
+import { events, ideas, news, press } from "~/features";
 import { useDialog } from "~/hooks/use-dialog";
 import type { Theme } from "~/hooks/use-theme";
 import { urls } from "~/urls";
@@ -153,7 +153,7 @@ export const Footer: React.FC<FooterProps> = ({
 					<ul>
 						{events && <FooterListLink href={urls.resources.events} label={t("events")} />}
 						{supportWidget && <FooterSupportLink />}
-						{urls.socials.discord && (
+						{ideas && urls.socials.discord && (
 							<FooterListLink
 								label={t("ideas")}
 								onClick={() => {
