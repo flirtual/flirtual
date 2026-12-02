@@ -852,7 +852,7 @@ defmodule Flirtual.Discord do
                   with(%ReportReason{name: name} <- ReportReason.get(report.reason_id), do: name),
                 inline: true
               },
-              if(not is_nil(report.target.shadowbanned_at),
+              if(not is_nil(report.target.auto_shadowbanned_at),
                 do: %{
                   name: "Shadowbanned ⚠️",
                   value:

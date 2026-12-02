@@ -67,7 +67,7 @@ defmodule Flirtual.Report do
                else:
                  reported
                  |> change(%{
-                   shadowbanned_at: now
+                   auto_shadowbanned_at: now
                  })
                  |> Repo.update()
              ),
@@ -93,7 +93,7 @@ defmodule Flirtual.Report do
       reports when length(reports) < 2 ->
         # < 2 unresolved reports, resolve potential shadowban.
         case User
-             |> where([user], user.id == ^target_id and not is_nil(user.shadowbanned_at))
+             |> where([user], user.id == ^target_id and not is_nil(user.auto_shadowbanned_at))
              |> Repo.one() do
           nil ->
             # User is not shadowbanned.
@@ -103,7 +103,7 @@ defmodule Flirtual.Report do
             # User is shadowbanned, resolve.
             {:ok, user} =
               user
-              |> change(%{shadowbanned_at: nil})
+              |> change(%{auto_shadowbanned_at: nil})
               |> Repo.update()
 
             {:ok, _} = User.update_status(user)

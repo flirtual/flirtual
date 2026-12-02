@@ -39,8 +39,9 @@ export const ProfileModerationHistory: FC<{ user: User }> = ({ user }) => {
 	// Moderation actions update these, so the list refetches after one.
 	const revision = [
 		user.bannedAt,
-		user.shadowbannedAt,
+		user.autoShadowbannedAt,
 		user.indefShadowbannedAt,
+		user.warnShadowbannedAt,
 		user.paymentsBannedAt,
 		user.moderatorMessage
 	].join();

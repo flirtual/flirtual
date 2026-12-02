@@ -118,8 +118,9 @@ export type User = {
 	activeAt?: string;
 	emailConfirmedAt?: string;
 	previousEmail?: string;
-	shadowbannedAt?: string;
+	autoShadowbannedAt?: string;
 	indefShadowbannedAt?: string;
+	warnShadowbannedAt?: string;
 	paymentsBannedAt?: string;
 	bannedAt?: string;
 	ban?: UserBan;
@@ -154,8 +155,9 @@ export const searchSortKeys = [
 	"active_at",
 	"born_at",
 	"email_confirmed_at",
-	"shadowbanned_at",
+	"auto_shadowbanned_at",
 	"indef_shadowbanned_at",
+	"warn_shadowbanned_at",
 	"payments_banned_at",
 	"banned_at",
 	"deactivated_at"

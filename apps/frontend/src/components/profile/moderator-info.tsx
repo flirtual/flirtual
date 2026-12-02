@@ -374,14 +374,30 @@ export const ProfileModeratorInfo: FC<{
 									)}
 						</span>
 						<span>
-							<span className="font-bold">Shadowbanned:</span>
+							<span className="font-bold">Auto shadowbanned:</span>
 							{" "}
-							{user.shadowbannedAt
+							{user.autoShadowbannedAt
 								? (
-										<CopyClick value={user.shadowbannedAt}>
+										<CopyClick value={user.autoShadowbannedAt}>
 											<DateTimeRelative
 												className="text-red-600 hover:underline"
-												value={user.shadowbannedAt}
+												value={user.autoShadowbannedAt}
+											/>
+										</CopyClick>
+									)
+								: (
+										<span>No</span>
+									)}
+						</span>
+						<span>
+							<span className="font-bold">Warn shadowbanned:</span>
+							{" "}
+							{user.warnShadowbannedAt
+								? (
+										<CopyClick value={user.warnShadowbannedAt}>
+											<DateTimeRelative
+												className="text-red-600 hover:underline"
+												value={user.warnShadowbannedAt}
 											/>
 										</CopyClick>
 									)

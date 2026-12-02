@@ -120,8 +120,9 @@ defmodule Flirtual.User do
     field(:phone_confirmed_at, :utc_datetime)
     field(:deactivated_at, :utc_datetime)
     field(:banned_at, :utc_datetime)
-    field(:shadowbanned_at, :utc_datetime)
+    field(:auto_shadowbanned_at, :utc_datetime)
     field(:indef_shadowbanned_at, :utc_datetime)
+    field(:warn_shadowbanned_at, :utc_datetime)
     field(:payments_banned_at, :utc_datetime)
     field(:active_at, :utc_datetime)
 
@@ -246,8 +247,9 @@ defmodule Flirtual.User do
     finished_profile?(user) and
       contact_confirmed?(user) and
       is_nil(user.banned_at) and
-      is_nil(user.shadowbanned_at) and
+      is_nil(user.auto_shadowbanned_at) and
       is_nil(user.indef_shadowbanned_at) and
+      is_nil(user.warn_shadowbanned_at) and
       not user.disabled_until_acknowledged and
       is_nil(user.deactivated_at)
   end
@@ -947,7 +949,12 @@ defmodule Flirtual.User do
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{banned_at: nil, shadowbanned_at: nil, indef_shadowbanned_at: nil})
+             |> change(%{
+               banned_at: nil,
+               auto_shadowbanned_at: nil,
+               indef_shadowbanned_at: nil,
+               warn_shadowbanned_at: nil
+             })
              |> Repo.update(),
            {:ok, _} <-
              ModerationEvent.create(:unbanned, %{
@@ -1014,7 +1021,11 @@ defmodule Flirtual.User do
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{indef_shadowbanned_at: nil, shadowbanned_at: nil})
+             |> change(%{
+               auto_shadowbanned_at: nil,
+               indef_shadowbanned_at: nil,
+               warn_shadowbanned_at: nil
+             })
              |> Repo.update(),
            {:ok, _} <-
              ModerationEvent.create(:unindef_shadowbanned, %{user: user, moderator: moderator}),
@@ -1090,7 +1101,7 @@ defmodule Flirtual.User do
              user
              |> change(%{
                moderator_message: message,
-               shadowbanned_at: if(shadowban, do: now, else: user.shadowbanned_at),
+               warn_shadowbanned_at: if(shadowban, do: now, else: user.warn_shadowbanned_at),
                disabled_until_acknowledged: disable
              })
              |> Repo.update(),
@@ -1133,17 +1144,21 @@ defmodule Flirtual.User do
       ) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     was_disabled = user.disabled_until_acknowledged
+    was_shadowbanned = not is_nil(user.warn_shadowbanned_at)
 
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{moderator_message: nil, disabled_until_acknowledged: false})
+             |> change(%{
+               moderator_message: nil,
+               disabled_until_acknowledged: false,
+               warn_shadowbanned_at: nil
+             })
              |> Repo.update(),
-           {:ok, _} <- maybe_enable(user, was_disabled),
+           {:ok, _} <- maybe_enable(user, was_disabled or was_shadowbanned),
            {:ok, _} <-
              ModerationEvent.create(:warn_revoked, %{user: user, moderator: moderator}),
            {_, _} <- ModerationEvent.revoke(user.id, [:warned], moderator),
-           {:ok, _} <- Report.maybe_resolve_shadowban(user.id),
            :ok <-
              Discord.deliver_webhook(:warn_revoked,
                user: user,
@@ -1164,17 +1179,21 @@ defmodule Flirtual.User do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     message = user.moderator_message
     was_disabled = user.disabled_until_acknowledged
+    was_shadowbanned = not is_nil(user.warn_shadowbanned_at)
 
     Repo.transaction(fn ->
       with {:ok, user} <-
              user
-             |> change(%{moderator_message: nil, disabled_until_acknowledged: false})
+             |> change(%{
+               moderator_message: nil,
+               disabled_until_acknowledged: false,
+               warn_shadowbanned_at: nil
+             })
              |> Repo.update(),
-           {:ok, _} <- maybe_enable(user, was_disabled),
+           {:ok, _} <- maybe_enable(user, was_disabled or was_shadowbanned),
            {:ok, _} <-
              ModerationEvent.create(:warn_acknowledged, %{user: user, message: message}),
            {_, _} <- ModerationEvent.acknowledge(user.id, [:warned]),
-           {:ok, _} <- Report.maybe_resolve_shadowban(user.id),
            :ok <-
              Discord.deliver_webhook(:warn_acknowledged,
                user: user,
@@ -1583,8 +1602,9 @@ defimpl Jason.Encoder, for: Flirtual.User do
       :last_login_method,
       :match_count,
       :blocked_by_count,
-      :shadowbanned_at,
+      :auto_shadowbanned_at,
       :indef_shadowbanned_at,
+      :warn_shadowbanned_at,
       :disabled_until_acknowledged,
       :payments_banned_at,
       :email_confirmed_at,
