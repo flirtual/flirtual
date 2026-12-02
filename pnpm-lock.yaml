@@ -444,8 +444,8 @@ importers:
         specifier: ^8.2.0
         version: 8.5.3(@typescript/typescript6@6.0.2)(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)
       '@revenuecat/purchases-capacitor':
-        specifier: 13.7.6
-        version: 13.7.6(@capacitor/core@8.5.3)
+        specifier: 15.0.0
+        version: 15.0.0(@capacitor/core@8.5.3)
       '@sableclient/twemoji-font':
         specifier: 1.0.4
         version: 1.0.4
@@ -4033,13 +4033,13 @@ packages:
   '@remix-run/route-pattern@0.22.1':
     resolution: {integrity: sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==}
 
-  '@revenuecat/purchases-capacitor@13.7.6':
-    resolution: {integrity: sha512-Ynwsno3yhW1QbfICVlx8jXwmnVV933ADSl+d0kCV56tENxb4kwT7lXLReCc7HmrbVs2cfGaLYLEAVF8zYzREnw==}
+  '@revenuecat/purchases-capacitor@15.0.0':
+    resolution: {integrity: sha512-UHoLhkBSZvTsr0G4cXTTlLBxu8hAVhp8oavlX2xdqunG8puCTMUguaN52LrQgfYSh/y6+cZvnH187NCRc2ZhFA==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@revenuecat/purchases-typescript-internal-esm@19.15.0':
-    resolution: {integrity: sha512-OUTgB/sqKKr4Wu/u1MT9dYWjc2mw1FRgwes4y/xyboQb781rDZ3yy7ICb8u+B/6bMDG7s0EzcUPLRLNdRz1bJw==}
+  '@revenuecat/purchases-typescript-internal-esm@21.0.0':
+    resolution: {integrity: sha512-v+oMVu4FeZkS4P8z9lMAgzgHbLMUdF784Otd1vrzl7ky3/A5ho1D3plNhEGwD77N1TJIBPoXURCca4TY0Ib/eQ==}
 
   '@rolldown/binding-android-arm-eabi@1.3.3':
     resolution: {integrity: sha512-K1itOg1Xl50XyjLDa4qQZqaYsfiQbFbFRWXOEOupOsGr3whhm5ed4lgySd6Inohv2TB0+sdU4AxORKuS/TGang==}
@@ -11780,12 +11780,12 @@ snapshots:
 
   '@remix-run/route-pattern@0.22.1': {}
 
-  '@revenuecat/purchases-capacitor@13.7.6(@capacitor/core@8.5.3)':
+  '@revenuecat/purchases-capacitor@15.0.0(@capacitor/core@8.5.3)':
     dependencies:
       '@capacitor/core': 8.5.3
-      '@revenuecat/purchases-typescript-internal-esm': 19.15.0
+      '@revenuecat/purchases-typescript-internal-esm': 21.0.0
 
-  '@revenuecat/purchases-typescript-internal-esm@19.15.0': {}
+  '@revenuecat/purchases-typescript-internal-esm@21.0.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.3':
     optional: true
