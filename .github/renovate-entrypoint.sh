@@ -9,6 +9,6 @@ install-tool elixir 1.20.5
 # renovate: datasource=node-version depName=node
 install-tool node 26.14.0
 # renovate: datasource=npm depName=pnpm
-install-tool pnpm 12.24.0
+install-tool pnpm 12.25.1
 
 runuser -u ubuntu renovate

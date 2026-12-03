@@ -17,6 +17,15 @@
 			"code_actions_on_format": {
 				"source.fixAll.eslint": true
 			}
+		},
+		"Elixir": {
+			"language_servers": ["expert", "!elixir-ls", "!dexter", "!next-ls", "!lexical", "..."]
+		},
+		"EEx": {
+			"language_servers": ["expert", "!elixir-ls", "!dexter", "!next-ls", "!lexical", "..."]
+		},
+		"HEEx": {
+			"language_servers": ["expert", "!elixir-ls", "!dexter", "!next-ls", "!lexical", "..."]
 		}
 	},
 	"lsp": {

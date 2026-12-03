@@ -12,6 +12,7 @@ import { preloadAll } from "./query";
 import { isRedirectError } from "./redirect";
 import { initializeSocialLogin } from "./social-login";
 
+import "./double-tap";
 import "./hooks/use-back-button";
 import "./press";
 
