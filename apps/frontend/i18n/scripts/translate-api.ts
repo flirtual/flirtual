@@ -312,11 +312,12 @@ async function translateLocale(locale: TargetLocale) {
 	console.log(`${locale}: ${backlog.length} to review, ${ui.length} UI and ${long.length} long-form batches to translate`);
 
 	await pool([...backlog.map(reviewTask), ...ui.map((batch) => translateTask(batch, () => translator))]);
+	const draftsPath = join(directory, "drafts.json");
 	for (const batch of long) {
 		if (!underLimit()) return;
 		await translateTask(batch, () => [
 			...translator,
-			{ type: "text", text: `# Staged UI drafts for ${locale}\n\nUI labels you quote must match these drafts, or the current string above where there's no draft.\n\n${readFileSync(join(directory, "drafts.json"), "utf8")}` }
+			{ type: "text", text: `# Staged UI drafts for ${locale}\n\nUI labels you quote must match these drafts, or the current string above where there's no draft.\n\n${existsSync(draftsPath) ? readFileSync(draftsPath, "utf8") : "{}"}` }
 		])();
 	}
 }

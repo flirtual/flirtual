@@ -22377,12 +22377,12 @@
 		},
 		"placeholders": {
 			"safety_email": {
-				"meaning": "Email address of the child safety point of contact",
+				"meaning": "Email address of the child safety point of contact, filled in from the brand config; shown as-is, never translated",
 				"example": "safety@flirtu.al"
 			}
 		},
 		"tone": "Clear, firm, policy",
-		"hash": "77a9135686282265"
+		"hash": "1bbd0ddc322728c0"
 	},
 	"flirtual:guides": {
 		"group": "guides",
@@ -26032,7 +26032,7 @@
 		"description": "Full text of the Privacy Policy (data controller, data collected, legal basis, sharing, rights, retention, California notice, contact), rendered as rich text. Company names and the postal address must stay as-is. The maintainer says don't worry about this one unless you're confident translating legal policies; a machine translation is shown with a disclaimer that the English version governs.",
 		"placeholders": {
 			"privacy_email": {
-				"meaning": "Email address for privacy requests and the Data Protection Officer",
+				"meaning": "Email address for privacy requests and the Data Protection Officer, filled in from the brand config; shown as-is, never translated",
 				"example": "privacy@flirtu.al"
 			}
 		},
@@ -26044,7 +26044,7 @@
 			"settings": "Link to the Settings page",
 			"settings-privacy": "Link to Privacy settings",
 			"settings-delete": "Link to the account deletion page in Settings",
-			"contact": "Mailto link to the privacy email address",
+			"contact": "Mailto link to the privacy email address; wraps the address itself in the Contact section, and link text such as \"emailing us\", \"email us\", \"contact us\" or \"email\" elsewhere",
 			"vulnerability": "Link to the GitHub security vulnerability reporting page",
 			"complaint-ca": "Link to the Office of the Privacy Commissioner of Canada",
 			"complaint-eu": "Link to the list of EU national data protection authorities",
@@ -26052,7 +26052,7 @@
 			"complaint-us-ca": "Link to the California Attorney General's office"
 		},
 		"tone": "Legal",
-		"hash": "a230c3f18c6ce962"
+		"hash": "182eca384ed27075"
 	},
 	"flirtual:privacy_policy_outdated": {
 		"group": "legal/privacy",

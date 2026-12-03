@@ -104,7 +104,8 @@ AskUserQuestion: use the current Claude Code billing, or provide an Anthropic AP
 0. Ask about billing (above).
 1. `weblate.ts pull --locales <locales>`.
 2. `context.ts status`. If any key is missing or stale, run the context mode for them first
-   (steps 2–4); a string never gets translated without context.
+   (steps 2–4, then step 6: dry run, approval, `--apply`); a string never gets translated
+   without context.
 3. `translate.ts plan --locales <locales> --name <run>` (run: today's date): keys that are new
    or whose English changed since the lock file.
 4. Translate, per locale and batch, with the `translator` agent (Opus for European locales; with
