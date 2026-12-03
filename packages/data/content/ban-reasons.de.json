@@ -21,7 +21,7 @@
 	},
 	"illegal_content": {
 		"details": "Rechtswidrige Inhalte. Ihr Profil oder Ihre Aktivitäten verstoßen offenbar gegen kanadisches oder örtliches Recht. Wenn Sie glauben, dass Sie zu Unrecht gesperrt wurden, können Sie auf diese E-Mail antworten, um Einspruch einzulegen.",
-		"name": "Rechtswidriger Inhalt"
+		"name": "Rechtswidrige Inhalte"
 	},
 	"impersonation": {
 		"details": "Nachahmung. Ihr Profil scheint eine andere Person nachzuahmen. Wenn Sie glauben, dass Sie irrtümlicherweise gesperrt wurden, können Sie auf diese E-Mail antworten, um Einspruch einzulegen und die Sperrung Ihres Kontos aufzuheben.",
@@ -32,7 +32,7 @@
 		"name": "Nacktheit oder explizite sexuelle Inhalte"
 	},
 	"other": {
-		"name": "Sonstiges"
+		"name": "Andere"
 	},
 	"scam": {
 		"details": "Betrug, Schadsoftware oder schädliche Links. Ihr Profil scheint schädliche Links oder Aktivitäten zu enthalten. Wenn Sie glauben, dass Sie fälschlicherweise gesperrt wurden, können Sie auf diese E-Mail antworten, um Einspruch zu erheben.",

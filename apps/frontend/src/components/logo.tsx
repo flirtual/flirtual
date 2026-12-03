@@ -3,10 +3,10 @@ import type { ComponentProps, FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import LogoDark from "@flirtual/assets/logo-dark.svg";
+import LogoLight from "@flirtual/assets/logo-light.svg";
 import type { Theme } from "~/hooks/use-theme";
 import { useNavigate } from "~/i18n";
-import LogoDark from "~/static/logo-dark.svg";
-import LogoLight from "~/static/logo-light.svg";
 import { urls } from "~/urls";
 
 export const Logo: FC<{ theme?: Theme } & Omit<ComponentProps<"img">, "src">> = ({ className, theme, ...props }) => {

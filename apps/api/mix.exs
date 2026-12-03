@@ -34,7 +34,7 @@ defmodule Flirtual.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:bcrypt_elixir, "~> 3.0"},
+      {:bcrypt_elixir, "~> 4.0"},
       {:phoenix, "~> 1.8.0"},
       {:phoenix_view, "~> 2.0"},
       {:phoenix_live_dashboard, "~> 0.9.0"},
@@ -69,7 +69,7 @@ defmodule Flirtual.MixProject do
       {:wax_, "~> 0.7.0"},
       {:httpoison, "~> 3.0", override: true},
       {:tls_certificate_check, "~> 1.20"},
-      {:finch, "~> 0.24.0"},
+      {:finch, "~> 0.25.0"},
       {:req, "~> 0.7.0"},
       {:req_llm, "~> 1.17"},
       {:telemetry_metrics, "~> 1.0"},

@@ -1,6 +1,8 @@
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
+import ClubNight from "@flirtual/assets/events/club-night.png";
+import SpeedDating from "@flirtual/assets/events/speed-dating.png";
 import { ButtonLink } from "~/components/button";
 import { Image } from "~/components/image";
 import { InlineLink } from "~/components/inline-link";
@@ -8,8 +10,6 @@ import { ModelCard } from "~/components/model-card";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import ClubNight from "~/static/events/club-night.png";
-import SpeedDating from "~/static/events/speed-dating.png";
 import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";

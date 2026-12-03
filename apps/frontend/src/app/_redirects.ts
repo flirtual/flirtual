@@ -1,15 +1,15 @@
+import Favicon from "@flirtual/assets/icon-color.svg?w=48&h=48&fit=contain&background=transparent&format=png&no-inline&imagetools";
 import { homieMode } from "~/features";
-import Favicon from "~/static/icon-color.svg?w=48&h=48&fit=contain&background=transparent&format=png&no-inline&imagetools";
 import { urls } from "~/urls";
 
-// A brand without a BIMI logo leaves out static/bimi.svg.
-const [bimi] = Object.values(import.meta.glob<string>("~/static/bimi.svg", { eager: true, import: "default" }));
+// A brand without a BIMI logo leaves out packages/assets/bimi.svg.
+const [bimi] = Object.values(import.meta.glob<string>("@flirtual/assets/bimi.svg", { eager: true, import: "default" }));
 
 const brandImagesByWidth = {
-	128: import.meta.glob<string>("~/static/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=128&format=png&no-inline&imagetools" }),
-	256: import.meta.glob<string>("~/static/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=256&format=png&no-inline&imagetools" }),
-	512: import.meta.glob<string>("~/static/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=512&format=png&no-inline&imagetools" }),
-	1024: import.meta.glob<string>("~/static/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=1024&format=png&no-inline&imagetools" })
+	128: import.meta.glob<string>("@flirtual/assets/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=128&format=png&no-inline&imagetools" }),
+	256: import.meta.glob<string>("@flirtual/assets/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=256&format=png&no-inline&imagetools" }),
+	512: import.meta.glob<string>("@flirtual/assets/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=512&format=png&no-inline&imagetools" }),
+	1024: import.meta.glob<string>("@flirtual/assets/{logo,icon}-*.svg", { eager: true, import: "default", query: "?w=1024&format=png&no-inline&imagetools" })
 };
 
 const brandImageRedirects = Object.entries(brandImagesByWidth).flatMap(([width, images]) =>

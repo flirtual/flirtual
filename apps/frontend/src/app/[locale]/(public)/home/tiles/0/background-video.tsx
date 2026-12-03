@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 
+import PosterImage from "@flirtual/assets/home/hero-poster.png";
+import VideoMp4 from "@flirtual/assets/home/hero.mp4";
+import VideoWebm from "@flirtual/assets/home/hero.webm";
 import { Image } from "~/components/image";
-import PosterImage from "~/static/home/hero-poster.png";
-import VideoMp4 from "~/static/home/hero.mp4";
-import VideoWebm from "~/static/home/hero.webm";
 
 export const BackgroundVideo: React.FC = () => {
 	const { t } = useTranslation();

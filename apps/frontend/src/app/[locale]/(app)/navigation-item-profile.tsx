@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
+import IconLightSVG from "@flirtual/assets/icon-light.svg";
 import { DiscordOutlineIcon } from "~/components/icons";
 import { Link } from "~/components/link";
 import { UserAvatar } from "~/components/user-avatar";
@@ -26,7 +27,6 @@ import { useClickOutside } from "~/hooks/use-click-outside";
 import { useGlobalEventListener } from "~/hooks/use-event-listener";
 import { revokeImpersonate, useSession } from "~/hooks/use-session";
 import { useMatch } from "~/i18n";
-import IconLightSVG from "~/static/icon-light.svg";
 import { urls } from "~/urls";
 
 type ProfileNavigationItemProps = React.PropsWithChildren<

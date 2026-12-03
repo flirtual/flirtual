@@ -3,16 +3,16 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import Image2018 from "@flirtual/assets/about/timeline/2018.png";
+import Image2019 from "@flirtual/assets/about/timeline/2019.png";
+import Image2020 from "@flirtual/assets/about/timeline/2020.png";
+import Image2021 from "@flirtual/assets/about/timeline/2021.png";
+import Image2022 from "@flirtual/assets/about/timeline/2022.png";
+import Image2023 from "@flirtual/assets/about/timeline/2023.png";
+import Image2024 from "@flirtual/assets/about/timeline/2024.png";
+import Image2025 from "@flirtual/assets/about/timeline/2025.png";
 import { Image } from "~/components/image";
 import type { DefaultNamespace } from "~/i18n";
-import Image2018 from "~/static/about/timeline/2018.png";
-import Image2019 from "~/static/about/timeline/2019.png";
-import Image2020 from "~/static/about/timeline/2020.png";
-import Image2021 from "~/static/about/timeline/2021.png";
-import Image2022 from "~/static/about/timeline/2022.png";
-import Image2023 from "~/static/about/timeline/2023.png";
-import Image2024 from "~/static/about/timeline/2024.png";
-import Image2025 from "~/static/about/timeline/2025.png";
 
 const images = {
 	2018: Image2018,

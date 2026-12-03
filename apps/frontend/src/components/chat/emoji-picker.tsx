@@ -29,6 +29,21 @@ function pickerStyles() {
 	return styles;
 }
 
+const emojiSizeRem = 1.625;
+const emojiPaddingRem = 0.375;
+
+function fitColumns(picker: Picker) {
+	const panel = picker.shadowRoot?.querySelector<HTMLElement>(".tabpanel") ?? picker;
+	const observer = new ResizeObserver(() => {
+		const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+		const width = panel.clientWidth - emojiPaddingRem * 2 * rem;
+		const columns = Math.floor(width / ((emojiSizeRem + emojiPaddingRem * 2) * rem));
+		if (columns > 0) picker.style.setProperty("--num-columns", String(columns));
+	});
+	observer.observe(panel);
+	return () => observer.disconnect();
+}
+
 export const EmojiPicker: FC<{
 	kind: "field" | "reaction";
 	withoutFavorites?: boolean;
@@ -73,6 +88,7 @@ export const EmojiPicker: FC<{
 		const root = picker.shadowRoot;
 		if (root) root.adoptedStyleSheets = [...root.adoptedStyleSheets, pickerStyles()];
 		const releaseSwipes = followTabSwipes(picker);
+		const releaseColumns = kind === "field" ? fitColumns(picker) : undefined;
 
 		const onEmojiClick = (event: Event) => {
 			const { detail } = event as EmojiClickEvent;
@@ -84,6 +100,7 @@ export const EmojiPicker: FC<{
 		return () => {
 			picker.removeEventListener("emoji-click", onEmojiClick);
 			releaseSwipes();
+			releaseColumns?.();
 			picker.remove();
 		};
 	}, [kind, appLocale, locale]);
@@ -97,7 +114,7 @@ export const EmojiPicker: FC<{
 						<button
 							key={emoji}
 							aria-label={emoji}
-							className="flex size-[2.375rem] shrink-0 cursor-pointer items-center justify-center rounded-full hocus:bg-white-30 dark:hocus:bg-black-60"
+							className="mx-auto flex size-[2.375rem] shrink-0 cursor-pointer items-center justify-center rounded-full hocus:bg-white-30 dark:hocus:bg-black-60"
 							type="button"
 							onClick={async () => {
 								if (kind === "field") await countEmojiUse(locale, emoji);

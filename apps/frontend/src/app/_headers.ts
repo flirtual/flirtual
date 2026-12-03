@@ -30,7 +30,7 @@ const contentSecurityPolicy: Record<string, Sources> = {
 		"'self'",
 		"'unsafe-inline'",
 		// https://talkjs.com/docs/Features/Security_Settings/Content_Security_Policy/
-		"cdn.jsdelivr.net",
+		"cdn.talkjs.com",
 		// https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 		"challenges.cloudflare.com",
 		// https://developers.cloudflare.com/web-analytics/

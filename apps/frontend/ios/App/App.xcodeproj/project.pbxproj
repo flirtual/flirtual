@@ -240,8 +240,8 @@
 		FF96C077105A9B97C9B311B8 /* Tags.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Tags.swift; sourceTree = "<group>"; };
 		0A413CBAA3D84C0153BEB082 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
 		A3863397F9AB6DA289381BF7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		02A8BB7C1CAAC4CBCEE63FD4 /* emoji */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = emoji; path = ../../../../static/emoji; sourceTree = "<group>"; };
-		A75BB9C991DC8BB0515867F2 /* mascot-hardhat.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "mascot-hardhat.png"; path = "../../../../static/mascot-hardhat.png"; sourceTree = "<group>"; };
+		02A8BB7C1CAAC4CBCEE63FD4 /* emoji */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = emoji; path = ../../../../packages/assets/emoji; sourceTree = "<group>"; };
+		A75BB9C991DC8BB0515867F2 /* mascot-hardhat.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = "mascot-hardhat.png"; path = "../../../../packages/assets/mascot-hardhat.png"; sourceTree = "<group>"; };
 		8501EE8403C2D509CB589BEC /* Flirtual Notifications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Flirtual Notifications.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 		8067DD45185EE38FB0875977 /* Flirtual Beta Notifications.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Flirtual Beta Notifications.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */

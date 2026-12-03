@@ -1,4 +1,4 @@
-import { use } from "react";
+import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 
 import { Conversation } from "~/api/conversations";
 import { conversationFetcher, conversationKey, conversationsKey, invalidate, queryClient, useInfiniteQuery, useQuery } from "~/query";
@@ -8,11 +8,7 @@ export function preloadConversations() {
 
 	if (queryClient.getQueryState(queryKey)) return;
 
-	return queryClient.prefetchInfiniteQuery({
-		queryKey,
-		queryFn: ({ pageParam, signal }) => Conversation.list(pageParam, { signal }),
-		initialPageParam: undefined as unknown as string
-	});
+	return queryClient.prefetchInfiniteQuery(conversationsOptions());
 }
 
 function conversationsOptions() {
@@ -26,8 +22,7 @@ function conversationsOptions() {
 }
 
 export function useConversations() {
-	const { promise, fetchNextPage } = useInfiniteQuery(conversationsOptions());
-	const { pages } = use(promise);
+	const { data: { pages }, fetchNextPage } = useSuspenseInfiniteQuery(conversationsOptions(), queryClient);
 
 	return {
 		data: pages,

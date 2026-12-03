@@ -1,7 +1,8 @@
-import localeData from "@flirtual/data/locales";
 import acceptLanguage from "accept-language";
 import { resolvePath } from "react-router";
 import type { Path, To } from "react-router";
+
+import localeData from "@flirtual/data/locales";
 
 export type AnyLocale = keyof typeof localeData;
 export const allLocales = Object.keys(localeData) as Array<AnyLocale>;

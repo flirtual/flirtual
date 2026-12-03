@@ -1,12 +1,13 @@
 diff --git a/dist/talkSession.js b/dist/talkSession.js
-index 7b80aa3..7fa0656 100644
+index c78049e..06c9215 100644
 --- a/dist/talkSession.js
 +++ b/dist/talkSession.js
-@@ -1672,9 +1672,16 @@ class _e {
+@@ -1844,10 +1844,17 @@ class He {
        const t3 = this.socket;
-       this.socket = null, t3 == null ? void 0 : t3.close(1e3);
+       this.socket = null, t3 == null ? void 0 : t3.close(1e3), "READY" === e3 && this.handlers.onClose();
      } }, destroy: { from: "ANY", to: "TERMINATED", afterTransition: () => {
 +      "undefined" != typeof document && document.removeEventListener("visibilitychange", this.reconnectWhenVisible);
+       clearTimeout(this.reconnectTimeout);
        const e3 = this.socket;
        this.socket = null, e3 == null ? void 0 : e3.close(1e3);
      } } });
@@ -19,7 +20,7 @@ index 7b80aa3..7fa0656 100644
    }
    stopWs() {
      this.stateMachine.transition("stopWs");
-@@ -2024,7 +2031,9 @@ class We {
+@@ -2202,7 +2209,9 @@ class Xe {
          if (!t2) return void this.stateMachine.transition("ready");
          this.connection.call(t2.params).then((e3) => {
            t2.deferred.resolve(e3);

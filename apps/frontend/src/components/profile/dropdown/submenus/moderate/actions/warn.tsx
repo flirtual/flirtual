@@ -1,6 +1,6 @@
 import { queryOptions, useSuspenseQueries } from "@tanstack/react-query";
 import { Languages, MailWarning } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
@@ -26,6 +26,8 @@ import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
 import { invalidate, queryClient, userKey } from "~/query";
+
+import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
 
 export const WarnDialog: FC<{
 	user: User;
@@ -155,6 +157,17 @@ export const WarnDialog: FC<{
 										/>
 									)}
 								</FormField>
+								<ReasonShortcuts
+									count={reasons.length}
+									onSelect={(index) => {
+										const reason = reasons[index];
+										if (!reason) return;
+
+										reasonId.props.onChange(reason.id);
+										message.props.onChange(reason.details || "");
+										shadowban.props.onChange(reason.shadowban ?? false);
+									}}
+								/>
 								<FormField name="message">
 									{(field) => (
 										<>
@@ -241,17 +254,29 @@ export const WarnDialog: FC<{
 	);
 });
 
+function useOpenWarnDialog(user: User) {
+	const { add, remove } = useDialog();
+
+	return useCallback(() => {
+		const dialog = <WarnDialog user={user} onClose={() => remove(dialog)} />;
+		add(dialog);
+	}, [user, add, remove]);
+}
+
+export const WarnShortcut: FC<{ user: User }> = ({ user }) => {
+	const open = useOpenWarnDialog(user);
+
+	return <DialogShortcut code="KeyW" open={open} />;
+};
+
 export const WarnAction: FC<{ user: User }> = ({ user }) => {
-	const dialogs = useDialog();
+	const open = useOpenWarnDialog(user);
 
 	return (
 		<DropdownMenuItem
 			asChild
 			className="text-yellow-500"
-			onSelect={() => {
-				const dialog = <WarnDialog user={user} onClose={() => dialogs.remove(dialog)} />;
-				dialogs.add(dialog);
-			}}
+			onSelect={open}
 		>
 			<button className="w-full gap-2" type="button">
 				<MailWarning className="size-5" />

@@ -2,6 +2,7 @@ import type { FC, PropsWithChildren } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
+import * as brand from "~/brand";
 import { InlineButton } from "~/components/inline-button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
@@ -50,6 +51,8 @@ export default function GuidelinesPage() {
 						h1: <h1 className="text-2xl font-semibold" />,
 						h2: <h2 className="text-xl font-semibold" />,
 						h3: <h3 className="font-semibold" />,
+						hr: <hr className="h-px w-full border-0 bg-white-40 dark:bg-black-60 vision:bg-transparent" />,
+						"safety-email": <InlineLink href={urls.resources.safetyEmail} />,
 						vulnerability: <InlineLink href={urls.resources.vulnerabilityReport} />,
 						email: <InlineLink href={urls.resources.contactDirect} />,
 						report: <ReportLink />,
@@ -59,6 +62,7 @@ export default function GuidelinesPage() {
 						privacy: <InlineLink href={urls.resources.privacyPolicy} />
 					}}
 					i18nKey="guidelines_body"
+					values={{ safety_email: brand.safetyEmail }}
 				/>
 			</div>
 		</ModelCard>

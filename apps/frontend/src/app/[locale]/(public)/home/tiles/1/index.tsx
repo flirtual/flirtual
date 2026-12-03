@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import ProfileCards from "@flirtual/assets/home/profile-cards.png";
 import { Image } from "~/components/image";
-import ProfileCards from "~/static/home/profile-cards.png";
 
 import { Tile, TileAnchor } from "..";
 import type { TileProps } from "..";

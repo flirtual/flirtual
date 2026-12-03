@@ -2,16 +2,16 @@ import ms from "ms" with { type: "macro" };
 import { useCallback, useState } from "react";
 import type { FC } from "react";
 
+import BlackHole from "@flirtual/assets/home/date-ideas/black-hole.jpg";
+import CozyCafe from "@flirtual/assets/home/date-ideas/cozy-cafe.jpg";
+import FeedDucks from "@flirtual/assets/home/date-ideas/feed-ducks.jpg";
+import PaintTogether from "@flirtual/assets/home/date-ideas/paint-together.jpg";
+import PlayPool from "@flirtual/assets/home/date-ideas/play-pool.jpg";
+import SwimWithSharks from "@flirtual/assets/home/date-ideas/swim-with-sharks.jpg";
+import TouchGrass from "@flirtual/assets/home/date-ideas/touch-grass.jpg";
 import { Image } from "~/components/image";
 import { useInterval } from "~/hooks/use-interval";
 import { useMessages } from "~/i18n";
-import BlackHole from "~/static/home/date-ideas/black-hole.jpg";
-import CozyCafe from "~/static/home/date-ideas/cozy-cafe.jpg";
-import FeedDucks from "~/static/home/date-ideas/feed-ducks.jpg";
-import PaintTogether from "~/static/home/date-ideas/paint-together.jpg";
-import PlayPool from "~/static/home/date-ideas/play-pool.jpg";
-import SwimWithSharks from "~/static/home/date-ideas/swim-with-sharks.jpg";
-import TouchGrass from "~/static/home/date-ideas/touch-grass.jpg";
 
 const images = [FeedDucks, SwimWithSharks, CozyCafe, BlackHole, TouchGrass, PaintTogether, PlayPool];
 

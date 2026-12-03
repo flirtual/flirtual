@@ -8,7 +8,7 @@
 ### to merge POT files into PO files.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-10-28 01:51+0000\n"
+"PO-Revision-Date: 2026-11-30 18:51+0000\n"
 "Last-Translator: Claude <bot-flirtual-claude@bots.noreply.weblate.org>\n"
 "Language-Team: Japanese <https://hosted.weblate.org/projects/flirtual/"
 "notifications/ja/>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #: lib/flirtual/mailer.ex:39
 #: lib/flirtual/mailer.ex:288
@@ -278,17 +278,17 @@ msgstr "プロフィールを見る"
 #, elixir-autogen, elixir-format, fuzzy
 msgid "browse_profiles_to_see_if_its_a_match_html"
 msgstr ""
-"<a href=\"%{action_url}\">プロフィールを見て</a>、マッチングするか確かめてみ"
-"ましょう。<p></p> <p>または<a href=\"https://flirtu.al/subscription\">"
-"プレミアムにアップグレード</a>すれば、誰からいいねされたかすぐに分かり、"
-"マッチングを逃す心配もありません。</p>"
+"<a href=\"%{action_url}\">プロフィールをチェック</a>して、マッチングするか確"
+"かめてみましょう。<p></p> <p>または、<a href=\"%{subscription_url}\">"
+"プレミアムにアップグレード</a>すると、いいねしてくれた人がすぐにわかり、"
+"マッチングのチャンスを逃しません。</p>"
 
 #: lib/flirtual/user/email.ex:268
 #, elixir-autogen, elixir-format, fuzzy
 msgid "or_upgrade_to_premium"
 msgstr ""
-"または、プレミアムにアップグレードすると、いいねしてくれた人をすぐに確認でき"
-"、マッチングを逃しません：https://flirtu.al/subscription"
+"または、プレミアムにアップグレードすると、いいねしてくれた人がすぐにわかり、"
+"マッチングのチャンスを逃しません：%{subscription_url}"
 
 #: lib/flirtual/user/email.ex:264
 #: lib/flirtual/user/email.ex:274
@@ -474,3 +474,27 @@ msgstr "Bluesky"
 #, elixir-autogen, elixir-format
 msgid "instagram"
 msgstr "Instagram"
+
+#: lib/flirtual/user/email.ex:253
+#, elixir-autogen, elixir-format, fuzzy
+msgid "new_message.action"
+msgstr "メッセージを見る"
+
+#: lib/flirtual/user/email.ex:243
+#: lib/flirtual/user/email.ex:248
+#, elixir-autogen, elixir-format, fuzzy
+msgid "new_message.body"
+msgstr ""
+"%{name}さん、こんにちは。\n"
+"\n"
+"%{sender}さんから%{app}でメッセージが届きました。"
+
+#: lib/flirtual/user/email.ex:240
+#, elixir-autogen, elixir-format, fuzzy
+msgid "new_message.subject"
+msgstr "%{name}さんから%{app}でメッセージが届きました！"
+
+#: lib/flirtual/push_notification.ex:80
+#, elixir-autogen, elixir-format, fuzzy
+msgid "gif"
+msgstr "GIF"

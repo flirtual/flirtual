@@ -29,16 +29,21 @@ export function useLikesYouPreview() {
 	});
 }
 
+function likesYouOptions(filters?: LikesYouFilters) {
+	return {
+		queryFn: ({ pageParam, signal }: { pageParam: string; signal: AbortSignal }) => Matchmaking.likesYou(pageParam, filters, { signal }),
+		initialPageParam: undefined as unknown as string,
+		getNextPageParam: ({ metadata: { next } }: Awaited<ReturnType<typeof Matchmaking.likesYou>>) => next,
+		getPreviousPageParam: ({ metadata: { previous } }: Awaited<ReturnType<typeof Matchmaking.likesYou>>) => previous
+	};
+}
+
 export function preloadLikesYou(filters?: LikesYouFilters) {
 	const queryKey = likesYouKey(filters);
 
 	if (queryClient.getQueryState(queryKey)) return;
 
-	return queryClient.prefetchInfiniteQuery({
-		queryKey,
-		queryFn: ({ pageParam, signal }) => Matchmaking.likesYou(pageParam, filters, { signal }),
-		initialPageParam: undefined as unknown as string
-	});
+	return queryClient.prefetchInfiniteQuery({ ...likesYouOptions(filters), queryKey });
 }
 
 export function useLikesYou(filters?: LikesYouFilters) {
@@ -46,11 +51,8 @@ export function useLikesYou(filters?: LikesYouFilters) {
 	const deferredQueryKey = useDeferredValue(queryKey);
 
 	const { data, fetchNextPage, hasNextPage } = useSuspenseInfiniteQuery({
-		queryKey: deferredQueryKey,
-		queryFn: ({ pageParam, signal }) => Matchmaking.likesYou(pageParam, filters, { signal }),
-		initialPageParam: undefined as unknown as string,
-		getNextPageParam: ({ metadata: { next } }) => next,
-		getPreviousPageParam: ({ metadata: { previous } }) => previous
+		...likesYouOptions(filters),
+		queryKey: deferredQueryKey
 	});
 
 	return {

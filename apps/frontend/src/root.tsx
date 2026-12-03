@@ -14,14 +14,14 @@ import {
 	useParams
 } from "react-router";
 
-import OpenGraphImage from "~/static/icon-background.svg?w=1000&h=1000&format=png&no-inline&imagetools";
-import TwitterImage from "~/static/icon-background.svg?w=1000&h=1000&no-inline&imagetools";
-import AppleIcon from "~/static/icon-background.svg?w=180&h=180&format=png&no-inline&imagetools";
-import Icon from "~/static/icon-color.svg?no-inline";
-import Icon16x16 from "~/static/icon-color.svg?w=16&h=16&fit=contain&background=transparent&format=png&no-inline&imagetools";
-import Icon32x32 from "~/static/icon-color.svg?w=32&h=32&fit=contain&background=transparent&format=png&no-inline&imagetools";
-import Icon48x48 from "~/static/icon-color.svg?w=48&h=48&fit=contain&background=transparent&format=png&no-inline&imagetools";
-import IconDark from "~/static/icon-dark.svg?no-inline";
+import OpenGraphImage from "@flirtual/assets/icon-background.svg?w=1000&h=1000&format=png&no-inline&imagetools";
+import TwitterImage from "@flirtual/assets/icon-background.svg?w=1000&h=1000&no-inline&imagetools";
+import AppleIcon from "@flirtual/assets/icon-background.svg?w=180&h=180&format=png&no-inline&imagetools";
+import Icon from "@flirtual/assets/icon-color.svg?no-inline";
+import Icon16x16 from "@flirtual/assets/icon-color.svg?w=16&h=16&fit=contain&background=transparent&format=png&no-inline&imagetools";
+import Icon32x32 from "@flirtual/assets/icon-color.svg?w=32&h=32&fit=contain&background=transparent&format=png&no-inline&imagetools";
+import Icon48x48 from "@flirtual/assets/icon-color.svg?w=48&h=48&fit=contain&background=transparent&format=png&no-inline&imagetools";
+import IconDark from "@flirtual/assets/icon-dark.svg?no-inline";
 
 import type { Route } from "./+types/root";
 import { App } from "./app";

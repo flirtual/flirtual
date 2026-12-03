@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-16 18:18+0200\n"
-"PO-Revision-Date: 2026-10-22 04:55+0000\n"
+"PO-Revision-Date: 2026-11-30 18:52+0000\n"
 "Last-Translator: Claude <bot-flirtual-claude@bots.noreply.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/flirtual/"
 "notifications/ru/>\n"
@@ -11,7 +11,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
@@ -287,16 +287,17 @@ msgstr "Смотреть профили"
 #, elixir-autogen, elixir-format, fuzzy
 msgid "browse_profiles_to_see_if_its_a_match_html"
 msgstr ""
-"<a href=\"%{action_url}\">Листайте профили</a>, чтобы узнать, взаимно ли "
-"это.</p> <p>Или <a href=\"https://flirtu.al/subscription\">оформите Premium</"
-"a>, чтобы сразу видеть, кому вы нравитесь, и никого не упустить."
+"<a href=\"%{action_url}\">Посмотрите анкеты</a> — вдруг у вас взаимная "
+"симпатия.<p></p> <p>Или <a href=\"%{subscription_url}\">оформите Premium</a>"
+", чтобы сразу видеть, кому вы нравитесь, и не упустить ни одной взаимной "
+"симпатии.</p>"
 
 #: lib/flirtual/user/email.ex:268
 #, elixir-autogen, elixir-format, fuzzy
 msgid "or_upgrade_to_premium"
 msgstr ""
-"Или оформите Premium, чтобы сразу видеть, кому вы нравитесь, и никого не "
-"упустить: https://flirtu.al/subscription"
+"Или оформите Premium, чтобы сразу видеть, кому вы нравитесь, и не упустить "
+"ни одной взаимной симпатии: %{subscription_url}"
 
 #: lib/flirtual/user/email.ex:264
 #: lib/flirtual/user/email.ex:274
@@ -489,3 +490,27 @@ msgstr "Bluesky"
 #, elixir-autogen, elixir-format, fuzzy
 msgid "instagram"
 msgstr "Instagram"
+
+#: lib/flirtual/user/email.ex:253
+#, elixir-autogen, elixir-format
+msgid "new_message.action"
+msgstr "Открыть сообщения"
+
+#: lib/flirtual/user/email.ex:243
+#: lib/flirtual/user/email.ex:248
+#, elixir-autogen, elixir-format
+msgid "new_message.body"
+msgstr ""
+"Привет, %{name}!\n"
+"\n"
+"Вам пришло сообщение от %{sender} в %{app}."
+
+#: lib/flirtual/user/email.ex:240
+#, elixir-autogen, elixir-format
+msgid "new_message.subject"
+msgstr "Новое сообщение от %{name} в %{app}!"
+
+#: lib/flirtual/push_notification.ex:80
+#, elixir-autogen, elixir-format
+msgid "gif"
+msgstr "GIF"

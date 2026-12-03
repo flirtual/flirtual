@@ -1,6 +1,13 @@
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
+import DjNight from "@flirtual/assets/about/gallery/dj-night.png";
+import SpeedDating from "@flirtual/assets/about/gallery/speed-dating.png";
+import TodayShow from "@flirtual/assets/about/gallery/today-show.png";
+import Valentines2022LaunchParty from "@flirtual/assets/about/gallery/valentines-2022-launch-party.png";
+import Vket2023Summer from "@flirtual/assets/about/gallery/vket-2023-summer.png";
+import Vrcon2022 from "@flirtual/assets/about/gallery/vrcon-2022.png";
+import TeamPicture from "@flirtual/assets/about/team.png";
 import { Image } from "~/components/image";
 import { InlineLink } from "~/components/inline-link";
 import { Logo } from "~/components/logo";
@@ -10,13 +17,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import DjNight from "~/static/about/gallery/dj-night.png";
-import SpeedDating from "~/static/about/gallery/speed-dating.png";
-import TodayShow from "~/static/about/gallery/today-show.png";
-import Valentines2022LaunchParty from "~/static/about/gallery/valentines-2022-launch-party.png";
-import Vket2023Summer from "~/static/about/gallery/vket-2023-summer.png";
-import Vrcon2022 from "~/static/about/gallery/vrcon-2022.png";
-import TeamPicture from "~/static/about/team.png";
 import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
@@ -35,13 +35,13 @@ export const meta: Route.MetaFunction = (options) => {
 
 const avatars = Object.fromEntries(
 	Object.entries(
-		import.meta.glob<string>("~/static/about/team/*", { eager: true, import: "default", query: "?w=128&imagetools" })
+		import.meta.glob<string>("@flirtual/assets/about/team/*", { eager: true, import: "default", query: "?w=128&imagetools" })
 	).map(([path, source]) => [path.slice(path.lastIndexOf("/") + 1), source])
 );
 
 function avatar(file: string) {
 	const source = avatars[file];
-	invariant(source, `No avatar at static/about/team/${file}`);
+	invariant(source, `No avatar at @flirtual/assets/about/team/${file}`);
 	return source;
 }
 

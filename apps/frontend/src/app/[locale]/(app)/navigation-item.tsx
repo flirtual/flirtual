@@ -3,11 +3,11 @@ import type { ComponentProps, FC, MouseEventHandler } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import RankedImage from "@flirtual/assets/easter-eggs/ranked-mode.jpg";
 import { Link } from "~/components/link";
 import { fun } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useMatch } from "~/i18n";
-import RankedImage from "~/static/easter-eggs/ranked-mode.jpg";
 
 export interface NavigationalSwitchItemProps {
 	href: string;

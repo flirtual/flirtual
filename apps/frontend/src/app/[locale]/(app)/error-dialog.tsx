@@ -5,6 +5,7 @@ import type { FC } from "react";
 import { Fragment, useCallback, useEffect, useMemo } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
+import FlittyHardhat from "@flirtual/assets/mascot-hardhat.png";
 import * as brand from "~/brand";
 import { Button } from "~/components/button";
 import { CopyClick } from "~/components/copy-click";
@@ -17,7 +18,6 @@ import {
 import { DrawerOrDialog } from "~/components/drawer-or-dialog";
 import { Image } from "~/components/image";
 import { maintenance, version } from "~/const";
-import FlittyHardhat from "~/static/mascot-hardhat.png";
 import { urls } from "~/urls";
 
 export type ErrorWithDigest = { digest?: string } & Error;

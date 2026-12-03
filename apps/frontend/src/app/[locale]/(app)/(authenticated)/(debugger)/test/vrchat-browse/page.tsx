@@ -1,8 +1,7 @@
-import type { InfiniteData } from "@tanstack/react-query";
+import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowLeftToLine, ArrowRight, Cone, Dices, Flame, Gamepad2, Map, Sprout } from "lucide-react";
 import {
 
-	use,
 	useRef,
 	useState
 } from "react";
@@ -28,7 +27,7 @@ import { Image } from "~/components/image";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import { useInfiniteQuery } from "~/query";
+import { queryClient } from "~/query";
 import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
@@ -138,15 +137,6 @@ const WorldItemSkeleton: FC<ComponentProps<"div">> = ({ className, ...props }) =
 };
 
 const WorldCategory: FC<{ category: WorldCategory }> = ({ category }) => {
-	const { promise, fetchNextPage, } = useInfiniteQuery({
-		queryKey: ["vrchat", "worlds", category],
-		queryFn: ({ pageParam: page, signal }) => VRChat.getWorldsByCategory(category, page, { signal }),
-		initialPageParam: 0,
-		getNextPageParam: (lastPage, allPages, lastPageParameter) => {
-			return lastPageParameter + 1;
-		},
-	});
-
 	const reference = useRef<HTMLDivElement>(null);
 	const scrollContainer = useRef<HTMLDivElement>(null);
 
@@ -201,25 +191,26 @@ const WorldCategory: FC<{ category: WorldCategory }> = ({ category }) => {
 				ref={scrollContainer}
 				onScroll={({ currentTarget: { scrollLeft } }) => setScrollLeft(scrollLeft)}
 			>
-				<WorldCategoryContent
-					promise={promise}
-					onEndVisible={() => fetchNextPage()}
-				/>
+				<WorldCategoryContent category={category} />
 			</div>
 		</div>
 	);
 };
 
-const WorldCategoryContent = withSuspense<{
-	promise: Promise<InfiniteData<Array<World>, unknown>>;
-	onEndVisible?: DispatchWithoutAction;
-}>(({ promise, onEndVisible }) => {
-	const data = use(promise);
+const WorldCategoryContent = withSuspense<{ category: WorldCategory }>(({ category }) => {
+	const { data, fetchNextPage } = useSuspenseInfiniteQuery({
+		queryKey: ["vrchat", "worlds", category],
+		queryFn: ({ pageParam: page, signal }) => VRChat.getWorldsByCategory(category, page, { signal }),
+		initialPageParam: 0,
+		getNextPageParam: (lastPage, allPages, lastPageParameter) => {
+			return lastPageParameter + 1;
+		},
+	}, queryClient);
 
 	const [loadMoreReference] = useInView({
 		onChange: (inView) => {
 			if (!inView) return;
-			onEndVisible?.();
+			void fetchNextPage();
 		},
 	});
 

@@ -6,13 +6,13 @@ import { useMemo, useState } from "react";
 import type { ComponentProps, FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
+import FlittyHardhat from "@flirtual/assets/mascot-hardhat.png";
 import * as brand from "~/brand";
 import { commitId, commitUrl, development, maintenance, preview, production, version } from "~/const";
 import { device, useDevice } from "~/hooks/use-device";
 import { useInterval } from "~/hooks/use-interval";
 import { getSession } from "~/hooks/use-session";
 import { useLocale } from "~/i18n";
-import FlittyHardhat from "~/static/mascot-hardhat.png";
 import { urls } from "~/urls";
 
 import { Image } from "./image";

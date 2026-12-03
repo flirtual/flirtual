@@ -16622,7 +16622,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "408d4af51d8c2371"
 	},
 	"flirtual:about_team.aries.name": {
@@ -16650,7 +16650,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "3cfd441f8b83a153"
 	},
 	"flirtual:about_team.buramie.name": {
@@ -16678,7 +16678,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "4ac2f200b54b9f4e"
 	},
 	"flirtual:about_team.damned_united.name": {
@@ -16706,7 +16706,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "b29c8dabb9ef6d05"
 	},
 	"flirtual:about_team.faxmashine.name": {
@@ -16743,7 +16743,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "bc989c6fed0c8f05"
 	},
 	"flirtual:about_team.ferry.name": {
@@ -16771,7 +16771,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "ac7848868a8ec4df"
 	},
 	"flirtual:about_team.juice.name": {
@@ -16808,7 +16808,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "074f7f69619bf9f6"
 	},
 	"flirtual:about_team.kfarwell.name": {
@@ -16836,7 +16836,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "9c663779bb150c67"
 	},
 	"flirtual:about_team.michiyo.name": {
@@ -16864,7 +16864,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "f05f0b1dfee3da4d"
 	},
 	"flirtual:about_team.nickykitty.name": {
@@ -16892,7 +16892,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "2341036d7455d53e"
 	},
 	"flirtual:about_team.reploidsham.name": {
@@ -16920,7 +16920,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "12675ab571b5ad5b"
 	},
 	"flirtual:about_team.samantha.name": {
@@ -16948,7 +16948,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "544c23229ececcc1"
 	},
 	"flirtual:about_team.simon3373.name": {
@@ -16976,7 +16976,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "17297e3b9db45069"
 	},
 	"flirtual:about_team.starh.name": {
@@ -17004,7 +17004,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "64a1ddbf9e8c543f"
 	},
 	"flirtual:about_team.syrmor.name": {
@@ -17032,7 +17032,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "c7c40cf03830e8f8"
 	},
 	"flirtual:about_team.the_blarg.name": {
@@ -17060,7 +17060,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "1b66a95726f2a35a"
 	},
 	"flirtual:about_team.tony.name": {
@@ -17088,7 +17088,7 @@
 			"/about"
 		],
 		"element": "other",
-		"description": "File name of this team member's avatar image (looked up in static/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
+		"description": "File name of this team member's avatar image (looked up in packages/assets/about/team/). Not visible text: copy it unchanged, character for character. Any change breaks the About page.",
 		"hash": "d7244bca5e717072"
 	},
 	"flirtual:about_team.zyp.name": {
@@ -22358,7 +22358,7 @@
 			"/guidelines"
 		],
 		"element": "legal",
-		"description": "Full text of the Community Guidelines page: rules, the child-safety policy, and how to report and appeal. Keep all tags and their structure. \"Report\" in quotes is the label of the report button at the bottom of profiles; match that translation. Canada is where Flirtual (the company) is based; the sentence now says \"based\", not \"hosted\". In the \"Make a report\" section, the <report> link opens an in-app report form for people who can't find the profile they want to report; its \"Make a report\" heading should match the translation of the key make_a_report.",
+		"description": "Full text of the Community Guidelines page: rules, the child-safety policy and its point of contact for law enforcement and others, and how to report and appeal. Keep all tags and their structure. \"Report\" in quotes is the label of the report button at the bottom of profiles; match that translation. Canada is where Flirtual (the company) is based; the sentence now says \"based\", not \"hosted\". In the \"Make a report\" section, the <report> link opens an in-app report form for people who can't find the profile they want to report; its \"Make a report\" heading should match the translation of the key make_a_report.",
 		"tags": {
 			"p": "Paragraph",
 			"section": "A page section block",
@@ -22371,10 +22371,18 @@
 			"privacy": "Link to the Privacy Policy; wraps the link text",
 			"vulnerability": "Link to the GitHub vulnerability-report page; wraps \"GitHub\"",
 			"email": "Link to the support ticket form, used for reporting bugs; wraps \"email\"",
-			"report": "Clickable text that opens the in-app \"Make a report\" form (a support dialog that files the report with the moderation team); wraps \"submit a report here\". If in-app support isn't available, it links to the support ticket form instead"
+			"report": "Clickable text that opens the in-app \"Make a report\" form (a support dialog that files the report with the moderation team); wraps \"submit a report here\". If in-app support isn't available, it links to the support ticket form instead",
+			"safety-email": "Mailto link to the child safety email address; wraps the address",
+			"hr": "Horizontal rule separating the rules from the reporting section (self-closing; keep in place)"
+		},
+		"placeholders": {
+			"safety_email": {
+				"meaning": "Email address of the child safety point of contact, filled in from the brand config; shown as-is, never translated",
+				"example": "safety@flirtu.al"
+			}
 		},
 		"tone": "Clear, firm, policy",
-		"hash": "77a9135686282265"
+		"hash": "1bbd0ddc322728c0"
 	},
 	"flirtual:guides": {
 		"group": "guides",
@@ -26022,6 +26030,12 @@
 		],
 		"element": "legal",
 		"description": "Full text of the Privacy Policy (data controller, data collected, legal basis, sharing, rights, retention, California notice, contact), rendered as rich text. Company names and the postal address must stay as-is. The maintainer says don't worry about this one unless you're confident translating legal policies; a machine translation is shown with a disclaimer that the English version governs.",
+		"placeholders": {
+			"privacy_email": {
+				"meaning": "Email address for privacy requests and the Data Protection Officer, filled in from the brand config; shown as-is, never translated",
+				"example": "privacy@flirtu.al"
+			}
+		},
 		"tags": {
 			"h1": "Section heading",
 			"p": "Paragraph",
@@ -26030,7 +26044,7 @@
 			"settings": "Link to the Settings page",
 			"settings-privacy": "Link to Privacy settings",
 			"settings-delete": "Link to the account deletion page in Settings",
-			"contact": "Mailto link to privacy@flirtual.com",
+			"contact": "Mailto link to the privacy email address; wraps the address itself in the Contact section, and link text such as \"emailing us\", \"email us\", \"contact us\" or \"email\" elsewhere",
 			"vulnerability": "Link to the GitHub security vulnerability reporting page",
 			"complaint-ca": "Link to the Office of the Privacy Commissioner of Canada",
 			"complaint-eu": "Link to the list of EU national data protection authorities",
@@ -26038,7 +26052,7 @@
 			"complaint-us-ca": "Link to the California Attorney General's office"
 		},
 		"tone": "Legal",
-		"hash": "a230c3f18c6ce962"
+		"hash": "182eca384ed27075"
 	},
 	"flirtual:privacy_policy_outdated": {
 		"group": "legal/privacy",

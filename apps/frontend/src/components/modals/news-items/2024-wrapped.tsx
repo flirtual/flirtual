@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { Trans } from "react-i18next";
 
-import ImageWrapped from "~/static/news/wrapped.png?as=metadata";
+import ImageWrapped from "@flirtual/assets/news/wrapped.png?as=metadata";
 
 import { commonComponents, ExpandableImage } from "./common";
 

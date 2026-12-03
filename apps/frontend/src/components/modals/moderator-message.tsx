@@ -4,6 +4,8 @@ import type { Dispatch, FC, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
+import LogoDark from "@flirtual/assets/logo-dark.svg";
+import LogoLight from "@flirtual/assets/logo-light.svg";
 import type { Session } from "~/api/auth";
 import { User } from "~/api/user";
 import * as brand from "~/brand";
@@ -14,8 +16,6 @@ import { useOptionalSession, useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 import { invalidate, mutate, sessionKey } from "~/query";
-import LogoDark from "~/static/logo-dark.svg";
-import LogoLight from "~/static/logo-light.svg";
 import { urls } from "~/urls";
 
 import { Button } from "../button";

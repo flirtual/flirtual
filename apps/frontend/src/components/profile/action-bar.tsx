@@ -12,6 +12,7 @@ import { BlockDialog } from "./dialogs/block";
 import { ReportDialog } from "./dialogs/report";
 import { ProfileDropdown } from "./dropdown";
 import { SuspendShortcut } from "./dropdown/submenus/moderate/actions/suspend";
+import { WarnShortcut } from "./dropdown/submenus/moderate/actions/warn";
 import { ProfileModeratorInfo } from "./moderator-info";
 
 export const ProfileActionBar: FC<{ user: User; hideModeratorInfo?: boolean }> = ({ user, hideModeratorInfo }) => {
@@ -40,7 +41,12 @@ export const ProfileActionBar: FC<{ user: User; hideModeratorInfo?: boolean }> =
 				{!hideModeratorInfo
 					&& session.user.id !== user.id
 					&& session.user.tags?.includes("moderator")
-					&& <SuspendShortcut user={user} />}
+					&& (
+						<>
+							<SuspendShortcut user={user} />
+							<WarnShortcut user={user} />
+						</>
+					)}
 				<div className="flex w-full justify-center gap-2 vision:text-white-20">
 					{session.user.id !== user.id && (
 						<>
