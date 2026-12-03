@@ -6,6 +6,7 @@ type Value = string | Array<string>;
 
 const commands: Array<Array<string>> = [];
 let sshResult: () => Promise<string> = async () => "";
+let appMachines: Array<{ id: string; name: string; state: string }> | undefined;
 
 const argumentsOf = (templates: TemplateStringsArray, values: Array<Value>) =>
 	templates.flatMap((chunk, index) => [
@@ -21,6 +22,7 @@ vi.mock("../client.ts", () => ({
 	},
 	flyJson: async (templates: TemplateStringsArray, ...values: Array<Value>) => {
 		commands.push(argumentsOf(templates, values));
+		if (appMachines) return appMachines;
 		const name = commands[0]![commands[0]!.indexOf("--name") + 1];
 		return [
 			{ id: "other", name: "app-machine" },
@@ -34,6 +36,7 @@ const { provider, shellQuote } = await import("./command.ts");
 afterEach(() => {
 	commands.length = 0;
 	sshResult = async () => "";
+	appMachines = undefined;
 });
 
 const inputs = {
@@ -110,6 +113,29 @@ it("runs again rather than updating, since a command can't be changed after it r
 		changes: true,
 		replaces: ["command"],
 	});
+});
+
+it("starts the app's stopped machine before running a command without an image on it", async () => {
+	appMachines = [{ id: "m1", name: "manticore", state: "stopped" }];
+
+	await provider.create({ app: "flirtual-latest-manticore", command: "true", environment: {} });
+
+	const steps = commands.map(([command, action]) => `${command} ${action}`);
+	expect(steps.indexOf("machine start")).toBeGreaterThan(-1);
+	expect(steps.indexOf("machine start")).toBeLessThan(steps.indexOf("ssh console"));
+	expect(commands.find(([command]) => command === "ssh")).toContain("m1");
+});
+
+it("refuses to pick between an app's machines", async () => {
+	appMachines = [
+		{ id: "m1", name: "one", state: "started" },
+		{ id: "m2", name: "two", state: "started" },
+	];
+
+	await expect(
+		provider.create({ app: "flirtual-latest-api", command: "true", environment: {} }),
+	).rejects.toThrow('"flirtual-latest-api" has 2 machines');
+	expect(commands.some(([command]) => command === "ssh")).toBe(false);
 });
 
 it("quotes a value so a shell reads it back unchanged", () => {

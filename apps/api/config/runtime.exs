@@ -433,12 +433,12 @@ config :flirtual, Oban,
     image_spatial: Env.get("OBAN_IMAGE_SPATIAL_CONCURRENCY", default: "1") |> String.to_integer()
   ]
 
-# Manticore over MySQL protocol. username is required by the driver but ignored
-# by Manticore.
+# Manticore over MySQL protocol.
 config :flirtual, Flirtual.Search.Repo,
   hostname: Env.get!("MANTICORE_HOST", default: "localhost"),
   port: Env.get("MANTICORE_PORT", default: "9306") |> String.to_integer(),
-  username: "root",
+  username: "api",
+  password: Env.get("MANTICORE_PASSWORD"),
   database: nil,
   pool_size: Env.get("MANTICORE_POOL_SIZE", default: "10") |> String.to_integer(),
   queue_target: 5000,
