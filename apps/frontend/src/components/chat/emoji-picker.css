@@ -117,6 +117,6 @@ input.search:focus {
 	}
 }
 
-:host([data-chat-picker]) .emoji-menu:not(.favorites, :has(> :not(.custom-emoji))) {
+:host([data-chat-picker]) .emoji-menu:not(.favorites) {
 	padding: var(--emoji-padding);
 }
