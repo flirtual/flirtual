@@ -384,8 +384,8 @@ importers:
         specifier: ^8.1.1
         version: 8.1.1(@capacitor/core@8.6.3)
       '@capgo/capacitor-inappbrowser':
-        specifier: 8.27.9
-        version: 8.27.9(@capacitor/core@8.6.3)
+        specifier: 8.28.0
+        version: 8.28.0(@capacitor/core@8.6.3)
       '@capgo/capacitor-social-login':
         specifier: ^8.7.5
         version: 8.7.13(@capacitor/core@8.6.3)
@@ -1574,8 +1574,8 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capgo/capacitor-inappbrowser@8.27.9':
-    resolution: {integrity: sha512-Jv+P3/SEPcumVOKKsGZSqeoNmKsaaxWa0PuWEqT21onHo/wxogSXspcP2OBtMzUUAzzq/iuNo8XEywbTxyxasw==}
+  '@capgo/capacitor-inappbrowser@8.28.0':
+    resolution: {integrity: sha512-JCgiIkjzVF7rp0YTXateZZxUc5Q0lL3FhFrmMfMOM8mOfS4zKy/y31fE1Bi7eApFpO9T58s1CZzFUOF/L/vTqA==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
@@ -9675,7 +9675,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.6.3
 
-  '@capgo/capacitor-inappbrowser@8.27.9(@capacitor/core@8.6.3)':
+  '@capgo/capacitor-inappbrowser@8.28.0(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
 

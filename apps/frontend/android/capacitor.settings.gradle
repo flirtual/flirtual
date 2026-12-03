@@ -51,7 +51,7 @@ include ':capawesome-capacitor-app-update'
 project(':capawesome-capacitor-app-update').projectDir = new File('../../../node_modules/.pnpm/@capawesome+capacitor-app-update@8.1.1_@capacitor+core@8.6.3/node_modules/@capawesome/capacitor-app-update/android')
 
 include ':capgo-capacitor-inappbrowser'
-project(':capgo-capacitor-inappbrowser').projectDir = new File('../../../node_modules/.pnpm/@capgo+capacitor-inappbrowser@8.27.9_@capacitor+core@8.6.3/node_modules/@capgo/capacitor-inappbrowser/android')
+project(':capgo-capacitor-inappbrowser').projectDir = new File('../../../node_modules/.pnpm/@capgo+capacitor-inappbrowser@8.28.0_@capacitor+core@8.6.3/node_modules/@capgo/capacitor-inappbrowser/android')
 
 include ':capgo-capacitor-social-login'
 project(':capgo-capacitor-social-login').projectDir = new File('../../../node_modules/.pnpm/@capgo+capacitor-social-login@8.7.13_@capacitor+core@8.6.3/node_modules/@capgo/capacitor-social-login/android')

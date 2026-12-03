@@ -28,7 +28,7 @@ let package = Package(
         .package(name: "CapawesomeTeamCapacitorDatetimePicker", path: "../../../../../node_modules/.pnpm/@capawesome-team+capacitor-datetime-picker@8.2.0_@capacitor+core@8.6.3/node_modules/@capawesome-team/capacitor-datetime-picker"),
         .package(name: "CapawesomeCapacitorAgeSignals", path: "../../../../../node_modules/.pnpm/@capawesome+capacitor-age-signals@0.5.2_@capacitor+core@8.6.3/node_modules/@capawesome/capacitor-age-signals"),
         .package(name: "CapawesomeCapacitorAppUpdate", path: "../../../../../node_modules/.pnpm/@capawesome+capacitor-app-update@8.1.1_@capacitor+core@8.6.3/node_modules/@capawesome/capacitor-app-update"),
-        .package(name: "CapgoCapacitorInappbrowser", path: "../../../../../node_modules/.pnpm/@capgo+capacitor-inappbrowser@8.27.9_@capacitor+core@8.6.3/node_modules/@capgo/capacitor-inappbrowser"),
+        .package(name: "CapgoCapacitorInappbrowser", path: "../../../../../node_modules/.pnpm/@capgo+capacitor-inappbrowser@8.28.0_@capacitor+core@8.6.3/node_modules/@capgo/capacitor-inappbrowser"),
         .package(name: "CapgoCapacitorSocialLogin", path: "../../../../../node_modules/.pnpm/@capgo+capacitor-social-login@8.7.13_@capacitor+core@8.6.3/node_modules/@capgo/capacitor-social-login"),
         .package(name: "RevenuecatPurchasesCapacitor", path: "../../../../../node_modules/.pnpm/@revenuecat+purchases-capacitor@15.0.0_@capacitor+core@8.6.3/node_modules/@revenuecat/purchases-capacitor"),
         .package(name: "CapacitorNativeSettings", path: "../../../../../node_modules/.pnpm/capacitor-native-settings@8.2.0_@capacitor+core@8.6.3/node_modules/capacitor-native-settings")
