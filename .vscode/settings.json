@@ -1,3 +1,4 @@
 {
-	"elixirLS.useCurrentRootFolderAsProjectDir": true
+	"elixirLS.useCurrentRootFolderAsProjectDir": true,
+	"elixirLS.projectDir": "apps/api"
 }
