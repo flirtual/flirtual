@@ -152,6 +152,7 @@ jobs:
           releaseFiles: ${{ runner.temp }}/bundle/app-${{ env.FLAVOR }}-release.aab
           tracks: internal
           status: completed
+          changesNotSentForReview: ${{ env.FLAVOR == 'production' }}
 
   android:
     name: Android
