@@ -10,7 +10,7 @@ defmodule Flirtual.Accounts do
       end
 
       base_route "/profiles", Flirtual.Accounts.Profile do
-        get :read
+        get :read, route: "/:user_id"
       end
     end
   end

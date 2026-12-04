@@ -9,6 +9,7 @@ defmodule Flirtual.Accounts.User do
 
   json_api do
     type "user"
+    includes [:profile]
   end
 
   postgres do
