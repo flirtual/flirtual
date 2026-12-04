@@ -578,7 +578,10 @@
 		"phone_rate_limit": "Too many codes for now. Try again in an hour.",
 		"sms_failed": "We couldn't text that number. Check it and try again.",
 		"sms_unavailable": "Phone login isn't available right now.",
-		"phone_login_disabled": "Phone login isn't available."
+		"phone_login_disabled": "Phone login isn't available.",
+		"request_in_progress": "Still saving your change, please wait or try again later.",
+		"request_completed": "Something went wrong, please try logging in again.",
+		"idempotency_key_reused": "Something went wrong sending your request, please try again."
 	},
 	"support": "Support",
 	"forgot_your_password": "Forgot your password?",

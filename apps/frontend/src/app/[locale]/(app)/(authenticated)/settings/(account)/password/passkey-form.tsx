@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Authentication } from "~/api/auth";
+import { isWretchError } from "~/api/common";
 import { Button } from "~/components/button";
 import { useDevice } from "~/hooks/use-device";
 import { useSession } from "~/hooks/use-session";
@@ -60,6 +61,7 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 	const { mutate, isPending } = useMutation({
 		mutationKey: sessionKey(),
 		mutationFn: async () => {
+			const passkeys = new Set(session.user.passkeys?.map(({ id }) => id));
 			const challenge
 				= await Authentication.passkey.registrationChallenge(false);
 
@@ -97,6 +99,14 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 							)
 						)
 					}
+				})
+				.catch(async (reason) => {
+					if (!isWretchError(reason, "request_completed")) throw reason;
+
+					// Its response was lost, so check whether it was added.
+					const current = await Authentication.getOptionalSession();
+					if (!current?.user.passkeys?.some(({ id }) => !passkeys.has(id)))
+						throw new Error(t("errors.passkey_registration_failed"));
 				});
 
 			await invalidate({ queryKey: sessionKey() });

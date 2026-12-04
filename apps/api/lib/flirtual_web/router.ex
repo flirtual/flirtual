@@ -14,6 +14,10 @@ defmodule FlirtualWeb.Router do
     plug(:accepts, ["json"])
   end
 
+  pipeline :idempotent do
+    plug(FlirtualWeb.Idempotency)
+  end
+
   def require_authenticated_user(conn, _opts) do
     case conn.assigns[:session] do
       nil ->
@@ -231,7 +235,7 @@ defmodule FlirtualWeb.Router do
     end
 
     scope "/" do
-      pipe_through([:fetch_session, :fetch_current_session])
+      pipe_through([:fetch_session, :fetch_current_session, :idempotent])
 
       scope "/v1/" do
         scope "/session" do

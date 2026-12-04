@@ -4,6 +4,7 @@ import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
 
 import { setupAnalytics } from "./analytics";
+import { keepApiConnectionAlive } from "./api/keep-alive";
 import { reportAppOutdated } from "./capacitor";
 import { followLaunchDeepLink, openDeepLink } from "./hooks/use-deep-links";
 import { setupMonitoring } from "./monitoring";
@@ -22,6 +23,7 @@ void setupAnalytics();
 window.addEventListener("unhandledrejection", ({ reason }) => void reportAppOutdated(reason));
 
 clearNativeActions();
+keepApiConnectionAlive();
 void initializeSocialLogin();
 void preloadAll();
 

@@ -9,7 +9,8 @@ import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { urls } from "~/urls";
 import { newIdempotencyKey, toCamelObject, toSnakeObject } from "~/utilities";
 
-import { delay, timeout } from "./middleware";
+import { noteApiRequest } from "./keep-alive";
+import { delay, retryWrite, timeout } from "./middleware";
 
 export interface UuidModel {
 	id: string;
@@ -73,7 +74,9 @@ export const api = wretch(urls.api)
 	})
 	.middlewares(
 		[
+			noteApiRequest,
 			timeout(ms("30s")),
+			retryWrite(ms("15s")),
 			development && delay((_, { method }) => slowRequests ? 500 * Math.random() * (method === "GET" ? 1 : 2) : 0)
 		].filter(Boolean)
 	)
