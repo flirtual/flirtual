@@ -529,3 +529,7 @@ if sentry_dsn do
       Sentry.OpenTelemetry.Propagator
     ]
 end
+
+if config_env() == :prod do
+  config :ash, keyset_signing_secret: Env.get!("ASH_KEYSET_SIGNING_SECRET")
+end

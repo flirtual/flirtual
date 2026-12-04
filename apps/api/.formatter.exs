@@ -1,5 +1,5 @@
 [
-  import_deps: [:ecto, :phoenix],
+  import_deps: [:ash_json_api, :ash_phoenix, :ash_postgres, :ash, :reactor, :ecto, :phoenix],
   inputs: [
     "*.{ex,exs}",
     "priv/*/*seeds.exs",
@@ -7,5 +7,6 @@
     "../../packages/data/mix.exs",
     "../../packages/data/lib/**/*.ex"
   ],
-  subdirectories: ["priv/*/migrations"]
+  subdirectories: ["priv/*/migrations"],
+  plugins: [Spark.Formatter]
 ]

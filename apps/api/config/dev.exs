@@ -1,5 +1,9 @@
 import Config
 
+config :ash,
+  policies: [show_policy_breakdowns?: true],
+  keyset_signing_secret: "S4idGRQsS/7YCLjs2DHmuvQWQIvbHdaBdVGs2ZMzbwI"
+
 config :flirtual,
   prohibit_leaked_passwords: false
 

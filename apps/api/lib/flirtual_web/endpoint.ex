@@ -20,6 +20,7 @@ defmodule FlirtualWeb.Endpoint do
   # :code_reloader configuration of your endpoint.
   if code_reloading? do
     plug(Phoenix.CodeReloader)
+    plug AshPhoenix.Plug.CheckCodegenStatus
     plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :flirtual)
   end
 
@@ -80,7 +81,7 @@ defmodule FlirtualWeb.Endpoint do
   plug(Plug.Head)
 
   plug(Plug.Parsers,
-    parsers: [:urlencoded, {:multipart, length: 20_000_000}, :json],
+    parsers: [:urlencoded, {:multipart, length: 20_000_000}, :json, AshJsonApi.Plug.Parser],
     pass: ["*/*"],
     body_reader: {FlirtualWeb.CacheBodyReader, :read_body, []},
     json_decoder: Phoenix.json_library()

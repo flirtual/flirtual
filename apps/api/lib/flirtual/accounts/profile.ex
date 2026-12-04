@@ -1,0 +1,227 @@
+defmodule Flirtual.Accounts.Profile do
+  use Ash.Resource,
+    domain: Flirtual.Accounts,
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshJsonApi.Resource]
+
+  alias Flirtual.Accounts.{
+    Checks,
+    Entries,
+    LikesAndPasses,
+    Preferences,
+    Privacy,
+    ShortUUID,
+    User
+  }
+
+  alias Flirtual.Data
+
+  json_api do
+    type "profile"
+  end
+
+  postgres do
+    table "profiles"
+    repo Flirtual.Repo
+    # Ecto migrations own the table.
+    migrate? false
+  end
+
+  field_policies do
+    field_policy [
+      :display_name,
+      :biography,
+      :new,
+      :monopoly,
+      :relationship_types,
+      :languages,
+      :custom_interests,
+      :genders,
+      :interests,
+      :games,
+      :platforms,
+      :vrchat_name,
+      :playlist,
+      :color_1,
+      :color_2
+    ] do
+      authorize_if always()
+    end
+
+    field_policy [:longitude, :latitude, :timezone, :updated_at] do
+      authorize_if expr(user_id == ^actor(:id))
+    end
+
+    field_policy :country do
+      authorize_if expr(user_id == ^actor(:id))
+      authorize_if expr(country_visibility == :everyone)
+      authorize_if expr(country_visibility == :matches and matched)
+    end
+
+    field_policy [:openness, :conscientiousness, :agreeableness] do
+      authorize_if expr(user_id == ^actor(:id))
+      authorize_if expr(personality_visibility == :everyone)
+      authorize_if expr(personality_visibility == :matches and matched)
+    end
+
+    field_policy :sexualities do
+      authorize_if expr(user_id == ^actor(:id))
+      authorize_if expr(sexuality_visibility == :everyone)
+      authorize_if expr(sexuality_visibility == :matches and matched)
+    end
+
+    field_policy [:kinks, :domsub] do
+      authorize_if expr(user_id == ^actor(:id))
+      forbid_unless expr(nsfw and ^actor([:preferences, :nsfw]) == true)
+      authorize_if expr(kinks_visibility == :everyone)
+      authorize_if expr(kinks_visibility == :matches and matched)
+    end
+
+    field_policy [:vrchat, :discord, :facetime] do
+      authorize_if expr(user_id == ^actor(:id))
+      authorize_if expr(matched)
+      authorize_if {Checks.ActorHasTag, tag: :moderator}
+    end
+  end
+
+  actions do
+    defaults [:read]
+  end
+
+  policies do
+    policy action_type(:read) do
+      authorize_if accessing_from(User, :profile)
+      authorize_if can_read(:user)
+    end
+  end
+
+  attributes do
+    attribute :display_name, :string, public?: true
+    attribute :biography, :string, public?: true
+    attribute :new, :boolean, public?: true
+
+    attribute :domsub, :atom,
+      constraints: [one_of: [:dominant, :submissive, :switch]],
+      public?: true
+
+    attribute :monopoly, :atom,
+      constraints: [one_of: [:monogamous, :nonmonogamous]],
+      public?: true
+
+    attribute :country, :string, public?: true
+
+    # `relationships` is a name Ash reserves.
+    attribute :relationship_types, Entries,
+      constraints: [of: Data.Relationship],
+      source: :relationships,
+      public?: true
+
+    attribute :languages, Entries, constraints: [of: Data.Language], public?: true
+    attribute :custom_interests, {:array, :string}, public?: true
+    attribute :genders, Entries, constraints: [of: Data.Gender], public?: true
+    attribute :sexualities, Entries, constraints: [of: Data.Sexuality], public?: true
+    attribute :interests, Entries, constraints: [of: Data.Interest], public?: true
+    attribute :games, Entries, constraints: [of: Data.Game], public?: true
+    attribute :platforms, Entries, constraints: [of: Data.Platform], public?: true
+    attribute :kinks, Entries, constraints: [of: Data.Kink], public?: true
+
+    attribute :openness_score, :integer, source: :openness
+    attribute :conscientiousness_score, :integer, source: :conscientiousness
+    attribute :agreeableness_score, :integer, source: :agreeableness
+    attribute :stored_timezone, :string, source: :timezone
+
+    attribute :longitude, :float, public?: true
+    attribute :latitude, :float, public?: true
+
+    for field <- [:vrchat, :vrchat_name, :discord, :facetime, :playlist, :color_1, :color_2] do
+      attribute field, :string, public?: true
+    end
+
+    attribute :updated_at, :utc_datetime, public?: true
+  end
+
+  relationships do
+    belongs_to :user, User do
+      attribute_type ShortUUID
+      primary_key? true
+      allow_nil? false
+      public? true
+    end
+
+    has_one :preferences, Preferences do
+      source_attribute :user_id
+      destination_attribute :user_id
+    end
+
+    has_one :privacy, Privacy do
+      source_attribute :user_id
+      destination_attribute :preferences_id
+    end
+
+    has_many :likes_sent, LikesAndPasses do
+      source_attribute :user_id
+      destination_attribute :profile_id
+    end
+
+    has_many :likes_received, LikesAndPasses do
+      source_attribute :user_id
+      destination_attribute :target_id
+    end
+  end
+
+  calculations do
+    calculate :matched,
+              :boolean,
+              expr(
+                exists(likes_sent, target_id == ^actor(:id) and type == :like) and
+                  exists(likes_received, profile_id == ^actor(:id) and type == :like)
+              )
+
+    calculate :nsfw, :boolean, expr(preferences.nsfw == true)
+
+    calculate :country_visibility, :atom, expr(privacy.country)
+    calculate :personality_visibility, :atom, expr(privacy.personality)
+    calculate :sexuality_visibility, :atom, expr(privacy.sexuality)
+    calculate :kinks_visibility, :atom, expr(privacy.kinks)
+
+    # Exact to their owner, and only the sign to anyone else, so the answers can't be inferred.
+    calculate :openness,
+              :integer,
+              expr(
+                cond do
+                  user_id == ^actor(:id) -> openness_score
+                  openness_score > 0 -> 1
+                  openness_score < 0 -> -1
+                  true -> nil
+                end
+              ),
+              public?: true
+
+    calculate :conscientiousness,
+              :integer,
+              expr(
+                cond do
+                  user_id == ^actor(:id) -> conscientiousness_score
+                  conscientiousness_score > 0 -> 1
+                  conscientiousness_score < 0 -> -1
+                  true -> nil
+                end
+              ),
+              public?: true
+
+    calculate :agreeableness,
+              :integer,
+              expr(
+                cond do
+                  user_id == ^actor(:id) -> agreeableness_score
+                  agreeableness_score > 0 -> 1
+                  agreeableness_score < 0 -> -1
+                  true -> nil
+                end
+              ),
+              public?: true
+
+    calculate :timezone, :string, Flirtual.Accounts.Profile.ResolvedTimezone, public?: true
+  end
+end

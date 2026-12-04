@@ -13,6 +13,7 @@ defmodule FlirtualWeb.UsersController do
   import Flirtual.Utilities.Changeset, only: [validate_entry: 3]
 
   alias Flirtual.{
+    Accounts,
     AgeVerification,
     Discord,
     Entitlement,
@@ -27,6 +28,7 @@ defmodule FlirtualWeb.UsersController do
   }
 
   alias Flirtual.Data.{BanReason, WarnReason}
+  alias FlirtualWeb.ProfileJSON
 
   alias Flirtual.User.Session
   alias Flirtual.User.Profile.Block
@@ -62,18 +64,23 @@ defmodule FlirtualWeb.UsersController do
   end
 
   def get(conn, %{"user_id" => user_id}) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
+    actor = conn.assigns[:session].user
 
-    if is_nil(user) or Policy.cannot?(conn, :read, user) do
-      {:error, {:not_found, :user_not_found, %{user_id: user_id}}}
-    else
-      conn
-      # |> cache_control([:public, {"max-age", [minute: 5]}])
-      |> json_with_etag(Policy.transform(conn, user))
+    case Accounts.get_user(user_id,
+           actor: actor,
+           load: [profile: ProfileJSON.load()],
+           not_found_error?: false
+         ) do
+      {:ok, %Accounts.User{profile: profile}} ->
+        user =
+          if(actor.id === user_id, do: actor, else: Users.get(user_id))
+          |> then(&Policy.transform(conn, &1))
+
+        conn
+        |> json_with_etag(%{user | profile: ProfileJSON.render(profile, user.profile)})
+
+      {:ok, nil} ->
+        {:error, {:not_found, :user_not_found, %{user_id: user_id}}}
     end
   end
 

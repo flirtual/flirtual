@@ -12,7 +12,25 @@ defmodule Flirtual.MixProject do
       start_permanent: Mix.env() == :prod,
       listeners: [Phoenix.CodeReloader],
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      consolidate_protocols: Mix.env() != :dev,
+      usage_rules: usage_rules()
+    ]
+  end
+
+  # Agent skills built from the usage rules our dependencies ship: `mix usage_rules.sync`.
+  defp usage_rules do
+    [
+      skills: [
+        location: ".claude/skills",
+        build: [
+          "ash-framework": [
+            description:
+              "Load before writing or changing any module that uses Ash.Resource, Ash.Domain, AshPostgres, AshJsonApi or AshPhoenix, or when debugging Ash.Error.Forbidden or a policy breakdown.",
+            usage_rules: [:ash, ~r/^ash_/, :spark, :reactor]
+          ]
+        ]
+      ]
     ]
   end
 
@@ -34,6 +52,13 @@ defmodule Flirtual.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
+      {:sourceror, "~> 1.8", only: [:dev, :test]},
+      {:open_api_spex, "~> 3.0"},
+      {:ash_json_api, "~> 1.0"},
+      {:ash_phoenix, "~> 2.0"},
+      {:ash_postgres, "~> 2.0"},
+      {:ash, "~> 3.0"},
+      {:picosat_elixir, "~> 0.2"},
       {:bcrypt_elixir, "~> 4.0"},
       {:phoenix, "~> 1.8.0"},
       {:phoenix_view, "~> 2.0"},
@@ -104,6 +129,8 @@ defmodule Flirtual.MixProject do
       {:mix_audit, "== 2.1.5", only: [:dev, :test], runtime: false},
       {:sobelow, "== 0.19.0", only: [:dev, :test], runtime: false},
       {:tidewave, "== 0.9.2", only: :dev},
+      {:igniter, "== 0.9.0", only: [:dev, :test]},
+      {:usage_rules, "== 1.3.1", only: :dev},
       {:kadabra, "~> 0.6.3"},
       {:vrchat, "~> 1.20.0"}
     ]
@@ -119,7 +146,8 @@ defmodule Flirtual.MixProject do
     [
       setup: ["deps.get", "ecto.setup"],
       "ecto.setup": ["ecto.create", "ecto.migrate"],
-      "ecto.reset": ["ecto.drop", "ecto.setup"]
+      "ecto.reset": ["ecto.drop", "ecto.setup"],
+      test: ["ash.setup --quiet", "test"]
     ]
   end
 end
