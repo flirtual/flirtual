@@ -212,6 +212,20 @@ defmodule AshRest.RouterTest do
       # What the actor sees is part of the answer, so another actor's copy doesn't match.
       assert {200, _, _} = get("/authors/#{bea.id}", bea, [{"if-none-match", etag}])
     end
+
+    # Catches: a route's `cache_control` ignored, or its function called without the request's
+    # query or input, or without its own arguments.
+    test "a read answers with its route's Cache-Control, or else Plug's", %{ada: ada} do
+      cache_control = fn path ->
+        {200, _, conn} = get(path, ada)
+        Plug.Conn.get_resp_header(conn, "cache-control")
+      end
+
+      assert cache_control.("/authors/#{ada.id}") == ["max-age=0, private, must-revalidate"]
+      assert cache_control.("/authors") == ["public, max-age=60"]
+      assert cache_control.("/posts/by-slugs?slugs=out&slugs=draft") == ["public, max-age=2"]
+      assert cache_control.("/posts/word-count?text=a+b+c") == ["public, max-age=3, immutable"]
+    end
   end
 
   describe "errors" do

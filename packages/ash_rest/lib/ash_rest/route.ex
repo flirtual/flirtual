@@ -11,6 +11,7 @@ defmodule AshRest.Route do
     :path,
     :description,
     :operation_id,
+    :cache_control,
     include: [],
     __spark_metadata__: nil
   ]
@@ -25,6 +26,7 @@ defmodule AshRest.Route do
           path: String.t() | nil,
           description: String.t() | nil,
           operation_id: String.t() | nil,
+          cache_control: String.t() | mfa() | nil,
           include: list()
         }
 

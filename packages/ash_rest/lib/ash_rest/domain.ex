@@ -27,6 +27,16 @@ defmodule AshRest.Domain do
     ]
   ]
 
+  # Only reads answer with a body a cache may keep.
+  @read_route_schema @route_schema ++
+                       [
+                         cache_control: [
+                           type: {:or, [:string, :mfa]},
+                           doc:
+                             "The `Cache-Control` a successful answer carries, in place of `private`: a value, or `{module, function, args}` called with the action's query or input, then `args`, returning one."
+                         ]
+                       ]
+
   @get %Spark.Dsl.Entity{
     name: :get,
     target: AshRest.Route,
@@ -35,7 +45,7 @@ defmodule AshRest.Domain do
       "Answers with one record, or 404 when there is none the actor may read; or with what a generic action returns, given its inputs as query and path params. The default route is `/:id`.",
     examples: ["get :read", ~s(get :by_user, route: "/:user_id")],
     args: [:action],
-    schema: @route_schema
+    schema: @read_route_schema
   }
 
   @index %Spark.Dsl.Entity{
@@ -46,7 +56,7 @@ defmodule AshRest.Domain do
       "Answers with every record the actor may read, as a list. With a paginated action, `?limit=` and `?offset=` page it, and the answer is `{results, has_more}`. The default route is `/`.",
     examples: ["index :read"],
     args: [:action],
-    schema: @route_schema
+    schema: @read_route_schema
   }
 
   @post %Spark.Dsl.Entity{

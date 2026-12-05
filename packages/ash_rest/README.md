@@ -23,7 +23,8 @@ from the same resources.
   method and path or share an operation id.
 - **Operation ids are named for clients.** Each route's `operationId` (`getUser`, `createPost`)
   is what a generated client names its function, and can be set with `operation_id`.
-- **Reads carry an `ETag`**, and a matching `If-None-Match` gets a 304.
+- **Reads carry an `ETag`**, and a matching `If-None-Match` gets a 304. A route's
+  `cache_control` sets its `Cache-Control`, as a value or worked out from the request.
 
 Routes are `get` and `index` over read actions, `post` over create and generic actions, `patch`
 over update actions and `delete` over destroy actions; `get`, `patch`, `delete` and `post` also

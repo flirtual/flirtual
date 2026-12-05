@@ -6,7 +6,7 @@ defmodule AshRest.Test.Blog do
     routes do
       base_route "/authors", AshRest.Test.Author do
         get :read
-        index :read
+        index :read, cache_control: "public, max-age=60"
         patch(:nickname_from_email, route: "/:id/nickname-from-email")
       end
 
@@ -16,13 +16,22 @@ defmodule AshRest.Test.Blog do
         get :featured, route: "/featured"
         index :paged
         get :by_slug, route: "/by-slug/:slug"
-        index :by_slugs, route: "/by-slugs"
+
+        index :by_slugs,
+          route: "/by-slugs",
+          cache_control: {AshRest.Test.Blog, :cache_control, []}
+
         get :broken, route: "/broken"
         post(:create)
         patch(:update)
         delete(:destroy)
         post(:word_count, route: "/word-count")
-        get :word_count, route: "/word-count", operation_id: "countWords"
+
+        get :word_count,
+          route: "/word-count",
+          operation_id: "countWords",
+          cache_control: {AshRest.Test.Blog, :cache_control, ["immutable"]}
+
         get :word_stats, route: "/word-stats"
         post(:touch, route: "/:id/touch")
         patch(:pin, route: "/:id/pin")
@@ -30,6 +39,14 @@ defmodule AshRest.Test.Blog do
       end
     end
   end
+
+  # Cached for as many seconds as the request names slugs, or words to count.
+  def cache_control(%Ash.Query{} = query),
+    do: "public, max-age=#{length(Ash.Query.get_argument(query, :slugs))}"
+
+  def cache_control(%Ash.ActionInput{} = input, directive),
+    do:
+      "public, max-age=#{input |> Ash.ActionInput.get_argument(:text) |> String.split() |> length()}, #{directive}"
 
   resources do
     resource AshRest.Test.Author

@@ -67,6 +67,10 @@ defmodule AshRest.Router do
 
   # A read answers with an `ETag`; a write with its own status, or no content.
   defp respond(conn, {:ok, data}), do: send_etagged(conn, data)
+
+  defp respond(conn, {:ok, data, cache_control}) when is_binary(cache_control),
+    do: conn |> Plug.Conn.put_resp_header("cache-control", cache_control) |> send_etagged(data)
+
   defp respond(conn, {:ok, status, data}), do: send_json(conn, status, data)
   defp respond(conn, :no_content), do: conn |> Plug.Conn.send_resp(204, "") |> Plug.Conn.halt()
   defp respond(conn, {:error, error}), do: send_error(conn, error)
@@ -127,11 +131,14 @@ defmodule AshRest.Router do
     with {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
       resource
       |> Ash.ActionInput.for_action(action.name, inputs, options(conn))
-      |> Ash.run_action()
-      |> case do
-        {:ok, result} -> {:ok, rendered_result(action, result, include, conn)}
-        {:error, error} -> {:error, error}
-      end
+      |> computed(route, action, include, conn)
+    end
+  end
+
+  defp computed(input, route, action, include, conn) do
+    case Ash.run_action(input) do
+      {:ok, result} -> cached(route, input, rendered_result(action, result, include, conn))
+      {:error, error} -> {:error, error}
     end
   end
 
@@ -143,10 +150,20 @@ defmodule AshRest.Router do
 
     with {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include),
          {:ok, query} <- query(route, action, arguments, filter, include, conn),
-         {:ok, result} <- read(route, query) do
-      render(route, action, result, include)
+         {:ok, result} <- read(route, query),
+         {:ok, data} <- render(route, action, result, include) do
+      cached(route, query, data)
     end
   end
+
+  # A route's own `Cache-Control`, worked out from the query or input when it names a function.
+  defp cached(%Route{cache_control: nil}, _subject, data), do: {:ok, data}
+
+  defp cached(%Route{cache_control: value}, _subject, data) when is_binary(value),
+    do: {:ok, data, value}
+
+  defp cached(%Route{cache_control: {module, function, args}}, subject, data),
+    do: {:ok, data, apply(module, function, [subject | args])}
 
   defp write(
          %Route{resource: resource},
