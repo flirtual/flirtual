@@ -26,7 +26,9 @@ export const createClientConfig: CreateClientConfig = (config) => ({
 	throwOnError: true
 });
 
-// What the generated client throws for an error response: AshRest's `{ errors: [...] }`.
+// An error the API answered with, as AshRest sends it; the generated client throws its body.
 export function isApiError(reason: unknown): reason is Errors {
-	return typeof reason === "object" && reason !== null && Array.isArray((reason as Partial<Errors>).errors);
+	return typeof reason === "object"
+		&& reason !== null
+		&& Array.isArray((reason as Partial<Errors>).errors);
 }

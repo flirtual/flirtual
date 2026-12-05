@@ -1,9 +1,8 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
 import { kinksOptions } from "~/api/data";
-import { Profile, ProfileDomsubList } from "~/api/user/profile";
+import { ProfileDomsubList } from "~/api/user/profile";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -13,14 +12,17 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { InputPrivacySelect } from "~/components/inputs/specialized";
-import { updatePreferencesMutation, updatePrivacyMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { updatePreferencesMutation, updatePrivacyMutation, updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
-import { invalidate, mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 
 export const NsfwForm: React.FC = () => {
-	const session = useSession();
+	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 	const toasts = useToast();
 
 	const { t } = useTranslation();
@@ -29,23 +31,20 @@ export const NsfwForm: React.FC = () => {
 	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());
 	const { mutateAsync: updatePrivacy } = useMutation(updatePrivacyMutation());
 
-	if (!session) return null;
-	const { user } = session;
-
 	return (
 		<Form
 			fields={{
 				nsfw: user.preferences?.nsfw ?? false,
-				domsub: user.profile.domsub,
-				kinks: user.profile.kinks ?? [],
+				domsub: profile.domsub ?? undefined,
+				kinks: profile.kinks ?? [],
 				kinksPrivacy: user.preferences?.privacy.kinks ?? "everyone"
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async ({ domsub, kinks, kinksPrivacy, nsfw }) => {
-				const [newProfile] = await Promise.all([
-					Profile.update(user.id, {
-						domsub: domsub ?? null,
-						kinkId: kinks
+				await Promise.all([
+					updateProfile.mutateAsync({
+						path: { user_id: user.id },
+						body: { domsub: domsub ?? null, kinks }
 					}),
 					updatePreferences({ path: { user_id: user.id }, body: { nsfw } }),
 					updatePrivacy({ path: { preferences_id: user.id }, body: { kinks: kinksPrivacy } })
@@ -53,10 +52,6 @@ export const NsfwForm: React.FC = () => {
 
 				toasts.add(t("saved_nsfw"));
 
-				await mutate<Session>(sessionKey(), (session) => ({
-					...session,
-					user: { ...session.user, profile: newProfile }
-				}));
 				await Promise.all([
 					invalidate({ queryKey: sessionKey() }),
 					invalidate({ queryKey: ["user"], exact: false })

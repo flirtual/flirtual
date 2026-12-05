@@ -1,7 +1,6 @@
 defmodule Flirtual.User.Profile.Policy do
   use Flirtual.Policy, reference_key: :profile
 
-  alias Flirtual.Entitlement
   alias Flirtual.Timezones
   alias Flirtual.User
   alias Flirtual.User.Profile
@@ -28,24 +27,6 @@ defmodule Flirtual.User.Profile.Policy do
       )
       when action in @own_actions,
       do: true
-
-  def authorize(
-        :update_colors,
-        %Plug.Conn{
-          assigns: %{
-            session: %{
-              user: %User{
-                id: user_id,
-                entitlements: entitlements
-              }
-            }
-          }
-        },
-        %Profile{
-          user_id: user_id
-        }
-      ),
-      do: Entitlement.premium?(entitlements)
 
   # Any other action, or credentials are disallowed.
   def authorize(_, _, _), do: false

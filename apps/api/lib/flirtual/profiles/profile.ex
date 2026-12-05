@@ -11,6 +11,7 @@ defmodule Flirtual.Profiles.Profile do
 
   alias Flirtual.Accounts.{Preferences, Privacy, User}
   alias Flirtual.Checks
+  alias Flirtual.Profiles.{Changes, Validations}
   alias Flirtual.Matchmaking.LikesAndPasses
   alias Flirtual.Media.Image
   alias Flirtual.Profiles.{AdvancedFilter, CustomWeights, ProfilePreferences, Prompt}
@@ -20,10 +21,26 @@ defmodule Flirtual.Profiles.Profile do
 
   alias Flirtual.Data
 
+  @questions Enum.map(0..8, &:"question#{&1}")
+
+  @requirable [
+    :display_name,
+    :biography,
+    :new,
+    :domsub,
+    :monopoly,
+    :country,
+    :relationship_types,
+    :languages,
+    :discord,
+    :facetime,
+    :playlist,
+    :vrchat
+  ]
+
   rest do
     load [:openness, :conscientiousness, :agreeableness, :timezone]
     includes [:images, :prompts, :preferences, :custom_weights, :advanced_filters]
-    field_names relationship_types: :relationships
   end
 
   postgres do
@@ -79,7 +96,7 @@ defmodule Flirtual.Profiles.Profile do
       authorize_if always()
     end
 
-    field_policy [:longitude, :latitude, :timezone, :updated_at] do
+    field_policy [:longitude, :latitude, :timezone, :updated_at | @questions] do
       description "the profile's owner"
       authorize_if expr(user_id == ^actor(:id))
     end
@@ -129,12 +146,207 @@ defmodule Flirtual.Profiles.Profile do
       get? true
       filter expr(user_id == ^arg(:user_id))
     end
+
+    update :update do
+      description "Change what the profile says about its owner."
+      require_atomic? false
+
+      accept [
+        :display_name,
+        :biography,
+        :new,
+        :domsub,
+        :monopoly,
+        :country,
+        :relationship_types,
+        :languages,
+        :custom_interests,
+        :genders,
+        :sexualities,
+        :interests,
+        :games,
+        :platforms,
+        :kinks,
+        :discord,
+        :facetime,
+        :playlist
+      ]
+
+      argument :timezone, :string do
+        description "An IANA time zone; null clears it."
+      end
+
+      argument :vrchat, :string do
+        description "A VRChat profile link, user id or name; empty clears it."
+        constraints allow_empty?: true
+      end
+
+      argument :required, {:array, :atom} do
+        description "Fields the form requires, which must have a value afterwards."
+        default []
+        constraints items: [one_of: @requirable]
+      end
+
+      validate string_length(:display_name, min: 1, max: 32)
+      validate {Validations.RichText, field: :biography, min: 48, max: 10_000}
+      validate one_of(:country, Data.Country.ids())
+      validate {Validations.Count, field: :languages, max: 5}
+      validate {Validations.Count, field: :genders, min: 1, max: 4}
+      validate Validations.Genders
+      validate {Validations.Count, field: :sexualities, max: 3}
+      validate {Validations.Count, field: :kinks, max: 8}
+      validate {Validations.Count, field: :games, min: 1, max: 5}
+      validate {Validations.Count, field: :platforms, min: 1, max: 8}
+      validate Validations.Interests
+      validate Validations.Playlist
+      validate one_of(:timezone, TzExtra.time_zone_ids(include_aliases: true))
+
+      change Changes.Timezone
+      change Changes.ResolveVRChat
+      change Changes.IgnoreDisabled
+      validate Validations.Required
+      change Changes.UpdateStatus
+      change Changes.CheckFlags
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+    end
+
+    update :update_personality do
+      description "Answer the personality questions, which score the profile's traits."
+      require_atomic? false
+      accept @questions
+
+      validate Validations.PersonalityEnabled
+      change Changes.PersonalityScores
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+    end
+
+    update :update_colors do
+      description "Set the profile's two gradient colours, a premium feature."
+      require_atomic? false
+      accept [:color_1, :color_2]
+
+      validate present([:color_1, :color_2])
+      validate match(:color_1, ~r/^#[0-9a-f]{6}$/i)
+      validate match(:color_2, ~r/^#[0-9a-f]{6}$/i)
+      change Changes.Colors
+    end
+
+    update :reset_colors do
+      description "Return the profile to the theme's colours, as when premium ends."
+      change set_attribute(:color_1, nil)
+      change set_attribute(:color_2, nil)
+    end
+
+    update :update_geolocation do
+      description "Set the profile's location, stored 5 to 15 km away; null coordinates clear it."
+      require_atomic? false
+
+      argument :longitude, :float, constraints: [min: -180, max: 180]
+      argument :latitude, :float, constraints: [min: -90, max: 90]
+
+      change Changes.Geolocation
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+    end
+
+    update :update_prompts do
+      description "Replace the profile's prompt answers, in order."
+      require_atomic? false
+
+      argument :prompts, {:array, :map} do
+        allow_nil? false
+
+        constraints items: [
+                      fields: [
+                        prompt: [type: :string, allow_nil?: false],
+                        response: [
+                          type: :string,
+                          allow_nil?: false,
+                          constraints: [min_length: 1, max_length: 1500]
+                        ]
+                      ]
+                    ]
+      end
+
+      validate {Validations.Count, field: :prompts, max: 5}
+      change Changes.Prompts
+    end
+
+    update :update_custom_weights do
+      description "Set how much each matchmaking factor counts; all but location need premium."
+      require_atomic? false
+
+      argument :custom_weights, :map do
+        allow_nil? false
+
+        constraints fields:
+                      Enum.map(CustomWeights.weights(), &{&1, [type: :float, allow_nil?: true]})
+      end
+
+      change manage_relationship(:custom_weights,
+               on_match: :update,
+               on_no_match: :create,
+               on_missing: :ignore
+             )
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+    end
+
+    update :update_advanced_filters do
+      description "Replace the profile's advanced filters in every category that's turned on."
+      require_atomic? false
+
+      argument :advanced_filters, {:array, :map} do
+        allow_nil? false
+
+        constraints items: [
+                      fields: [
+                        kind: [
+                          type: :atom,
+                          allow_nil?: false,
+                          constraints: [one_of: [:include, :exclude]]
+                        ],
+                        category: [
+                          type: :atom,
+                          allow_nil?: false,
+                          constraints: [one_of: Flirtual.User.Profile.AdvancedFilter.categories()]
+                        ],
+                        value: [type: :string, allow_nil?: false]
+                      ]
+                    ]
+      end
+
+      change Changes.AdvancedFilters
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+      emit Flirtual.Profiles.Signals, :filters_changed, fields: [user_id: :user_id]
+    end
   end
 
   policies do
     policy action_type(:read) do
       authorize_if accessing_from(User, :profile)
       authorize_if can_read(:user)
+    end
+
+    policy action([
+             :update,
+             :update_personality,
+             :update_geolocation,
+             :update_prompts,
+             :update_custom_weights,
+             :update_advanced_filters
+           ]) do
+      description "the profile's owner"
+      authorize_if expr(user_id == ^actor(:id))
+    end
+
+    policy action(:update_colors) do
+      description "the profile's owner, with premium"
+      forbid_unless Checks.ActorIsPremium
+      authorize_if expr(user_id == ^actor(:id))
     end
   end
 
@@ -202,8 +414,8 @@ defmodule Flirtual.Profiles.Profile do
     attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
 
     # Answers to the personality questions, which the scores above are computed from.
-    for index <- 0..8 do
-      attribute :"question#{index}", :boolean
+    for question <- @questions do
+      attribute question, :boolean, public?: true
     end
   end
 
@@ -212,7 +424,6 @@ defmodule Flirtual.Profiles.Profile do
       attribute_type AshLegacyShortUUID
       primary_key? true
       allow_nil? false
-      attribute_public? false
       public? true
     end
 

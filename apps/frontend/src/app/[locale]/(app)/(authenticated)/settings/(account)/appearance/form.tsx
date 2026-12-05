@@ -9,7 +9,6 @@ import { twMerge } from "tailwind-merge";
 import type { Session } from "~/api/auth";
 import { byId, languagesOptions } from "~/api/data";
 import { premium } from "~/api/user";
-import { Profile } from "~/api/user/profile";
 import type { ProfileColors } from "~/api/user/profile";
 import * as brand from "~/brand";
 import { gradientTextColor, profileColors } from "~/colors";
@@ -20,6 +19,7 @@ import { Slider } from "~/components/inputs/slider";
 import { InputLanguageSelect } from "~/components/inputs/specialized/language-select";
 import { useSnowfall } from "~/components/snowfall";
 import { fun } from "~/features";
+import { updateProfileColors } from "~/generated/api/sdk.gen";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useSession } from "~/hooks/use-session";
 import { themes, useTheme } from "~/hooks/use-theme";
@@ -113,7 +113,10 @@ const ProfileColorSelect: FC = () => {
 		},
 		mutationFn: async (colors: ProfileColors) => {
 			if (!premium(user)) return;
-			await Profile.updateColors(user.id, colors);
+			await updateProfileColors({
+				path: { user_id: user.id },
+				body: { color_1: colors.color1, color_2: colors.color2 }
+			});
 		}
 	});
 

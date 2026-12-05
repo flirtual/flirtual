@@ -2,24 +2,21 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { isWretchError } from "~/api/common";
-import {
-	CustomWeightSteps,
-	DefaultProfileCustomWeights,
-	Profile
-} from "~/api/user/profile";
+import { CustomWeightSteps } from "~/api/user/profile";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
 import { Slider } from "~/components/inputs/slider";
-import {
-	InputTimezoneSelect,
-	useApplyGeolocation
-} from "~/components/inputs/specialized";
+import { InputTimezoneSelect } from "~/components/inputs/specialized";
+import { useApplyGeolocation, useGeolocationError } from "~/components/inputs/specialized/geolocation-input";
 import { timezones } from "~/features";
+import {
+	updateProfileCustomWeightsMutation,
+	updateProfileMutation
+} from "~/generated/api/@tanstack/react-query.gen";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useBrowserTimezone } from "~/hooks/use-timezone";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, sessionKey } from "~/query";
 
 import { commonComponents } from "./common";
 import { NewsForm } from "./form";
@@ -29,9 +26,12 @@ export const Location2025: FC<{ onSaved?: () => void }> = ({ onSaved }) => {
 	const toasts = useToast();
 	const { user } = useSession();
 
-	const applyGeolocation = useApplyGeolocation();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
+	const updateCustomWeights = useProfileMutation(user.id, updateProfileCustomWeightsMutation());
 
-	const { customWeights = DefaultProfileCustomWeights } = user.profile;
+	const applyGeolocation = useApplyGeolocation();
+	const geolocationError = useGeolocationError();
 
 	const browserTimezone = useBrowserTimezone();
 
@@ -42,25 +42,23 @@ export const Location2025: FC<{ onSaved?: () => void }> = ({ onSaved }) => {
 				form: (
 					<NewsForm
 						fields={{
-							timezone: user.profile.timezone ?? browserTimezone,
-							weightLocation: customWeights.location,
+							timezone: profile.timezone ?? browserTimezone,
+							weightLocation: profile.custom_weights?.location ?? 1,
 							geolocation: true
 						}}
 						className="mt-2 flex flex-col gap-6"
 						onSubmit={async ({ timezone, weightLocation, geolocation }) => {
 							await Promise.all([
-								Profile.update(user.id, {
-									timezone: timezone ?? null
+								updateProfile.mutateAsync({
+									path: { user_id: user.id },
+									body: { timezone: timezone ?? null }
 								}),
-								Profile.updateCustomWeights(user.id, {
-									location: weightLocation
+								updateCustomWeights.mutateAsync({
+									path: { user_id: user.id },
+									body: { custom_weights: { location: weightLocation } }
 								}),
-								applyGeolocation(geolocation).catch((reason) => {
-									if (isWretchError(reason)) return toasts.addError(t(`errors.${reason.json.error}` as any));
-									toasts.addError(reason);
-								})
+								applyGeolocation(geolocation).catch(geolocationError)
 							]);
-							await invalidate({ queryKey: sessionKey() });
 							toasts.add(t("saved"));
 							onSaved?.();
 						}}

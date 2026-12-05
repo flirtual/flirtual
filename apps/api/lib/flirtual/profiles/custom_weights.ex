@@ -6,10 +6,6 @@ defmodule Flirtual.Profiles.CustomWeights do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  rest do
-    field_names relationship_types: :relationships
-  end
-
   postgres do
     table "profile_custom_weights"
     repo Flirtual.Repo
@@ -31,35 +27,65 @@ defmodule Flirtual.Profiles.CustomWeights do
     end
   end
 
+  @weights [
+    :location,
+    :monopoly,
+    :games,
+    :default_interests,
+    :custom_interests,
+    :personality,
+    :languages,
+    :domsub,
+    :kinks,
+    :likes,
+    :relationship_types
+  ]
+
+  def weights, do: @weights
+
   actions do
     defaults [:read]
+
+    create :create do
+      primary? true
+      accept @weights
+      validate {Flirtual.Profiles.Validations.PremiumWeights, fields: @weights -- [:location]}
+    end
+
+    update :update do
+      primary? true
+      require_atomic? false
+      accept @weights
+      validate {Flirtual.Profiles.Validations.PremiumWeights, fields: @weights -- [:location]}
+    end
   end
 
   policies do
     policy action_type(:read) do
       authorize_if expr(profile_id == ^actor(:id))
     end
+
+    policy action_type([:create, :update]) do
+      description "through its profile's `update_custom_weights`"
+      authorize_if accessing_from(Flirtual.Profiles.Profile, :custom_weights)
+    end
+  end
+
+  validations do
+    for weight <- @weights do
+      validate compare(weight, greater_than_or_equal_to: 0, less_than_or_equal_to: 5)
+    end
   end
 
   attributes do
-    for field <- [
-          :location,
-          :monopoly,
-          :games,
-          :default_interests,
-          :custom_interests,
-          :personality,
-          :languages,
-          :domsub,
-          :kinks,
-          :likes
-        ] do
-      attribute field, :float, allow_nil?: false, public?: true
+    for field <- @weights -- [:relationship_types] do
+      attribute field, :float, default: 1.0, allow_nil?: false, public?: true
     end
 
     # `relationships` is a name Ash reserves.
     attribute :relationship_types, :float,
       source: :relationships,
+      default: 1.0,
       allow_nil?: false,
       public?: true
   end

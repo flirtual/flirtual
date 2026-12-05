@@ -18,9 +18,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { groupBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import type { Session } from "~/api/auth";
 import { interestCategoriesOptions, interestsOptions } from "~/api/data";
-import { Profile } from "~/api/user/profile";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -31,11 +29,12 @@ import {
 } from "~/components/inputs";
 import { Pill } from "~/components/profile/pill/pill";
 import { customInterests as customInterestsEnabled } from "~/features";
+import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useDevice } from "~/hooks/use-device";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
-import { mutate, sessionKey } from "~/query";
 
 const categoryIcons: Record<string, React.ReactNode> = {
 	popular: <Star />,
@@ -224,34 +223,26 @@ export const InterestSelectCount: FC<{ current: number; maximum: number; classNa
 export const maximumInterests = 10;
 
 export const InterestsForm: FC = () => {
-	const session = useSession();
+	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 	const toasts = useToast();
 	const { t } = useTranslation();
-
-	const { user } = session;
-	const { profile } = user;
 
 	return (
 		<Form
 			fields={{
 				filter: "",
-				defaultInterests: profile.interests || [],
-				customInterests: customInterestsEnabled ? profile.customInterests : []
+				defaultInterests: profile.interests,
+				customInterests: customInterestsEnabled ? profile.custom_interests : []
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async ({ defaultInterests, customInterests }) => {
-				const profile = await Profile.update(user.id, {
-					customInterests,
-					interestId: defaultInterests
+				await updateProfile.mutateAsync({
+					path: { user_id: user.id },
+					body: { custom_interests: customInterests, interests: defaultInterests }
 				});
 
-				await mutate<Session>(sessionKey(), (session) => ({
-					...session,
-					user: {
-						...session.user,
-						profile
-					}
-				}));
 				toasts.add(t("saved_interests"));
 			}}
 		>

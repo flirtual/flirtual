@@ -157,7 +157,7 @@ export function useInputForm<T extends { [s: string]: unknown }>(
 					for (const { code, fields, message } of reason.errors) {
 						const text = t(`errors.${code}` as any, { defaultValue: message }) as string;
 						if (fields.length === 0) errors.push(text);
-						for (const field of fields) (fieldErrors[field] ??= []).push(text);
+						for (const field of fields) (fieldErrors[toCamelCase(field)] ??= []).push(text);
 					}
 
 					setErrors(errors);

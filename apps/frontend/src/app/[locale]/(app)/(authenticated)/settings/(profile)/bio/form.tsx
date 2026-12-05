@@ -1,9 +1,8 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import { byId, gamesOptions } from "~/api/data";
-import { Profile } from "~/api/user/profile";
 import { ProfileImage } from "~/api/user/profile/images";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -16,6 +15,8 @@ import {
 	InputLabelHint,
 	InputText
 } from "~/components/inputs";
+import { updateProfileMutation, updateProfilePromptsMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import {
@@ -25,13 +26,13 @@ import {
 	html
 } from "~/html";
 import { useLocale } from "~/i18n";
-import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 export const BiographyForm: FC = () => {
-	const session = useSession();
-	const { user } = session;
-	const { profile } = user;
+	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useMutation(updateProfileMutation());
+	const updatePrompts = useMutation(updateProfilePromptsMutation());
 
 	const toasts = useToast();
 
@@ -39,15 +40,15 @@ export const BiographyForm: FC = () => {
 	const [locale] = useLocale();
 	const { data: games } = useSuspenseQuery({ ...gamesOptions({ locale }), select: byId });
 
-	const favoriteGameId = (user.profile.games || []).filter(
+	const favoriteGameId = profile.games.filter(
 		(gameId) => gameId !== "vrchat"
 	)[0] || "horizon_worlds";
 
 	return (
 		<Form
 			fields={{
-				displayName: user.profile.displayName || "",
-				images: profile.images.map((image): ImageSetValue => ({
+				displayName: profile.display_name || "",
+				images: user.profile.images.map((image): ImageSetValue => ({
 					id: image.id,
 					src: urls.image(image),
 					fullSrc: urls.image(image, "full"),
@@ -57,16 +58,19 @@ export const BiographyForm: FC = () => {
 					worldId: image.worldId,
 					worldName: image.worldName
 				})),
-				biography: html(user.profile.biography || ""),
-				prompts: user.profile.prompts
+				biography: html(profile.biography || ""),
+				prompts: profile.prompts ?? []
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async ({ displayName, biography, ...values }) => {
 				await Promise.all([
-					Profile.update(user.id, {
-						displayName,
-						biography: html(biography),
-						required: ["displayName", "biography"]
+					updateProfile.mutateAsync({
+						path: { user_id: user.id },
+						body: {
+							display_name: displayName,
+							biography: html(biography),
+							required: ["display_name", "biography"]
+						}
 					}),
 					ProfileImage.create(
 						user.id,
@@ -86,12 +90,15 @@ export const BiographyForm: FC = () => {
 									images.map((image) => image.id)
 								)
 					),
-					Profile.updatePrompts(user.id, values.prompts)
+					updatePrompts.mutateAsync({
+						path: { user_id: user.id },
+						body: { prompts: values.prompts }
+					})
 				]);
 
 				toasts.add(t("saved_bio"));
 
-				await invalidate({ queryKey: sessionKey() });
+				await profileChanged(user.id);
 			}}
 		>
 			{({ FormField, fields, buttonProps }) => {

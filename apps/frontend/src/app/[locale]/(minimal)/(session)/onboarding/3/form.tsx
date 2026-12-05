@@ -4,16 +4,16 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import { gendersOptions } from "~/api/data";
-import { Profile } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { Slider } from "~/components/inputs/slider";
+import { updateProfilePreferencesMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useLocale, useNavigate } from "~/i18n";
-import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 const absMinAge = 18;
@@ -21,7 +21,8 @@ const absMaxAge = 60;
 
 export const Onboarding3Form: FC = () => {
 	const { user } = useSession();
-	const { preferences } = user.profile;
+	const { preferences } = useOwnProfile(user.id);
+	const updatePreferences = useProfileMutation(user.id, updateProfilePreferencesMutation());
 
 	const navigate = useNavigate();
 
@@ -45,14 +46,16 @@ export const Onboarding3Form: FC = () => {
 			requireChange={false}
 			onSubmit={async (values) => {
 				const [agemin, agemax] = values.age;
-				await Profile.updatePreferences(user.id, {
-					required: ["genders"],
-					agemin: agemin === absMinAge ? null : agemin,
-					agemax: agemax === absMaxAge ? null : agemax,
-					genders: values.genders
+				await updatePreferences.mutateAsync({
+					path: { profile_id: user.id },
+					body: {
+						required: ["genders"],
+						agemin: agemin === absMinAge ? null : agemin,
+						agemax: agemax === absMaxAge ? null : agemax,
+						genders: values.genders
+					}
 				});
 
-				await invalidate({ queryKey: sessionKey() });
 				navigate(urls.discover("dates"));
 			}}
 		>

@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 
 import { isWretchError } from "~/api/common";
 import { User } from "~/api/user";
-import { Profile } from "~/api/user/profile";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -13,11 +12,13 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { InputCountrySelect, InputGenderSelect } from "~/components/inputs/specialized";
-import { useApplyGeolocation } from "~/components/inputs/specialized/geolocation-input";
+import { useApplyGeolocation, useGeolocationError } from "~/components/inputs/specialized/geolocation-input";
 import { InputTimezoneSelect } from "~/components/inputs/specialized/timezone-select";
 import { endOfYear, toLocalDateString } from "~/date";
 import { timezones } from "~/features";
+import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useConfig } from "~/hooks/use-config";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useBrowserTimezone } from "~/hooks/use-timezone";
 import { useToast } from "~/hooks/use-toast";
@@ -28,7 +29,9 @@ import { urls } from "~/urls";
 
 export const Onboarding1Form: FC = () => {
 	const { user } = useSession();
-	const { profile } = user;
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
+	const geolocationError = useGeolocationError();
 
 	const { t } = useTranslation();
 	const navigate = useNavigate();
@@ -48,9 +51,9 @@ export const Onboarding1Form: FC = () => {
 				bornAt: user.bornAt
 					? new Date(user.bornAt.replaceAll("-", "/"))
 					: new Date(),
-				country: user.profile.country ?? country ?? null,
+				country: profile.country ?? country ?? null,
 				timezone: profile.timezone ?? browserTimezone,
-				gender: profile.genders || [],
+				genders: profile.genders,
 				geolocation: true
 			}}
 			className="flex flex-col gap-8"
@@ -61,15 +64,15 @@ export const Onboarding1Form: FC = () => {
 						bornAt: toLocalDateString(bornAt),
 						required: ["bornAt"]
 					}),
-					Profile.update(user.id, {
-						country: values.country ?? null,
-						timezone: values.timezone ?? null,
-						genderId: values.gender
+					updateProfile.mutateAsync({
+						path: { user_id: user.id },
+						body: {
+							country: values.country ?? null,
+							timezone: values.timezone ?? null,
+							genders: values.genders
+						}
 					}),
-					applyGeolocation(geolocation).catch((reason) => {
-						if (isWretchError(reason)) return toasts.addError(t(`errors.${reason.json.error}` as any));
-						toasts.addError(reason);
-					})
+					applyGeolocation(geolocation).catch(geolocationError)
 				])
 					.then(async () => {
 						await invalidate({ queryKey: sessionKey() });
@@ -105,7 +108,7 @@ export const Onboarding1Form: FC = () => {
 							</>
 						)}
 					</FormField>
-					<FormField name="gender">
+					<FormField name="genders">
 						{(field) => (
 							<>
 								<InputLabel {...field.labelProps}>{t("my_gender")}</InputLabel>

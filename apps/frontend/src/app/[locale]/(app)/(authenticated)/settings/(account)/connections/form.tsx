@@ -2,8 +2,6 @@ import type { FC } from "react";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { Profile } from "~/api/user/profile";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";
 import { AddConnectionButton } from "~/components/forms/add-connection-button";
@@ -12,14 +10,17 @@ import { InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
 import { ProfilePlaylist } from "~/components/profile/playlist";
 import { connectionProvider, playlists } from "~/features";
+import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useDevice } from "~/hooks/use-device";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { mutate, sessionKey } from "~/query";
 
 export const ConnectionsForm: FC = () => {
 	const { vision, apple } = useDevice();
 	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 	const toasts = useToast();
 	const [playlistSubmitted, setPlaylistSubmitted] = useState<string | null>(
 		null
@@ -35,9 +36,9 @@ export const ConnectionsForm: FC = () => {
 			<ConnectionError />
 			<Form
 				fields={{
-					vrchat: user.profile.vrchatName || "",
-					facetime: user.profile.facetime || "",
-					playlist: user.profile.playlist || ""
+					vrchat: profile.vrchat_name || "",
+					facetime: profile.facetime || "",
+					playlist: profile.playlist || ""
 				}}
 				className="flex flex-col gap-8"
 				onSubmit={async ({ vrchat, facetime, playlist }, form) => {
@@ -57,21 +58,16 @@ export const ConnectionsForm: FC = () => {
 						setPlaylistSubmitted("other");
 					}
 
-					const profile = await Profile.update(user.id, {
-						vrchat: form.fields.vrchat.changed ? (vrchat.trim() || null) : undefined,
-						facetime: facetime.trim() || null,
-						playlist: playlist.trim() || null
+					await updateProfile.mutateAsync({
+						path: { user_id: user.id },
+						body: {
+							vrchat: form.fields.vrchat.changed ? vrchat.trim() : undefined,
+							facetime: facetime.trim() || null,
+							playlist: playlist.trim() || null
+						}
 					});
 
 					toasts.add(t("saved_connections"));
-
-					await mutate<Session>(sessionKey(), (session) => ({
-						...session,
-						user: {
-							...user,
-							profile
-						}
-					}));
 				}}
 			>
 				{({ FormField }) => (
@@ -168,8 +164,8 @@ export const ConnectionsForm: FC = () => {
 								<span className="text-black-50 italic dark:text-white-50 vision:text-white-50">
 									{t("playlist_privacy_warning")}
 								</span>
-								{user.profile.playlist && (
-									<ProfilePlaylist playlist={user.profile.playlist} />
+								{profile.playlist && (
+									<ProfilePlaylist playlist={profile.playlist} />
 								)}
 							</div>
 						)}

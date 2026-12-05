@@ -17,13 +17,28 @@ defmodule Flirtual.Profiles.Prompt do
   end
 
   actions do
-    defaults [:read]
+    defaults [:read, :destroy]
+
+    create :create do
+      primary? true
+      accept [:prompt, :response, :order]
+    end
+
+    update :update do
+      primary? true
+      accept [:response, :order]
+    end
   end
 
-  # Readable wherever its profile is.
   policies do
     policy action_type(:read) do
+      description "wherever its profile is readable"
       authorize_if always()
+    end
+
+    policy action_type([:create, :update, :destroy]) do
+      description "through its profile's `update_prompts`"
+      authorize_if accessing_from(Flirtual.Profiles.Profile, :prompts)
     end
   end
 

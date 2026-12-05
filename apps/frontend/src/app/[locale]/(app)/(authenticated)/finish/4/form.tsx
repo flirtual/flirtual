@@ -3,14 +3,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keys, shuffle } from "remeda";
 
-import { Profile } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputSwitch } from "~/components/inputs";
-import { useOptionalSession } from "~/hooks/use-session";
+import { updateProfilePersonalityMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { useProfileMutation } from "~/hooks/use-profile";
+import { useSession } from "~/hooks/use-session";
 import { useNavigate } from "~/i18n";
-import { invalidate, personalityKey, sessionKey } from "~/query";
 
 import { usePersonality } from "../../settings/(profile)/personality/form";
 import { isLastFinishStep, nextFinishStepUrl, previousFinishStepUrl } from "../navigation";
@@ -19,13 +19,11 @@ export const Finish4Form: React.FC = () => {
 	const navigate = useNavigate();
 	const { t } = useTranslation();
 
-	const session = useOptionalSession();
+	const { user } = useSession();
 	const personality = usePersonality();
+	const updatePersonality = useProfileMutation(user.id, updateProfilePersonalityMutation());
 
 	const [questions] = useState(() => shuffle(keys(personality)));
-
-	if (!session || !personality) return null;
-	const { user } = session;
 
 	return (
 		<Form
@@ -33,12 +31,7 @@ export const Finish4Form: React.FC = () => {
 			fields={personality}
 			requireChange={false}
 			onSubmit={async (body) => {
-				await Profile.Personality.update(user.id, body);
-
-				await Promise.all([
-					invalidate({ queryKey: personalityKey(user.id) }),
-					invalidate({ queryKey: sessionKey() })
-				]);
+				await updatePersonality.mutateAsync({ path: { user_id: user.id }, body });
 				await navigate(nextFinishStepUrl("personality", user));
 			}}
 		>

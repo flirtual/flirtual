@@ -6,6 +6,7 @@ defmodule Flirtual.Profiles.ProfilePreferences do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
+  alias Flirtual.Profiles.{Changes, Validations}
   alias Flirtual.Types.Entries
 
   postgres do
@@ -21,11 +22,39 @@ defmodule Flirtual.Profiles.ProfilePreferences do
 
   actions do
     defaults [:read]
+
+    update :update do
+      description "Change who the profile is looking for."
+      require_atomic? false
+      accept [:agemin, :agemax, :genders]
+
+      argument :required, {:array, :atom} do
+        description "Fields the form requires, which must have a value afterwards."
+        default []
+        constraints items: [one_of: [:agemin, :agemax, :genders]]
+      end
+
+      validate compare(:agemin, greater_than_or_equal_to: 18, less_than_or_equal_to: 128)
+      validate compare(:agemax, greater_than_or_equal_to: 18, less_than_or_equal_to: 128)
+      validate {Validations.Count, field: :genders, min: 1, max: 3}
+      validate Validations.Required
+
+      change {Changes.UpdateStatus, owner: :profile_id}
+      change Changes.CheckAgeRange
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :profile_id]
+      emit Flirtual.Profiles.Signals, :filters_changed, fields: [user_id: :profile_id]
+    end
   end
 
   policies do
     policy action_type(:read) do
       authorize_if {Flirtual.Checks.SelfOrModerator, owner: :profile_id}
+    end
+
+    policy action(:update) do
+      description "the profile's owner"
+      authorize_if expr(profile_id == ^actor(:id))
     end
   end
 
@@ -50,6 +79,7 @@ defmodule Flirtual.Profiles.ProfilePreferences do
       destination_attribute :user_id
       primary_key? true
       allow_nil? false
+      attribute_public? true
     end
   end
 end

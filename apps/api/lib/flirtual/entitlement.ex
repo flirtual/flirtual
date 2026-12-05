@@ -92,11 +92,9 @@ defmodule Flirtual.Entitlement do
              else: {:ok, :skipped}
            ),
          {:ok, _} <-
-           profile
-           |> Profiles.update_colors(%{
-             color_1: "#ff8975",
-             color_2: "#e9658b"
-           }) do
+           profile.user_id
+           |> Profiles.get_profile!(authorize?: false)
+           |> Profiles.reset_colors(authorize?: false) do
       {:ok, profile}
     end
   end
