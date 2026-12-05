@@ -6,11 +6,16 @@ defmodule Flirtual.Accounts.Profile do
     extensions: [AshJsonApi.Resource]
 
   alias Flirtual.Accounts.{
+    AdvancedFilter,
     Checks,
+    CustomWeights,
     Entries,
+    Image,
     LikesAndPasses,
     Preferences,
     Privacy,
+    ProfilePreferences,
+    Prompt,
     ShortUUID,
     User
   }
@@ -19,6 +24,7 @@ defmodule Flirtual.Accounts.Profile do
 
   json_api do
     type "profile"
+    includes [:images, :prompts, :preferences]
   end
 
   postgres do
@@ -146,12 +152,45 @@ defmodule Flirtual.Accounts.Profile do
       attribute_type ShortUUID
       primary_key? true
       allow_nil? false
+      attribute_public? false
       public? true
     end
 
-    has_one :preferences, Preferences do
+    has_one :account_preferences, Preferences do
       source_attribute :user_id
       destination_attribute :user_id
+    end
+
+    has_one :preferences, ProfilePreferences do
+      source_attribute :user_id
+      destination_attribute :profile_id
+      public? true
+    end
+
+    has_one :custom_weights, CustomWeights do
+      source_attribute :user_id
+      destination_attribute :profile_id
+      public? true
+    end
+
+    has_many :advanced_filters, AdvancedFilter do
+      source_attribute :user_id
+      destination_attribute :profile_id
+      public? true
+    end
+
+    has_many :images, Image do
+      source_attribute :user_id
+      destination_attribute :profile_id
+      sort order: :asc
+      public? true
+    end
+
+    has_many :prompts, Prompt do
+      source_attribute :user_id
+      destination_attribute :profile_id
+      sort order: :asc
+      public? true
     end
 
     has_one :privacy, Privacy do
@@ -178,7 +217,7 @@ defmodule Flirtual.Accounts.Profile do
                   exists(likes_received, profile_id == ^actor(:id) and type == :like)
               )
 
-    calculate :nsfw, :boolean, expr(preferences.nsfw == true)
+    calculate :nsfw, :boolean, expr(account_preferences.nsfw == true)
 
     calculate :country_visibility, :atom, expr(privacy.country)
     calculate :personality_visibility, :atom, expr(privacy.personality)

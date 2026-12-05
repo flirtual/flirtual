@@ -21,8 +21,18 @@ defmodule Flirtual.Accounts do
     end
 
     resource Flirtual.Accounts.Profile
+    resource Flirtual.Accounts.Image
+    resource Flirtual.Accounts.Prompt
+    resource Flirtual.Accounts.ProfilePreferences
+    resource Flirtual.Accounts.CustomWeights
+    resource Flirtual.Accounts.AdvancedFilter
     resource Flirtual.Accounts.Preferences
     resource Flirtual.Accounts.Privacy
+    resource Flirtual.Accounts.EmailNotifications
+    resource Flirtual.Accounts.PushNotifications
+    resource Flirtual.Accounts.Entitlement
+    resource Flirtual.Accounts.Connection
+    resource Flirtual.Accounts.Passkey
     resource Flirtual.Accounts.Block
     resource Flirtual.Accounts.LikesAndPasses
   end

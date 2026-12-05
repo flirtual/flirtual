@@ -28,7 +28,7 @@ defmodule FlirtualWeb.UsersController do
   }
 
   alias Flirtual.Data.{BanReason, WarnReason}
-  alias FlirtualWeb.ProfileJSON
+  alias FlirtualWeb.AshJSON
 
   alias Flirtual.User.Session
   alias Flirtual.User.Profile.Block
@@ -64,23 +64,13 @@ defmodule FlirtualWeb.UsersController do
   end
 
   def get(conn, %{"user_id" => user_id}) do
-    actor = conn.assigns[:session].user
-
     case Accounts.get_user(user_id,
-           actor: actor,
-           load: [profile: ProfileJSON.load()],
+           actor: conn.assigns[:session].user,
+           load: AshJSON.user_load(),
            not_found_error?: false
          ) do
-      {:ok, %Accounts.User{profile: profile}} ->
-        user =
-          if(actor.id === user_id, do: actor, else: Users.get(user_id))
-          |> then(&Policy.transform(conn, &1))
-
-        conn
-        |> json_with_etag(%{user | profile: ProfileJSON.render(profile, user.profile)})
-
-      {:ok, nil} ->
-        {:error, {:not_found, :user_not_found, %{user_id: user_id}}}
+      {:ok, %Accounts.User{} = user} -> json_with_etag(conn, AshJSON.render(user))
+      {:ok, nil} -> {:error, {:not_found, :user_not_found, %{user_id: user_id}}}
     end
   end
 

@@ -23,4 +23,7 @@ defmodule Flirtual.Accounts.Entries do
 
   def dump_to_native(entries, constraints),
     do: Flirtual.Entries.dump(entries, nil, constraints[:of])
+
+  def json_schema(constraints),
+    do: %{"type" => "array", "items" => Flirtual.Accounts.Entry.json_schema(constraints)}
 end
