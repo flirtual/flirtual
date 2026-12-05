@@ -12,7 +12,8 @@ import {
 } from "~/components/dropdown";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, sessionKey, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
+import { invalidate, sessionKey } from "~/query";
 
 export const ProfileDropdownTagsSubmenu: FC<
 	PropsWithChildren<{ user: User }>
@@ -38,7 +39,7 @@ export const ProfileDropdownTagsSubmenu: FC<
 									: addTag({ path: { id: user.id }, body: { tag } })
 								).catch(toasts.addError);
 
-								await invalidate({ queryKey: userKey(user.id) });
+								await standingChanged(user.id);
 								if (user.id === session.user.id)
 									await invalidate({ queryKey: sessionKey() });
 								toasts.add(`${active ? "Removed" : "Added"} ${userTagNames[tag]} tag`);

@@ -29,7 +29,8 @@ import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
 import type { ProspectKind } from "~/matchmaking";
-import { invalidate, queryClient, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
+import { queryClient } from "~/query";
 
 import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
 
@@ -93,7 +94,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 
 							await banUser({ path: { id: targetId }, body: { reason_id: reasonId, message } });
 
-							await invalidate({ queryKey: userKey(user.id) });
+							await standingChanged(user.id);
 							await forwardQueue();
 
 							toasts.add(t("account_banned"));

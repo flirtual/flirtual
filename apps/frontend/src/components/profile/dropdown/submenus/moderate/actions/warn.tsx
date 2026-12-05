@@ -26,7 +26,8 @@ import { useDialog } from "~/hooks/use-dialog";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
-import { invalidate, queryClient, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
+import { queryClient } from "~/query";
 
 import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
 
@@ -83,7 +84,7 @@ export const WarnDialog: FC<{
 						onSubmit={async ({ targetId, message, reasonId, shadowban }) => {
 							if (!message) {
 								await revokeWarning({ path: { id: targetId } });
-								await invalidate({ queryKey: userKey(user.id) });
+								await standingChanged(user.id);
 
 								toasts.add(t("account_warning_removed"));
 								onClose();
@@ -101,7 +102,7 @@ export const WarnDialog: FC<{
 							}
 
 							await warnUser({ path: { id: targetId }, body: { reason_id: reasonId, message, shadowban } });
-							await invalidate({ queryKey: userKey(user.id) });
+							await standingChanged(user.id);
 							await onWarn?.();
 
 							toasts.add(t("account_warned"));

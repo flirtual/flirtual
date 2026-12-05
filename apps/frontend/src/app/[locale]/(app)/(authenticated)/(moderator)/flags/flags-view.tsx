@@ -8,8 +8,9 @@ import { Search, Trash2 } from "lucide-react";
 import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import type { FC } from "react";
 
-import { deleteFlag, listFlags } from "@flirtual/api-client";
-import type { Flag as FlagModel, ListFlagsData } from "@flirtual/api-client";
+import { deleteFlag } from "@flirtual/api-client";
+import type { Flag as FlagModel } from "@flirtual/api-client";
+import { listFlagsOptions, listFlagsQueryKey } from "@flirtual/api-client/react-query";
 import { Button } from "~/components/button";
 import { InputSelect, InputSwitch, InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
@@ -32,11 +33,8 @@ import { invalidate, useMutation, useQuery } from "~/query";
 import { AddFlagForm } from "./add-flag-form";
 
 type FlagType = FlagModel["type"];
-type ListFlagOptions = NonNullable<ListFlagsData["query"]>;
 
 const pageSize = 15;
-
-const flagsKey = (options: ListFlagOptions) => ["flags", options] as const;
 
 const ColumnActions: FC<{ flag: FlagModel; type: FlagType }> = ({ flag, type }) => {
 	const toasts = useToast();
@@ -48,7 +46,7 @@ const ColumnActions: FC<{ flag: FlagModel; type: FlagType }> = ({ flag, type }) 
 		},
 		onSuccess: () => {
 			toasts.add(domain ? "Unblocked domain" : "Deleted flag");
-			invalidate({ queryKey: ["flags"] });
+			invalidate({ queryKey: listFlagsQueryKey() });
 		},
 		onError: () => {
 			toasts.add(domain ? "Couldn't unblock domain" : "Couldn't delete flag");
@@ -227,13 +225,14 @@ export const FlagsView: React.FC = () => {
 	}
 
 	const data = useQuery({
-		queryKey: flagsKey({
-			...deferredOptions,
-			type: activeTab,
-			limit: pageSize,
-			offset: (deferredPage - 1) * pageSize
+		...listFlagsOptions({
+			query: {
+				...deferredOptions,
+				type: activeTab,
+				limit: pageSize,
+				offset: (deferredPage - 1) * pageSize
+			}
 		}),
-		queryFn: async ({ queryKey: [, query], signal }) => (await listFlags({ query, signal })).data,
 		placeholderData: { results: [], has_more: false },
 		staleTime: 0,
 		meta: {

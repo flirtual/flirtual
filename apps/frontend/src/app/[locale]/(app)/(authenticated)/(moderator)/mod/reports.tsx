@@ -21,9 +21,9 @@ import { entries, groupBy, prop, sortBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { listReports, reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
+import { reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
 import type { ListReportsData, Report } from "@flirtual/api-client";
-import { observeConversationMutation } from "@flirtual/api-client/react-query";
+import { listReportsOptions, listReportsQueryKey, observeConversationMutation } from "@flirtual/api-client/react-query";
 import { Conversation } from "~/api/conversations";
 import { byId, reportReasonsOptions } from "~/api/data";
 import { Chat } from "~/components/chat";
@@ -54,18 +54,15 @@ interface ProfileReportViewProps {
 
 type ListReportOptions = NonNullable<ListReportsData["query"]>;
 
-const reportsKey = (options: ListReportOptions) => ["reports", options] as const;
-
 function useReports(options: ListReportOptions = {}): Array<Report> {
 	return useQuery({
-		queryKey: reportsKey(options),
-		queryFn: async ({ queryKey: [, query] }) => (await listReports({ query })).data.results,
-		placeholderData: [],
+		...listReportsOptions({ query: options }),
+		placeholderData: { results: [], has_more: false },
 		staleTime: 0,
 		meta: {
 			cacheTime: 0
 		}
-	});
+	}).results;
 }
 
 export const UserDisplayName: FC<{ userId?: string } & ComponentProps<"span">> = withSuspense(({ userId = "", ...props }) => {
@@ -142,7 +139,7 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 		onSuccess: (count) =>
 			toasts.add(t("cleared_count_reports", { count })),
 		onError: toasts.addError,
-		onSettled: () => invalidate({ queryKey: ["reports"] })
+		onSettled: () => invalidate({ queryKey: listReportsQueryKey() })
 	});
 
 	const { mutateAsync: observeChat } = useMutation(observeConversationMutation());
@@ -151,7 +148,7 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 		mutationFn: (reportId: string) => reviewReport({ path: { id: reportId } }),
 		onSuccess: () => toasts.add(t("cleared_single_report")),
 		onError: toasts.addError,
-		onSettled: () => invalidate({ queryKey: ["reports"] })
+		onSettled: () => invalidate({ queryKey: listReportsQueryKey() })
 	});
 
 	return (

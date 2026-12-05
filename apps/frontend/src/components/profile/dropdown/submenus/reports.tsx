@@ -3,6 +3,7 @@ import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
 import { reviewReportsAgainst } from "@flirtual/api-client";
+import { listReportsQueryKey } from "@flirtual/api-client/react-query";
 import type { User } from "~/api/user";
 import {
 	DropdownMenuItem,
@@ -63,7 +64,7 @@ export const ProfileDropdownReportsSubmenu: FC<
 								.then(({ data: count }) => toasts.add(t("cleared_count_reports", { count })))
 								.catch(toasts.addError);
 
-							await invalidate({ queryKey: ["reports"] });
+							await invalidate({ queryKey: listReportsQueryKey() });
 						}}
 					>
 						<ShieldCheck className="size-5" />

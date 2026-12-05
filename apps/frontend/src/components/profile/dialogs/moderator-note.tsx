@@ -18,7 +18,7 @@ import { InputLabel, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
 
 export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ user, onClose }) => {
 	const toasts = useToast();
@@ -54,7 +54,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 									.then(() => toasts.add(t("note_deleted")))
 									.catch(toasts.addError);
 
-								await invalidate({ queryKey: userKey(user.id) });
+								await standingChanged(user.id);
 								onClose();
 								return;
 							}
@@ -63,7 +63,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 								.then(() => toasts.add(t("note_updated")))
 								.catch(toasts.addError);
 
-							await invalidate({ queryKey: userKey(user.id) });
+							await standingChanged(user.id);
 							onClose();
 						}}
 					>

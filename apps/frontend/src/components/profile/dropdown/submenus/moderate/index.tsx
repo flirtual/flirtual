@@ -27,7 +27,7 @@ import {
 import { InlineLink } from "~/components/inline-link";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
 import { urls } from "~/urls";
 
 import { SuspendAction } from "./actions/suspend";
@@ -59,7 +59,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											.then(() => toasts.add(t("user_unshadowbanned")))
 											.catch(toasts.addError);
 
-										await invalidate({ queryKey: userKey(user.id) });
+										await standingChanged(user.id);
 									}}
 								>
 									<button className="w-full gap-2" type="button">
@@ -77,7 +77,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											.then(() => toasts.add(t("user_indefinitely_shadowbanned")))
 											.catch(toasts.addError);
 
-										await invalidate({ queryKey: userKey(user.id) });
+										await standingChanged(user.id);
 									}}
 								>
 									<button className="w-full gap-2" type="button">
@@ -98,7 +98,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 										.then(() => toasts.add(t("user_unbanned")))
 										.catch(toasts.addError);
 
-									await invalidate({ queryKey: userKey(user.id) });
+									await standingChanged(user.id);
 								}}
 							>
 								<button className="w-full gap-2" type="button">
@@ -116,7 +116,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 													.then(() => toasts.add(t("user_payments_unbanned")))
 													.catch(toasts.addError);
 
-												await invalidate({ queryKey: userKey(user.id) });
+												await standingChanged(user.id);
 											}}
 										>
 											<button className="w-full gap-2" type="button">
@@ -134,7 +134,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 													.then(() => toasts.add(t("user_payments_banned")))
 													.catch(toasts.addError);
 
-												await invalidate({ queryKey: userKey(user.id) });
+												await standingChanged(user.id);
 											}}
 										>
 											<button className="w-full gap-2" type="button">
