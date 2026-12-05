@@ -1,0 +1,137 @@
+defmodule Flirtual.Moderation do
+  @moduledoc """
+  What moderators do to accounts, and what they review: bans, shadowbans, warnings, notes and
+  tags on a user's standing; reports, flags, the moderation event log, appeals and age
+  verification. Every action records its moderation event in the same transaction, and what it
+  tells the world (Discord, emails, Freshdesk, search) goes out through
+  `Flirtual.Moderation.Signals` listeners, in jobs after the transaction commits.
+  """
+  use Ash.Domain,
+    otp_app: :flirtual,
+    backwards_compatible_interface?: false,
+    extensions: [AshRest.Domain]
+
+  alias Flirtual.Moderation.{
+    AgeVerification,
+    Announcements,
+    Appeal,
+    Event,
+    Flag,
+    Report,
+    Standing
+  }
+
+  rest do
+    routes do
+      base_route "/standings", Standing do
+        get :read
+        post :search, route: "/search", operation_id: "searchUsers"
+        patch :ban, route: "/:id/ban", operation_id: "banUser"
+        patch :unban, route: "/:id/unban", operation_id: "unbanUser"
+        patch :shadowban, route: "/:id/shadowban", operation_id: "shadowbanUser"
+        patch :unshadowban, route: "/:id/unshadowban", operation_id: "unshadowbanUser"
+        patch :warn, route: "/:id/warn", operation_id: "warnUser"
+        patch :revoke_warning, route: "/:id/revoke-warning", operation_id: "revokeWarning"
+
+        patch :acknowledge_warning,
+          route: "/:id/acknowledge-warning",
+          operation_id: "acknowledgeWarning"
+
+        patch :ban_payments, route: "/:id/ban-payments", operation_id: "banPayments"
+        patch :unban_payments, route: "/:id/unban-payments", operation_id: "unbanPayments"
+        patch :update_note, route: "/:id/note", operation_id: "updateNote"
+        patch :add_tag, route: "/:id/add-tag", operation_id: "addTag"
+        patch :remove_tag, route: "/:id/remove-tag", operation_id: "removeTag"
+      end
+
+      base_route "/moderation-events", Event do
+        index :queue, route: "/", operation_id: "listModerationEvents"
+        index :for_user, route: "/users/:user_id", operation_id: "listUserModerationEvents"
+        patch :review, route: "/:id/review", operation_id: "reviewModerationEvent"
+      end
+
+      base_route "/reports", Report do
+        get :read
+        index :queue, route: "/", operation_id: "listReports"
+        post :create, operation_id: "createReport"
+        patch :review, route: "/:id/review", operation_id: "reviewReport"
+
+        post :review_all_against,
+          route: "/review-all",
+          operation_id: "reviewReportsAgainst"
+      end
+
+      base_route "/flags", Flag do
+        index :search, route: "/", operation_id: "listFlags"
+        post :create, operation_id: "createFlag"
+        delete :destroy, operation_id: "deleteFlag"
+      end
+
+      base_route "/appeals", Appeal do
+        post :create, operation_id: "createAppeal"
+      end
+
+      base_route "/age-verifications", AgeVerification do
+        get :current, route: "/current", operation_id: "getAgeVerification"
+        post :start, operation_id: "startAgeVerification"
+        post :record_age_range, route: "/age-range", operation_id: "recordAgeRange"
+      end
+    end
+  end
+
+  resources do
+    resource Standing do
+      define :get_standing, action: :read, get_by: [:id]
+      define :ban_user, action: :ban, args: [:reason_id]
+      define :unban_user, action: :unban
+      define :shadowban_user, action: :shadowban
+      define :unshadowban_user, action: :unshadowban
+      define :warn_user, action: :warn, args: [:reason_id, :message]
+      define :revoke_warning, action: :revoke_warning
+      define :acknowledge_warning, action: :acknowledge_warning
+      define :ban_payments, action: :ban_payments
+      define :unban_payments, action: :unban_payments
+      define :update_note, action: :update_note, args: [:moderator_note]
+      define :add_tag, action: :add_tag, args: [:tag]
+      define :remove_tag, action: :remove_tag, args: [:tag]
+      define :ban_underage, action: :ban_underage, args: [:source]
+      define :unban_age_verified, action: :unban_age_verified, args: [:age_verification_id]
+    end
+
+    resource Event do
+      define :record_event, action: :record, args: [:type]
+      define :review_event, action: :review
+
+      define :active_event,
+        action: :active,
+        args: [:user_id, :type],
+        get?: true,
+        not_found_error?: false
+
+      define :removed_images, action: :removed_images, args: [:user_id]
+    end
+
+    resource Report do
+      define :report_user, action: :create, args: [:target_id, :reason_id]
+      define :review_report, action: :review
+      define :review_reports_against, action: :review_all_against, args: [:target_id]
+    end
+
+    resource Flag do
+      define :create_flag, action: :create, args: [:type, :flag]
+    end
+
+    resource Appeal do
+      define :appeal, action: :create, args: [:message]
+    end
+
+    resource Announcements
+    resource AgeVerification.Receipt
+
+    resource AgeVerification do
+      define :start_age_verification, action: :start
+      define :current_age_verification, action: :current, not_found_error?: false
+      define :refresh_age_verification, action: :refresh
+    end
+  end
+end

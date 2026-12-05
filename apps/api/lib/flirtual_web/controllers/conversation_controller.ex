@@ -13,7 +13,7 @@ defmodule FlirtualWeb.ConversationController do
   import FlirtualWeb.Utilities
   import Phoenix.Controller
 
-  alias Flirtual.{Chat, Conversation, LegacyShortUUID, Policy, Report, Talkjs}
+  alias Flirtual.{Chat, Conversation, LegacyShortUUID, Policy, Talkjs}
   alias Flirtual.Chat.{Links, Render}
 
   action_fallback(FlirtualWeb.FallbackController)
@@ -136,7 +136,7 @@ defmodule FlirtualWeb.ConversationController do
 
     with :ok <- talkjs(),
          true <- :admin in user.tags,
-         %Report{reviewed_at: nil} <- Report.get(user_id, target_id),
+         true <- Flirtual.Moderation.Report.open?(user_id, target_id),
          {:ok, _} <-
            %{"conversation_id" => conversation_id, "user_id" => user.id}
            |> Flirtual.ObanWorkers.Unobserve.new(schedule_in: 300)

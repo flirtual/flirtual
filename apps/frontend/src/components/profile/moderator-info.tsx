@@ -5,13 +5,13 @@ import type { FC } from "react";
 import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import type { AgeVerificationProvider } from "~/api/age-verification";
 import { byId, gendersOptions, languagesOptions } from "~/api/data";
 import type { EntitlementStore } from "~/api/subscription";
 import type { UserAgeVerification } from "~/api/user";
 import { activeEntitlements, premium } from "~/api/user";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
+import type { AgeVerification } from "~/generated/api";
 import { useDialog } from "~/hooks/use-dialog";
 import { useMountTime } from "~/hooks/use-mount-time";
 import { usePreferences } from "~/hooks/use-preferences";
@@ -40,9 +40,9 @@ function stripTimestamps(note: string | undefined): string {
 	return filteredLines.join("\n").trim() || "None";
 }
 
-const ageVerificationProviders: Array<AgeVerificationProvider> = ["yoti", "android", "apple"];
+const ageVerificationProviders: Array<AgeVerification["provider"]> = ["yoti", "android", "apple"];
 
-const ageVerificationLabels: Record<AgeVerificationProvider, string> = {
+const ageVerificationLabels: Record<AgeVerification["provider"], string> = {
 	yoti: "Yoti age verification",
 	android: "Google age range",
 	apple: "Apple age range"

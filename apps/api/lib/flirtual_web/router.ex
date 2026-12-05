@@ -35,18 +35,6 @@ defmodule FlirtualWeb.Router do
     end
   end
 
-  def require_verifiable_user(conn, _opts) do
-    case conn.assigns[:session] do
-      nil ->
-        conn |> put_error(:unauthorized, :invalid_credentials) |> halt()
-
-      %{user: %Flirtual.User{} = user} ->
-        if is_nil(user.banned_at) or Flirtual.AgeVerification.required?(user),
-          do: conn,
-          else: conn |> put_error(:forbidden, :account_banned) |> halt()
-    end
-  end
-
   def fetch_authorization_token(conn, _) do
     with authorization_header when is_list(authorization_header) <-
            get_req_header(conn, "authorization"),
@@ -130,14 +118,19 @@ defmodule FlirtualWeb.Router do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token] ->
         case Flirtual.Media.Pipeline.authenticate(token) do
-          {:ok, actor} -> Ash.PlugHelpers.set_actor(conn, actor)
-          :error -> conn |> put_error(:unauthorized, :invalid_access_token) |> halt()
+          {:ok, actor} ->
+            Ash.PlugHelpers.set_actor(conn, actor)
+
+          :error ->
+            put_rest_error(conn, %AshRest.Error{
+              status: 401,
+              code: "invalid_access_token",
+              message: "The access token is invalid"
+            })
         end
 
       _ ->
-        conn =
-          conn |> fetch_session() |> fetch_current_session([]) |> require_authenticated_user([])
-
+        conn = conn |> fetch_session() |> fetch_current_session([]) |> require_rest_user([])
         if conn.halted, do: conn, else: put_session_actor(conn)
     end
   end
@@ -146,17 +139,58 @@ defmodule FlirtualWeb.Router do
   defp put_session_actor(%{assigns: %{session: session}} = conn) do
     conn
     |> Ash.PlugHelpers.set_actor(session.user)
-    |> Ash.PlugHelpers.set_context(%{session: session})
+    |> Ash.PlugHelpers.update_context(&Map.put(&1 || %{}, :session, session))
+  end
+
+  # The Ash domains' REST routes answer in AshRest's error shape. A banned user may only appeal
+  # their ban or verify their age; `account_banned` tells the app to show the ban.
+  @banned_operations [
+    {"POST", ["appeals"]},
+    {"GET", ["age-verifications", "current"]},
+    {"POST", ["age-verifications"]}
+  ]
+
+  def require_rest_user(conn, _opts) do
+    case conn.assigns[:session] do
+      nil ->
+        put_rest_error(conn, %AshRest.Error{
+          status: 401,
+          code: "invalid_credentials",
+          message: "Sign in first"
+        })
+
+      %{user: %Flirtual.User{banned_at: banned_at}} when not is_nil(banned_at) ->
+        ["api", "rest" | path] = conn.path_info
+
+        if {conn.method, path} in @banned_operations,
+          do: conn,
+          else: put_rest_error(conn, Flirtual.Moderation.Errors.AccountBanned.exception([]))
+
+      _ ->
+        conn
+    end
+  end
+
+  defp put_rest_error(conn, error) do
+    {status, body} = AshRest.Error.response(error)
+    conn |> put_status(status) |> Phoenix.Controller.json(body) |> halt()
+  end
+
+  # Where the request comes from, for actions that record it.
+  def put_ash_context(conn, _opts) do
+    region = FlirtualWeb.Utilities.get_conn_region(conn)
+    Ash.PlugHelpers.update_context(conn, &Map.put(&1 || %{}, :region, region))
   end
 
   scope "/api/rest" do
-    pipe_through([:api, :put_ash_actor])
+    pipe_through([:api, :put_ash_actor, :put_ash_context])
 
-    forward "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
+    forward("/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/rest/open_api",
       default_model_expand_depth: 4
+    )
 
-    forward "/", FlirtualWeb.RestRouter
+    forward("/", FlirtualWeb.RestRouter)
   end
 
   scope "/" do
@@ -171,6 +205,14 @@ defmodule FlirtualWeb.Router do
     oban_dashboard("/oban",
       csp_nonce_assign_key: :csp_nonce,
       on_mount: [{FlirtualWeb.LiveDashboardAuth, :require_debugger}]
+    )
+  end
+
+  # Yoti's notifications that an age check changed, to the URL each session was opened with.
+  scope "/v1/age-verification" do
+    forward("/notification", AshHooks.Plug,
+      resource: Flirtual.Moderation.AgeVerification.Receipt,
+      source: :yoti
     )
   end
 
@@ -252,10 +294,6 @@ defmodule FlirtualWeb.Router do
         post("/", UnsubscribeController, :post)
       end
 
-      scope "/age-verification" do
-        post("/notification", AgeVerificationController, :notification)
-      end
-
       get("/health", HealthController, :health)
     end
 
@@ -286,20 +324,7 @@ defmodule FlirtualWeb.Router do
           end
         end
 
-        scope "/appeals" do
-          pipe_through(:allow_banned_user)
-
-          post("/", AppealController, :create)
-        end
-
         post("/support/tickets", SupportController, :create_ticket)
-
-        scope "/age-verification" do
-          pipe_through(:require_verifiable_user)
-
-          get("/", AgeVerificationController, :get)
-          post("/", AgeVerificationController, :create)
-        end
 
         scope "/auth" do
           post("/magic", SessionController, :magic_login)
@@ -390,26 +415,6 @@ defmodule FlirtualWeb.Router do
           post("/reconcile", SubscriptionController, :reconcile)
         end
 
-        scope "/reports" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", ReportController, :list)
-          post("/", ReportController, :create)
-          delete("/", ReportController, :delete)
-
-          scope "/:report_id" do
-            get("/", ReportController, :get)
-            delete("/", ReportController, :delete)
-          end
-        end
-
-        scope "/moderation-events" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", ModerationEventController, :list)
-          post("/:event_id/review", ModerationEventController, :review)
-        end
-
         scope "/stats" do
           pipe_through([:require_authenticated_user, :require_valid_user])
 
@@ -418,17 +423,6 @@ defmodule FlirtualWeb.Router do
           scope "/:stat_name" do
             get("/", StatsController, :get)
             get("/download", StatsController, :download)
-          end
-        end
-
-        scope "/flags" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", FlagController, :search)
-          post("/", FlagController, :create)
-
-          scope "/:flag_id" do
-            delete("/", FlagController, :delete)
           end
         end
 
@@ -494,12 +488,6 @@ defmodule FlirtualWeb.Router do
             delete("/", UsersController, :delete)
           end
 
-          scope "/" do
-            pipe_through([:require_authenticated_user, :require_valid_user])
-
-            get("/", UsersController, :search)
-          end
-
           scope "/:slug/name" do
             pipe_through([:require_authenticated_user, :require_valid_user])
 
@@ -516,40 +504,13 @@ defmodule FlirtualWeb.Router do
             delete("/", UsersController, :admin_delete)
 
             get("/inspect", UsersController, :inspect)
-            get("/moderation-events", UsersController, :list_moderation_events)
 
             post("/block", UsersController, :block)
             delete("/block", UsersController, :unblock)
 
-            post("/suspend", UsersController, :suspend)
-            delete("/suspend", UsersController, :unsuspend)
-
-            post("/indef-shadowban", UsersController, :indef_shadowban)
-            delete("/indef-shadowban", UsersController, :unindef_shadowban)
-
-            post("/payments-ban", UsersController, :payments_ban)
-            delete("/payments-ban", UsersController, :payments_unban)
-
             post("/promotional-premium", UsersController, :grant_promotional)
             delete("/promotional-premium", UsersController, :revoke_promotional)
 
-            scope "/warn" do
-              post("/", UsersController, :warn)
-              delete("/", UsersController, :revoke_warn)
-              put("/", UsersController, :acknowledge_warn)
-            end
-
-            scope "/note" do
-              post("/", UsersController, :add_note)
-              delete("/", UsersController, :remove_note)
-            end
-
-            scope "/tags" do
-              post("/", UsersController, :add_tag)
-              delete("/", UsersController, :remove_tag)
-            end
-
-            post("/age-range", UsersController, :age_range)
             post("/push-token", UsersController, :add_push_token)
             delete("/push-count", UsersController, :reset_push_count)
             post("/rating-prompts", UsersController, :update_rating_prompts)

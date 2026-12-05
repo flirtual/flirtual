@@ -4,7 +4,6 @@ import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
 import { reportReasonsOptions } from "~/api/data";
-import { Report } from "~/api/report";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -23,6 +22,7 @@ import {
 import type { ImageSetValue } from "~/components/forms/input-image-set";
 import { InputLabel, InputLabelHint, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { createReport } from "~/generated/api";
 import { invalidateMatch, useQueue } from "~/hooks/use-queue";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -77,11 +77,13 @@ export const ReportDialog: FC<PropsWithChildren<{ user: User }>> = ({
 						onSubmit={async ({ reasonId, targetId, message, ...values }) => {
 							if (!reasonId) return;
 
-							await Report.create({
-								reasonId,
-								targetId,
-								message,
-								images: values.images.map((image) => image.id).filter(Boolean)
+							await createReport({
+								body: {
+									reason_id: reasonId,
+									target_id: targetId,
+									message,
+									images: values.images.map((image) => image.id).filter(Boolean)
+								}
 							});
 
 							await Promise.all([

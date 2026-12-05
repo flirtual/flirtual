@@ -5,16 +5,13 @@ defmodule FlirtualWeb.UsersController do
 
   import Plug.Conn
   import Phoenix.Controller
-  import Ecto.Changeset
   import Ecto.Query
 
   import FlirtualWeb.Utilities
   import Flirtual.Utilities
-  import Flirtual.Utilities.Changeset, only: [validate_entry: 3]
 
   alias Flirtual.{
     Accounts,
-    AgeVerification,
     Discord,
     Entitlement,
     Features,
@@ -27,7 +24,6 @@ defmodule FlirtualWeb.UsersController do
     Users
   }
 
-  alias Flirtual.Data.{BanReason, WarnReason}
   alias FlirtualWeb.AshJSON
 
   alias Flirtual.User.Session
@@ -110,17 +106,6 @@ defmodule FlirtualWeb.UsersController do
     end
   end
 
-  def search(conn, params) do
-    if Policy.cannot?(conn, :search, conn.assigns[:session].user) do
-      {:error, {:forbidden, :missing_permission}}
-    else
-      with {:ok, page} <- User.search(params) do
-        # page = %{page | entries: Policy.transform(conn, page.entries)}
-        conn |> json(page)
-      end
-    end
-  end
-
   def inspect(conn, %{"user_id" => user_id, "type" => "search"}) do
     user =
       if(conn.assigns[:session].user.id === user_id,
@@ -137,24 +122,6 @@ defmodule FlirtualWeb.UsersController do
 
   def inspect(_, _) do
     {:error, {:bad_request, :unknown_inspect_type}}
-  end
-
-  def list_moderation_events(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :read_moderation_events, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      types =
-        ModerationEvent.visible_types(conn.assigns[:session].user) --
-          ModerationEvent.anonymous_types()
-
-      conn
-      |> json_with_etag(
-        ModerationEvent.list(user.id, types: types)
-        |> ModerationEvent.with_related()
-      )
-    end
   end
 
   def update(conn, %{"user_id" => user_id} = params) do
@@ -254,100 +221,6 @@ defmodule FlirtualWeb.UsersController do
     end
   end
 
-  defmodule Suspend do
-    use Flirtual.EmbeddedSchema
-
-    embedded_schema do
-      field(:message, :string)
-
-      field(:reason_id, :string)
-      field(:reason, Flirtual.Entry, of: BanReason, virtual: true)
-    end
-
-    def changeset(value, _, _) do
-      value
-      |> validate_entry(:reason_id, BanReason)
-      |> validate_length(:message, min: 8)
-    end
-  end
-
-  def suspend(%{assigns: %{session: %{user_id: user_id}}}, %{"user_id" => user_id}),
-    do: {:error, {:bad_request, :missing_permission, %{user_id: user_id}}}
-
-  def suspend(conn, %{"user_id" => user_id} = attrs) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :suspend, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, attrs} <- Suspend.apply(attrs),
-           {:ok, user} <-
-             User.suspend(user, attrs.reason, attrs.message, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def unsuspend(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :unsuspend, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- User.unsuspend(user, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def indef_shadowban(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :indef_shadowban, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- User.indef_shadowban(user, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def unindef_shadowban(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :unindef_shadowban, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- User.unindef_shadowban(user, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def payments_ban(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :payments_ban, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- User.payments_ban(user, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def payments_unban(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :payments_unban, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- User.payments_unban(user, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
   def grant_promotional(conn, %{"user_id" => user_id}) do
     user = Users.get(user_id)
 
@@ -376,142 +249,11 @@ defmodule FlirtualWeb.UsersController do
     end
   end
 
-  defmodule Warn do
-    use Flirtual.EmbeddedSchema
-
-    embedded_schema do
-      field(:message, :string)
-      field(:shadowban, :boolean, default: false)
-
-      field(:reason_id, :string)
-      field(:reason, Flirtual.Entry, of: WarnReason, virtual: true)
-    end
-
-    def changeset(value, _, _) do
-      value
-      |> validate_entry(:reason_id, WarnReason)
-      |> update_change(:message, &String.trim/1)
-      |> validate_length(:message, min: 8, max: 10_000)
-    end
-  end
-
-  def warn(%{assigns: %{session: %{user_id: user_id}}}, %{"user_id" => user_id}),
-    do: {:error, {:bad_request, :missing_permission, %{user_id: user_id}}}
-
-  def warn(conn, %{"user_id" => user_id} = attrs) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :warn, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, attrs} <- Warn.apply(attrs),
-           {:ok, user} <-
-             User.warn(
-               user,
-               attrs.reason,
-               attrs.message,
-               attrs.shadowban,
-               conn.assigns[:session].user
-             ) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def revoke_warn(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :warn, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <-
-             User.revoke_warn(user, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def acknowledge_warn(
-        %{assigns: %{session: %{user_id: user_id}}} = conn,
-        %{"user_id" => user_id}
-      ) do
-    with {:ok, user} <-
-           User.acknowledge_warn(conn.assigns[:session].user) do
-      conn |> json(Policy.transform(conn, user))
-    end
-  end
-
   def delete(conn, attrs) do
     user = conn.assigns[:session].user
 
     with {:ok, _} <- Users.delete(user, attrs) do
       conn |> json(%{deleted: true})
-    end
-  end
-
-  defmodule Note do
-    use Flirtual.EmbeddedSchema
-
-    embedded_schema do
-      field(:message, :string)
-    end
-
-    def changeset(value, _, _) do
-      value
-      |> validate_length(:message, min: 0, max: 10_000)
-    end
-  end
-
-  def add_note(conn, %{"user_id" => user_id} = attrs) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :note, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, attrs} <- Note.apply(attrs),
-           {:ok, user} <-
-             User.add_note(user, attrs.message) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def remove_note(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :note, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <-
-             User.remove_note(user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def add_tag(conn, %{"user_id" => user_id, "tag" => tag}) do
-    user = Users.get(user_id)
-    tag = to_atom(tag)
-
-    if is_nil(user) or is_nil(tag) or Policy.cannot?(conn, :update_tags, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      User.add_tag(user_id, tag)
-      user = Users.get(user_id)
-      conn |> json(Policy.transform(conn, user))
-    end
-  end
-
-  def remove_tag(conn, %{"user_id" => user_id, "tag" => tag}) do
-    user = Users.get(user_id)
-    tag = to_atom(tag)
-
-    if is_nil(user) or is_nil(tag) or Policy.cannot?(conn, :update_tags, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      User.remove_tag(user_id, tag)
-      user = Users.get(user_id)
-      conn |> json(Policy.transform(conn, user))
     end
   end
 
@@ -564,83 +306,6 @@ defmodule FlirtualWeb.UsersController do
       end
     end
   end
-
-  defmodule AgeRange do
-    use Flirtual.EmbeddedSchema
-
-    @optional [:platform, :declaration, :age_lower, :age_upper]
-
-    embedded_schema do
-      field(:platform, :string)
-      field(:declaration, :string)
-      field(:age_lower, :integer)
-      field(:age_upper, :integer)
-    end
-
-    @declarations ~w(self_declared guardian_declared estimated verified unknown)
-
-    @self_declared ~w(SELF_DECLARED TIER_A)
-    @guardian_declared ~w(GUARDIAN_DECLARED GUARDIAN_CHECKED_BY_OTHER_METHOD
-                          GUARDIAN_GOVERNMENT_ID_CHECKED GUARDIAN_PAYMENT_CHECKED TIER_B)
-    @estimated ~w(CHECKED_BY_OTHER_METHOD CONFIRMED GOVERNMENT_ID_CHECKED PAYMENT_CHECKED TIER_C)
-    @verified ~w(TIER_D)
-
-    def changeset(value, _, _) do
-      value
-      |> validate_inclusion(:platform, ["android", "apple"])
-      |> update_change(:declaration, &normalize_declaration/1)
-      |> validate_inclusion(:declaration, @declarations)
-      |> validate_number(:age_lower, greater_than_or_equal_to: 0, less_than_or_equal_to: 120)
-      |> validate_number(:age_upper, greater_than_or_equal_to: 0, less_than_or_equal_to: 120)
-    end
-
-    defp normalize_declaration(declaration) when declaration in @self_declared,
-      do: "self_declared"
-
-    defp normalize_declaration(declaration) when declaration in @guardian_declared,
-      do: "guardian_declared"
-
-    defp normalize_declaration(declaration) when declaration in @estimated,
-      do: "estimated"
-
-    defp normalize_declaration(declaration) when declaration in @verified,
-      do: "verified"
-
-    defp normalize_declaration(declaration) when declaration in @declarations,
-      do: declaration
-
-    defp normalize_declaration(declaration) do
-      Logger.warning("Unrecognised age range declaration: #{inspect(declaration)}")
-      "unknown"
-    end
-  end
-
-  def age_range(
-        %{assigns: %{session: %{user: %User{id: user_id} = user}}} = conn,
-        %{"user_id" => user_id} = params
-      ) do
-    with {:ok, attrs} <- AgeRange.apply(params) do
-      report = %{
-        platform: attrs.platform,
-        declaration: attrs.declaration,
-        age_lower: attrs.age_lower,
-        age_upper: attrs.age_upper,
-        region: get_conn_region(conn)
-      }
-
-      AgeVerification.record_age_range(user, report)
-
-      if is_integer(attrs.age_upper) and attrs.age_upper < 18 and
-           not AgeVerification.passed?(user.id) do
-        Users.autoban_underage(user, {:age_range, report})
-      else
-        conn |> send_resp(:no_content, "")
-      end
-    end
-  end
-
-  def age_range(_, %{"user_id" => user_id}),
-    do: {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
 
   def remove_news(conn, %{"user_id" => user_id, "news" => news}) when is_list(news) do
     user =

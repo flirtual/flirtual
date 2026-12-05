@@ -45,5 +45,7 @@ defmodule AshRest.Serializer do
       else: record
   end
 
+  # A typed map holds its fields' values, records among them.
+  defp value(map) when is_map(map), do: Map.new(map, fn {key, value} -> {key, value(value)} end)
   defp value(value), do: value
 end

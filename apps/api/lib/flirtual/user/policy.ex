@@ -3,10 +3,9 @@ defmodule Flirtual.User.Policy do
 
   import Flirtual.Utilities
 
-  alias Flirtual.AgeVerification
-  alias Flirtual.Appeal
   alias Flirtual.LegacyShortUUID
   alias Flirtual.ModerationEvent
+  alias Flirtual.Moderation.{AgeVerification, Appeal}
   alias Flirtual.Policy
   alias Flirtual.Talkjs
   alias Flirtual.User
@@ -52,29 +51,8 @@ defmodule Flirtual.User.Policy do
       when action in @own_actions,
       do: true
 
-  # Review accounts cannot be suspended.
-  def authorize(
-        :suspend,
-        %Plug.Conn{
-          assigns: %{
-            session: %{
-              user: %User{} = user
-            }
-          }
-        },
-        %User{} = target
-      ),
-      do: :moderator in user.tags and :review not in target.tags
-
   @moderator_actions [
-    :suspend,
-    :indef_shadowban,
-    :unindef_shadowban,
-    :warn,
-    :note,
-    :search,
-    :read_moderation_events,
-    :review_moderation_events
+    :search
   ]
 
   def authorize(
@@ -103,10 +81,6 @@ defmodule Flirtual.User.Policy do
       do: can_read?(session.user, target)
 
   @admin_actions [
-    :unsuspend,
-    :payments_ban,
-    :payments_unban,
-    :update_tags,
     :manage_subscription,
     :sudo,
     :delete
@@ -379,8 +353,9 @@ defmodule Flirtual.User.Policy do
       reason_id: event && event.reason_id,
       message: event && event.message,
       automatic: !!(event && event.automatic),
-      verification_required: AgeVerification.required?(event, user.id),
-      appealed: Appeal.appealed?(user.id, event)
+      verification_required:
+        !!(event && event.reason_id == "underage") and not AgeVerification.passed?(user.id),
+      appealed: !!(event && Appeal.appealed?(user.id, event.id))
     }
   end
 

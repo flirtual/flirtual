@@ -2,7 +2,7 @@ defmodule Flirtual.ChatCase do
   @moduledoc "Two people in a conversation, `@conversation`, and helpers to set up who else is around."
   use ExUnit.CaseTemplate
 
-  alias Flirtual.{Chat, LegacyShortUUID, Report, Repo, User, Users}
+  alias Flirtual.{Chat, LegacyShortUUID, Repo, User, Users}
 
   using do
     quote do
@@ -60,10 +60,11 @@ defmodule Flirtual.ChatCase do
   end
 
   def report(user, target, reviewed? \\ false) do
-    Repo.insert!(%Report{
+    Ash.Seed.seed!(Flirtual.Moderation.Report, %{
       user_id: user.id,
       target_id: target.id,
       reason_id: "spam",
+      status: if(reviewed?, do: :reviewed, else: :open),
       reviewed_at: if(reviewed?, do: DateTime.truncate(DateTime.utc_now(), :second))
     })
   end

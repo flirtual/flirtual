@@ -88,10 +88,25 @@ defmodule AshRest.Router do
   defp mount_path(%Plug.Conn{script_name: []}), do: ""
   defp mount_path(%Plug.Conn{script_name: segments}), do: "/" <> Enum.join(segments, "/")
 
+  # An array argument takes every value its query parameter is given, as OpenAPI's default
+  # form style sends an array (`?slugs=a&slugs=b`); Plug keeps only the last.
+  defp query_params(conn, action) do
+    arrays =
+      for %{type: {:array, _}, public?: true, name: name} <- action.arguments, do: to_string(name)
+
+    lists =
+      conn.query_string
+      |> URI.query_decoder()
+      |> Enum.filter(fn {key, _value} -> key in arrays end)
+      |> Enum.group_by(fn {key, _value} -> key end, fn {_key, value} -> value end)
+
+    Map.merge(conn.query_params, lists)
+  end
+
   defp run(%Route{type: type, resource: resource} = route, path_params, conn, _options)
        when type in [:get, :index] do
     action = Info.action(resource, route.action)
-    params = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
+    params = Map.merge(Map.drop(query_params(conn, action), @reserved), path_params)
     {arguments, filter} = split_arguments(action, params)
     # Query parameters only reach the action as arguments; path params may also filter.
     filter = Map.take(filter, Map.keys(path_params))
@@ -179,7 +194,9 @@ defmodule AshRest.Router do
     end
   end
 
-  # The record a write runs on: the one the path names, if the actor may read it.
+  # The record a write runs on: the one the path names, if the actor may read it. The write
+  # gets it as stored, since the actor's read hides the fields they may not see, and an action
+  # may still check or change those; its own policies decide what the actor may do.
   defp find(%Route{resource: resource}, filter, conn) do
     resource
     |> Ash.Query.for_read(Info.primary_action!(resource, :read).name, %{}, options(conn))
@@ -187,7 +204,26 @@ defmodule AshRest.Router do
     |> Ash.read_one()
     |> case do
       {:ok, nil} -> {:error, Error.not_found()}
-      other -> other
+      {:ok, record} -> stored(record, conn)
+      error -> error
+    end
+  end
+
+  defp stored(%resource{} = record, conn) do
+    primary_key = Map.take(record, Ash.Resource.Info.primary_key(resource))
+
+    case Ash.get(resource, primary_key,
+           authorize?: false,
+           tenant: Ash.PlugHelpers.get_tenant(conn)
+         ) do
+      {:ok, record} ->
+        {:ok, record}
+
+      {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} ->
+        {:error, Error.not_found()}
+
+      error ->
+        error
     end
   end
 

@@ -1,6 +1,7 @@
 import type { FC, PropsWithChildren } from "react";
 
-import { User, userTagNames, userTags } from "~/api/user";
+import type { User } from "~/api/user";
+import { userTagNames, userTags } from "~/api/user";
 import {
 	DropdownMenuCheckboxItem,
 	DropdownMenuLabel,
@@ -8,6 +9,7 @@ import {
 	DropdownMenuSub,
 	DropdownMenuSubContent
 } from "~/components/dropdown";
+import { addTag, removeTag } from "~/generated/api";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, sessionKey, userKey } from "~/query";
@@ -32,8 +34,8 @@ export const ProfileDropdownTagsSubmenu: FC<
 							checked={active}
 							onCheckedChange={async () => {
 								await (active
-									? User.removeTag(user.id, tag)
-									: User.addTag(user.id, tag)
+									? removeTag({ path: { id: user.id }, body: { tag } })
+									: addTag({ path: { id: user.id }, body: { tag } })
 								).catch(toasts.addError);
 
 								await invalidate({ queryKey: userKey(user.id) });

@@ -6,12 +6,11 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { AgeRange } from "~/age-range";
-import { isWretchError } from "~/api/common";
-import { User } from "~/api/user";
+import { recordAgeRange } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { getPreferences, setPreferences } from "~/preferences";
-import { ageRangeFetcher, ageRangeKey, queryClient } from "~/query";
+import { ageRangeFetcher, ageRangeKey, queryClient, sessionFetcher, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 import { Button, ButtonLink } from "./button";
@@ -28,7 +27,7 @@ function useReportAgeRange({ group, platform, declaration, ageLower, ageUpper }:
 	const resolved = group !== "unknown" && group !== "unresolved";
 
 	useEffect(() => {
-		if (!resolved || !userId) return;
+		if (!resolved || !userId || platform === "web" || !platform) return;
 
 		const reported = JSON.stringify([userId, platform, declaration, ageLower, ageUpper]);
 
@@ -37,19 +36,17 @@ function useReportAgeRange({ group, platform, declaration, ageLower, ageUpper }:
 			.then(async (previous) => {
 				if (previous === reported) return;
 
-				await User.reportAgeRange(userId, { platform, declaration, ageLower, ageUpper });
+				await recordAgeRange({
+					body: { provider: platform, declaration, age_lower: ageLower, age_upper: ageUpper }
+				});
 				await setPreferences(reportedKey, reported).catch(() => {});
-			})
-			.catch((reason) => {
-				// The account was banned. A child sees the block gate; anyone else can
-				// verify their age.
-				if (isWretchError(reason) && ["account_banned", "banned_underage"].includes(reason.json?.error)) {
-					if (group !== "child") window.location.href = urls.verifyAge;
-					return;
-				}
 
-				console.error(reason);
-			});
+				// A range under 18 bans the account. A child sees the block gate; anyone
+				// else can verify their age.
+				const session = await queryClient.fetchQuery({ queryKey: sessionKey(), queryFn: sessionFetcher, staleTime: 0 });
+				if (session?.user.ban && group !== "child") window.location.href = urls.verifyAge;
+			})
+			.catch((reason) => console.error(reason));
 	}, [resolved, group, userId, platform, declaration, ageLower, ageUpper]);
 }
 

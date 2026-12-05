@@ -8,10 +8,6 @@ import { Search, Trash2 } from "lucide-react";
 import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import type { FC } from "react";
 
-import type { Paginate } from "~/api/common";
-import { emptyPaginate } from "~/api/common";
-import type { Flag as FlagModel, FlagType, ListFlagOptions } from "~/api/flag";
-import { Flag } from "~/api/flag";
 import { Button } from "~/components/button";
 import { InputSelect, InputSwitch, InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
@@ -27,11 +23,18 @@ import {
 import { Tabs } from "~/components/tabs";
 import { TimeRelative } from "~/components/time-relative";
 import { MinimalTooltip } from "~/components/tooltip";
+import { deleteFlag, listFlags } from "~/generated/api";
+import type { Flag as FlagModel, ListFlagsData } from "~/generated/api";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
 import { invalidate, useMutation, useQuery } from "~/query";
 
 import { AddFlagForm } from "./add-flag-form";
+
+type FlagType = FlagModel["type"];
+type ListFlagOptions = NonNullable<ListFlagsData["query"]>;
+
+const pageSize = 15;
 
 const flagsKey = (options: ListFlagOptions) => ["flags", options] as const;
 
@@ -39,9 +42,9 @@ const ColumnActions: FC<{ flag: FlagModel; type: FlagType }> = ({ flag, type }) 
 	const toasts = useToast();
 	const domain = type === "email";
 
-	const deleteFlag = useMutation({
+	const deletion = useMutation({
 		mutationFn: async (flagId: string) => {
-			await Flag.delete(flagId);
+			await deleteFlag({ path: { id: flagId } });
 		},
 		onSuccess: () => {
 			toasts.add(domain ? "Unblocked domain" : "Deleted flag");
@@ -55,7 +58,7 @@ const ColumnActions: FC<{ flag: FlagModel; type: FlagType }> = ({ flag, type }) 
 	const handleDelete = () => {
 		// eslint-disable-next-line no-alert
 		if (confirm(domain ? `Unblock domain "${flag.flag}"?` : `Delete flag "${flag.flag}"?`)) {
-			deleteFlag.mutate(flag.id);
+			deletion.mutate(flag.id);
 		}
 	};
 
@@ -63,7 +66,7 @@ const ColumnActions: FC<{ flag: FlagModel; type: FlagType }> = ({ flag, type }) 
 		<MinimalTooltip content={domain ? "Unblock domain" : "Delete flag"}>
 			<button
 				className="text-red-500 hover:text-red-600 disabled:opacity-50"
-				disabled={deleteFlag.isPending}
+				disabled={deletion.isPending}
 				type="button"
 				onClick={handleDelete}
 			>
@@ -103,9 +106,9 @@ function flagColumns(type: FlagType): Array<ColumnDef<typeof features, FlagModel
 			id: "updatedAt",
 			header: "Updated",
 			cell: ({ row: { original: flag } }) => (
-				<MinimalTooltip content={new Date(flag.updatedAt).toLocaleString()}>
+				<MinimalTooltip content={new Date(flag.updated_at).toLocaleString()}>
 					<span className="whitespace-nowrap">
-						<TimeRelative value={flag.updatedAt} />
+						<TimeRelative value={flag.updated_at} />
 					</span>
 				</MinimalTooltip>
 			)
@@ -227,10 +230,11 @@ export const FlagsView: React.FC = () => {
 		queryKey: flagsKey({
 			...deferredOptions,
 			type: activeTab,
-			page: deferredPage
+			limit: pageSize,
+			offset: (deferredPage - 1) * pageSize
 		}),
-		queryFn: ({ queryKey: [, filters], signal }) => Flag.list(filters, { signal }),
-		placeholderData: emptyPaginate as Paginate<FlagModel>,
+		queryFn: async ({ queryKey: [, query], signal }) => (await listFlags({ query, signal })).data,
+		placeholderData: { results: [], has_more: false },
 		staleTime: 0,
 		meta: {
 			cacheTime: 0
@@ -300,8 +304,8 @@ export const FlagsView: React.FC = () => {
 				</div>
 
 				<DataTable
-					data={data.entries}
-					limit={data.metadata.limit}
+					data={data.results}
+					limit={pageSize}
 					type={activeTab}
 				/>
 
@@ -321,7 +325,7 @@ export const FlagsView: React.FC = () => {
 						Previous
 					</Button>
 					<Button
-						disabled={data.entries.length < data.metadata.limit}
+						disabled={!data.has_more}
 						size="sm"
 						onClick={() => setPage(page + 1)}
 					>

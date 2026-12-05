@@ -1,15 +1,15 @@
 import { Plus } from "lucide-react";
 
-import type { FlagType } from "~/api/flag";
-import { Flag } from "~/api/flag";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputText } from "~/components/inputs";
 import { InputCountrySelect } from "~/components/inputs/specialized";
+import { createFlag } from "~/generated/api";
+import type { Flag } from "~/generated/api";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate } from "~/query";
 
-export const AddFlagForm: React.FC<{ type: FlagType }> = ({ type }) => {
+export const AddFlagForm: React.FC<{ type: Flag["type"] }> = ({ type }) => {
 	const toasts = useToast();
 
 	return (
@@ -35,10 +35,7 @@ export const AddFlagForm: React.FC<{ type: FlagType }> = ({ type }) => {
 				}}
 				className="flex w-full gap-2"
 				onSubmit={async (body) => {
-					await Flag.create({
-						type,
-						flag: body.flag
-					});
+					await createFlag({ body: { type, flag: body.flag } });
 					toasts.add(type === "email" ? "Blocked domain" : "Added flag");
 					invalidate({ queryKey: ["flags"] });
 				}}

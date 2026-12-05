@@ -44,6 +44,229 @@
         ],
         "type": "object"
       },
+      "age_verification": {
+        "additionalProperties": false,
+        "properties": {
+          "age": {
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "age_lower": {
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "age_upper": {
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "completed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "declaration": {
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "error_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_id": {
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider": {
+            "enum": [
+              "yoti",
+              "apple",
+              "android"
+            ],
+            "type": "string"
+          },
+          "region": {
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_id": {
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "complete",
+              "fail",
+              "error",
+              "cancelled",
+              "expired",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "threshold": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "description": "Where the user takes the check, while it's unfinished; add `locale` to its query for Yoti's pages in that language.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/standing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "user_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          }
+        },
+        "required": [
+          "age",
+          "age_lower",
+          "age_upper",
+          "completed_at",
+          "created_at",
+          "declaration",
+          "error_code",
+          "evidence_id",
+          "expires_at",
+          "id",
+          "method",
+          "provider",
+          "region",
+          "session_id",
+          "status",
+          "threshold",
+          "updated_at",
+          "url",
+          "user_id"
+        ],
+        "type": "object"
+      },
+      "appeal": {
+        "additionalProperties": false,
+        "properties": {
+          "ban_id": {
+            "description": "The ban event it appeals.",
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "granted"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/standing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "user_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ban_id",
+          "created_at",
+          "id",
+          "message",
+          "status",
+          "updated_at",
+          "user_id"
+        ],
+        "type": "object"
+      },
       "connection": {
         "additionalProperties": false,
         "properties": {
@@ -382,6 +605,38 @@
         ],
         "type": "object"
       },
+      "flag": {
+        "additionalProperties": false,
+        "properties": {
+          "flag": {
+            "type": "string"
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "email",
+              "username",
+              "country"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "flag",
+          "id",
+          "type",
+          "updated_at"
+        ],
+        "type": "object"
+      },
       "image": {
         "additionalProperties": false,
         "properties": {
@@ -642,6 +897,201 @@
           "seq",
           "system",
           "version"
+        ],
+        "type": "object"
+      },
+      "moderation_event": {
+        "additionalProperties": false,
+        "properties": {
+          "acknowledged_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "automatic": {
+            "type": "boolean"
+          },
+          "ban": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/moderation_event"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ban an appeal appeals, or an unban lifted."
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "details": {
+            "type": "object"
+          },
+          "duplicate_bans": {
+            "description": "Bans still standing on the accounts a duplicate flag names.",
+            "items": {
+              "$ref": "#/components/schemas/moderation_event"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "images": {
+            "description": "The profile images the event concerns, with whose profile each is on.",
+            "items": {
+              "properties": {
+                "image": {
+                  "$ref": "#/components/schemas/image"
+                },
+                "user_id": {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "image",
+                "user_id"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "moderator_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quarantine_url": {
+            "description": "Where a quarantined image is kept, in Cloudflare's dashboard.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewed_by": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revoked_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revoked_by": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "enum": [
+              "banned",
+              "unbanned",
+              "indef_shadowbanned",
+              "unindef_shadowbanned",
+              "warned",
+              "warn_revoked",
+              "warn_acknowledged",
+              "payments_banned",
+              "payments_unbanned",
+              "image_removed",
+              "image_quarantined",
+              "flagged_keyword",
+              "flagged_bio",
+              "flagged_domain",
+              "flagged_duplicate",
+              "flagged_image",
+              "flagged_duplicate_image",
+              "subscription_transferred",
+              "flagged_registered_underage",
+              "flagged_honeypot",
+              "flagged_age_range",
+              "flagged_country",
+              "appealed",
+              "deleted",
+              "exit_survey"
+            ],
+            "type": "string"
+          },
+          "user_id": {
+            "description": "Only sent to everyone allowed the event, except on anonymous ones; and authorize_if always true; null otherwise.",
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warn": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/moderation_event"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The warning an acknowledgement settled."
+          }
+        },
+        "required": [
+          "acknowledged_at",
+          "automatic",
+          "ban",
+          "created_at",
+          "details",
+          "duplicate_bans",
+          "id",
+          "images",
+          "message",
+          "moderator_id",
+          "quarantine_url",
+          "reason_id",
+          "reviewed_at",
+          "reviewed_by",
+          "revoked_at",
+          "revoked_by",
+          "type",
+          "user_id",
+          "warn"
         ],
         "type": "object"
       },
@@ -2368,6 +2818,202 @@
         ],
         "type": "object"
       },
+      "report": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "images": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "reason_id": {
+            "type": "string"
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "open",
+              "reviewed"
+            ],
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/standing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "target_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/standing"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "user_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "images",
+          "message",
+          "reason_id",
+          "reviewed_at",
+          "status",
+          "target_id",
+          "updated_at",
+          "user_id"
+        ],
+        "type": "object"
+      },
+      "standing": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_shadowbanned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "banned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "indef_shadowbanned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "moderation_status": {
+            "description": "Only sent to moderators; null otherwise.",
+            "enum": [
+              "active",
+              "shadowbanned",
+              "banned",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "moderator_message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "moderator_note": {
+            "description": "Only sent to moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payments_banned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "warn_shadowbanned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warned": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "auto_shadowbanned_at",
+          "banned_at",
+          "id",
+          "indef_shadowbanned_at",
+          "moderation_status",
+          "moderator_message",
+          "moderator_note",
+          "payments_banned_at",
+          "tags",
+          "warn_shadowbanned_at",
+          "warned"
+        ],
+        "type": "object"
+      },
       "user": {
         "additionalProperties": false,
         "properties": {
@@ -2789,6 +3435,262 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/rest/age-verifications": {
+      "post": {
+        "operationId": "startAgeVerification",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "methods": {
+                    "enum": [
+                      "recommended",
+                      "alternative",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/age_verification"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Start a Yoti check; the user finishes it at `url`.",
+        "tags": [
+          "age_verification"
+        ]
+      }
+    },
+    "/api/rest/age-verifications/age-range": {
+      "post": {
+        "operationId": "recordAgeRange",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "age_lower": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "age_upper": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "declaration": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "provider": {
+                    "enum": [
+                      "yoti",
+                      "apple",
+                      "android"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "provider"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/age_verification"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Record the age range Apple or Google reported for the actor; under 18 bans them until\nthey pass an age check.\n",
+        "tags": [
+          "age_verification"
+        ]
+      }
+    },
+    "/api/rest/age-verifications/current": {
+      "get": {
+        "operationId": "getAgeVerification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/age_verification"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "The actor's latest Yoti check, brought up to date if it's unfinished.",
+        "tags": [
+          "age_verification"
+        ]
+      }
+    },
+    "/api/rest/appeals": {
+      "post": {
+        "operationId": "createAppeal",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "message"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/appeal"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Appeal the ban the actor is under.",
+        "tags": [
+          "appeal"
+        ]
+      }
+    },
     "/api/rest/connections/{id}": {
       "delete": {
         "operationId": "deleteConnection",
@@ -3231,6 +4133,241 @@
         },
         "tags": [
           "conversation"
+        ]
+      }
+    },
+    "/api/rest/flags": {
+      "get": {
+        "operationId": "listFlags",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "text",
+                "email",
+                "username",
+                "country"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "flag",
+                "updated_at"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/flag"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "results",
+                    "has_more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Flags of a type, or containing the search, most recently changed first.",
+        "tags": [
+          "flag"
+        ]
+      },
+      "post": {
+        "operationId": "createFlag",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "flag": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "text",
+                      "email",
+                      "username",
+                      "country"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "flag",
+                  "type"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/flag"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "tags": [
+          "flag"
+        ]
+      }
+    },
+    "/api/rest/flags/{id}": {
+      "delete": {
+        "operationId": "deleteFlag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Destroyed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "flag"
         ]
       }
     },
@@ -3809,6 +4946,289 @@
         "summary": "Images on other profiles like this one, closest first.",
         "tags": [
           "image"
+        ]
+      }
+    },
+    "/api/rest/moderation-events": {
+      "get": {
+        "operationId": "listModerationEvents",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "types",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "banned",
+                  "unbanned",
+                  "indef_shadowbanned",
+                  "unindef_shadowbanned",
+                  "warned",
+                  "warn_revoked",
+                  "warn_acknowledged",
+                  "payments_banned",
+                  "payments_unbanned",
+                  "image_removed",
+                  "image_quarantined",
+                  "flagged_keyword",
+                  "flagged_bio",
+                  "flagged_domain",
+                  "flagged_duplicate",
+                  "flagged_image",
+                  "flagged_duplicate_image",
+                  "subscription_transferred",
+                  "flagged_registered_underage",
+                  "flagged_honeypot",
+                  "flagged_age_range",
+                  "flagged_country",
+                  "appealed",
+                  "deleted",
+                  "exit_survey"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "event_id",
+            "required": false,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason_ids",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Duplicate flags to leave out, by the type they matched on, or \"connections\".",
+            "in": "query",
+            "name": "excluded_duplicate_types",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewed",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/moderation_event"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "results",
+                    "has_more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "The Mod Queue's events, newest or oldest first, after a cursor.",
+        "tags": [
+          "moderation_event"
+        ]
+      }
+    },
+    "/api/rest/moderation-events/users/{user_id}": {
+      "get": {
+        "operationId": "listUserModerationEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/moderation_event"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "A user's moderation history, newest first.",
+        "tags": [
+          "moderation_event"
+        ]
+      }
+    },
+    "/api/rest/moderation-events/{id}/review": {
+      "patch": {
+        "operationId": "reviewModerationEvent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/moderation_event"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Mark a flag or an acknowledgement as seen.",
+        "tags": [
+          "moderation_event"
         ]
       }
     },
@@ -6629,6 +8049,1475 @@
         "summary": "Replace the profile's prompt answers, in order.",
         "tags": [
           "profile"
+        ]
+      }
+    },
+    "/api/rest/reports": {
+      "get": {
+        "operationId": "listReports",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "target_id",
+            "required": false,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reason_ids",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "reviewed",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "indef_shadowbanned",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/report"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "results",
+                    "has_more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "The Mod Queue's reports, newest or oldest first, after a cursor.",
+        "tags": [
+          "report"
+        ]
+      },
+      "post": {
+        "operationId": "createReport",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "images": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "reason_id": {
+                    "type": "string"
+                  },
+                  "target_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "reason_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/report"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Report a user, which also blocks them.",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/rest/reports/review-all": {
+      "post": {
+        "operationId": "reviewReportsAgainst",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Review every open report against a user; answers how many there were.",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/rest/reports/{id}": {
+      "get": {
+        "operationId": "getReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/report"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/rest/reports/{id}/review": {
+      "patch": {
+        "operationId": "reviewReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/report"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Mark the report reviewed; the last of them lifts an automatic shadowban.",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/api/rest/standings/search": {
+      "post": {
+        "operationId": "searchUsers",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "limit": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "offset": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "order": {
+                    "enum": [
+                      "asc",
+                      "desc",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "search": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "sort": {
+                    "enum": [
+                      "similarity",
+                      "created_at",
+                      "updated_at",
+                      "active_at",
+                      "born_at",
+                      "banned_at",
+                      "auto_shadowbanned_at",
+                      "indef_shadowbanned_at",
+                      "warn_shadowbanned_at",
+                      "payments_banned_at",
+                      "email_confirmed_at",
+                      "deactivated_at",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "visible",
+                      "finished_profile",
+                      "onboarded",
+                      "registered",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "tags": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "ids": {
+                      "items": {
+                        "example": "adBxtWMVuzFnCV2onyknAM",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "ids",
+                    "has_more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "A page of the users matching a moderator's search, as their ids.",
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}": {
+      "get": {
+        "operationId": "getStanding",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/acknowledge-warning": {
+      "patch": {
+        "operationId": "acknowledgeWarning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/add-tag": {
+      "patch": {
+        "operationId": "addTag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "tag": {
+                    "enum": [
+                      "admin",
+                      "moderator",
+                      "beta_tester",
+                      "debugger",
+                      "verified",
+                      "legacy_vrlfp",
+                      "official",
+                      "review",
+                      "dob_locked",
+                      "reminder_670",
+                      "reminder_700",
+                      "reminder_723"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tag"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/ban": {
+      "patch": {
+        "operationId": "banUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "message": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reason_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Ban a user: they are signed out of everything but their ban.",
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/ban-payments": {
+      "patch": {
+        "operationId": "banPayments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/note": {
+      "patch": {
+        "operationId": "updateNote",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "moderator_note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Replace the moderators' note on a user; null clears it.",
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/remove-tag": {
+      "patch": {
+        "operationId": "removeTag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "tag": {
+                    "enum": [
+                      "admin",
+                      "moderator",
+                      "beta_tester",
+                      "debugger",
+                      "verified",
+                      "legacy_vrlfp",
+                      "official",
+                      "review",
+                      "dob_locked",
+                      "reminder_670",
+                      "reminder_700",
+                      "reminder_723"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tag"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/revoke-warning": {
+      "patch": {
+        "operationId": "revokeWarning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/shadowban": {
+      "patch": {
+        "operationId": "shadowbanUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Hide a user from everyone else until a moderator lifts it.",
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/unban": {
+      "patch": {
+        "operationId": "unbanUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/unban-payments": {
+      "patch": {
+        "operationId": "unbanPayments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/unshadowban": {
+      "patch": {
+        "operationId": "unshadowbanUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Lift every shadowban: a moderator's, a warning's and the reports'.",
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/api/rest/standings/{id}/warn": {
+      "patch": {
+        "operationId": "warnUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  },
+                  "reason_id": {
+                    "type": "string"
+                  },
+                  "shadowban": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "message",
+                  "reason_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Show the user a message they must acknowledge, optionally hiding them until then.",
+        "tags": [
+          "standing"
         ]
       }
     },

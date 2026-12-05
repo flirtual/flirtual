@@ -23,8 +23,6 @@ import { withSuspense } from "with-suspense";
 
 import { Conversation } from "~/api/conversations";
 import { byId, reportReasonsOptions } from "~/api/data";
-import { Report } from "~/api/report";
-import type { ListReportOptions } from "~/api/report";
 import { Chat } from "~/components/chat";
 import { ConversationChatbox } from "~/components/conversation-chatbox";
 import { DateTimeRelative } from "~/components/datetime-relative";
@@ -36,6 +34,8 @@ import { ProfileDropdown } from "~/components/profile/dropdown";
 import { TimeRelative } from "~/components/time-relative";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { talkjsAppId } from "~/const";
+import { listReports, reviewReport, reviewReportsAgainst } from "~/generated/api";
+import type { ListReportsData, Report } from "~/generated/api";
 import { observeConversationMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -52,12 +52,14 @@ interface ProfileReportViewProps {
 	order: "asc" | "desc";
 }
 
+type ListReportOptions = NonNullable<ListReportsData["query"]>;
+
 const reportsKey = (options: ListReportOptions) => ["reports", options] as const;
 
 function useReports(options: ListReportOptions = {}): Array<Report> {
 	return useQuery({
 		queryKey: reportsKey(options),
-		queryFn: ({ queryKey: [, options] }) => Report.list(options),
+		queryFn: async ({ queryKey: [, query] }) => (await listReports({ query })).data.results,
 		placeholderData: [],
 		staleTime: 0,
 		meta: {
@@ -133,11 +135,11 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 
 	const CollapseIcon = collapsed ? ChevronRight : ChevronDown;
 
-	const activeReports = reports.filter((report) => !report.reviewedAt);
+	const activeReports = reports.filter((report) => !report.reviewed_at);
 
 	const { mutateAsync: clearAll } = useMutation({
-		mutationFn: () => Report.clearAll(targetId!),
-		onSuccess: ({ count }) =>
+		mutationFn: async () => (await reviewReportsAgainst({ body: { target_id: targetId! } })).data,
+		onSuccess: (count) =>
 			toasts.add(t("cleared_count_reports", { count })),
 		onError: toasts.addError,
 		onSettled: () => invalidate({ queryKey: ["reports"] })
@@ -146,7 +148,7 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 	const { mutateAsync: observeChat } = useMutation(observeConversationMutation());
 
 	const { mutateAsync: clear } = useMutation({
-		mutationFn: (reportId: string) => Report.clear(reportId),
+		mutationFn: (reportId: string) => reviewReport({ path: { id: reportId } }),
 		onSuccess: () => toasts.add(t("cleared_single_report")),
 		onError: toasts.addError,
 		onSettled: () => invalidate({ queryKey: ["reports"] })
@@ -233,7 +235,7 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 									type="button"
 									onClick={() => setCollapsed(false)}
 								>
-									{entries(groupBy(activeReports, (report) => report.reasonId))
+									{entries(groupBy(activeReports, (report) => report.reason_id))
 										.sort()
 										.map(([reasonId, reports]) => {
 											return (
@@ -247,12 +249,12 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 							)
 						: (
 								<div className="flex flex-col gap-2">
-									{sortBy(reports, [prop("createdAt"), order]).map((report) => (
+									{sortBy(reports, [prop("created_at"), order]).map((report) => (
 										<div
 											key={report.id}
 											className={twMerge(
 												"flex flex-col gap-2 rounded-xl bg-white-30 p-4 dark:bg-black-80",
-												report.reviewedAt && "brightness-75"
+												report.reviewed_at && "brightness-75"
 											)}
 										>
 											<div className="flex justify-between gap-4">
@@ -261,28 +263,28 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 														suppressHydrationWarning
 														className="text-xs text-black-50 first-letter:capitalize dark:text-white-50"
 													>
-														<TimeRelative value={report.createdAt} />
+														<TimeRelative value={report.created_at} />
 														{" "}
-														<DateTimeRelative value={report.createdAt} />
+														<DateTimeRelative value={report.created_at} />
 													</span>
 													<span className="text-lg font-semibold">
-														{reportReasons[report.reasonId]?.name || report.reasonId}
+														{reportReasons[report.reason_id]?.name || report.reason_id}
 													</span>
 													<div className="flex items-baseline gap-1">
 														Reporter:
 														<InlineLink
 															href={
-																report.userId
-																	? urls.profile(report.userId)
+																report.user_id
+																	? urls.profile(report.user_id)
 																	: urls.moderation.queue()
 															}
 															className="select-children"
 														>
-															<UserDisplayName userId={report.userId} />
+															<UserDisplayName userId={report.user_id ?? undefined} />
 														</InlineLink>
 													</div>
 												</div>
-												{!report.reviewedAt && (
+												{!report.reviewed_at && (
 													<div className="flex flex-col gap-4">
 														<Tooltip>
 															<TooltipTrigger asChild>
@@ -296,7 +298,7 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 															<TooltipContent>Clear single report</TooltipContent>
 														</Tooltip>
 														{session?.user.tags?.includes("admin")
-															&& report.userId && (
+															&& report.user_id && report.target_id && (
 															<Tooltip>
 																<TooltipTrigger asChild>
 																	<button
@@ -304,19 +306,19 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 																		onClick={async () => {
 																			await (talkjsAppId
 																				? Conversation.observe({
-																						userId: report.userId!,
-																						targetId: report.targetId
+																						userId: report.user_id!,
+																						targetId: report.target_id!
 																					})
 																				: observeChat({
-																						body: { user_id: report.userId!, target_id: report.targetId }
+																						body: { user_id: report.user_id!, target_id: report.target_id! }
 																					}));
 
 																			const conversationId
 																				= await newConversationId(
-																					report.userId!,
-																					report.targetId
+																					report.user_id!,
+																					report.target_id!
 																				);
-																			setObservedConversation({ id: conversationId, userIds: [report.userId!, report.targetId] });
+																			setObservedConversation({ id: conversationId, userIds: [report.user_id!, report.target_id!] });
 																		}}
 																	>
 																		<MessagesSquare className="size-5" />
@@ -373,7 +375,7 @@ export const ReportsTab: FC<{ options: ListReportOptions; filtered: boolean }> =
 	const reports = useReports(options);
 
 	const grouped = useMemo(
-		() => groupBy(reports, ({ targetId }) => targetId),
+		() => groupBy(reports, ({ target_id }) => target_id ?? ""),
 		[reports]
 	);
 
@@ -391,7 +393,7 @@ export const ReportsTab: FC<{ options: ListReportOptions; filtered: boolean }> =
 						filtered={filtered}
 						order={options.order ?? "desc"}
 						reports={reports}
-						targetId={reports[0]?.targetId}
+						targetId={reports[0]?.target_id ?? undefined}
 					/>
 				))}
 			</div>

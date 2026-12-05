@@ -7,7 +7,6 @@ import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
 import { getAgeRange } from "./age-range";
-import { AgeVerification } from "./api/age-verification";
 import { Authentication } from "./api/auth";
 import { isWretchError } from "./api/common";
 import type { Issue } from "./api/common";
@@ -41,9 +40,6 @@ export function sessionFetcher({ signal }: QueryFunctionContext<ReturnType<typeo
 
 export const ageRangeKey = () => ["age-range"] as const;
 export const ageRangeFetcher = () => getAgeRange();
-
-export const ageVerificationKey = () => ["age-verification"] as const;
-export const ageVerificationFetcher = () => AgeVerification.get();
 
 export const timezonesKey = () => ["timezones"] as const;
 export function timezonesFetcher({ signal }: QueryFunctionContext<ReturnType<typeof timezonesKey>>) {

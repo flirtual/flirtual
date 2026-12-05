@@ -7,7 +7,7 @@ import { withSuspense } from "with-suspense";
 
 import { byId, languagesOptions, warnReasonsOptions } from "~/api/data";
 import { OpenAI } from "~/api/openai";
-import { User } from "~/api/user";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -21,6 +21,7 @@ import { DropdownMenuItem } from "~/components/dropdown";
 import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputCheckbox, InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { revokeWarning, warnUser } from "~/generated/api";
 import { useDialog } from "~/hooks/use-dialog";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
@@ -81,7 +82,7 @@ export const WarnDialog: FC<{
 						requireChange={false}
 						onSubmit={async ({ targetId, message, reasonId, shadowban }) => {
 							if (!message) {
-								await User.deleteWarn(targetId);
+								await revokeWarning({ path: { id: targetId } });
 								await invalidate({ queryKey: userKey(user.id) });
 
 								toasts.add(t("account_warning_removed"));
@@ -99,7 +100,7 @@ export const WarnDialog: FC<{
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							await User.warn(targetId, { reasonId, message, shadowban });
+							await warnUser({ path: { id: targetId }, body: { reason_id: reasonId, message, shadowban } });
 							await invalidate({ queryKey: userKey(user.id) });
 							await onWarn?.();
 

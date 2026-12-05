@@ -58,6 +58,8 @@ defmodule Flirtual.MixProject do
       {:ash_cloak, "~> 0.5.0"},
       {:cloak, "~> 1.1"},
       {:ash_oban, "~> 0.10.3"},
+      {:ash_state_machine, "~> 0.3.1"},
+      {:ash_hooks, "~> 3.18"},
       {:ash_phoenix, "~> 2.0"},
       {:ash_postgres, "~> 2.0"},
       {:ash, "~> 3.0"},

@@ -7,7 +7,8 @@ defmodule FlirtualWeb.RestRouter do
       Flirtual.Profiles,
       Flirtual.Media,
       Flirtual.Connections,
-      Flirtual.Chat
+      Flirtual.Chat,
+      Flirtual.Moderation
     ],
     open_api: "/open_api",
     title: "Flirtual",

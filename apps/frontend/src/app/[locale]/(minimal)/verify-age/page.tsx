@@ -4,22 +4,39 @@ import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import type { AgeVerificationMethods } from "~/api/age-verification";
-import { AgeVerification } from "~/api/age-verification";
 import { Button, ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
+import { getAgeVerification, startAgeVerification } from "~/generated/api";
+import type { StartAgeVerificationData } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { i18n, useLocale } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import { ageVerificationFetcher, ageVerificationKey, invalidate, queryClient, sessionKey } from "~/query";
+import { invalidate, queryClient, sessionKey } from "~/query";
 import { throwRedirect } from "~/redirect";
 import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
+
+type AgeVerificationMethods = NonNullable<NonNullable<StartAgeVerificationData["body"]>["methods"]>;
+
+// The latest check, or null before the first.
+async function currentAgeVerification() {
+	const { data, error, response } = await getAgeVerification({ throwOnError: false });
+	if (response?.status === 404) return null;
+	if (error) throw error;
+	return data;
+}
+
+// Yoti's pages, in the language of ours.
+function localized(url: string, locale: string) {
+	const localizedUrl = new URL(url);
+	localizedUrl.searchParams.set("locale", locale);
+	return localizedUrl.toString();
+}
 
 export const meta: Route.MetaFunction = (options) => {
 	invariant(isLocale(options.params.locale));
@@ -44,10 +61,11 @@ export default function VerifyAgePage() {
 		setPending(methods);
 
 		try {
-			const { url } = await AgeVerification.create(locale, methods);
+			const { data: { url } } = await startAgeVerification({ body: { methods } });
+			if (!url) return;
 
-			if (native) window.open(url, "_blank");
-			else window.location.href = url;
+			if (native) window.open(localized(url, locale), "_blank");
+			else window.location.href = localized(url, locale);
 		}
 		catch (reason) {
 			await addError(reason);
@@ -56,18 +74,16 @@ export default function VerifyAgePage() {
 		setPending(null);
 	}, [locale, native, addError]);
 
-	const { data: state } = useQuery({
-		queryKey: ageVerificationKey(),
-		queryFn: ageVerificationFetcher,
+	const required = !!session?.user.ban?.verificationRequired;
+
+	const { data: verification } = useQuery({
+		queryKey: ["age-verification"],
+		queryFn: currentAgeVerification,
 		refetchInterval: ({ state: { data } }) =>
-			data && data.required && data.verification?.status !== "fail"
-				? 5000
-				: false
+			required && data?.status !== "fail" ? 5000 : false
 	}, queryClient);
 
-	const status = state?.verification?.status;
-
-	const required = state ? state.required : !!session?.user.ban?.verificationRequired;
+	const status = verification?.status;
 	const verified = status === "complete";
 
 	useEffect(() => {
@@ -77,7 +93,7 @@ export default function VerifyAgePage() {
 
 	if (!session) throwRedirect(urls.login(urls.verifyAge));
 
-	if (!required && !state) return null;
+	if (!required && verification === undefined) return null;
 
 	if (!required && !verified)
 		throwRedirect(session.user.ban

@@ -7,6 +7,7 @@ defmodule AshRest.Test.Blog do
       base_route "/authors", AshRest.Test.Author do
         get :read
         index :read
+        patch(:nickname_from_email, route: "/:id/nickname-from-email")
       end
 
       base_route "/posts", AshRest.Test.Post do
@@ -15,6 +16,7 @@ defmodule AshRest.Test.Blog do
         get :featured, route: "/featured"
         index :paged
         get :by_slug, route: "/by-slug/:slug"
+        index :by_slugs, route: "/by-slugs"
         get :broken, route: "/broken"
         post(:create)
         patch(:update)
@@ -71,10 +73,22 @@ defmodule AshRest.Test.Author do
 
   actions do
     defaults [:read, create: [:name, :email, :nickname]]
+
+    update :nickname_from_email do
+      require_atomic? false
+
+      change fn changeset, _context ->
+        Ash.Changeset.change_attribute(changeset, :nickname, changeset.data.email)
+      end
+    end
   end
 
   policies do
     policy action_type(:read) do
+      authorize_if always()
+    end
+
+    policy action(:nickname_from_email) do
       authorize_if always()
     end
 
@@ -155,6 +169,11 @@ defmodule AshRest.Test.Post do
     read :by_slug do
       argument :slug, :string, allow_nil?: false, constraints: [max_length: 8]
       filter expr(slug == ^arg(:slug))
+    end
+
+    read :by_slugs do
+      argument :slugs, {:array, :string}, allow_nil?: false
+      filter expr(slug in ^arg(:slugs))
     end
 
     read :broken do

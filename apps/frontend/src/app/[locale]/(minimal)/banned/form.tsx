@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Appeal } from "~/api/appeal";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabelHint, InputTextArea } from "~/components/inputs";
+import { createAppeal } from "~/generated/api";
 import { invalidate, sessionKey } from "~/query";
 
 export const AppealForm: React.FC<{ appealed: boolean }> = ({ appealed }) => {
@@ -23,7 +23,7 @@ export const AppealForm: React.FC<{ appealed: boolean }> = ({ appealed }) => {
 				fields={{ message: "" }}
 				requireChange={["message"]}
 				onSubmit={async ({ message }) => {
-					await Appeal.create(message);
+					await createAppeal({ body: { message } });
 
 					setSent(true);
 					await invalidate({ queryKey: sessionKey() });

@@ -4,9 +4,7 @@ defmodule Flirtual.Discord do
 
   import Flirtual.Utilities
 
-  alias Flirtual.AgeVerification
   alias Flirtual.ObanWorkers
-  alias Flirtual.Report
   alias Flirtual.RevenueCat
   alias Flirtual.Entitlement
   alias Flirtual.User
@@ -427,35 +425,29 @@ defmodule Flirtual.Discord do
     end
   end
 
-  defp autoban_fields(nil), do: []
-
-  defp autoban_fields(:date_of_birth),
+  # An automatic ban's or unban's event details say what caused it.
+  defp autoban_fields(%{"source" => "date_of_birth"}),
     do: [%{name: "Auto-ban", value: "Date of birth", inline: true}]
 
-  defp autoban_fields(
-         {:age_range,
-          %{
-            platform: platform,
-            declaration: declaration,
-            age_lower: age_lower,
-            age_upper: age_upper,
-            region: region
-          }}
-       ),
-       do: [
-         %{
-           name: "Auto-ban",
-           value: age_range_source(platform) <> if(region, do: " (#{region})", else: ""),
-           inline: true
-         },
-         %{
-           name: "Age range",
-           value:
-             format_age_range(age_lower, age_upper) <>
-               if(declaration, do: " (#{declaration})", else: ""),
-           inline: true
-         }
-       ]
+  defp autoban_fields(%{"source" => "age_range", "age_range" => age_range}),
+    do: [
+      %{
+        name: "Auto-ban",
+        value:
+          age_range_source(age_range["provider"]) <>
+            if(age_range["region"], do: " (#{age_range["region"]})", else: ""),
+        inline: true
+      },
+      %{
+        name: "Age range",
+        value:
+          format_age_range(age_range["age_lower"], age_range["age_upper"]) <>
+            if(age_range["declaration"], do: " (#{age_range["declaration"]})", else: ""),
+        inline: true
+      }
+    ]
+
+  defp autoban_fields(_), do: []
 
   defp age_range_source("apple"), do: "Apple Declared Age Range"
   defp age_range_source("android"), do: "Google Play Age Signals"
@@ -466,16 +458,16 @@ defmodule Flirtual.Discord do
   defp format_age_range(nil, upper), do: "0–#{upper}"
   defp format_age_range(lower, upper), do: "#{lower}–#{upper}"
 
-  defp unban_fields(nil), do: []
-
-  defp unban_fields({:age_verification, %AgeVerification{} = verification}),
+  defp unban_fields(%{"source" => "age_verification"} = details),
     do: [
       %{
         name: "Age verification",
-        value: age_verification_method(verification.method),
+        value: age_verification_method(details["method"]),
         inline: true
       }
     ]
+
+  defp unban_fields(_), do: []
 
   defp age_verification_method(method) when is_binary(method) and method != "",
     do:
@@ -827,7 +819,7 @@ defmodule Flirtual.Discord do
     })
   end
 
-  def deliver_webhook(:report, %Report{} = report) do
+  def deliver_webhook(:report, %{user: %User{}, target: %User{}} = report) do
     webhook(:moderation_reports, %{
       embeds: [
         %{
@@ -901,7 +893,7 @@ defmodule Flirtual.Discord do
   end
 
   def deliver_webhook(:review_report,
-        report: %Report{} = report,
+        report: %{target: %User{}} = report,
         moderator: %User{} = moderator,
         was_shadow_banned: was_shadow_banned
       ) do

@@ -1,27 +1,49 @@
 import ms from "ms" with { type: "macro" };
 
+import { client } from "~/const";
 import type { CreateClientConfig } from "~/generated/api/client.gen";
 import type { Errors } from "~/generated/api/types.gen";
+import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { urls } from "~/urls";
 import { newIdempotencyKey } from "~/utilities";
 
 // Every request gives up after 30 seconds, and a write carries an idempotency key.
-function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
 	const request = new Request(input, init);
 	const headers = new Headers(request.headers);
 	if (request.method !== "GET") headers.set("idempotency-key", newIdempotencyKey());
 
-	return fetch(new Request(request, {
+	const response = await fetch(new Request(request, {
 		headers,
 		signal: AbortSignal.any([request.signal, AbortSignal.timeout(ms("30s"))])
 	}));
+
+	if (response.status === 403) await onForbidden(response);
+	return response;
 }
 
-// The first error in an API error, which the generated client throws as the answer's body.
-function firstApiError(reason: unknown): Errors["errors"][number] | undefined {
-	if (typeof reason !== "object" || reason === null || !("errors" in reason)) return undefined;
-	return (reason as Partial<Errors>).errors?.[0];
+// A banned account is sent to the banned page, and an unacknowledged warning is shown again,
+// whichever request found out.
+async function onForbidden(response: Response): Promise<void> {
+	const body = await response.clone().json().catch(() => null) as Errors | null;
+	const codes = body?.errors?.map(({ code }) => code) ?? [];
+
+	if (codes.includes("warning_unacknowledged")) refreshModeratorMessage();
+
+	if (codes.includes("account_banned") && client && !location.pathname.endsWith(urls.banned)) {
+		location.href = urls.banned;
+		return new Promise<never>(() => {});
+	}
 }
+
+// An error the API answered with, as AshRest sends it; the generated client throws its body.
+export function isApiError(reason: unknown): reason is Errors {
+	return typeof reason === "object"
+		&& reason !== null
+		&& Array.isArray((reason as Partial<Errors>).errors);
+}
+
+const firstApiError = (reason: unknown) => isApiError(reason) ? reason.errors[0] : undefined;
 
 export const apiErrorCode = (reason: unknown) => firstApiError(reason)?.code;
 export const apiErrorMessage = (reason: unknown) => firstApiError(reason)?.message;
@@ -31,13 +53,5 @@ export const createClientConfig: CreateClientConfig = (config) => ({
 	...config,
 	baseUrl: new URL(urls.api).origin,
 	credentials: "include",
-	fetch: apiFetch,
-	throwOnError: true
+	fetch: apiFetch
 });
-
-// An error the API answered with, as AshRest sends it; the generated client throws its body.
-export function isApiError(reason: unknown): reason is Errors {
-	return typeof reason === "object"
-		&& reason !== null
-		&& Array.isArray((reason as Partial<Errors>).errors);
-}

@@ -12,15 +12,11 @@ import { useSearchParams } from "react-router";
 import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import type { Paginate } from "~/api/common";
-import { emptyPaginate } from "~/api/common";
 import {
 	searchSortKeys,
 	searchTags,
-	User,
 	UserStatuses
 } from "~/api/user";
-import type { SearchOptions, SearchTag } from "~/api/user";
 import { Button } from "~/components/button";
 import { DateTimeRelative } from "~/components/datetime-relative";
 import { InputSelect, InputSwitch, InputText } from "~/components/inputs";
@@ -44,6 +40,8 @@ import {
 	TooltipTrigger
 } from "~/components/tooltip";
 import { UserThumbnail } from "~/components/user-avatar";
+import { searchUsers } from "~/generated/api";
+import type { SearchUsersData } from "~/generated/api";
 import { useDialog } from "~/hooks/use-dialog";
 import { useSession } from "~/hooks/use-session";
 import { useUser } from "~/hooks/use-user";
@@ -334,18 +332,21 @@ const DataTable: FC<{ data: Array<string>; admin: boolean; limit: number; pendin
 	);
 };
 
+type SearchOptions = NonNullable<SearchUsersData["body"]>;
+
+const pageSize = 10;
+
 export const SearchView: React.FC = () => {
 	const { user } = useSession();
 	const [searchParameters] = useSearchParams();
 	const q = searchParameters.get("q") || "";
 
-	const [searchOptions, setSearchOptions] = useState({
+	const [searchOptions, setSearchOptions] = useState<SearchOptions>({
 		search: q,
-		status: "" as const,
 		tags: [],
 		sort: q ? "similarity" : "created_at",
 		order: "desc"
-	} as unknown as SearchOptions);
+	});
 
 	const deferredOptions = useDeferredValue(searchOptions);
 
@@ -374,24 +375,25 @@ export const SearchView: React.FC = () => {
 
 	const data = useQuery({
 		queryKey: ["users", deferredOptions, { page: deferredPage }],
-		queryFn: () => {
-			return User.search(
-				Object.fromEntries(
-					Object.entries({
-						...deferredOptions,
-						tags: deferredOptions.tags?.join(","),
-						page
-					}).filter(([, value]) => !!value)
-				)
-			);
+		queryFn: async () => {
+			const { data } = await searchUsers({
+				body: {
+					...deferredOptions,
+					status: deferredOptions.status || null,
+					limit: pageSize,
+					offset: (deferredPage - 1) * pageSize
+				}
+			});
+
+			return data;
 		},
-		placeholderData: emptyPaginate as Paginate<string>,
+		placeholderData: null,
 		staleTime: 0,
 		meta: {
 			cacheTime: 0
 		}
 	});
-	const pending = data.metadata.limit === 0;
+	const pending = !data;
 
 	return (
 		<ModelCard
@@ -424,7 +426,7 @@ export const SearchView: React.FC = () => {
 									autoFocus
 									Icon={Search}
 									placeholder="Search (*: any text   ?: any char   ,: multiple terms)"
-									value={searchOptions.search}
+									value={searchOptions.search ?? ""}
 									onChange={(value) =>
 										setSearchOptions((searchOptions) => {
 											return {
@@ -466,7 +468,7 @@ export const SearchView: React.FC = () => {
 								onChange={(value) =>
 									setSearchOptions({
 										...searchOptions,
-										tags: [value as SearchTag]
+										tags: value ? [value] : []
 									})}
 							/>
 							<input
@@ -521,8 +523,8 @@ export const SearchView: React.FC = () => {
 				</div>
 				<DataTable
 					admin={user?.tags?.includes("admin") ?? false}
-					data={data.entries}
-					limit={data.metadata.limit}
+					data={data?.ids ?? []}
+					limit={pageSize}
 					pending={pending}
 				/>
 				<div className="flex items-center justify-end gap-2">
@@ -536,14 +538,14 @@ export const SearchView: React.FC = () => {
 					<Button
 						disabled={page <= 1}
 						size="sm"
-						onClick={() => setPage(data.metadata.page - 1)}
+						onClick={() => setPage(page - 1)}
 					>
 						Previous
 					</Button>
 					<Button
-						disabled={data.entries.length < data.metadata.limit}
+						disabled={!data?.has_more}
 						size="sm"
-						onClick={() => setPage(data.metadata.page + 1)}
+						onClick={() => setPage(page + 1)}
 					>
 						Next
 					</Button>

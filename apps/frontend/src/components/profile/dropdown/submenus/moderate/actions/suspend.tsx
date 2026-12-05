@@ -9,7 +9,7 @@ import { withSuspense } from "with-suspense";
 import { banReasonsOptions, byId, languagesOptions } from "~/api/data";
 import type { ProspectKind } from "~/api/matchmaking";
 import { OpenAI } from "~/api/openai";
-import { User } from "~/api/user";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -23,12 +23,13 @@ import { DropdownMenuItem } from "~/components/dropdown";
 import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { banUser } from "~/generated/api";
 import { useDialog } from "~/hooks/use-dialog";
 import { useQueue } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
-import { mutate, queryClient, userKey } from "~/query";
+import { invalidate, queryClient, userKey } from "~/query";
 
 import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
 
@@ -90,9 +91,9 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							const newTarget = await User.suspend(targetId, { reasonId, message });
+							await banUser({ path: { id: targetId }, body: { reason_id: reasonId, message } });
 
-							await mutate(userKey(user.id), newTarget);
+							await invalidate({ queryKey: userKey(user.id) });
 							await forwardQueue();
 
 							toasts.add(t("account_banned"));

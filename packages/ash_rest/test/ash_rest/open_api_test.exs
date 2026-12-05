@@ -45,10 +45,12 @@ defmodule AshRest.OpenApiTest do
     assert operations == %{
              "get /authors" => "listAuthor",
              "get /authors/{id}" => "getAuthor",
+             "patch /authors/{id}/nickname-from-email" => "nicknameFromEmailAuthor",
              "get /posts" => "listPostPaged",
              "post /posts" => "createPost",
              "get /posts/broken" => "getPostBroken",
              "get /posts/by-slug/{slug}" => "getPostBySlug",
+             "get /posts/by-slugs" => "listPostBySlugs",
              "get /posts/featured" => "getPostFeatured",
              "post /posts/word-count" => "wordCountPost",
              "get /posts/{id}" => "getPost",
