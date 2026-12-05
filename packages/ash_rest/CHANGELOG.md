@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `get` routes over generic actions that return something, taking their inputs from the query
+  and path and answering with an `ETag`.
+
 ## v0.1.0
 
 - `get` and `index` routes over read actions, with offset pagination.

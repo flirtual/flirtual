@@ -123,6 +123,14 @@ defmodule AshRest.RouterTest do
       assert {200, %{"slug" => "out"}, _} = get("/posts/featured", bea)
     end
 
+    # Catches: a generic action behind `get` reading a body it doesn't have, or answering
+    # without the `ETag` a read carries.
+    test "a generic action behind get takes its inputs from the query", %{bea: bea} do
+      assert {200, 2, conn} = get("/posts/word-count?text=one+two", bea)
+      assert [_etag] = Plug.Conn.get_resp_header(conn, "etag")
+      assert {400, _, _} = get("/posts/word-count", bea)
+    end
+
     test "path params reach the action as arguments", %{bea: bea} do
       assert {200, %{"slug" => "out"}, _} = get("/posts/by-slug/out", bea)
       assert {404, _, _} = get("/posts/by-slug/draft", bea)

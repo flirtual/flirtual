@@ -26,8 +26,9 @@ from the same resources.
 - **Reads carry an `ETag`**, and a matching `If-None-Match` gets a 304.
 
 Routes are `get` and `index` over read actions, `post` over create and generic actions, `patch`
-over update actions and `delete` over destroy actions; `patch`, `delete` and `post` also run
-generic actions. `mix ash_rest.open_api` writes the OpenAPI 3.1 document to a file, or with
+over update actions and `delete` over destroy actions; `get`, `patch`, `delete` and `post` also
+run generic actions, and a generic action behind `get` takes its inputs from the query and
+answers with an `ETag`, like a read. `mix ash_rest.open_api` writes the OpenAPI 3.1 document to a file, or with
 `--check` fails when it is out of date.
 
 ## Installation

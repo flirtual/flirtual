@@ -4,7 +4,9 @@
   `AshRest.Domain` to its domain, declare routes in the domain's `rest > routes`, and serve them
   with a module that `use`s `AshRest.Router`.
 - Routes are `get` (one record, 404 when none is readable) and `index` (a list, or
-  `{results, has_more}` for a paginated action) over reads; `post` over a create (201) or a
+  `{results, has_more}` for a paginated action) over reads, and `get` also over a generic
+  action that returns something, a computed view taking its inputs from the query and path;
+  `post` over a create (201) or a
   generic action (200 with its result, 204 without); `patch` over an update and `delete` over a
   destroy (204), each on the record its path names, 404 when the actor can't read it. Writes
   take their inputs from a JSON object body, by wire name. Path params must be arguments or

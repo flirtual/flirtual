@@ -90,16 +90,9 @@ defmodule AshRest.Router do
 
   defp run(%Route{type: type, resource: resource} = route, path_params, conn)
        when type in [:get, :index] do
-    action = Info.action(resource, route.action)
-    params = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
-    {arguments, filter} = split_arguments(action, params)
-    # Query parameters only reach the action as arguments; path params may also filter.
-    filter = Map.take(filter, Map.keys(path_params))
-
-    with {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include),
-         {:ok, query} <- query(route, action, arguments, filter, include, conn),
-         {:ok, result} <- read(route, query) do
-      render(route, action, result, include)
+    case Info.action(resource, route.action) do
+      %{type: :action} = action -> compute(route, action, path_params, conn)
+      action -> read_route(route, action, path_params, conn)
     end
   end
 
@@ -109,6 +102,35 @@ defmodule AshRest.Router do
     with {:ok, body} <- body(conn, resource),
          {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
       write(route, action, body, path_params, include, conn)
+    end
+  end
+
+  # A generic action behind `get` takes its inputs from the query and the path, and answers
+  # like a read, with an `ETag`.
+  defp compute(%Route{resource: resource} = route, action, path_params, conn) do
+    inputs = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
+
+    with {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
+      resource
+      |> Ash.ActionInput.for_action(action.name, inputs, options(conn))
+      |> Ash.run_action()
+      |> case do
+        {:ok, result} -> {:ok, rendered_result(result, include, conn)}
+        {:error, error} -> {:error, error}
+      end
+    end
+  end
+
+  defp read_route(%Route{resource: resource} = route, action, path_params, conn) do
+    params = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
+    {arguments, filter} = split_arguments(action, params)
+    # Query parameters only reach the action as arguments; path params may also filter.
+    filter = Map.take(filter, Map.keys(path_params))
+
+    with {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include),
+         {:ok, query} <- query(route, action, arguments, filter, include, conn),
+         {:ok, result} <- read(route, query) do
+      render(route, action, result, include)
     end
   end
 
