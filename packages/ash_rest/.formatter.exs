@@ -1,6 +1,8 @@
 spark_locals_without_parens = [
   base_route: 2,
   base_route: 3,
+  delete: 1,
+  delete: 2,
   description: 1,
   field_names: 1,
   get: 1,
@@ -10,6 +12,11 @@ spark_locals_without_parens = [
   index: 1,
   index: 2,
   load: 1,
+  operation_id: 1,
+  patch: 1,
+  patch: 2,
+  post: 1,
+  post: 2,
   route: 1,
   type: 1
 ]
