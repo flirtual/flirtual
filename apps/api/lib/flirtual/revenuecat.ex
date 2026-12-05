@@ -46,7 +46,7 @@ defmodule Flirtual.RevenueCat do
 
     log(:debug, [method, url], body)
 
-    Req.request(
+    [
       method: method,
       url: url,
       body: raw_body,
@@ -54,7 +54,9 @@ defmodule Flirtual.RevenueCat do
       decode_body: false,
       retry: false,
       finch: [name: Flirtual.Finch]
-    )
+    ]
+    |> Keyword.merge(Application.get_env(:flirtual, :billing_req_options, []))
+    |> Req.request()
   end
 
   @purchase_types [
