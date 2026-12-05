@@ -1,10 +1,10 @@
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Entitlement } from "~/api/subscription";
-import { managedElsewhere, matchesPlatform } from "~/api/subscription";
-import { activeEntitlements, premium } from "~/api/user";
+import { premium } from "~/api/user";
+import type { Entitlement } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
+import { managedElsewhere, matchesPlatform, useEntitlements } from "~/hooks/use-entitlements";
 import { useOptionalSession } from "~/hooks/use-session";
 
 const osName = {
@@ -62,13 +62,12 @@ export const MatchSubscriptionPlatform: FC<PropsWithChildren> = ({
 	children
 }) => {
 	const { platform, native, vision } = useDevice();
-	const session = useOptionalSession();
+	const entitlements = useEntitlements();
 
 	if (vision) return null;
-	if (!session) return children;
 
-	const entitlement = activeEntitlements(session.user).find(
-		(entitlement) => entitlement.kind !== "consumable"
+	const entitlement = entitlements.find(
+		(entitlement) => entitlement.active && entitlement.kind !== "consumable"
 	);
 
 	if (!entitlement) return children;

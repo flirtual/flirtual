@@ -4,6 +4,7 @@ import type { WretchOptions } from "wretch";
 
 import type { AgeRangeReport } from "~/age-range";
 import { development } from "~/const";
+import type { Entitlement } from "~/generated/api";
 import type { Locale } from "~/i18n";
 import { isUid } from "~/utilities";
 
@@ -13,7 +14,6 @@ import type { DatedModel, Paginate, PaginateOptions, UuidModel } from "../common
 import type { Connection } from "../connections";
 import type { DataType } from "../data";
 import { timeout } from "../middleware";
-import type { Entitlement } from "../subscription";
 import { Preferences } from "./preferences";
 import type { Profile } from "./profile";
 import type { Relationship } from "./relationship";
@@ -92,6 +92,16 @@ export interface UserAgeVerification {
 	completedAt: string;
 }
 
+// An entitlement as the session's user carries it, with its plan.
+export type UserEntitlement = {
+	active: boolean;
+	plan: { id: string; name: string; product: string; purchasable: boolean; recurring: boolean };
+	entitledUntil?: string;
+	renewalPending?: boolean;
+	quantity?: number;
+} & DatedModel
+& Pick<Entitlement, "kind" | "renews" | "store"> & UuidModel;
+
 export type User = {
 	email?: string;
 	slug: string;
@@ -131,7 +141,7 @@ export type User = {
 	deactivatedAt?: string;
 	preferences?: Preferences;
 	profile: Profile;
-	entitlements?: Array<Entitlement>;
+	entitlements?: Array<UserEntitlement>;
 	tags?: Array<UserTags>;
 	tnsDiscordInBiography?: string;
 	connections?: Array<Connection>;
@@ -319,12 +329,6 @@ export const User = {
 	},
 	paymentsUnban(userId: string) {
 		return this.api.url(`/${userId}/payments-ban`).delete().json<User>();
-	},
-	grantPromotionalPremium(userId: string) {
-		return this.api.url(`/${userId}/promotional-premium`).post().json<User>();
-	},
-	revokePromotionalPremium(userId: string) {
-		return this.api.url(`/${userId}/promotional-premium`).delete().json<User>();
 	},
 	warn(
 		userId: string,

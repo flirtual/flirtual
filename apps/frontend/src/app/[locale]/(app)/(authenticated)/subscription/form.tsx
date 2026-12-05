@@ -2,13 +2,13 @@ import { Sparkles } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Entitlement } from "~/api/subscription";
 import { InlineLink } from "~/components/inline-link";
 import { advancedFilters } from "~/features";
+import type { Entitlement } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
+import { useEntitlements } from "~/hooks/use-entitlements";
 import { useMountTime } from "~/hooks/use-mount-time";
 import { usePlans } from "~/hooks/use-plans";
-import { useSession } from "~/hooks/use-session";
 import { useUserCount } from "~/hooks/use-user";
 import { useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
@@ -28,22 +28,22 @@ const EntitlementStatus: FC<{ entitlement: Entitlement }> = ({
 	const { t } = useTranslation();
 	const now = useMountTime();
 
-	if (entitlement.renewalPending) return t("renewal_pending");
+	if (entitlement.renewal_pending) return t("renewal_pending");
 
 	if (!entitlement.active) {
-		return entitlement.entitledUntil
-			? t("canceled_on_date", { date: new Date(entitlement.entitledUntil) })
-			: t("since_date", { date: new Date(entitlement.createdAt) });
+		return entitlement.entitled_until
+			? t("canceled_on_date", { date: new Date(entitlement.entitled_until) })
+			: t("since_date", { date: new Date(entitlement.created_at) });
 	}
 
 	// One-time entitlements don't expire.
-	if (!entitlement.entitledUntil)
-		return t("since_date", { date: new Date(entitlement.createdAt) });
+	if (!entitlement.entitled_until)
+		return t("since_date", { date: new Date(entitlement.created_at) });
 
 	const days = Math.max(
 		0,
 		Math.ceil(
-			(new Date(entitlement.entitledUntil).getTime() - now) / 86_400_000
+			(new Date(entitlement.entitled_until).getTime() - now) / 86_400_000
 		)
 	);
 
@@ -56,13 +56,12 @@ export const SubscriptionForm: FC = () => {
 	const [locale] = useLocale();
 	const { t } = useTranslation();
 
-	const { user } = useSession();
 	const userCount = useUserCount();
 	const { native } = useDevice();
 	const plans = usePlans();
 	const planNames = new Map(plans.map((plan) => [plan.id, plan.name]));
 
-	const entitlements = (user.entitlements ?? []).filter(
+	const entitlements = useEntitlements().filter(
 		(entitlement) => entitlement.kind !== "consumable"
 	);
 
@@ -75,8 +74,8 @@ export const SubscriptionForm: FC = () => {
 			: entitlements
 					.toSorted(
 						(a, b) =>
-							new Date(b.entitledUntil ?? b.createdAt).getTime()
-								- new Date(a.entitledUntil ?? a.createdAt).getTime()
+							new Date(b.entitled_until ?? b.created_at).getTime()
+								- new Date(a.entitled_until ?? a.created_at).getTime()
 					)
 					.slice(0, 1);
 
@@ -102,7 +101,7 @@ export const SubscriptionForm: FC = () => {
 								<div className="flex flex-col">
 									<div className="flex items-center gap-2">
 										<Sparkles className="inline size-5" />
-										<span>{planNames.get(entitlement.plan.id) ?? entitlement.plan.name}</span>
+										<span>{planNames.get(entitlement.plan_id) ?? entitlement.plan_id}</span>
 									</div>
 									<span className="ml-5 pl-2 text-sm text-black-30 dark:text-white-50 vision:text-white-50">
 										<EntitlementStatus entitlement={entitlement} />

@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { QueryFunctionContext, QueryKey, QueryState, UseMutationOptions, UseQueryOptions } from "@tanstack/react-query";
 import { useMutation as _useMutation, useQuery as _useQuery, hashKey, MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import i18n from "i18next";
 import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
@@ -15,7 +14,6 @@ import { Config } from "./api/config";
 import { Conversation } from "./api/conversations";
 import type { ProspectKind, QueueIssue } from "./api/matchmaking";
 import { Matchmaking } from "./api/matchmaking";
-import { Plan } from "./api/plan";
 import { listTimezones } from "./api/timezones";
 import { User } from "./api/user";
 import { Personality } from "./api/user/profile/personality";
@@ -89,9 +87,6 @@ export const conversationsKey = () => ["conversations"] as const;
 export const conversationKey = (conversationId: string) => ["conversation", conversationId] as const;
 export const conversationFetcher = async ({ queryKey: [, conversationId], signal }: QueryFunctionContext<ReturnType<typeof conversationKey>>) => Conversation.get(conversationId, { signal });
 
-export const plansKey = (locale: string = i18n.language) => ["plans", locale] as const;
-export const plansFetcher = ({ queryKey: [, locale], signal }: QueryFunctionContext<ReturnType<typeof plansKey>>) => Plan.list(locale, { signal });
-
 export const personalityKey = (userId: string) => ["personality", userId] as const;
 export const personalityFetcher = ({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof personalityKey>>) => Personality.get(userId, { signal });
 
@@ -107,8 +102,6 @@ export async function preloadAll() {
 		// `staleTime: 0` to force a refetch on every hard-reload.
 		preload({ queryKey: configKey(), queryFn: configFetcher, staleTime: 0 }),
 		preload({ queryKey: sessionKey(), queryFn: sessionFetcher, staleTime: 0 }),
-
-		preload({ queryKey: plansKey(), queryFn: plansFetcher }),
 
 		preload({ queryKey: ageRangeKey(), queryFn: ageRangeFetcher, staleTime: Number.POSITIVE_INFINITY })
 	]).catch((reason) => {

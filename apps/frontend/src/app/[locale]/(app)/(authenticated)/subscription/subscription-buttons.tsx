@@ -2,11 +2,12 @@ import { useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Entitlement } from "~/api/subscription";
-import { managedElsewhere } from "~/api/subscription";
 import { premium } from "~/api/user";
 import { Button } from "~/components/button";
+import type { Entitlement } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
+import { managedElsewhere } from "~/hooks/use-entitlements";
+import { usePlans } from "~/hooks/use-plans";
 import { usePurchase } from "~/hooks/use-purchase";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -21,6 +22,7 @@ export const EntitlementButtons: FC<{ entitlement: Entitlement }> = ({
 	const toasts = useToast();
 	const { purchase } = usePurchase();
 	const { native, platform } = useDevice();
+	const plan = usePlans().find((plan) => plan.id === entitlement.plan_id);
 	const [pendingAction, setPendingAction] = useState<
 		"manage" | "resubscribe" | null
 	>(null);
@@ -32,7 +34,7 @@ export const EntitlementButtons: FC<{ entitlement: Entitlement }> = ({
 		= !premium(session.user)
 			&& !entitlement.active
 			&& entitlement.kind === "subscription"
-			&& entitlement.plan.purchasable;
+			&& !!plan?.purchasable;
 
 	const mismatch = managedElsewhere(entitlement, platform, native);
 
@@ -67,7 +69,7 @@ export const EntitlementButtons: FC<{ entitlement: Entitlement }> = ({
 					size="sm"
 					onClick={async () => {
 						setPendingAction("resubscribe");
-						await purchase(entitlement.plan.id).catch(toasts.addError);
+						await purchase(entitlement.plan_id).catch(toasts.addError);
 						setPendingAction(null);
 					}}
 				>

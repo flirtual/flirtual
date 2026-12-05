@@ -9,9 +9,9 @@ import type { AgeVerificationProvider } from "~/api/age-verification";
 import { ConnectionMetadata } from "~/api/connections";
 import type { ConnectionType } from "~/api/connections";
 import { byId, gendersOptions, languagesOptions } from "~/api/data";
-import type { EntitlementStore } from "~/api/subscription";
 import type { UserAgeVerification } from "~/api/user";
 import { activeEntitlements, premium } from "~/api/user";
+import type { Entitlement } from "~/generated/api";
 import { useDialog } from "~/hooks/use-dialog";
 import { useMountTime } from "~/hooks/use-mount-time";
 import { usePreferences } from "~/hooks/use-preferences";
@@ -55,7 +55,7 @@ const platformLabels: Record<string, string> = {
 	vision: "visionOS"
 };
 
-const storeLabels: Record<EntitlementStore, string> = {
+const storeLabels: Record<Entitlement["store"], string> = {
 	app_store: "App Store",
 	chargebee: "Chargebee",
 	play_store: "Play Store",

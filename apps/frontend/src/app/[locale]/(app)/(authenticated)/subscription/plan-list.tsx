@@ -2,25 +2,22 @@ import { useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { activeEntitlements } from "~/api/user";
 import { useDevice } from "~/hooks/use-device";
-import { useOptionalSession } from "~/hooks/use-session";
+import { useEntitlements } from "~/hooks/use-entitlements";
 
 import { PlanCard } from "./plan-card";
 
 export const PlanList: FC = () => {
 	const { vision } = useDevice();
-	const session = useOptionalSession();
+	const entitlements = useEntitlements();
 	const [purchasePending, setPurchasePending] = useState(false);
 	const { t } = useTranslation();
 
-	if (!session || vision) return null;
-
-	const user = session.user;
+	if (vision) return null;
 
 	if (
-		activeEntitlements(user).some(
-			(entitlement) => entitlement.plan.id === "lifetime"
+		entitlements.some(
+			(entitlement) => entitlement.active && entitlement.plan_id === "lifetime"
 		)
 	) {
 		return null;
