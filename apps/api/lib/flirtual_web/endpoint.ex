@@ -87,7 +87,9 @@ defmodule FlirtualWeb.Endpoint do
       :json
     ],
     pass: ["*/*"],
-    body_reader: {AshHooks.BodyReader, :read_body, [only: ["/v1/age-verification/notification"]]},
+    body_reader:
+      {AshHooks.BodyReader, :read_body,
+       [only: ["/v1/age-verification/notification", "/v1/chargebee", "/v1/revenuecat"]]},
     json_decoder: Phoenix.json_library()
   )
 

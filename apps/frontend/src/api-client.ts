@@ -43,10 +43,12 @@ export function isApiError(reason: unknown): reason is Errors {
 		&& Array.isArray((reason as Partial<Errors>).errors);
 }
 
-const firstApiError = (reason: unknown) => isApiError(reason) ? reason.errors[0] : undefined;
+// The first error the API answered with: its `code` names a translation under `errors.`, and
+// its `message` is English.
+export const apiError = (reason: unknown) => isApiError(reason) ? reason.errors[0] : undefined;
 
-export const apiErrorCode = (reason: unknown) => firstApiError(reason)?.code;
-export const apiErrorMessage = (reason: unknown) => firstApiError(reason)?.message;
+export const apiErrorCode = (reason: unknown) => apiError(reason)?.code;
+export const apiErrorMessage = (reason: unknown) => apiError(reason)?.message;
 
 // The generated API client's configuration, read by `src/generated/api/client.gen.ts`.
 export const createClientConfig: CreateClientConfig = (config) => ({

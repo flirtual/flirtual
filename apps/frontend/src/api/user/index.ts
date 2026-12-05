@@ -4,7 +4,7 @@ import type { WretchOptions } from "wretch";
 
 import type { ConnectionType } from "~/connections";
 import { development } from "~/const";
-import type { AgeVerification, Preferences as ApiPreferences, Privacy } from "~/generated/api";
+import type { AgeVerification, Preferences as ApiPreferences, Entitlement, Privacy } from "~/generated/api";
 import type { Locale } from "~/i18n";
 import { isUid } from "~/utilities";
 
@@ -12,7 +12,6 @@ import { api } from "../common";
 import type { DatedModel, UpdatedAtModel, UuidModel } from "../common";
 import type { DataType } from "../data";
 import { timeout } from "../middleware";
-import type { Entitlement } from "../subscription";
 import type { Profile } from "./profile";
 import type { Relationship } from "./relationship";
 
@@ -119,6 +118,16 @@ export type Connection = {
 	avatarUrl?: string;
 } & UpdatedAtModel;
 
+// An entitlement as the session's user carries it, with its plan.
+export type UserEntitlement = {
+	active: boolean;
+	plan: { id: string; name: string; product: string; purchasable: boolean; recurring: boolean };
+	entitledUntil?: string;
+	renewalPending?: boolean;
+	quantity?: number;
+} & DatedModel
+& Pick<Entitlement, "kind" | "renews" | "store"> & UuidModel;
+
 export type User = {
 	email?: string;
 	slug: string;
@@ -158,7 +167,7 @@ export type User = {
 	deactivatedAt?: string;
 	preferences?: Preferences;
 	profile: Profile;
-	entitlements?: Array<Entitlement>;
+	entitlements?: Array<UserEntitlement>;
 	tags?: Array<UserTags>;
 	tnsDiscordInBiography?: string;
 	connections?: Array<Connection>;
@@ -280,12 +289,6 @@ export const User = {
 	},
 	unblock(userId: string) {
 		return this.api.url(`/${userId}/block`).delete().json<unknown>();
-	},
-	grantPromotionalPremium(userId: string) {
-		return this.api.url(`/${userId}/promotional-premium`).post().json<User>();
-	},
-	revokePromotionalPremium(userId: string) {
-		return this.api.url(`/${userId}/promotional-premium`).delete().json<User>();
 	},
 	addPushToken(
 		userId: string,

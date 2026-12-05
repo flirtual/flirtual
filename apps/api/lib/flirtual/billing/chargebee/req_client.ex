@@ -1,4 +1,4 @@
-defmodule Flirtual.Chargebee.ReqClient do
+defmodule Flirtual.Billing.Chargebee.ReqClient do
   @behaviour Chargebeex.ClientBehaviour
 
   @impl true
@@ -17,6 +17,7 @@ defmodule Flirtual.Chargebee.ReqClient do
       retry: false,
       finch: [name: Flirtual.Finch]
     ]
+    |> Keyword.merge(Application.get_env(:flirtual, :billing_req_options, []))
     |> Req.request()
     |> case do
       {:ok, %Req.Response{status: status, body: response_body} = response} ->

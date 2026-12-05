@@ -16,8 +16,8 @@ defmodule Flirtual.Moderation.AgeVerification.Receipt do
 
   webhooks do
     inbound :yoti do
-      provider(Flirtual.Moderation.AgeVerification.YotiProvider)
-      secret({:app_env, [:flirtual, Flirtual.Yoti, :notification_public_key]})
+      provider Flirtual.Moderation.AgeVerification.YotiProvider
+      secret {:app_env, [:flirtual, Flirtual.Yoti, :notification_public_key]}
     end
   end
 

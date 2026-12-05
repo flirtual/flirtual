@@ -8,7 +8,8 @@ defmodule FlirtualWeb.RestRouter do
       Flirtual.Media,
       Flirtual.Connections,
       Flirtual.Chat,
-      Flirtual.Moderation
+      Flirtual.Moderation,
+      Flirtual.Billing
     ],
     open_api: "/open_api",
     title: "Flirtual",

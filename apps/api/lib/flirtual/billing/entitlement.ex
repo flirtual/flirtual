@@ -1,5 +1,9 @@
 defmodule Flirtual.Billing.Entitlement do
-  @moduledoc "A purchase or subscription, readable by its user and by moderators."
+  @moduledoc """
+  A purchase or subscription, one per user, store and kind, readable by its user and by
+  moderators. The stores are authoritative: `Flirtual.Billing.Reconciliation` writes what they
+  report, and only promotional grants are written here by hand.
+  """
   use Ash.Resource,
     domain: Flirtual.Billing,
     data_layer: AshPostgres.DataLayer,
@@ -7,9 +11,10 @@ defmodule Flirtual.Billing.Entitlement do
     extensions: [AshRest.Resource]
 
   alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.Billing.Entitlement.Changes
 
   rest do
-    load [:active, :plan]
+    load [:active]
   end
 
   postgres do
@@ -34,17 +39,119 @@ defmodule Flirtual.Billing.Entitlement do
 
   actions do
     defaults [:read]
+
+    read :list_own do
+      description "The actor's entitlements, newest first."
+      filter expr(user_id == ^actor(:id))
+      prepare build(sort: [created_at: :desc])
+    end
+
+    read :by_user do
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      filter expr(user_id == ^arg(:user_id))
+    end
+
+    read :by_store_id do
+      get? true
+      argument :store_id, :string, allow_nil?: false
+      filter expr(store_id == ^arg(:store_id))
+    end
+
+    create :record_purchase do
+      description """
+      Records which plan and store a purchase came from, for a purchase the store can't be
+      asked about by customer. Only a reconcile decides whether it entitles.
+      """
+
+      accept [:user_id, :plan_id, :store, :store_id]
+      upsert? true
+      upsert_identity :user_id_store_kind
+      upsert_fields [:plan_id, :store_id, :updated_at]
+      change Changes.SetKind
+    end
+
+    create :reconcile_create do
+      accept [
+        :user_id,
+        :plan_id,
+        :kind,
+        :store,
+        :store_id,
+        :entitled_until,
+        :renews,
+        :renewal_pending,
+        :reconciled_at
+      ]
+    end
+
+    update :reconcile_update do
+      accept [
+        :plan_id,
+        :store_id,
+        :entitled_until,
+        :renews,
+        :renewal_pending,
+        :reconciled_at
+      ]
+    end
+
+    create :grant_promotional do
+      description "Gives a user promotional Premium until it is revoked."
+      accept [:user_id]
+      upsert? true
+      upsert_identity :user_id_store_kind
+
+      upsert_fields [
+        :plan_id,
+        :store_id,
+        :entitled_until,
+        :renews,
+        :reconciled_at,
+        :updated_at
+      ]
+
+      change set_attribute(:plan_id, "promotional")
+      change set_attribute(:store, :promotional)
+      change set_attribute(:kind, :one_time)
+      change set_attribute(:store_id, nil)
+      change set_attribute(:entitled_until, nil)
+      change set_attribute(:renews, nil)
+      change set_attribute(:reconciled_at, nil)
+      validate Changes.NoOtherPremium
+      change Changes.ResetMatchmakingLimits
+    end
+
+    update :revoke_promotional do
+      description "Ends a promotional grant now."
+      require_atomic? false
+      validate Changes.Active
+      change set_attribute(:entitled_until, &DateTime.utc_now/0)
+      change Changes.ResetPremiumSettings
+    end
   end
 
   policies do
-    policy action_type(:read) do
+    policy action([:read, :list_own]) do
       authorize_if {Flirtual.Checks.SelfOrModerator, owner: :user_id}
+    end
+
+    policy action([:grant_promotional, :revoke_promotional]) do
+      authorize_if {Flirtual.Checks.ActorHasTag, tag: :admin}
     end
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
-    attribute :plan_id, :string, allow_nil?: false
+    attribute :id, AshLegacyShortUUID,
+      primary_key?: true,
+      allow_nil?: false,
+      public?: true,
+      writable?: false,
+      default: &Ecto.UUID.generate/0
+
+    attribute :plan_id, :string,
+      allow_nil?: false,
+      public?: true,
+      description: "A plan's id from `GET /plans`."
 
     attribute :kind, :atom,
       constraints: [one_of: [:subscription, :one_time, :consumable]],
@@ -56,14 +163,29 @@ defmodule Flirtual.Billing.Entitlement do
       allow_nil?: false,
       public?: true
 
-    attribute :entitled_until, :utc_datetime, public?: true
+    attribute :entitled_until, :utc_datetime,
+      public?: true,
+      description: "When it stops entitling; never, for a one-time purchase."
+
     attribute :renews, :boolean, public?: true
     attribute :renewal_pending, :boolean, public?: true
     attribute :quantity, :integer, public?: true
     attribute :store_id, :string
     attribute :reconciled_at, :utc_datetime
-    attribute :created_at, :utc_datetime, allow_nil?: false, public?: true
-    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+
+    attribute :created_at, :utc_datetime,
+      allow_nil?: false,
+      public?: true,
+      writable?: false,
+      default: &DateTime.utc_now/0
+
+    attribute :updated_at, :utc_datetime,
+      allow_nil?: false,
+      public?: true,
+      writable?: false,
+      default: &DateTime.utc_now/0,
+      update_default: &DateTime.utc_now/0,
+      match_other_defaults?: true
   end
 
   relationships do
@@ -73,7 +195,6 @@ defmodule Flirtual.Billing.Entitlement do
   end
 
   calculations do
-    # A consumable has a quantity, not activeness; no end date means a one-time purchase.
     calculate :active,
               :boolean,
               expr(
@@ -83,9 +204,9 @@ defmodule Flirtual.Billing.Entitlement do
                   true -> entitled_until > now()
                 end
               ),
-              public?: true
-
-    calculate :plan, :map, Flirtual.Billing.Entitlement.Plan, public?: true
+              public?: true,
+              description:
+                "Whether it entitles now. A consumable has a quantity instead, and never does."
   end
 
   identities do

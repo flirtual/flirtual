@@ -375,19 +375,17 @@ if chargebee_namespace do
   config :chargebeex,
     namespace: chargebee_namespace,
     api_key: Env.get!("CHARGEBEE_ACCESS_TOKEN", always?: true),
-    http_client: Flirtual.Chargebee.ReqClient
+    http_client: Flirtual.Billing.Chargebee.ReqClient
 
-  config :flirtual, FlirtualWeb.ChargebeeController,
+  config :flirtual, Flirtual.Billing.Chargebee,
     signing_secret: Env.get!("CHARGEBEE_SIGNING_SECRET", always?: true)
 end
 
 revenuecat_access_token = Env.get("REVENUECAT_ACCESS_TOKEN")
 
 if revenuecat_access_token do
-  config :flirtual, FlirtualWeb.RevenueCatController,
+  config :flirtual, Flirtual.Billing.RevenueCat,
     api_key: revenuecat_access_token,
-    apple_key: Env.get!("REVENUECAT_APPLE_KEY", always?: true),
-    google_key: Env.get!("REVENUECAT_GOOGLE_KEY", always?: true),
     signing_secret: Env.get!("REVENUECAT_SIGNING_SECRET", always?: true),
     project_id: Env.get!("REVENUECAT_PROJECT_ID", always?: true)
 end
@@ -401,7 +399,6 @@ config :flirtual, Flirtual.ObanWorkers,
     if(prod?,
       do:
         [:compute_queue, :search_index, :search_state] ++
-          if(chargebee_namespace, do: [:chargebee], else: []) ++
           if(listmonk_url, do: [:listmonk], else: []) ++
           if(talkjs_app_id, do: [:talkjs], else: []),
       else: [:compute_queue, :search_index, :search_state]
@@ -413,7 +410,6 @@ config :flirtual, Flirtual.ObanWorkers,
         :prune_sessions,
         :prune_banned,
         :prune_inactive,
-        :reconcile_entitlements,
         :refresh_connections
       ],
       else: [
@@ -429,6 +425,7 @@ config :flirtual, Oban,
     matchmaking: Env.get("OBAN_MATCHMAKING_CONCURRENCY", default: "4") |> String.to_integer(),
     notifications: Env.get("OBAN_NOTIFICATIONS_CONCURRENCY", default: "3") |> String.to_integer(),
     connections: Env.get("OBAN_CONNECTIONS_CONCURRENCY", default: "1") |> String.to_integer(),
+    billing: Env.get("OBAN_BILLING_CONCURRENCY", default: "2") |> String.to_integer(),
     image_classification:
       Env.get("OBAN_IMAGE_CLASSIFICATION_CONCURRENCY", default: "1") |> String.to_integer(),
     image_spatial: Env.get("OBAN_IMAGE_SPATIAL_CONCURRENCY", default: "1") |> String.to_integer()

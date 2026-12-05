@@ -5,7 +5,7 @@ defmodule Flirtual.Discord do
   import Flirtual.Utilities
 
   alias Flirtual.ObanWorkers
-  alias Flirtual.RevenueCat
+  alias Flirtual.Billing.RevenueCat
   alias Flirtual.Entitlement
   alias Flirtual.User
   alias Flirtual.Media.{Classification, Storage}

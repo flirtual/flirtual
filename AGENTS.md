@@ -149,8 +149,8 @@ fields aren't in it; the English overlays define those:
   `report-reasons.json`, `delete-reasons.json`): what profiles are tagged with and moderation
   picks from.
 - `plans.json`: the plans (`monthly`, `lifetime`, `promotional`, …), with each store's product
-  id. `Flirtual.Plans` looks them up by id or store id, entitlements hold the plan's id, and
-  `GET /v1/plans?locale=` lists them, named.
+  id. `Flirtual.Billing.Plan` looks them up by store product, entitlements hold the plan's id,
+  and `GET /api/rest/plans?locale=` lists them, named, to signed-in users.
 - `locales.json`: every locale the app ships, its native name, and whether it is enabled.
 
 Every file is keyed by id. Ids are readable snake_case names (`woman`,

@@ -53,6 +53,7 @@ defmodule Flirtual.Accounts do
       define :update_password, args: [:password, :password_confirmation]
       define :deactivate
       define :reactivate
+      define :announce_user_changed, action: :announce_changed, args: [:user_id]
     end
 
     resource Preferences do

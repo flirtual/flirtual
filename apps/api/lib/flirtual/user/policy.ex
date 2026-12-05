@@ -81,7 +81,6 @@ defmodule Flirtual.User.Policy do
       do: can_read?(session.user, target)
 
   @admin_actions [
-    :manage_subscription,
     :sudo,
     :delete
   ]

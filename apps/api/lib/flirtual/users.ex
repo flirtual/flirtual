@@ -12,7 +12,7 @@ defmodule Flirtual.Users do
   alias Ecto.UUID
 
   alias Flirtual.{
-    Chargebee,
+    Billing,
     Discord,
     Flag,
     Hash,
@@ -22,7 +22,6 @@ defmodule Flirtual.Users do
     ModerationEvent,
     ObanWorkers,
     Repo,
-    RevenueCat,
     Talkjs,
     User
   }
@@ -264,7 +263,7 @@ defmodule Flirtual.Users do
              |> Repo.update(),
            {:ok, user} <- User.update_status(user),
            {:ok, _} <-
-             ObanWorkers.update_user(user.id, [:chargebee, :search_index, :listmonk, :talkjs]),
+             ObanWorkers.update_user(user.id, [:user_changed, :search_index, :listmonk, :talkjs]),
            {:ok, _} <- User.Email.deliver(user, :email_changed),
            :ok <- Flag.check_new_email_domain(user.id, user.email) do
         user
@@ -351,9 +350,9 @@ defmodule Flirtual.Users do
              :ok <- Flirtual.Search.delete_users([user.id]),
              {:ok, _} <- Talkjs.delete_user(user),
              {:ok, _} <- Listmonk.delete_subscriber(user),
-             {:ok, _} <- Chargebee.delete_customer(user),
-             :ok <- RevenueCat.cancel_subscriptions(user),
-             :ok <- RevenueCat.delete_customer(user),
+             :ok <- Billing.Chargebee.delete_customer(user.chargebee_id),
+             :ok <- Billing.RevenueCat.cancel_subscriptions(user.revenuecat_id),
+             :ok <- Billing.RevenueCat.delete_customer(user.revenuecat_id),
              {:ok, _} <-
                ModerationEvent.create(:exit_survey, %{
                  reason: attrs.reason,
@@ -402,9 +401,9 @@ defmodule Flirtual.Users do
              :ok <- Flirtual.Search.delete_users([user.id]),
              {:ok, _} <- Talkjs.delete_user(user),
              {:ok, _} <- Listmonk.delete_subscriber(user),
-             {:ok, _} <- Chargebee.delete_customer(user),
-             :ok <- RevenueCat.cancel_subscriptions(user),
-             :ok <- RevenueCat.delete_customer(user) do
+             :ok <- Billing.Chargebee.delete_customer(user.chargebee_id),
+             :ok <- Billing.RevenueCat.cancel_subscriptions(user.revenuecat_id),
+             :ok <- Billing.RevenueCat.delete_customer(user.revenuecat_id) do
           {{:ok, user}, conversations}
         else
           {:error, %Ecto.Changeset{} = changeset} -> Repo.rollback(changeset)

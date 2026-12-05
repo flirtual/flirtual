@@ -1,0 +1,286 @@
+defmodule Flirtual.BillingTest do
+  @moduledoc """
+  Billing's actions as the app calls them, with an actor: who may read entitlements and grant
+  promotional Premium, what checkout refuses, and which user changes reach Chargebee. Chargebee
+  is stubbed with `Req.Test`.
+  """
+  use ExUnit.Case, async: false
+
+  import Ecto.Query
+
+  alias Flirtual.Billing.{Customer, Entitlement, Errors, Reconciliation}
+  alias Flirtual.Repo
+  alias Flirtual.Test.Billing
+
+  @far_future ~U[2100-01-01 00:00:00Z]
+
+  setup do
+    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
+    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+
+    saved = Application.get_all_env(:chargebeex)
+    saved_billing = Billing.configure!("chargebee-test-secret", "revenuecat-test-secret")
+
+    on_exit(fn ->
+      Enum.each(Application.get_all_env(:chargebeex), fn {key, _} ->
+        Application.delete_env(:chargebeex, key)
+      end)
+
+      Enum.each(saved, fn {key, value} -> Application.put_env(:chargebeex, key, value) end)
+      Billing.restore!(saved_billing)
+    end)
+
+    Application.put_env(:chargebeex, :namespace, "flirtual-test")
+    Application.put_env(:chargebeex, :api_key, "chargebee-test-key")
+    Application.put_env(:chargebeex, :http_client, Flirtual.Billing.Chargebee.ReqClient)
+
+    :ok
+  end
+
+  defp entitlement!(user, fields) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    Repo.insert_all("entitlements", [
+      Map.merge(
+        %{
+          id: Ecto.UUID.bingenerate(),
+          user_id: user.id |> Flirtual.LegacyShortUUID.decode!() |> Ecto.UUID.dump!(),
+          kind: "subscription",
+          created_at: now,
+          updated_at: now
+        },
+        fields
+      )
+    ])
+  end
+
+  defp entitlements(user) do
+    from(entitlement in "entitlements",
+      where: entitlement.user_id == type(^user.id, Flirtual.LegacyShortUUID),
+      order_by: [entitlement.store, entitlement.kind],
+      select: {entitlement.store, entitlement.plan_id, entitlement.entitled_until}
+    )
+    |> Repo.all()
+  end
+
+  defp run(action, arguments, actor) do
+    Customer
+    |> Ash.ActionInput.for_action(action, arguments, actor: actor)
+    |> Ash.run_action()
+  end
+
+  # Every Chargebee request, with its form body, and the response the test gave for it.
+  defp chargebee_api(responses) do
+    test = self()
+
+    Req.Test.stub(Flirtual.Billing, fn conn ->
+      {:ok, body, conn} = Plug.Conn.read_body(conn)
+      send(test, {:chargebee, conn.method, conn.request_path, URI.decode_query(body)})
+
+      case Map.fetch(responses, {conn.method, conn.request_path}) do
+        {:ok, {status, body}} -> conn |> Plug.Conn.put_status(status) |> Req.Test.json(body)
+        :error -> raise "unexpected Chargebee request: #{conn.method} #{conn.request_path}"
+      end
+    end)
+  end
+
+  describe "reading entitlements" do
+    # A policy that lets anyone read every entitlement, or hides a user's own from them.
+    test "the owner and moderators see a user's entitlements; nobody else does" do
+      owner = Billing.user!([])
+      entitlement!(owner, %{store: "chargebee", plan_id: "monthly", entitled_until: @far_future})
+
+      viewers = %{
+        owner: owner,
+        stranger: Billing.user!([]),
+        moderator: Billing.user!(tags: [:moderator])
+      }
+
+      seen =
+        for {name, viewer} <- viewers, action <- [:read, :list_own], into: %{} do
+          rows =
+            Entitlement
+            |> Ash.Query.for_read(action, %{}, actor: viewer)
+            |> Ash.read!()
+            |> Enum.filter(&(&1.user_id == owner.id))
+
+          {{name, action}, length(rows)}
+        end
+
+      assert seen == %{
+               {:owner, :read} => 1,
+               {:owner, :list_own} => 1,
+               {:stranger, :read} => 0,
+               {:stranger, :list_own} => 0,
+               {:moderator, :read} => 1,
+               {:moderator, :list_own} => 0
+             }
+    end
+  end
+
+  describe "promotional Premium" do
+    # A policy that lets moderators, or the user themselves, hand out Premium.
+    test "only admins grant or revoke it" do
+      target = Billing.user!([])
+
+      for actor <- [target, Billing.user!(tags: [:moderator])],
+          action <- [:grant_promotional_premium, :revoke_promotional_premium] do
+        assert {:error, %Ash.Error.Forbidden{}} = run(action, %{user_id: target.id}, actor)
+      end
+
+      assert entitlements(target) == []
+    end
+
+    # Granting over a paid subscription, which revoking would then cut short.
+    test "a grant is refused while the user pays for Premium" do
+      admin = Billing.user!(tags: [:admin])
+      target = Billing.user!([])
+      entitlement!(target, %{store: "chargebee", plan_id: "monthly", entitled_until: @far_future})
+
+      assert {:error, %Ash.Error.Invalid{errors: [%Errors.ExistingSubscription{}]}} =
+               run(:grant_promotional_premium, %{user_id: target.id}, admin)
+    end
+
+    # Revoking that leaves the grant entitling, or ends a paid one.
+    test "a grant lasts until revoked, which ends it now" do
+      admin = Billing.user!(tags: [:admin])
+      target = Billing.user!([])
+
+      assert :ok = run(:grant_promotional_premium, %{user_id: target.id}, admin)
+      assert [{"promotional", "promotional", nil}] = entitlements(target)
+
+      assert :ok = run(:revoke_promotional_premium, %{user_id: target.id}, admin)
+      assert [{"promotional", "promotional", %NaiveDateTime{} = ended}] = entitlements(target)
+      assert NaiveDateTime.compare(ended, NaiveDateTime.utc_now()) != :gt
+
+      assert {:error, %Ash.Error.Invalid{errors: [%Errors.NotPromotional{}]}} =
+               run(:revoke_promotional_premium, %{user_id: target.id}, admin)
+    end
+  end
+
+  describe "checkout" do
+    # Checking the ban after asking Chargebee, which opens a customer for a banned user.
+    test "a user banned from payments is refused before Chargebee hears of them" do
+      chargebee_api(%{})
+      user = Billing.user!(payments_banned_at: ~U[2026-01-01 00:00:00Z])
+
+      assert {:error, %Ash.Error.Forbidden{errors: [%Errors.PaymentsBanned{}]}} =
+               run(:checkout, %{plan_id: "monthly"}, user)
+
+      refute_received {:chargebee, _, _, _}
+    end
+
+    # Selling a plan that isn't for sale: promotional Premium, or an id nobody defined.
+    test "a plan that isn't for sale is refused" do
+      chargebee_api(%{})
+      user = Billing.user!(chargebee_id: "cb_buyer")
+
+      for plan_id <- ["promotional", "no_such_plan"] do
+        assert {:error, %Ash.Error.Invalid{errors: [%Errors.PlanNotAvailable{}]}} =
+                 run(:checkout, %{plan_id: plan_id}, user)
+      end
+
+      refute_received {:chargebee, _, _, _}
+    end
+
+    # Opening a second subscription beside a live one, which would charge twice.
+    test "a live subscription changes plan in place" do
+      user = Billing.user!(chargebee_id: "cb_buyer")
+
+      entitlement!(user, %{
+        store: "chargebee",
+        plan_id: "monthly",
+        entitled_until: @far_future,
+        store_id: "sub_live"
+      })
+
+      chargebee_api(%{
+        {"POST", "/api/v2/hosted_pages/checkout_existing_for_items"} =>
+          {200,
+           %{
+             "hosted_page" => %{
+               "id" => "hp_1",
+               "type" => "checkout_existing",
+               "url" => "https://flirtual-test.chargebee.com/pages/v3/hp_1/",
+               "state" => "created",
+               "embed" => true,
+               "created_at" => 1_764_000_000,
+               "expires_at" => 1_764_003_600,
+               "object" => "hosted_page"
+             }
+           }}
+      })
+
+      assert {:ok, %{id: "hp_1", type: "checkout_existing"}} =
+               run(:checkout, %{plan_id: "three_months"}, user)
+
+      assert_received {:chargebee, "POST", "/api/v2/hosted_pages/checkout_existing_for_items",
+                       body}
+
+      assert {body["subscription[id]"], body["subscription_items[item_price_id][0]"]} ==
+               {"sub_live", "3mo"}
+    end
+  end
+
+  describe "user changes" do
+    # Syncing every user to Chargebee, which would open customers for people who never paid.
+    test "reach Chargebee only for users who are its customers" do
+      chargebee_api(%{
+        {"POST", "/api/v2/customers/cb_known"} =>
+          {200, %{"customer" => %{"id" => "cb_known", "object" => "customer"}}}
+      })
+
+      known = Billing.user!(chargebee_id: "cb_known")
+      unknown = Billing.user!([])
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        for user <- [known, unknown] do
+          :ok = Flirtual.ObanWorkers.update_user(user.id, [:user_changed]) |> elem(0)
+        end
+
+        assert %{success: 2, failure: 0} = Oban.drain_queue(queue: :billing)
+      end)
+
+      assert_received {:chargebee, "POST", "/api/v2/customers/cb_known", body}
+      assert {body["email"], body["locale"]} == {to_string(known.email), "en"}
+      refute_received {:chargebee, _, _, _}
+    end
+  end
+
+  describe "reconciliation" do
+    @now ~U[2026-06-01 00:00:00Z]
+
+    # Ending a store's entitlements because the store wasn't asked, as where it isn't
+    # configured.
+    test "leaves a store's rows alone when the store wasn't asked" do
+      play = %{
+        store: :play_store,
+        kind: :subscription,
+        plan_id: "monthly",
+        entitled_until: @far_future,
+        reconciled_at: nil,
+        renewal_pending: false
+      }
+
+      assert Reconciliation.plan([play], [:chargebee], [], @now) ==
+               %{writes: [], premium: :unchanged}
+
+      assert %{writes: [{:update, ^play, %{entitled_until: @now, renews: false}}]} =
+               Reconciliation.plan([play], [:app_store, :play_store, :chargebee], [], @now)
+    end
+
+    # Overwriting what a later reconcile wrote with what an earlier one read.
+    test "skips writing when a later reconcile already has" do
+      row = %{
+        store: :chargebee,
+        kind: :subscription,
+        plan_id: "monthly",
+        entitled_until: @far_future,
+        reconciled_at: DateTime.add(@now, 1, :second),
+        renewal_pending: false
+      }
+
+      assert Reconciliation.plan([row], [:chargebee], [], @now) == :fresher
+    end
+  end
+end

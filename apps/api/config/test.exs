@@ -31,6 +31,9 @@ config :flirtual, FlirtualWeb.Endpoint,
 # In tests we don't run Oban jobs
 config :flirtual, Oban, testing: :inline
 
+# Chargebee and RevenueCat answer from `Req.Test` stubs, never for real.
+config :flirtual, :billing_req_options, plug: {Req.Test, Flirtual.Billing}
+
 # Tests rank on demand, inside their sandbox.
 config :flirtual, Flirtual.Popularity, refresh: false
 

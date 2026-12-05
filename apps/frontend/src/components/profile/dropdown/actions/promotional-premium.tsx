@@ -1,8 +1,11 @@
+import { useMutation } from "@tanstack/react-query";
 import { Gift } from "lucide-react";
 import type { FC } from "react";
 
-import { activeEntitlements, User } from "~/api/user";
+import { activeEntitlements } from "~/api/user";
+import type { User } from "~/api/user";
 import { DropdownMenuItem } from "~/components/dropdown";
+import { grantPromotionalPremiumMutation, revokePromotionalPremiumMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, sessionKey, userKey } from "~/query";
@@ -10,6 +13,8 @@ import { invalidate, sessionKey, userKey } from "~/query";
 export const PromotionalPremiumAction: FC<{ user: User }> = ({ user }) => {
 	const session = useOptionalSession();
 	const toasts = useToast();
+	const grant = useMutation(grantPromotionalPremiumMutation());
+	const revoke = useMutation(revokePromotionalPremiumMutation());
 
 	if (!session || !session.user.tags?.includes("admin")) return null;
 
@@ -30,9 +35,9 @@ export const PromotionalPremiumAction: FC<{ user: User }> = ({ user }) => {
 				type="button"
 				onClick={async () => {
 					try {
-						await (hasPromotional
-							? User.revokePromotionalPremium(user.id)
-							: User.grantPromotionalPremium(user.id));
+						await (hasPromotional ? revoke : grant).mutateAsync({
+							path: { user_id: user.id }
+						});
 					}
 					catch (reason) {
 						await toasts.addError(reason);

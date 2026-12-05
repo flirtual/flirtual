@@ -1,6 +1,7 @@
 [
   import_deps: [
     :ash_cloak,
+    :ash_hooks,
     :ash_oban,
     :ash_rest,
     :ash_phoenix,

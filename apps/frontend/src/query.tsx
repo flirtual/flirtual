@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { QueryFunctionContext, QueryKey, QueryState, UseMutationOptions, UseQueryOptions } from "@tanstack/react-query";
 import { useMutation as _useMutation, useQuery as _useQuery, hashKey, MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import i18n from "i18next";
 import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
@@ -13,7 +12,6 @@ import type { Issue } from "./api/common";
 import { Config } from "./api/config";
 import type { ProspectKind, QueueIssue } from "./api/matchmaking";
 import { Matchmaking } from "./api/matchmaking";
-import { Plan } from "./api/plan";
 import { listTimezones } from "./api/timezones";
 import { User } from "./api/user";
 import { reportAppOutdated } from "./capacitor";
@@ -82,9 +80,6 @@ export const conversationsKey = () => ["conversations"] as const;
 
 export const conversationKey = (conversationId: string) => ["conversation", conversationId] as const;
 
-export const plansKey = (locale: string = i18n.language) => ["plans", locale] as const;
-export const plansFetcher = ({ queryKey: [, locale], signal }: QueryFunctionContext<ReturnType<typeof plansKey>>) => Plan.list(locale, { signal });
-
 export const preferencesKey = (key: string) => ["preferences", key] as const;
 export function preferencesFetcher<T>({ queryKey: [, key] }: QueryFunctionContext<ReturnType<typeof preferencesKey>>) {
 	return getPreferences<T>(key);
@@ -97,8 +92,6 @@ export async function preloadAll() {
 		// `staleTime: 0` to force a refetch on every hard-reload.
 		preload({ queryKey: configKey(), queryFn: configFetcher, staleTime: 0 }),
 		preload({ queryKey: sessionKey(), queryFn: sessionFetcher, staleTime: 0 }),
-
-		preload({ queryKey: plansKey(), queryFn: plansFetcher }),
 
 		preload({ queryKey: ageRangeKey(), queryFn: ageRangeFetcher, staleTime: Number.POSITIVE_INFINITY })
 	]).catch((reason) => {
