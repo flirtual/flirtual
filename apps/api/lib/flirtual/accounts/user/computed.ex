@@ -13,7 +13,8 @@ defmodule Flirtual.Accounts.User.Computed do
     case options[:field] do
       :age -> [:born_at]
       :active_at -> [:exact_active_at]
-      :ban -> [:banned_at]
+      # `banned_at` is for moderators; the user still learns of their own ban.
+      :ban -> [:exact_banned_at]
       _ -> []
     end
   end
@@ -37,13 +38,13 @@ defmodule Flirtual.Accounts.User.Computed do
   defp compute(:talkjs_id, user, _actor), do: LegacyShortUUID.decode!(user.id)
   defp compute(:talkjs_token, user, _actor), do: Talkjs.new_user_token(user.id)
 
-  defp compute(:ban, %{banned_at: nil}, _actor), do: nil
+  defp compute(:ban, %{exact_banned_at: nil}, _actor), do: nil
 
   defp compute(:ban, user, _actor) do
     event = ModerationEvent.active(user.id, :banned)
 
     %{
-      at: user.banned_at,
+      at: user.exact_banned_at,
       reason_id: event && event.reason_id,
       message: event && event.message,
       automatic: !!(event && event.automatic),

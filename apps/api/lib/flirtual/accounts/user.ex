@@ -298,6 +298,7 @@ defmodule Flirtual.Accounts.User do
     attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
 
     attribute :exact_active_at, :utc_datetime, source: :active_at
+    attribute :exact_banned_at, :utc_datetime, source: :banned_at
     attribute :password_hash, :string, sensitive?: true
     attribute :unsubscribe_token, :uuid, sensitive?: true
     attribute :username, :string
