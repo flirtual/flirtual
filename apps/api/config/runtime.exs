@@ -444,6 +444,8 @@ config :flirtual, Flirtual.Search.Repo,
   queue_target: 5000,
   socket_options: if(Env.get("MANTICORE_IPV6"), do: [:inet6], else: [])
 
+config :flirtual, Flirtual.Tunnel, token: Env.get("TUNNEL_TOKEN")
+
 if prod? do
   app_name =
     Env.get("FLY_APP_NAME") ||

@@ -72,6 +72,8 @@ RUN chown nobody /app
 # set runner ENV
 ENV MIX_ENV="prod"
 
+COPY --from=cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254 /usr/local/bin/cloudflared /usr/local/bin/cloudflared
+
 # Only copy the final release from the build stage
 COPY --from=builder --chown=nobody:root /build/apps/api/_build/${MIX_ENV}/rel/flirtual ./
 
