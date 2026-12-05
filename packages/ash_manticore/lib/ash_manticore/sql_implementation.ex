@@ -5,7 +5,7 @@ defmodule AshManticore.SqlImplementation do
   require Ecto.Query
 
   alias Ash.Query.Function.{Has, If, Intersects}
-  alias AshManticore.Functions.{Exp, Rand}
+  alias AshManticore.Functions.{Abs, Exp, Geodist, Rand}
 
   @impl true
   def table(resource), do: AshManticore.DataLayer.Info.table(resource)
@@ -107,6 +107,39 @@ defmodule AshManticore.SqlImplementation do
 
   def expr(query, %Exp{arguments: [x]} = function, bindings, embedded?, acc, _type) do
     fragment(query, function, [raw: "EXP(", expr: x, raw: ")"], bindings, embedded?, acc, :float)
+  end
+
+  def expr(query, %Abs{arguments: [x]} = function, bindings, embedded?, acc, type) do
+    fragment(query, function, [raw: "ABS(", expr: x, raw: ")"], bindings, embedded?, acc, type)
+  end
+
+  def expr(
+        query,
+        %Geodist{arguments: [latitude, longitude, to_latitude, to_longitude]} = function,
+        bindings,
+        embedded?,
+        acc,
+        _type
+      ) do
+    fragment(
+      query,
+      function,
+      [
+        raw: "GEODIST(",
+        expr: latitude,
+        raw: ", ",
+        expr: longitude,
+        raw: ", ",
+        expr: to_latitude,
+        raw: ", ",
+        expr: to_longitude,
+        raw: ", {in=deg, out=km})"
+      ],
+      bindings,
+      embedded?,
+      acc,
+      :float
+    )
   end
 
   def expr(query, %Rand{} = function, bindings, embedded?, acc, _type) do

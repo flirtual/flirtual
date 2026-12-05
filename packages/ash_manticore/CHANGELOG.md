@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `abs/1` and `geodist/4` expressions, Manticore's `ABS()` and `GEODIST()` in kilometres from
+  degrees.
+
 ## 0.1.0
 
 - `AshManticore.DataLayer`: Ash resources stored in Manticore real-time tables. Reads filter,
