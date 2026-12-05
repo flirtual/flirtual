@@ -68,7 +68,7 @@ defmodule Flirtual.Users do
   def get_by_login_and_password(login, password)
       when is_binary(password) do
     user = get_by_username(login) || get_by_email(login)
-    if User.valid_password?(user, password), do: user
+    if User.valid_password?(user, password), do: User.rehash_password(user, password)
   end
 
   def get_by_phone(phone_number) when is_binary(phone_number) do

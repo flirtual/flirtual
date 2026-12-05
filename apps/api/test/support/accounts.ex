@@ -15,7 +15,7 @@ defmodule Flirtual.Test.Accounts do
         %User{
           email: "user#{n}@accounts.test",
           slug: "user#{n}",
-          password_hash: password && Bcrypt.hash_pwd_salt(password),
+          password_hash: password && Argon2.hash_pwd_salt(password),
           preferences: %Preferences{
             email_notifications: %Preferences.EmailNotifications{},
             push_notifications: %Preferences.PushNotifications{},

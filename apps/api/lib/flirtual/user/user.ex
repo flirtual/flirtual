@@ -21,6 +21,7 @@ defmodule Flirtual.User do
     User
   }
 
+  alias Flirtual.Accounts.PasswordHash
   alias Flirtual.Data.{Country, Locale}
 
   alias Flirtual.User.Profile.{Block, Image, LikesAndPasses}
@@ -717,7 +718,8 @@ defmodule Flirtual.User do
   end
 
   def put_password(value, password) when is_binary(password) do
-    change(value, %{password_hash: Bcrypt.hash_pwd_salt(password)})
+    {:ok, hash} = PasswordHash.hash(password)
+    change(value, %{password_hash: hash})
   end
 
   def update_password(%User{} = user, password) do
@@ -738,23 +740,31 @@ defmodule Flirtual.User do
   def has_password?(_), do: false
 
   @doc """
-  Verifies the password.
-
-  If there is no user or the user doesn't have a password, we call
-  `Bcrypt.no_user_verify/0` to avoid timing attacks.
+  Verifies the password. Without a user or a password hash, it takes as long and fails, so the
+  answer's timing doesn't tell whether the account exists.
   """
-  def valid_password?(%User{password_hash: password_hash}, password) do
-    valid_password?(password_hash, password)
-  end
+  def valid_password?(%User{password_hash: password_hash}, password),
+    do: PasswordHash.valid?(password, password_hash)
 
-  def valid_password?(password_hash, password)
-      when is_binary(password_hash) and byte_size(password) > 0 do
-    Bcrypt.verify_pass(password, password_hash)
-  end
+  def valid_password?(password_hash, password), do: PasswordHash.valid?(password, password_hash)
 
-  def valid_password?(_, _) do
-    Bcrypt.no_user_verify()
-    false
+  @doc """
+  Stores a password still hashed with bcrypt again as Argon2id, given that password once it has
+  been verified. Leaves the user alone if their password changed in the meantime.
+  """
+  def rehash_password(%User{password_hash: old_hash} = user, password) do
+    if PasswordHash.outdated?(old_hash) do
+      {:ok, new_hash} = PasswordHash.hash(password)
+
+      case User
+           |> where([user], user.id == ^user.id and user.password_hash == ^old_hash)
+           |> Repo.update_all(set: [password_hash: new_hash]) do
+        {1, _} -> %{user | password_hash: new_hash}
+        {0, _} -> user
+      end
+    else
+      user
+    end
   end
 
   @doc """

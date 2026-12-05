@@ -68,7 +68,9 @@ defmodule Flirtual.MixProject do
       # policies skipped by aggregates and atomic writes (EEF-CVE-2026-140867, -137159, -135701).
       {:ash, "~> 3.39"},
       {:picosat_elixir, "~> 0.2"},
-      # ash_authentication still asks for 3.x; drop the override once team-alembic/ash_authentication#1270 is released.
+      # ash_authentication still asks for argon2_elixir 4.x and bcrypt_elixir 3.x; drop the
+      # overrides once team-alembic/ash_authentication#1270 is released.
+      {:argon2_elixir, "~> 5.0", override: true},
       {:bcrypt_elixir, "~> 4.0", override: true},
       {:phoenix, "~> 1.8.0"},
       {:phoenix_view, "~> 2.0"},

@@ -3,7 +3,7 @@ defmodule Flirtual.Accounts.Validations.Password do
   The rules a password change follows, one per `rule`:
 
   - `:current`: the user's current password, in `current_password`, when they have one.
-  - `:length`: the new `password` is 8 to 72 bytes, as many as bcrypt reads.
+  - `:length`: the new `password` is 8 to 72 bytes.
   - `:confirmed`: `password_confirmation` repeats it.
   - `:changed`: it differs from the current one.
   - `:not_leaked`: Have I Been Pwned doesn't list it, unless `:prohibit_leaked_passwords` is off.

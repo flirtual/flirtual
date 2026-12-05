@@ -102,7 +102,8 @@ defmodule Flirtual.Accounts.SettingsTest do
         )
       end)
 
-      assert Flirtual.User.valid_password?(get!(User, owner.id).password_hash, @new_password)
+      assert "$argon2id$" <> _ = hash = get!(User, owner.id).password_hash
+      assert Flirtual.User.valid_password?(hash, @new_password)
 
       assert {Sessions.active?(current.id, owner.id), Sessions.active?(other.id, owner.id)} ==
                {true, false}

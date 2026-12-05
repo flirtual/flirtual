@@ -307,7 +307,7 @@ defmodule Flirtual.ScreenshotSeeds do
 
     File.mkdir_p!(uploads_directory())
     Enum.each(accounts(), &write_images/1)
-    password_hash = Bcrypt.hash_pwd_salt(@password)
+    password_hash = Argon2.hash_pwd_salt(@password)
 
     {:ok, _} =
       Repo.transaction(
