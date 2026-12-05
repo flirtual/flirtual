@@ -20,6 +20,12 @@ defmodule AshManticore.Test.Profile do
       upsert? true
     end
 
+    create :replace do
+      accept :*
+      upsert? true
+      upsert_fields :replace_all
+    end
+
     create :upsert_country do
       accept :*
       upsert? true

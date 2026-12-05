@@ -240,12 +240,8 @@ defmodule AshManticore.DataLayer do
       fields in [nil, :replace_all] or is_tuple(fields) ->
         :ok
 
-      Enum.sort(fields) ==
-          Enum.sort(
-            Ash.Resource.Info.attribute_names(resource)
-            |> Enum.to_list()
-            |> List.delete(:id)
-          ) ->
+      Enum.sort(List.delete(fields, :id)) ==
+          Enum.sort(List.delete(Enum.to_list(Ash.Resource.Info.attribute_names(resource)), :id)) ->
         :ok
 
       true ->

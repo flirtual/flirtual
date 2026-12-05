@@ -96,6 +96,19 @@ defmodule AshManticoreTest do
     assert [%{id: 1, uid: "second", tags: [], country: 6}] = Ash.read!(Profile)
   end
 
+  # Bug: a bulk upsert refused because Ash lists the primary key among the fields it replaces.
+  test "a bulk upsert replacing every field replaces the stored documents" do
+    create!(%{id: 1, uid: "first", tags: [1]})
+
+    %Ash.BulkResult{status: :success} =
+      Ash.bulk_create([%{id: 1, uid: "second"}, %{id: 2, uid: "new"}], Profile, :replace,
+        return_errors?: true
+      )
+
+    assert [%{id: 1, uid: "second", tags: []}, %{id: 2, uid: "new"}] =
+             Profile |> Ash.Query.sort(:id) |> Ash.read!()
+  end
+
   # Bug: REPLACE would reset every attribute the upsert was meant to keep.
   test "an upsert that keeps some stored fields is refused" do
     create!(%{id: 1, uid: "first", tags: [1]})
