@@ -35,6 +35,7 @@ mix gettext.extract --merge    # extract translatable strings
 - **Utilities**: check `lib/flirtual/utilities.ex` (domain) and `lib/flirtual_web/utilities.ex` (web/HTTP) before adding one; put reusable helpers there.
 - **Authorization**: Bodyguard policies (e.g. `Flirtual.User.Profile.Policy`); always check them. Rate-limit spam/security-risk endpoints with `ExRated` (by IP or user id).
 - **Changesets**: Ecto changesets validate and transform.
+- **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding), never `ShortUUID` or `Ecto.ShortUUID`, which decode existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.
 - **Sessions**: `FlirtualWeb.Session`. **Errors**: `FlirtualWeb.ErrorHelpers`.
 - **Native clients**: the watchOS app (`apps/frontend/ios/App/Watch/API.swift`) should be updated with any relevant breaking API changes. Unlike the web frontend, watchOS doesn't get API changes until an App Store update.

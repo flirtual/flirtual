@@ -5,7 +5,7 @@ defmodule Flirtual.ModerationEvent do
   import Ecto.Query
   import Flirtual.Utilities, only: [to_ilike_pattern: 1]
 
-  alias Flirtual.{ModerationCursor, ModerationEvent, Repo, User}
+  alias Flirtual.{LegacyShortUUID, ModerationCursor, ModerationEvent, Repo, User}
   alias Flirtual.User.Profile.Image
 
   @types [
@@ -219,7 +219,7 @@ defmodule Flirtual.ModerationEvent do
   end
 
   def get(id) when is_binary(id) do
-    case Ecto.ShortUUID.cast(id) do
+    case LegacyShortUUID.cast(id) do
       {:ok, id} -> ModerationEvent |> where(id: ^id) |> preload(^default_assoc()) |> Repo.one()
       _ -> nil
     end
@@ -284,7 +284,7 @@ defmodule Flirtual.ModerationEvent do
     ]
 
     embedded_schema do
-      field(:event_id, Ecto.ShortUUID)
+      field(:event_id, LegacyShortUUID)
       field(:search, :string, default: "")
       field(:types, {:array, :string})
       field(:reason_ids, {:array, :string}, default: [])
@@ -437,7 +437,7 @@ defmodule Flirtual.ModerationEvent do
   defp duplicate_user_ids(%ModerationEvent{details: %{"duplicate_user_ids" => ids}})
        when is_list(ids) do
     Enum.flat_map(ids, fn id ->
-      case Ecto.ShortUUID.cast(id) do
+      case LegacyShortUUID.cast(id) do
         {:ok, id} -> [id]
         _ -> []
       end
@@ -459,7 +459,7 @@ defmodule Flirtual.ModerationEvent do
 
   defp appealed_ban_ids(%ModerationEvent{type: :appealed, details: %{"ban_id" => id}})
        when is_binary(id) do
-    case Ecto.ShortUUID.cast(id) do
+    case LegacyShortUUID.cast(id) do
       {:ok, id} -> [id]
       _ -> []
     end
@@ -505,7 +505,7 @@ defmodule Flirtual.ModerationEvent do
     [details["image_id"] | List.wrap(details["match_image_ids"])]
     |> Enum.filter(&is_binary/1)
     |> Enum.flat_map(fn id ->
-      case Ecto.ShortUUID.cast(id) do
+      case LegacyShortUUID.cast(id) do
         {:ok, id} -> [id]
         _ -> []
       end
@@ -605,7 +605,7 @@ defmodule Flirtual.ModerationEvent do
 
   # Backfilled events hold the image's id as a plain UUID.
   def review_removed_image(image_id, reviewer) when is_binary(image_id) do
-    {:ok, uuid} = Ecto.ShortUUID.dump(image_id)
+    {:ok, uuid} = LegacyShortUUID.dump(image_id)
 
     ModerationEvent
     |> where([event], event.type == :flagged_image)

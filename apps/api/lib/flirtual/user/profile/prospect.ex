@@ -3,6 +3,7 @@ defmodule Flirtual.User.Profile.Prospect do
 
   import Ecto.Query
 
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Repo
   alias Flirtual.User.Profile.Prospect
 
@@ -65,7 +66,7 @@ defmodule Flirtual.User.Profile.Prospect do
              Enum.map(
                prospects,
                &Map.merge(&1, %{
-                 id: Ecto.ShortUUID.generate(),
+                 id: LegacyShortUUID.generate(),
                  created_at: {:placeholder, :now}
                })
              ),

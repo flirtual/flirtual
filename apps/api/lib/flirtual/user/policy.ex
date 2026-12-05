@@ -5,6 +5,7 @@ defmodule Flirtual.User.Policy do
 
   alias Flirtual.AgeVerification
   alias Flirtual.Appeal
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.ModerationEvent
   alias Flirtual.Policy
   alias Flirtual.Talkjs
@@ -330,7 +331,7 @@ defmodule Flirtual.User.Policy do
         _,
         %User{id: user_id}
       ),
-      do: ShortUUID.decode!(user_id)
+      do: LegacyShortUUID.decode!(user_id)
 
   def transform(
         :talkjs_token,

@@ -4,7 +4,7 @@ defmodule Flirtual.Chat do
   import Ecto.Query
 
   alias Flirtual.Chat.{Conversation, Links, Message, Participant, Reaction}
-  alias Flirtual.{ObanWorkers, Report, Repo, Talkjs, User, Users}
+  alias Flirtual.{LegacyShortUUID, ObanWorkers, Report, Repo, Talkjs, User, Users}
   alias Flirtual.User.Profile.Block
 
   @match_message "It's a match!"
@@ -366,7 +366,7 @@ defmodule Flirtual.Chat do
   end
 
   def get_message(conversation_id, message_id) do
-    with {:ok, message_id} <- Ecto.ShortUUID.cast(message_id) do
+    with {:ok, message_id} <- LegacyShortUUID.cast(message_id) do
       Message
       |> where(conversation_id: ^conversation_id, id: ^message_id)
       |> preload([:reactions, :reply_to])
@@ -387,7 +387,7 @@ defmodule Flirtual.Chat do
   end
 
   defp insert_message!(conversation_id, %Message{} = message, reply_to \\ nil) do
-    id = Ecto.ShortUUID.generate()
+    id = LegacyShortUUID.generate()
     seq = next_seq!(conversation_id, last_message_id: id)
     now = DateTime.utc_now()
 

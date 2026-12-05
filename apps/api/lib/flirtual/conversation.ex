@@ -10,6 +10,7 @@ defmodule Flirtual.Conversation do
   alias Flirtual.Conversation
   alias Flirtual.Conversation.Message
   alias Flirtual.Conversation.Cursor
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Talkjs
   alias Flirtual.User.Profile.LikesAndPasses
 
@@ -51,7 +52,7 @@ defmodule Flirtual.Conversation do
         data["participants"]
         # Filter out read-only admin observers
         |> Enum.filter(fn {_, info} -> info["access"] != "Read" end)
-        |> Enum.map(fn {id, _} -> ShortUUID.encode!(id) end),
+        |> Enum.map(fn {id, _} -> LegacyShortUUID.encode!(id) end),
       last_message: data["lastMessage"] |> Message.decode(),
       is_unread: data["isUnread"],
       created_at: DateTime.from_unix!(data["createdAt"], :millisecond)
@@ -275,7 +276,7 @@ defmodule Flirtual.Conversation do
     with {:ok, %Req.Response{body: body}} <-
            Talkjs.fetch(
              :get,
-             "users/" <> ShortUUID.decode!(user_id) <> "/conversations",
+             "users/" <> LegacyShortUUID.decode!(user_id) <> "/conversations",
              nil,
              query: query
            ),
@@ -445,12 +446,12 @@ defmodule Flirtual.Conversation do
         sender_id:
           case data["senderId"] do
             sender_id when is_uuid(sender_id) ->
-              ShortUUID.encode!(sender_id)
+              LegacyShortUUID.encode!(sender_id)
 
             _ ->
               nil
           end,
-        seen_by: data["readBy"] |> Enum.map(&ShortUUID.encode!/1),
+        seen_by: data["readBy"] |> Enum.map(&LegacyShortUUID.encode!/1),
         system: data["type"] === "SystemMessage",
         kind:
           if(data["type"] === "SystemMessage" and data["text"] === Chat.match_message(),

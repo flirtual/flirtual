@@ -17,6 +17,7 @@ defmodule Flirtual.User do
     Discord,
     Flag,
     Hash,
+    LegacyShortUUID,
     # Languages,
     ModerationEvent,
     ObanWorkers,
@@ -82,7 +83,7 @@ defmodule Flirtual.User do
     field(:has_password, :boolean, virtual: true)
     field(:talkjs_signature, :string, redact: true)
     field(:listmonk_id, :integer)
-    field(:unsubscribe_token, Ecto.ShortUUID)
+    field(:unsubscribe_token, LegacyShortUUID)
     field(:apns_tokens, {:array, :string})
     field(:fcm_tokens, {:array, :string})
     field(:platforms, {:array, :string})
@@ -90,7 +91,7 @@ defmodule Flirtual.User do
     field(:rating_prompts, :integer)
     field(:stripe_id, :string)
     field(:chargebee_id, :string)
-    field(:revenuecat_id, Ecto.ShortUUID)
+    field(:revenuecat_id, LegacyShortUUID)
     field(:status, Ecto.Enum, values: @status_atoms, default: :registered)
     field(:moderator_message, :string)
     field(:moderator_note, :string)
@@ -516,8 +517,8 @@ defmodule Flirtual.User do
 
   defp field_condition(key, term, pattern) when is_atom(key) do
     case User.__schema__(:type, key) do
-      Ecto.ShortUUID ->
-        case Ecto.ShortUUID.cast(term) do
+      LegacyShortUUID ->
+        case LegacyShortUUID.cast(term) do
           {:ok, value} -> dynamic([user: user], field(user, ^key) == ^value)
           _ -> nil
         end
