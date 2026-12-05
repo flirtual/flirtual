@@ -13,7 +13,7 @@ flow, and environment setup.
 - **Auth**: token in the Plug session cookie; email/username+password, passkey (WebAuthn), OAuth; email verification for new login locations; JWT for confirmation links and Canny SSO.
 - **Push**: APNS + FCM via Pigeon; tokens synced to TalkJS, which sends message notifications unless TalkJS is unset and `Flirtual.Chat` sends them (see the root AGENTS.md).
 - **Integrations**: Chargebee (web pay), RevenueCat (mobile pay; Stripe deprecated), TalkJS (messaging), Listmonk (newsletters), VRChat (worlds/invites), OpenAI (bio moderation, translating mod messages).
-- **Key contexts**: `User.*`/`Users`/`Profiles` (profiles, auth, notifications); `Matchmaking`/`Search` (queue, Manticore via Ecto/MyXQL); `Talkjs`/`Conversation`/`Chat` (messaging); `Flag`/`Hash`/`Disposable`/`IpAddress`/`OpenAI`/`Turnstile` (moderation/security); `Subscription`/`Plan`/`Chargebee`/`RevenueCat` (payments); `Connection` (OAuth).
+- **Key contexts**: `User.*`/`Users`/`Profiles` (profiles, auth, notifications); `Matchmaking`/`Search` (queue, Manticore via Ecto/MyXQL); `Talkjs`/`Conversation`/`Chat` (messaging); `Flag`/`Hash`/`Disposable`/`IpAddress`/`OpenAI`/`Turnstile` (moderation/security); `Subscription`/`Plan`/`Billing` (Ash: plans, entitlements, Chargebee and RevenueCat); `Connection` (OAuth).
 
 ## Commands
 
