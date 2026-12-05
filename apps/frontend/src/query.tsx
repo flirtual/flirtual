@@ -24,7 +24,7 @@ import { isUid } from "./utilities";
 export const configKey = () => ["config"] as const;
 export async function configFetcher({ signal }: QueryFunctionContext<ReturnType<typeof configKey>>) {
 	const previous = queryClient.getQueryData<Config>(configKey());
-	const config = await Config.get({ ...signal });
+	const config = await Config.get({ signal });
 
 	if (previous && previous.dataVersion !== config.dataVersion)
 		void queryClient.invalidateQueries({ queryKey: ["data"] });
@@ -34,7 +34,7 @@ export async function configFetcher({ signal }: QueryFunctionContext<ReturnType<
 
 export const sessionKey = () => ["session"] as const;
 export function sessionFetcher({ signal }: QueryFunctionContext<ReturnType<typeof sessionKey>>) {
-	return Authentication.getOptionalSession({ ...signal });
+	return Authentication.getOptionalSession({ signal });
 }
 
 export const ageRangeKey = () => ["age-range"] as const;
