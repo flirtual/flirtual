@@ -1,5 +1,6 @@
 [
   import_deps: [
+    :ash_oban,
     :ash_rest,
     :ash_phoenix,
     :ash_postgres,

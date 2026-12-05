@@ -8,7 +8,7 @@ defmodule Flirtual.MixProject do
       elixir: "~> 1.20",
       hex: [cooldown: "3d"],
       elixirc_paths: elixirc_paths(Mix.env()),
-      compilers: Mix.compilers(),
+      compilers: [:ash_signals] ++ Mix.compilers(),
       start_permanent: Mix.env() == :prod,
       listeners: [Phoenix.CodeReloader],
       aliases: aliases(),
@@ -45,6 +45,7 @@ defmodule Flirtual.MixProject do
   end
 
   # Specifies which paths to compile per environment.
+  defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_), do: ["lib"]
 
   # Specifies your project dependencies.
@@ -54,6 +55,7 @@ defmodule Flirtual.MixProject do
     [
       {:sourceror, "~> 1.8", only: [:dev, :test]},
       {:open_api_spex, "~> 3.0"},
+      {:ash_oban, "~> 0.10.3"},
       {:ash_phoenix, "~> 2.0"},
       {:ash_postgres, "~> 2.0"},
       {:ash, "~> 3.0"},

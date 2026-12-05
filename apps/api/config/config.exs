@@ -75,6 +75,8 @@ config :flirtual,
     Flirtual.Billing
   ]
 
+config :ash_oban, actor_persister: Flirtual.AshObanActorPersister
+
 config :tesla, VRChat.Connection, adapter: {Tesla.Adapter.Finch, name: Flirtual.Finch}
 
 # Configures the endpoint
