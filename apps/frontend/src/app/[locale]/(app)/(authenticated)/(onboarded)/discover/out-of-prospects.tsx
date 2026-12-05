@@ -1,11 +1,11 @@
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import { ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
 import { homieMode } from "~/features";
+import type { ProspectKind } from "~/matchmaking";
 import { urls } from "~/urls";
 
 export interface OutOfProspectsProps {

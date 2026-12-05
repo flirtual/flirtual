@@ -15,6 +15,7 @@ import { twMerge } from "tailwind-merge";
 
 import { isPluginUnsupported, reportAppOutdated } from "~/capacitor";
 import type { IconComponent } from "~/components/icons";
+import type { Errors } from "~/generated/api";
 import { NativeNavigationPlugin } from "~/native-navigation";
 
 import { device } from "./use-device";
@@ -45,6 +46,12 @@ export interface ToastContext {
 	addError: (reason: unknown) => Promise<void>;
 
 	remove: (toast: Pick<Toast, "id">) => void;
+}
+
+// The generated API client throws the response body: `{ errors: [{ code, message }] }`.
+function apiErrorMessage(reason: unknown): string | null {
+	const [error] = (reason as Partial<Errors> | null)?.errors ?? [];
+	return error?.message ?? null;
 }
 
 const ToastContext = createContext<ToastContext>({} as ToastContext);
@@ -173,6 +180,7 @@ export const ToastProvider: React.FC<PropsWithChildren> = ({ children }) => {
 					&& typeof reason.message === "string"
 					&& reason.message)
 				|| (typeof reason === "string" && reason)
+				|| apiErrorMessage(reason)
 				|| t("errors.internal_server_error");
 
 			if (!expected && !isPluginUnsupported(reason)) captureException(reason);

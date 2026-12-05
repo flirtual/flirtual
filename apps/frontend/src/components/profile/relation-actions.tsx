@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
-import { Matchmaking } from "~/api/matchmaking";
 import { premium } from "~/api/user";
+import { unmatch } from "~/generated/api";
 import { invalidateMatch, invalidateQueues } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -51,7 +51,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					size="sm"
 					type="button"
 					onClick={async () => {
-						await Matchmaking.unmatch(user.id)
+						await unmatch({ path: { target_id: user.id }, throwOnError: true })
 							.then(() => toasts.add(t("unmatched_name", { name: user.profile.displayName || t("unnamed_user") })))
 							.catch(toasts.addError);
 
@@ -85,7 +85,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					kind="secondary"
 					size="sm"
 					onClick={async () => {
-						await Matchmaking.unmatch(user.id).catch(toasts.addError);
+						await unmatch({ path: { target_id: user.id }, throwOnError: true }).catch(toasts.addError);
 						await Promise.all([
 							invalidateMatch(user.id),
 							invalidateQueues()

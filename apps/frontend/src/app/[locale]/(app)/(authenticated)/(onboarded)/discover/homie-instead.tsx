@@ -1,11 +1,11 @@
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { ResponseSource } from "~/api/matchmaking";
 import { Button } from "~/components/button";
 import { DialogBody, DialogDescription, DialogHeader, DialogTitle } from "~/components/dialog/dialog";
 import { DrawerOrDialog } from "~/components/drawer-or-dialog";
 import { useQueue } from "~/hooks/use-queue";
+import type { ResponseSource } from "~/matchmaking";
 
 export interface HomieInsteadProps {
 	userId: string;

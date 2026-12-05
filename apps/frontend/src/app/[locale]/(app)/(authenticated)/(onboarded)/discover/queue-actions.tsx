@@ -6,9 +6,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import type {
-	ProspectKind,
-} from "~/api/matchmaking";
 import type { Relationship } from "~/api/user/relationship";
 import { cssVariableHex } from "~/colors";
 import { Button } from "~/components/button";
@@ -21,6 +18,9 @@ import { useTimeout } from "~/hooks/use-interval";
 import { useNativeActions } from "~/hooks/use-native-actions";
 import { useQueue } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
+import type {
+	ProspectKind,
+} from "~/matchmaking";
 import { relationshipKey, useQueryState } from "~/query";
 
 import { HomieInstead } from "./homie-instead";

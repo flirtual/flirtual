@@ -6,7 +6,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import type { LikesYouFilters, ProspectKind } from "~/api/matchmaking";
 import type { Relationship } from "~/api/user/relationship";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
@@ -15,6 +14,7 @@ import { homieMode } from "~/features";
 import { useGlobalEventListener } from "~/hooks/use-event-listener";
 import { useTimeout } from "~/hooks/use-interval";
 import { useLikesQueue } from "~/hooks/use-likes-queue";
+import type { LikesYouFilters, ProspectKind } from "~/matchmaking";
 import { relationshipKey, useQueryState } from "~/query";
 
 import { Key } from "../discover/queue-actions";

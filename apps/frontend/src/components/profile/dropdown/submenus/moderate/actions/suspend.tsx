@@ -7,7 +7,6 @@ import { useSearchParams } from "react-router";
 import { withSuspense } from "with-suspense";
 
 import { banReasonsOptions, byId, languagesOptions } from "~/api/data";
-import type { ProspectKind } from "~/api/matchmaking";
 import { OpenAI } from "~/api/openai";
 import { User } from "~/api/user";
 import { Button } from "~/components/button";
@@ -28,6 +27,7 @@ import { useQueue } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
+import type { ProspectKind } from "~/matchmaking";
 import { mutate, queryClient, userKey } from "~/query";
 
 import { DialogShortcut, ReasonShortcuts } from "./shortcuts";

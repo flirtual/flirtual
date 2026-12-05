@@ -7,7 +7,6 @@ import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
 import { gendersOptions } from "~/api/data";
-import { Matchmaking } from "~/api/matchmaking";
 import { activeEntitlements } from "~/api/user";
 import {
 	CustomWeightList,
@@ -36,6 +35,7 @@ import { InputLabel, InputLabelHint, InputSelect } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { Slider } from "~/components/inputs/slider";
 import { advancedFilters, customInterests, personality, vrTags } from "~/features";
+import { resetPasses } from "~/generated/api";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
@@ -263,7 +263,7 @@ export const MatchmakingForm: FC = () => {
 										size="sm"
 										onClick={async () => {
 											setPassesPending(true);
-											await Matchmaking.resetPasses()
+											await resetPasses({ throwOnError: true })
 												.then(async () => {
 													setPassesPending(false);
 													toasts.add(t("passes_reset"));

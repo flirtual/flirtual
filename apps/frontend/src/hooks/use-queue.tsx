@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { isWretchError } from "~/api/common";
-import type { ProspectKind, Queue, QueueActionIssue, QueueIssue, ResponseSource } from "~/api/matchmaking";
-import { Matchmaking, prospectKinds } from "~/api/matchmaking";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
+import { getQueue, respondToProspect, undoResponse } from "~/generated/api";
 import { log } from "~/log";
+import type { ProspectKind, Queue, QueueResponse, ResponseSource } from "~/matchmaking";
+import { prospectKinds, refusal } from "~/matchmaking";
 import {
 	conversationsKey,
 	invalidate,
@@ -70,7 +70,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 
 	const likeStreak = useLikeStreak(mode);
 
-	const queue = useQuery<Queue | QueueIssue, typeof queryKey>({
+	const queue = useQuery<QueueResponse, typeof queryKey>({
 		queryKey,
 		queryFn: queueFetcher,
 		// The queue recomputes in the background; poll briefly while it's empty
@@ -83,10 +83,10 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 		}
 	});
 
-	const previous = "previous" in queue ? queue.previous : null;
+	const previous = "previous" in queue ? queue.previous ?? null : null;
 	const next = "next" in queue ? queue.next : emptyArray;
-	const canUndo = "canUndo" in queue ? queue.canUndo && !!previous : false;
-	const notice = "notice" in queue ? queue.notice : null;
+	const canUndo = "can_undo" in queue ? queue.can_undo && !!previous : false;
+	const notice = "notice" in queue ? queue.notice ?? null : null;
 	const pending = "pending" in queue ? queue.pending : false;
 
 	const error = "error" in queue ? queue.error : null;
@@ -114,7 +114,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			...queue,
 			previous: current,
 			next,
-			canUndo: true,
+			can_undo: true,
 		};
 	}), [queryKey]);
 
@@ -129,7 +129,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			...queue,
 			previous: null,
 			next: [previous, ...next].filter((id): id is string => !!id),
-			canUndo: false,
+			can_undo: false,
 		};
 	}), [queryKey]);
 
@@ -146,7 +146,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 		await Promise.all(prospectKinds.map((kind) => remove(userId, kind)));
 	}, [remove]);
 
-	const { mutateAsync, isPending: mutating } = useMutation<Queue | QueueIssue | undefined, {
+	const { mutateAsync, isPending: mutating } = useMutation<QueueResponse | undefined, {
 		action: "like" | "pass" | "undo";
 		userId: string;
 	}>({
@@ -170,9 +170,9 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			log(action, { userId, mode, source });
 
 			try {
-				const { queue, match, matchKind, userId: finalUserId } = action === "undo"
-					? await Matchmaking.undo({ mode })
-					: await Matchmaking.queueAction({ type: action, mode, userId, source });
+				const { match, match_kind: matchKind, user_id: finalUserId } = action === "undo"
+					? { match: false, match_kind: null, ...(await undoResponse({ path: { kind: mode }, throwOnError: true })).data }
+					: (await respondToProspect({ body: { target_id: userId, type: action, kind: mode, source }, throwOnError: true })).data;
 
 				void invalidateMatch(finalUserId);
 				const conversationId = await newConversationId(meId, finalUserId);
@@ -200,7 +200,8 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				// key change in AnimatePresence and orphan the previous Profile. Skip the profile we just acted
 				// on, which a stale queue response can leave at the head.
 				await queryClient.cancelQueries({ queryKey });
-				queryClient.setQueryData<Queue>(queryKey, (cache) => {
+				const { data: queue } = await getQueue({ path: { kind: mode }, throwOnError: true });
+				queryClient.setQueryData<QueueResponse>(queryKey, (cache) => {
 					if (action === "undo" || !cache || !("next" in cache)) return queue;
 
 					const head = cache.next.find((id) => id !== userId);
@@ -216,22 +217,25 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				else setLikeStreak(mode, 0);
 			}
 			catch (reason) {
-				if (!isWretchError(reason)) throw reason;
+				const code = refusal(reason);
+				if (code === null) throw reason;
 
-				const issue = reason.json as QueueActionIssue;
-
-				if (issue.error === "confirm_email" || issue.error === "finish_profile") return issue;
+				if (code === "confirm_email" || code === "finish_profile") return { error: code };
 
 				await invalidate({ queryKey });
 				if (
-					issue.error === "already_responded"
-					|| issue.error === "already_undone"
-					|| issue.error === "nothing_to_undo"
-					|| issue.error === "blocked"
+					code === "already_responded"
+					|| code === "already_undone"
+					|| code === "nothing_to_undo"
+					|| code === "blocked"
 				) return;
 
-				if (issue.error !== "out_of_likes" && issue.error !== "out_of_browses") throw reason;
-				const { details: { reset_at } } = issue;
+				if (code !== "out_of_likes" && code !== "out_of_browses") throw reason;
+
+				// The daily limits reset when the queue says they do.
+				const queue = queryClient.getQueryData<QueueResponse>(queryKey);
+				const resetAt = queue && "limits" in queue ? queue.limits?.reset_at : null;
+				if (!resetAt) throw reason;
 
 				const dialog = (
 					<OutOfLikesPasses
@@ -240,7 +244,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 							dialogs.remove(dialog);
 						}}
 						mode={mode}
-						resetAt={reset_at}
+						resetAt={resetAt}
 					/>
 				);
 

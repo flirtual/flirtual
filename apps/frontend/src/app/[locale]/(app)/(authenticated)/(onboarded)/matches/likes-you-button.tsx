@@ -51,19 +51,19 @@ export const LikesYouButton: FC = withSuspense(() => {
 					{t("see_who_likes_you")}
 					{" "}
 					<span data-mask className="-mt-1 whitespace-nowrap">
-						{preview.count.love && (
+						{preview.love > 0 && (
 							<>
 								(
-								{preview.count.love > 99 ? "99+" : preview.count.love}
+								{preview.love > 99 ? "99+" : preview.love}
 								<HeartIcon className="inline h-4" gradient={false} />
 								)
 							</>
 						)}
 						{" "}
-						{preview.count.friend && (
+						{preview.friend > 0 && (
 							<>
 								(
-								{preview.count.friend > 99 ? "99+" : preview.count.friend}
+								{preview.friend > 99 ? "99+" : preview.friend}
 								<PeaceIcon className="inline h-4" gradient={false} />
 								)
 							</>

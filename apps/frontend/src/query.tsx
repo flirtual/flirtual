@@ -10,18 +10,19 @@ import { getAgeRange } from "./age-range";
 import { AgeVerification } from "./api/age-verification";
 import { Authentication } from "./api/auth";
 import { isWretchError } from "./api/common";
-import type { Issue } from "./api/common";
 import { Config } from "./api/config";
 import { Conversation } from "./api/conversations";
-import type { ProspectKind, QueueIssue } from "./api/matchmaking";
-import { Matchmaking } from "./api/matchmaking";
 import { Plan } from "./api/plan";
 import { listTimezones } from "./api/timezones";
 import { User } from "./api/user";
 import { Personality } from "./api/user/profile/personality";
 import { reportAppOutdated } from "./capacitor";
 import { development, server } from "./const";
+import { getQueue } from "./generated/api";
+import { getLikesPreviewQueryKey } from "./generated/api/@tanstack/react-query.gen";
 import { log as _log } from "./log";
+import type { ProspectKind, QueueIssue, QueueResponse } from "./matchmaking";
+import { refusal } from "./matchmaking";
 import { getPreferences } from "./preferences";
 import { isUid } from "./utilities";
 
@@ -70,19 +71,18 @@ export const userCountKey = () => ["user-count"] as const;
 export const userCountFetcher = ({ signal }: QueryFunctionContext<ReturnType<typeof userCountKey>>) => User.getApproximateCount({ signal });
 
 export const queueKey = (kind: ProspectKind) => ["queue", kind] as const;
-export function queueFetcher({ queryKey: [, kind], signal }: QueryFunctionContext<ReturnType<typeof queueKey>>) {
-	return Matchmaking.queue(kind, { signal })
-		.catch((reason) => {
-			if (!isWretchError(reason)) throw reason;
-			const issue = reason.json as Issue;
-
-			if (!["confirm_email", "finish_profile"].includes(issue.error)) throw reason;
-			return issue as QueueIssue;
+export function queueFetcher({ queryKey: [, kind], signal }: QueryFunctionContext<ReturnType<typeof queueKey>>): Promise<QueueResponse> {
+	return getQueue({ path: { kind }, signal, throwOnError: true })
+		.then(({ data }) => data)
+		.catch((reason: unknown) => {
+			const code = refusal(reason);
+			if (code !== "confirm_email" && code !== "finish_profile") throw reason;
+			return { error: code } satisfies QueueIssue;
 		});
 }
 
 export const likesYouKey = (filters?: { kind?: string; gender?: string }) => ["likes-you", filters ?? {}] as const;
-export const likesYouPreviewKey = () => ["likes-you-preview"] as const;
+export const likesYouPreviewKey = () => getLikesPreviewQueryKey();
 
 export const conversationsKey = () => ["conversations"] as const;
 
@@ -130,6 +130,9 @@ export const queryClient = new QueryClient({
 				: (attempt, error) => {
 						if (error.name === "TimeoutError") return true;
 						if (isWretchError(error) && [400, 401, 403, 429].includes(error.status)) return false;
+						// The generated client throws the API's error body, which carries no status.
+						const code = refusal(error);
+						if (code !== null && code !== "internal_error") return false;
 						return true;
 					},
 			retryDelay: (attempt) => Math.min(100 * 2 ** attempt, 60000),

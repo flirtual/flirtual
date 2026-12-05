@@ -1,8 +1,9 @@
 import type { WretchOptions } from "wretch";
 
+import type { ProspectKind } from "~/matchmaking";
+
 import { api } from "./common";
 import type { CreatedAtModel, CursorPaginate } from "./common";
-import type { ProspectKind } from "./matchmaking";
 
 export type Message = {
 	id: string;
