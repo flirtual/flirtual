@@ -1,26 +1,25 @@
 import { Suspense } from "react";
 import type { FC } from "react";
 
-import { ModerationEvent } from "~/api/moderation-event";
-import { Report } from "~/api/report";
-import type { ListReportOptions } from "~/api/report";
 import type { User } from "~/api/user";
+import { listReports, listUserModerationEvents } from "~/generated/api";
+import type { ListReportsData } from "~/generated/api";
 import { useQuery } from "~/query";
 
 import { ModerationEntryRow, toModerationEntries } from "../moderation-entry";
 
 const ModerationHistoryList: FC<{ userId: string; revision: string }> = ({ userId, revision }) => {
-	const reportOptions: ListReportOptions = { targetId: userId, reviewed: true, indefShadowbanned: true };
+	const reportOptions: ListReportsData["query"] = { target_id: userId, reviewed: true, indef_shadowbanned: true };
 
 	const events = useQuery({
 		queryKey: ["moderation-events", userId, revision],
-		queryFn: () => ModerationEvent.list(userId),
+		queryFn: async () => (await listUserModerationEvents({ path: { user_id: userId } })).data,
 		staleTime: 0
 	});
 
 	const reports = useQuery({
 		queryKey: ["reports", reportOptions],
-		queryFn: () => Report.list(reportOptions),
+		queryFn: async () => (await listReports({ query: reportOptions })).data.results,
 		staleTime: 0
 	});
 

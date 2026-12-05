@@ -24,6 +24,7 @@ import {
 	DropdownMenuSubContent
 } from "~/components/dropdown";
 import { InlineLink } from "~/components/inline-link";
+import { banPayments, shadowbanUser, unbanPayments, unbanUser, unshadowbanUser } from "~/generated/api";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, userKey } from "~/query";
@@ -54,7 +55,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 									asChild
 									className="text-red-500"
 									onClick={async () => {
-										await User.unindefShadowban(user.id)
+										await unshadowbanUser({ path: { id: user.id } })
 											.then(() => toasts.add(t("user_unshadowbanned")))
 											.catch(toasts.addError);
 
@@ -72,7 +73,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 									asChild
 									className="text-red-500"
 									onClick={async () => {
-										await User.indefShadowban(user.id)
+										await shadowbanUser({ path: { id: user.id } })
 											.then(() => toasts.add(t("user_indefinitely_shadowbanned")))
 											.catch(toasts.addError);
 
@@ -93,7 +94,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 								className="text-green-500"
 								disabled={!user.bannedAt}
 								onClick={async () => {
-									await User.unsuspend(user.id)
+									await unbanUser({ path: { id: user.id } })
 										.then(() => toasts.add(t("user_unbanned")))
 										.catch(toasts.addError);
 
@@ -111,7 +112,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											asChild
 											className="text-red-500"
 											onClick={async () => {
-												await User.paymentsUnban(user.id)
+												await unbanPayments({ path: { id: user.id } })
 													.then(() => toasts.add(t("user_payments_unbanned")))
 													.catch(toasts.addError);
 
@@ -129,7 +130,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											asChild
 											className="text-red-500"
 											onClick={async () => {
-												await User.paymentsBan(user.id)
+												await banPayments({ path: { id: user.id } })
 													.then(() => toasts.add(t("user_payments_banned")))
 													.catch(toasts.addError);
 

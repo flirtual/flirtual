@@ -13,6 +13,7 @@ import type { PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import { isRestError } from "~/api-client";
 import { isPluginUnsupported, reportAppOutdated } from "~/capacitor";
 import type { IconComponent } from "~/components/icons";
 import { NativeNavigationPlugin } from "~/native-navigation";
@@ -172,6 +173,7 @@ export const ToastProvider: React.FC<PropsWithChildren> = ({ children }) => {
 					&& "message" in reason
 					&& typeof reason.message === "string"
 					&& reason.message)
+				|| (isRestError(reason) && reason.errors[0]?.message)
 				|| (typeof reason === "string" && reason)
 				|| t("errors.internal_server_error");
 

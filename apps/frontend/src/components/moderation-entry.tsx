@@ -36,16 +36,14 @@ import type { LucideIcon } from "lucide-react";
 import { useState } from "react";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { capitalize, toSnakeCase } from "remeda";
+import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
 import { banReasonsOptions, byId, deleteReasonsOptions, gendersOptions, reportReasonsOptions, warnReasonsOptions } from "~/api/data";
-import { Flag } from "~/api/flag";
-import { reviewableModerationEventTypes } from "~/api/moderation-event";
-import type { ModerationEvent, ModerationEventType } from "~/api/moderation-event";
-import type { Report } from "~/api/report";
 import type { ProfileImage } from "~/api/user/profile/images";
+import { createFlag } from "~/generated/api";
+import type { ModerationEvent, Report } from "~/generated/api";
 import { useDialog } from "~/hooks/use-dialog";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -53,6 +51,7 @@ import { useUser } from "~/hooks/use-user";
 import { useLocale } from "~/i18n";
 import { invalidate } from "~/query";
 import { urls } from "~/urls";
+import { toCamelObject } from "~/utilities";
 
 import { Button } from "./button";
 import { CopyClick } from "./copy-click";
@@ -67,6 +66,24 @@ import { ImageToolbar } from "./profile/profile-image-display";
 import { TimeRelative } from "./time-relative";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { UserAvatar } from "./user-avatar";
+
+type ModerationEventType = ModerationEvent["type"];
+
+// Moderation.Event's reviewable types: flags, and acknowledgements of a warning.
+const reviewableModerationEventTypes: ReadonlyArray<ModerationEventType> = [
+	"flagged_keyword",
+	"flagged_bio",
+	"flagged_domain",
+	"flagged_duplicate",
+	"flagged_image",
+	"flagged_duplicate_image",
+	"subscription_transferred",
+	"flagged_registered_underage",
+	"flagged_honeypot",
+	"flagged_age_range",
+	"flagged_country",
+	"warn_acknowledged"
+];
 
 interface EntryColor { border: string; icon: string }
 
@@ -105,8 +122,8 @@ const entryTypes: Record<"report" | ModerationEventType, { title: string; Icon: 
 };
 
 const dataLabels: Record<string, string> = {
-	genderIds: "Genders",
-	lookingForIds: "Looking for"
+	gender_ids: "Genders",
+	looking_for_ids: "Looking for"
 };
 
 // Mirrors Discord.deliver_webhook(:flagged_duplicate): identifiers that can't be
@@ -115,41 +132,41 @@ const certainDuplicateTypes = new Set(["email", "APNS token", "FCM token", "Disc
 
 // Details shown some other way, or of no use to a moderator.
 const hiddenDetails = new Set([
-	"discordChannel",
-	"discordMessageId",
-	"discordMessageIds",
-	"imageId",
-	"imageKey",
-	"imageUrl",
+	"discord_channel",
+	"discord_message_id",
+	"discord_message_ids",
+	"image_id",
+	"image_key",
+	"image_url",
 	"hash",
-	"matchEventId",
-	"matchImageIds",
+	"match_event_id",
+	"match_image_ids",
 	"username",
-	"moderatorUsername",
+	"moderator_username",
 	"context",
 	"classifications",
 	"classification",
 	"categories",
-	"duplicateBanUrls",
-	"duplicateUserIds",
+	"duplicate_ban_urls",
+	"duplicate_user_ids",
 	"shadowbanned",
 	"disabled",
-	"banId",
-	"reasonText",
+	"ban_id",
+	"reason_text",
 	"key",
 	"flags",
-	"flagsText",
+	"flags_text",
 	"reason",
 	"domain",
 	"provider",
 	"type",
 	"text",
 	"distance",
-	"previousBornAt",
-	"bornAt",
-	"fromRevenuecatId",
-	"toRevenuecatId",
-	"unknownBanCount"
+	"previous_born_at",
+	"born_at",
+	"from_revenuecat_id",
+	"to_revenuecat_id",
+	"unknown_ban_count"
 ]);
 
 export type ModerationEntry = { id: string; createdAt: string } & (
@@ -168,8 +185,8 @@ export function toModerationEntries(
 	const direction = order === "asc" ? 1 : -1;
 
 	return [
-		...events.map((event) => ({ kind: "event" as const, id: event.id, createdAt: event.createdAt, event })),
-		...reports.map((report) => ({ kind: "report" as const, id: report.id, createdAt: report.createdAt, report }))
+		...events.map((event) => ({ kind: "event" as const, id: event.id, createdAt: event.created_at, event })),
+		...reports.map((report) => ({ kind: "report" as const, id: report.id, createdAt: report.created_at, report }))
 	].sort((a, b) => direction * (a.createdAt.localeCompare(b.createdAt) || a.kind.localeCompare(b.kind)));
 }
 
@@ -183,7 +200,7 @@ function isUrl(value: unknown): value is string {
 }
 
 function humanize(key: string): string {
-	return capitalize(key.replaceAll(/([A-Z])/g, " $1").toLowerCase())
+	return capitalize(key.replaceAll("_", " ").toLowerCase())
 		.replaceAll(/\b(id|url)(s?)\b/gi, (_, word: string, plural: string) => word.toUpperCase() + plural);
 }
 
@@ -317,19 +334,19 @@ const Field: FC<{ label: string; children: ReactNode }> = ({ label, children }) 
 	</span>
 );
 
-const BanSummary: FC<{ ban?: ModerationEvent; url?: string }> = ({ ban, url }) => {
+const BanSummary: FC<{ ban?: ModerationEvent | null; url?: string }> = ({ ban, url }) => {
 	const [locale] = useLocale();
 	const { data: banReasons } = useSuspenseQuery({ ...banReasonsOptions({ locale }), select: byId });
 	const username = text(ban?.details.username);
-	const reason = ban && ((ban.reasonId && banReasons[ban.reasonId]?.name) || text(ban.details.reasonText));
+	const reason = ban && ((ban.reason_id && banReasons[ban.reason_id]?.name) || text(ban.details.reason_text));
 
 	return (
 		<span className="flex flex-wrap items-center gap-x-1">
 			{ban
 				? (
 						<>
-							{ban.userId
-								? <UserName fallback={username} userId={ban.userId} />
+							{ban.user_id
+								? <UserName fallback={username} userId={ban.user_id} />
 								: <span className="italic">{username ?? "Deleted user"}</span>}
 							{reason && <span>-</span>}
 							<InlineLink
@@ -340,7 +357,7 @@ const BanSummary: FC<{ ban?: ModerationEvent; url?: string }> = ({ ban, url }) =
 								{reason && <span>{reason}</span>}
 								<span className="text-black-50 dark:text-white-50">
 									(
-									<DateTimeRelative options={{ dateStyle: "medium", timeStyle: undefined }} value={ban.createdAt} />
+									<DateTimeRelative options={{ dateStyle: "medium", timeStyle: undefined }} value={ban.created_at} />
 									)
 								</span>
 							</InlineLink>
@@ -363,15 +380,14 @@ const DateOfBirthSource: FC<{ userId?: string }> = withSuspense(({ userId }) => 
 	fallback: () => <span className="animate-pulse">Date of birth</span>
 });
 
-// A { tag: score } map (tags camel-cased by the API client), or the Discord
-// embed's text for backfilled events.
+// A { tag: score } map, or the Discord embed's text for backfilled events.
 function classificationsText(value: unknown): string | undefined {
 	if (typeof value === "string") return value.replaceAll("`", "");
 	if (!value || typeof value !== "object") return;
 
 	return Object.entries(value as Record<string, number>)
 		.sort(([, a], [, b]) => b - a)
-		.map(([tag, score]) => `${toSnakeCase(tag)} ${Number(score).toFixed(2)}`)
+		.map(([tag, score]) => `${tag} ${Number(score).toFixed(2)}`)
 		.join(", ") || undefined;
 }
 
@@ -381,9 +397,9 @@ function eventSummary(event: ModerationEvent): string | undefined {
 
 	switch (event.type) {
 		case "flagged_keyword":
-			return details.context ? undefined : text(details.flags) ?? text(details.flagsText);
+			return details.context ? undefined : text(details.flags) ?? text(details.flags_text);
 		case "flagged_bio":
-			return text(details.reason) ?? text(details.flagsText);
+			return text(details.reason) ?? text(details.flags_text);
 		case "flagged_domain":
 			return text(details.domain);
 		case "flagged_duplicate": {
@@ -395,7 +411,7 @@ function eventSummary(event: ModerationEvent): string | undefined {
 		case "flagged_duplicate_image":
 			return details.distance === undefined ? undefined : `Distance: ${details.distance}`;
 		case "flagged_registered_underage":
-			return `${text(details.previousBornAt) ?? "?"} → ${text(details.bornAt) ?? "?"}`;
+			return `${text(details.previous_born_at) ?? "?"} → ${text(details.born_at) ?? "?"}`;
 		case "flagged_age_range":
 			return `${details.agemin ?? "?"}–${details.agemax ?? "?"}`;
 		case "flagged_country": {
@@ -408,9 +424,9 @@ function eventSummary(event: ModerationEvent): string | undefined {
 }
 
 function entryStatus(entry: ModerationEntry): string | undefined {
-	if (entry.kind === "report") return entry.report.reviewedAt ? "cleared" : undefined;
-	if (entry.event.reviewedAt) return "reviewed";
-	if (entry.event.revokedAt) return "revoked";
+	if (entry.kind === "report") return entry.report.reviewed_at ? "cleared" : undefined;
+	if (entry.event.reviewed_at) return "reviewed";
+	if (entry.event.revoked_at) return "revoked";
 }
 
 function useEntry(entry: ModerationEntry) {
@@ -441,7 +457,7 @@ function useEntry(entry: ModerationEntry) {
 					? deleteReasons
 					: {};
 	const details = entry.kind === "event" ? entry.event.details : {};
-	const reasonId = entry.kind === "event" ? entry.event.reasonId : entry.report.reasonId;
+	const reasonId = entry.kind === "event" ? entry.event.reason_id : entry.report.reason_id;
 	const status = entryStatus(entry);
 	const { title, Icon, color } = entryTypes[type];
 
@@ -458,16 +474,16 @@ function useEntry(entry: ModerationEntry) {
 						: gray)
 			: type === "flagged_duplicate_image"
 				? (details.distance === 0 ? red : yellow)
-				: type === "warned" && entry.kind === "event" && entry.event.acknowledgedAt
+				: type === "warned" && entry.kind === "event" && entry.event.acknowledged_at
 					? gray
 					: color,
-		reasonName: (reasonId && (reasons[reasonId]?.name ?? reasonId)) || text(details.reasonText),
+		reasonName: (reasonId && (reasons[reasonId]?.name ?? reasonId)) || text(details.reason_text),
 		summary: entry.kind === "event" ? eventSummary(entry.event) : undefined,
-		subjectId: entry.kind === "event" ? entry.event.userId : entry.report.targetId,
-		actorId: entry.kind === "event" ? entry.event.moderatorId : entry.report.userId,
+		subjectId: (entry.kind === "event" ? entry.event.user_id : entry.report.target_id) ?? undefined,
+		actorId: (entry.kind === "event" ? entry.event.moderator_id : entry.report.user_id) ?? undefined,
 		username: text(details.username),
 		anonymous: entry.kind === "event" && entry.event.type === "exit_survey",
-		message: entry.kind === "event" ? entry.event.message : entry.report.message,
+		message: (entry.kind === "event" ? entry.event.message : entry.report.message) ?? undefined,
 		status,
 		reviewable: !status
 			&& (entry.kind === "report" || reviewableModerationEventTypes.includes(entry.event.type))
@@ -502,9 +518,9 @@ const ReviewButton: FC<{ entry: ModerationEntry; onReview: ReviewHandler; classN
 const ResendWarningButton: FC<{ entry: ModerationEntry; onReview: ReviewHandler }> = ({ entry, onReview }) => {
 	const dialogs = useDialog();
 	const event = entry.kind === "event" && entry.event.type === "warn_acknowledged" ? entry.event : undefined;
-	const user = useUser(event?.userId);
+	const user = useUser(event?.user_id);
 
-	const { reasonId, message, details } = event?.related?.warn ?? {};
+	const { reason_id: reasonId, message, details } = event?.warn ?? {};
 	if (!user || !reasonId || !message) return null;
 
 	return (
@@ -553,31 +569,32 @@ function entryImages(entry: ModerationEntry): Array<EntryImage> {
 		});
 	}
 
-	const { details, related } = entry.event;
-	const imageId = text(details.imageId);
-	const ids = [imageId, ...[details.matchImageIds].flat().map(text)].filter(Boolean) as Array<string>;
+	const { details } = entry.event;
+	const imageId = text(details.image_id);
+	const ids = [imageId, ...[details.match_image_ids].flat().map(text)].filter(Boolean) as Array<string>;
 
 	const images = ids.flatMap((id): Array<EntryImage> => {
-		const found = related?.images?.find(({ image }) => image.id === id);
-		const source = found && urls.image(found.image, "profile");
-		const full = found && urls.image(found.image, "full");
+		const found = entry.event.images?.find(({ image }) => image.id === id);
+		const image = found && toCamelObject<ProfileImage>(found.image);
+		const source = image && urls.image(image, "profile");
+		const full = image && urls.image(image, "full");
 		if (found && source && full) {
 			return [{
 				key: id,
 				src: source,
 				full,
-				image: found.image,
-				userId: found.userId
+				image,
+				userId: found.user_id
 			}];
 		}
 
-		return id === imageId && isUrl(details.imageUrl)
-			? [{ key: id, src: details.imageUrl, full: details.imageUrl }]
+		return id === imageId && isUrl(details.image_url)
+			? [{ key: id, src: details.image_url, full: details.image_url }]
 			: [];
 	});
 
-	return images.length === 0 && isUrl(details.imageUrl)
-		? [{ key: details.imageUrl, src: details.imageUrl, full: details.imageUrl }]
+	return images.length === 0 && isUrl(details.image_url)
+		? [{ key: details.image_url, src: details.image_url, full: details.image_url }]
 		: images;
 }
 
@@ -687,7 +704,7 @@ const DomainActions: FC<{ domain: string }> = ({ domain }) => {
 				size="xs"
 				onClick={async () => {
 					setAdding(true);
-					await Flag.create({ type: "email", flag: domain })
+					await createFlag({ body: { type: "email", flag: domain } })
 						.then(() => toasts.add("Blocked domain"))
 						.catch(toasts.addError)
 						.finally(() => setAdding(false));
@@ -735,10 +752,10 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 	if (entry.kind === "report") {
 		if (images.length > 0) content.push(<EntryImages key="images" images={images} small={compact} />);
 		if (reasonName) fields.push(<Field key="reason" label="Reason">{reasonName}</Field>);
-		if (entry.report.reviewedAt) {
+		if (entry.report.reviewed_at) {
 			fields.push(
 				<Field key="cleared" label="Cleared">
-					<DateTimeRelative value={entry.report.reviewedAt} />
+					<DateTimeRelative value={entry.report.reviewed_at} />
 				</Field>
 			);
 		}
@@ -747,7 +764,7 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 				key="reports"
 				className="underline"
 				highlight={false}
-				href={urls.moderation.queue({ tab: "reports", targetId: entry.report.targetId })}
+				href={urls.moderation.queue({ tab: "reports", targetId: entry.report.target_id ?? undefined })}
 			>
 				View reports
 			</InlineLink>
@@ -757,14 +774,14 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 	}
 
 	const { event } = entry;
-	const { details, related } = event;
+	const { details } = event;
 	const context = [details.context].flat().map(text).filter(Boolean) as Array<string>;
 	const classifications = classificationsText(details.classifications);
 	const domain = text(details.domain);
-	const duplicateUserIds = [details.duplicateUserIds].flat().map(text).filter(Boolean) as Array<string>;
-	const banUrls = [details.duplicateBanUrls].flat().filter(isUrl);
-	const unknownBanCount = typeof details.unknownBanCount === "number" ? details.unknownBanCount : 0;
-	const moderatorUsername = text(details.moderatorUsername);
+	const duplicateUserIds = [details.duplicate_user_ids].flat().map(text).filter(Boolean) as Array<string>;
+	const banUrls = [details.duplicate_ban_urls].flat().filter(isUrl);
+	const unknownBanCount = typeof details.unknown_ban_count === "number" ? details.unknown_ban_count : 0;
+	const moderatorUsername = text(details.moderator_username);
 
 	for (const [index, line] of context.entries()) {
 		content.push(
@@ -787,9 +804,9 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 	if (event.type === "image_quarantined" && details.key) {
 		content.push(
 			<Field key="quarantined" label="Quarantined">
-				{related?.quarantineUrl
+				{event.quarantine_url
 					? (
-							<InlineLink className="underline" highlight={false} href={related.quarantineUrl}>
+							<InlineLink className="underline" highlight={false} href={event.quarantine_url}>
 								{String(details.key)}
 							</InlineLink>
 						)
@@ -826,7 +843,7 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 						className="inline-flex items-center gap-1 underline"
 						type="button"
 						onClick={() => {
-							for (const userId of new Set([event.userId, ...duplicateUserIds])) {
+							for (const userId of new Set([event.user_id, ...duplicateUserIds])) {
 								if (userId) window.open(urls.profile(userId), "_blank");
 							}
 						}}
@@ -837,7 +854,7 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 				)}
 				<span className="flex flex-col">
 					{duplicateUserIds.map((userId) => {
-						const ban = related?.duplicateBans?.find((ban) => ban.userId === userId);
+						const ban = event.duplicate_bans?.find((ban) => ban.user_id === userId);
 
 						return ban
 							? (
@@ -866,7 +883,7 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 		);
 	}
 
-	for (const [name, label] of [["fromRevenuecatId", "From RC customer"], ["toRevenuecatId", "To RC customer"]] as const) {
+	for (const [name, label] of [["from_revenuecat_id", "From RC customer"], ["to_revenuecat_id", "To RC customer"]] as const) {
 		const revenuecatId = text(details[name]);
 		if (!revenuecatId) continue;
 
@@ -880,39 +897,39 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 	}
 
 	if (event.type === "unbanned" || event.type === "appealed") {
-		fields.push(<Field key="ban" label="Ban"><BanSummary ban={related?.ban} /></Field>);
+		fields.push(<Field key="ban" label="Ban"><BanSummary ban={event.ban} /></Field>);
 	}
 
-	if (event.revokedAt) {
+	if (event.revoked_at) {
 		fields.push(
 			<Field key="revoked" label="Revoked">
-				<DateTimeRelative value={event.revokedAt} />
-				{event.revokedBy && (
+				<DateTimeRelative value={event.revoked_at} />
+				{event.revoked_by && (
 					<>
 						{" by "}
-						<UserName userId={event.revokedBy} />
+						<UserName userId={event.revoked_by} />
 					</>
 				)}
 			</Field>
 		);
 	}
 
-	if (event.acknowledgedAt) {
+	if (event.acknowledged_at) {
 		fields.push(
 			<Field key="acknowledged" label="Acknowledged">
-				<DateTimeRelative value={event.acknowledgedAt} />
+				<DateTimeRelative value={event.acknowledged_at} />
 			</Field>
 		);
 	}
 
-	if (event.reviewedAt) {
+	if (event.reviewed_at) {
 		fields.push(
 			<Field key="reviewed" label="Reviewed">
-				<DateTimeRelative value={event.reviewedAt} />
-				{event.reviewedBy && (
+				<DateTimeRelative value={event.reviewed_at} />
+				{event.reviewed_by && (
 					<>
 						{" by "}
-						<UserName userId={event.reviewedBy} />
+						<UserName userId={event.reviewed_by} />
 					</>
 				)}
 			</Field>
@@ -923,7 +940,7 @@ function useEntryBody(entry: ModerationEntry, compact: boolean): { content: Arra
 		if (hiddenDetails.has(name) || (country && (name === "country" || name === "source"))) continue;
 
 		if (event.type === "banned" && name === "source" && (value === "date_of_birth" || value === "Date of birth")) {
-			fields.push(<Field key={name} label="Source"><DateOfBirthSource userId={event.userId} /></Field>);
+			fields.push(<Field key={name} label="Source"><DateOfBirthSource userId={event.user_id ?? undefined} /></Field>);
 			continue;
 		}
 

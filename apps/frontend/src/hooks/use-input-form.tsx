@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { entries, fromEntries, toCamelCase } from "remeda";
 import { WretchError } from "wretch/resolver";
 
+import { isRestError } from "~/api-client";
 import { isWretchError } from "~/api/common";
 import type { WretchIssue } from "~/api/common";
 import type { FormCaptchaReference } from "~/components/forms/captcha";
@@ -175,6 +176,24 @@ export function useInputForm<T extends { [s: string]: unknown }>(
 						fieldErrors,
 						fields: _values
 					};
+				}
+
+				// From the generated client: the API's message, unless we have our own for its code.
+				if (isRestError(reason)) {
+					const errors: Array<string> = [];
+					const fieldErrors: Record<string, Array<string>> = {};
+
+					for (const { code, message, fields } of reason.errors) {
+						const text = t(`errors.${code}` as any, { defaultValue: message }) as string;
+						if (fields.length === 0) errors.push(text);
+						for (const field of fields) (fieldErrors[toCamelCase(field)] ??= []).push(text);
+					}
+
+					setErrors(errors);
+					setFieldErrors(fieldErrors as FieldErrors<T>);
+					setSubmitCount((count) => count + 1);
+
+					return { errors, fieldErrors: fieldErrors as FieldErrors<T>, fields: _values };
 				}
 
 				if (reason instanceof WretchError) {

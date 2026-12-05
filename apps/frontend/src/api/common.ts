@@ -25,27 +25,6 @@ export interface UpdatedAtModel {
 
 export type DatedModel = CreatedAtModel & UpdatedAtModel;
 
-export interface Paginate<T> {
-	entries: Array<T>;
-	metadata: {
-		page: number;
-		limit: number;
-	};
-}
-
-export const emptyPaginate: Paginate<unknown> = {
-	entries: [],
-	metadata: {
-		page: 0,
-		limit: 0
-	}
-};
-
-export type PaginateOptions<T> = {
-	limit?: number;
-	page?: number;
-} & T;
-
 export interface CursorPaginateMetadata {
 	next?: string;
 	previous?: string;

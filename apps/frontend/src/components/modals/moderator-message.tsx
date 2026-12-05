@@ -10,6 +10,7 @@ import type { Session } from "~/api/auth";
 import { User } from "~/api/user";
 import * as brand from "~/brand";
 import { Image } from "~/components/image";
+import { acknowledgeWarning } from "~/generated/api";
 import { useInterruption } from "~/hooks/use-interruption";
 import { useModeratorMessageRefresh } from "~/hooks/use-moderator-message-refresh";
 import { useOptionalSession, useSession } from "~/hooks/use-session";
@@ -41,10 +42,13 @@ export const ModerationMessageDialog: FC = withSuspense(() => {
 					return;
 				}
 
-				await User.acknowledgeWarn(session.user.id)
-					.then(async (user) => {
+				await acknowledgeWarning({ path: { id: session.user.id } })
+					.then(async ({ data: standing }) => {
 						await toasts.add(t("message_acknowledged"));
-						await mutate<Session>(sessionKey(), (session) => ({ ...session, user }));
+						await mutate<Session>(sessionKey(), (session) => ({
+							...session,
+							user: { ...session.user, moderatorMessage: standing.moderator_message }
+						}));
 					})
 					.catch(toasts.addError);
 			}}

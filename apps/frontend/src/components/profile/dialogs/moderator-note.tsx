@@ -2,7 +2,7 @@ import { useRef } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -15,6 +15,7 @@ import {
 import { Form, FormButton } from "~/components/forms";
 import { InputLabel, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { updateNote } from "~/generated/api";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, userKey } from "~/query";
@@ -49,7 +50,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 						requireChange={false}
 						onSubmit={async ({ targetId, message }) => {
 							if (!message && !!user.moderatorNote) {
-								await User.deleteNote(targetId)
+								await updateNote({ path: { id: targetId }, body: { moderator_note: null } })
 									.then(() => toasts.add(t("note_deleted")))
 									.catch(toasts.addError);
 
@@ -58,7 +59,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 								return;
 							}
 
-							await User.note(targetId, { message: message.trim() })
+							await updateNote({ path: { id: targetId }, body: { moderator_note: message.trim() } })
 								.then(() => toasts.add(t("note_updated")))
 								.catch(toasts.addError);
 

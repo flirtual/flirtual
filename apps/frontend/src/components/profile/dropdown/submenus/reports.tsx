@@ -2,7 +2,6 @@ import { Search, ShieldCheck } from "lucide-react";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Report } from "~/api/report";
 import type { User } from "~/api/user";
 import {
 	DropdownMenuItem,
@@ -12,6 +11,7 @@ import {
 	DropdownMenuSubContent
 } from "~/components/dropdown";
 import { Link } from "~/components/link";
+import { reviewReportsAgainst } from "~/generated/api";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate } from "~/query";
@@ -59,8 +59,8 @@ export const ProfileDropdownReportsSubmenu: FC<
 						className="inline-flex w-full gap-2"
 						type="button"
 						onClick={async () => {
-							await Report.clearAll(user.id)
-								.then(({ count }) => toasts.add(t("cleared_count_reports", { count })))
+							await reviewReportsAgainst({ body: { target_id: user.id } })
+								.then(({ data: count }) => toasts.add(t("cleared_count_reports", { count })))
 								.catch(toasts.addError);
 
 							await invalidate({ queryKey: ["reports"] });

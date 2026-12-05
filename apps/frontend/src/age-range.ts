@@ -17,8 +17,6 @@ export interface AgeRange {
 	ageUpper?: number;
 }
 
-export type AgeRangeReport = Omit<AgeRange, "group">;
-
 const ageGates = [13, 16, 18];
 
 const unknown: AgeRange = { group: "unknown" };

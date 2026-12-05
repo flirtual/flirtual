@@ -2,14 +2,13 @@ import ms from "ms" with { type: "macro" };
 import { toSnakeCase } from "remeda";
 import type { WretchOptions } from "wretch";
 
-import type { AgeRangeReport } from "~/age-range";
 import { development } from "~/const";
+import type { AgeVerification } from "~/generated/api";
 import type { Locale } from "~/i18n";
 import { isUid } from "~/utilities";
 
-import type { AgeVerificationProvider } from "../age-verification";
 import { api } from "../common";
-import type { DatedModel, Paginate, PaginateOptions, UuidModel } from "../common";
+import type { DatedModel, UuidModel } from "../common";
 import type { Connection } from "../connections";
 import type { DataType } from "../data";
 import { timeout } from "../middleware";
@@ -57,8 +56,6 @@ export const searchTags = [
 	...userTags
 ] as const;
 
-export type SearchTag = (typeof searchTags)[number];
-
 export type UserPasskey = {
 	aaguid: string;
 }
@@ -83,7 +80,7 @@ export interface UserBan {
 }
 
 export interface UserAgeVerification {
-	provider: AgeVerificationProvider;
+	provider: AgeVerification["provider"];
 	status: "complete";
 	method?: string;
 	declaration?: string;
@@ -162,16 +159,6 @@ export const searchSortKeys = [
 	"deactivated_at"
 ] as const;
 
-export type SearchSortKeys = (typeof searchSortKeys)[number];
-
-export interface SearchOptions {
-	search?: string;
-	status?: UserStatus;
-	tags?: Array<SearchTag>;
-	sort?: SearchSortKeys;
-	order?: "asc" | "desc";
-}
-
 export type UpdateUserOptions = Partial<
 	Pick<User, "bornAt" | "slug" | "tnsDiscordInBiography">
 >;
@@ -247,9 +234,6 @@ export const User = {
 	preview(userId: string) {
 		return this.api.url(`/${userId}/preview`).get().json<UserPreview>();
 	},
-	search(options: PaginateOptions<SearchOptions>) {
-		return this.api.query(options).get().json<Paginate<string>>();
-	},
 	update(
 		userId: string,
 		{
@@ -296,63 +280,11 @@ export const User = {
 	unblock(userId: string) {
 		return this.api.url(`/${userId}/block`).delete().json<unknown>();
 	},
-	suspend(
-		userId: string,
-		options: {
-			reasonId?: string;
-			message?: string;
-		}
-	) {
-		return this.api.url(`/${userId}/suspend`).json(options).post().json<User>();
-	},
-	unsuspend(userId: string) {
-		return this.api.url(`/${userId}/suspend`).delete().json<User>();
-	},
-	indefShadowban(userId: string) {
-		return this.api.url(`/${userId}/indef-shadowban`).post().json<User>();
-	},
-	unindefShadowban(userId: string) {
-		return this.api.url(`/${userId}/indef-shadowban`).delete().json<User>();
-	},
-	paymentsBan(userId: string) {
-		return this.api.url(`/${userId}/payments-ban`).post().json<User>();
-	},
-	paymentsUnban(userId: string) {
-		return this.api.url(`/${userId}/payments-ban`).delete().json<User>();
-	},
 	grantPromotionalPremium(userId: string) {
 		return this.api.url(`/${userId}/promotional-premium`).post().json<User>();
 	},
 	revokePromotionalPremium(userId: string) {
 		return this.api.url(`/${userId}/promotional-premium`).delete().json<User>();
-	},
-	warn(
-		userId: string,
-		options: {
-			reasonId: string;
-			message: string;
-			shadowban: boolean;
-		}
-	) {
-		return this.api.url(`/${userId}/warn`).json(options).post().json<User>();
-	},
-	deleteWarn(userId: string) {
-		return this.api.url(`/${userId}/warn`).delete().json<User>();
-	},
-	acknowledgeWarn(userId: string) {
-		return this.api.url(`/${userId}/warn`).put().json<User>();
-	},
-	note(userId: string, options: { message: string }) {
-		return this.api.url(`/${userId}/note`).json(options).post().json<User>();
-	},
-	deleteNote(userId: string) {
-		return this.api.url(`/${userId}/note`).delete().json<User>();
-	},
-	addTag(userId: string, tag: string) {
-		return this.api.url(`/${userId}/tags`).json({ tag }).post().json<User>();
-	},
-	removeTag(userId: string, tag: string) {
-		return this.api.url(`/${userId}/tags`).json({ tag }).delete().json<User>();
 	},
 	addPushToken(
 		userId: string,
@@ -366,9 +298,6 @@ export const User = {
 	},
 	resetPushCount(userId: string) {
 		return this.api.url(`/${userId}/push-count`).delete().json<User>();
-	},
-	reportAgeRange(userId: string, report: AgeRangeReport) {
-		return this.api.url(`/${userId}/age-range`).json(report).post().res();
 	},
 	updateRatingPrompts(userId: string, options: { ratingPrompts: number }) {
 		return this.api
