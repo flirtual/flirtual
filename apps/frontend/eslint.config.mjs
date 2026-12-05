@@ -15,6 +15,7 @@ export default configure({
 	ignores: [
 		"paraglide/",
 		"src/paraglide/",
+		"src/generated/",
 		"messages/",
 		"i18n/.staging/",
 		"android/",

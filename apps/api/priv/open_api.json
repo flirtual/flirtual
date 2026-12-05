@@ -1,0 +1,2517 @@
+{
+  "components": {
+    "schemas": {
+      "advanced_filter": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "include",
+              "exclude"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      "connection": {
+        "additionalProperties": false,
+        "properties": {
+          "avatar_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "uid": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "avatar_url",
+          "display_name",
+          "type",
+          "uid",
+          "updated_at",
+          "url"
+        ],
+        "type": "object"
+      },
+      "custom_weights": {
+        "additionalProperties": false,
+        "properties": {
+          "custom_interests": {
+            "type": "number"
+          },
+          "default_interests": {
+            "type": "number"
+          },
+          "domsub": {
+            "type": "number"
+          },
+          "games": {
+            "type": "number"
+          },
+          "kinks": {
+            "type": "number"
+          },
+          "languages": {
+            "type": "number"
+          },
+          "likes": {
+            "type": "number"
+          },
+          "location": {
+            "type": "number"
+          },
+          "monopoly": {
+            "type": "number"
+          },
+          "personality": {
+            "type": "number"
+          },
+          "relationships": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "custom_interests",
+          "default_interests",
+          "domsub",
+          "games",
+          "kinks",
+          "languages",
+          "likes",
+          "location",
+          "monopoly",
+          "personality",
+          "relationships"
+        ],
+        "type": "object"
+      },
+      "email_notifications": {
+        "additionalProperties": false,
+        "properties": {
+          "likes": {
+            "type": "boolean"
+          },
+          "matches": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "boolean"
+          },
+          "newsletter": {
+            "type": "boolean"
+          },
+          "reminders": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "likes",
+          "matches",
+          "messages",
+          "newsletter",
+          "reminders"
+        ],
+        "type": "object"
+      },
+      "entitlement": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entitled_until": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "subscription",
+              "one_time",
+              "consumable",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "plan": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "quantity": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "renewal_pending": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "renews": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "store": {
+            "enum": [
+              "app_store",
+              "play_store",
+              "chargebee",
+              "stripe",
+              "promotional",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active",
+          "created_at",
+          "entitled_until",
+          "id",
+          "kind",
+          "plan",
+          "quantity",
+          "renewal_pending",
+          "renews",
+          "store",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "errors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "fields": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message",
+                "fields"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "image": {
+        "additionalProperties": false,
+        "properties": {
+          "author_id": {
+            "description": "Only sent to moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "author_name": {
+            "description": "Only sent to moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blur_hash": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "description": "Only sent to the owner and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "external_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "original_file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "spatial_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "Only sent to the owner and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "world_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "world_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "author_id",
+          "author_name",
+          "blur_hash",
+          "created_at",
+          "external_id",
+          "id",
+          "original_file",
+          "spatial_id",
+          "updated_at",
+          "world_id",
+          "world_name"
+        ],
+        "type": "object"
+      },
+      "passkey": {
+        "additionalProperties": false,
+        "properties": {
+          "aaguid": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aaguid",
+          "created_at",
+          "id"
+        ],
+        "type": "object"
+      },
+      "preferences": {
+        "additionalProperties": false,
+        "properties": {
+          "dismissed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "email_notifications": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/email_notifications"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "language": {
+            "enum": [
+              "de",
+              "en",
+              "es",
+              "fr",
+              "ja",
+              "ko",
+              "nl",
+              "pt",
+              "pt-BR",
+              "ru",
+              "sv",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nsfw": {
+            "type": "boolean"
+          },
+          "privacy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/privacy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "push_notifications": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/push_notifications"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "theme": {
+            "enum": [
+              "light",
+              "dark",
+              "system"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "dismissed",
+          "language",
+          "nsfw",
+          "theme"
+        ],
+        "type": "object"
+      },
+      "privacy": {
+        "additionalProperties": false,
+        "properties": {
+          "analytics": {
+            "type": "boolean"
+          },
+          "connections": {
+            "enum": [
+              "everyone",
+              "matches",
+              "me"
+            ],
+            "type": "string"
+          },
+          "country": {
+            "enum": [
+              "everyone",
+              "matches",
+              "me"
+            ],
+            "type": "string"
+          },
+          "kinks": {
+            "enum": [
+              "everyone",
+              "matches",
+              "me"
+            ],
+            "type": "string"
+          },
+          "personality": {
+            "enum": [
+              "everyone",
+              "matches",
+              "me"
+            ],
+            "type": "string"
+          },
+          "sexuality": {
+            "enum": [
+              "everyone",
+              "matches",
+              "me"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "analytics",
+          "connections",
+          "country",
+          "kinks",
+          "personality",
+          "sexuality"
+        ],
+        "type": "object"
+      },
+      "profile": {
+        "additionalProperties": false,
+        "properties": {
+          "advanced_filters": {
+            "description": "Only sent when included.",
+            "items": {
+              "$ref": "#/components/schemas/advanced_filter"
+            },
+            "type": "array"
+          },
+          "agreeableness": {
+            "description": "Only sent to the owner, and others as their personality privacy setting allows; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "biography": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_1": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "color_2": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conscientiousness": {
+            "description": "Only sent to the owner, and others as their personality privacy setting allows; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "country": {
+            "description": "Only sent to the owner, and others as their country privacy setting allows; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "custom_interests": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "custom_weights": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/custom_weights"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "discord": {
+            "description": "Only sent to the owner, matches and moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "domsub": {
+            "description": "Only sent to the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows; null otherwise.",
+            "enum": [
+              "dominant",
+              "submissive",
+              "switch",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "facetime": {
+            "description": "Only sent to the owner, matches and moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "games": {
+            "items": {
+              "enum": [
+                "aces_of_thunder",
+                "after_the_fall",
+                "aim_xr",
+                "alcove",
+                "all_in_one_sports",
+                "all_on_board",
+                "altair_breaker",
+                "alvo",
+                "among_us_3d",
+                "ancient_dungeon",
+                "animal_company",
+                "arcade_legend",
+                "arealm",
+                "arizona_sunshine_2",
+                "arizona_sunshine_remake",
+                "assetto_corsa",
+                "astro_hunters",
+                "attack_on_titan_unbreakable",
+                "automobilista_2",
+                "bait",
+                "band_space",
+                "banter",
+                "barbaria",
+                "basis",
+                "battle_talent",
+                "battlegroupvr",
+                "battlezone",
+                "beat_saber",
+                "beyond_sandbox",
+                "big_ballers",
+                "bigscreen",
+                "blackgate",
+                "blacktop_hoops",
+                "blaston",
+                "blobtown",
+                "block_buster",
+                "bounce_shot",
+                "boxing_underdog",
+                "brass_tactics",
+                "brazen_blaze",
+                "breachers",
+                "brink_traveler",
+                "broken_edge",
+                "cards_and_tankards",
+                "carrier_command_2",
+                "catan",
+                "chained_escape",
+                "chess_club",
+                "chilloutvr",
+                "civilization_vii",
+                "clash_of_chefs",
+                "clawball",
+                "cleansheet_soccer",
+                "climbey",
+                "cluster",
+                "contractors",
+                "contractors_showdown",
+                "cook_out",
+                "crazy_kung_fu",
+                "creed_rise_to_glory",
+                "crime_shop_simulator",
+                "crisis_brigade_2_reloaded",
+                "crossfire_sierra_squad",
+                "crowbar_climber",
+                "cybrix",
+                "dance_eden",
+                "darksword_battle_eternity",
+                "davigo",
+                "dcs_world",
+                "deadly_delivery",
+                "death_horizon_reloaded",
+                "death_lap",
+                "demeo",
+                "demeo_battlemarked",
+                "demeo_battles",
+                "devils_roulette",
+                "devour",
+                "dig",
+                "digigods",
+                "dimensional_double_shift",
+                "dirt_rally_2",
+                "downshot",
+                "downtown_club",
+                "dragon_fist",
+                "dread_meridian",
+                "drop_dead_dual_strike",
+                "drop_dead_the_cabin",
+                "drunkn_bar_fight",
+                "dungeons_of_eternity",
+                "eagle_flight",
+                "electronauts",
+                "elements_divided",
+                "eleven_table_tennis",
+                "elite_dangerous",
+                "elsewhere_electric",
+                "elven_assassin",
+                "epic_roller_coasters",
+                "espire_2_stealth_operatives",
+                "exocars",
+                "exploding_kittens",
+                "f1_24",
+                "f1_25",
+                "facetime",
+                "farpoint",
+                "fast_and_low",
+                "final_fury",
+                "firewall_zero_hour",
+                "first_person_tennis",
+                "fitxr",
+                "flatout_4",
+                "fly_villa",
+                "forefront",
+                "forevr_bowl",
+                "forevr_cornhole",
+                "forevr_darts",
+                "forevr_pool",
+                "forewarned",
+                "from_other_suns",
+                "fros",
+                "frost_survival",
+                "fruit_ninja_2",
+                "gambit",
+                "game_room",
+                "geronimo",
+                "ghostbusters_rise_of_the_ghost_lord",
+                "ghosts_of_tabor",
+                "glassbreakers_champions_of_moss",
+                "gods_of_gravity",
+                "golf_5",
+                "golf_it",
+                "golf_plus",
+                "gorilla_tag",
+                "grab",
+                "grapple_tournament",
+                "green_hell",
+                "grid_legends",
+                "grim",
+                "guardians_frontline",
+                "gun_raiders",
+                "gun_world",
+                "gym_class",
+                "half_plus_half",
+                "headspace_xr",
+                "hellsweeper",
+                "holofit",
+                "home_sports",
+                "horizon_worlds",
+                "horror_simulator",
+                "human_fall_flat",
+                "hyper_dash",
+                "i_am_cat",
+                "i_fetch_rocks",
+                "ibcricket",
+                "il2_sturmovik",
+                "ilysia",
+                "innerworld",
+                "inspaze",
+                "into_black",
+                "into_the_radius_2",
+                "iracing",
+                "iron_rebellion",
+                "ironlights",
+                "ironstrike",
+                "ironwolf",
+                "just_dance",
+                "just_hoops",
+                "killing_floor_incursion",
+                "kingspray_graffiti",
+                "labyrinthine",
+                "lavender",
+                "le_mans_ultimate",
+                "legendary_tales",
+                "loco_dojo_unleashed",
+                "lumines_arise",
+                "mahjong_space",
+                "mannequin",
+                "marineverse_sailing_club",
+                "merlins_chess",
+                "minecraft",
+                "mini_motor_racing_x",
+                "miracle_pool",
+                "mlb_home_run_derby",
+                "monkey_doo",
+                "mothergunship_forge",
+                "motox",
+                "mozilla_hubs",
+                "museum_of_other_realities",
+                "nature_treks_together",
+                "nfl_pro_era",
+                "nfl_pro_era_ii",
+                "nhl_sense_arena",
+                "nightclub_simulator",
+                "no_more_rainbows",
+                "nock",
+                "noclip",
+                "oktoberfest",
+                "omnicards",
+                "onward",
+                "orion_drift",
+                "overte",
+                "paintball_playground",
+                "painting",
+                "paradiddle",
+                "party_versus",
+                "patchworld",
+                "path_of_the_warrior",
+                "pavlov",
+                "pavlov_shack",
+                "payday_2",
+                "penguin_paradise",
+                "phasmophobia",
+                "pianovision",
+                "pickle_pro",
+                "pillow",
+                "ping_pong_club",
+                "pixel_dungeon",
+                "planeta",
+                "poker",
+                "poligonvr",
+                "population_one",
+                "powerwash_simulator",
+                "premium_bowling",
+                "project_terminus",
+                "pulsar_lost_colony",
+                "puppet_fever",
+                "puzzling_places",
+                "raccoon_lagoon",
+                "racket_club",
+                "racket_fury",
+                "racket_nx",
+                "ragnarock",
+                "rampage_agents",
+                "real_vr_fishing",
+                "remio",
+                "requisition",
+                "resonite",
+                "rfactor_2",
+                "riff_xr",
+                "rival_stars_horse_racing",
+                "roblox",
+                "roboquest",
+                "rock_life",
+                "rocking_legend",
+                "rogue_pinatas",
+                "ruffnauts_planet_pals",
+                "rumble",
+                "rush",
+                "sail",
+                "sairento",
+                "sbox",
+                "scp_labrat",
+                "sculptrvr",
+                "shootout",
+                "silent_north",
+                "sky_climb",
+                "skystrikers",
+                "smash_drums",
+                "soul_covenant",
+                "spaceteam",
+                "spatial_ops",
+                "spectral_scream",
+                "sports_scramble",
+                "stabby",
+                "stagetime",
+                "stand_out",
+                "star_wars_squadrons",
+                "starship_troopers_continuum",
+                "starvault",
+                "statik",
+                "stormland",
+                "stride",
+                "survival_nation",
+                "swarm",
+                "swords_of_gargantua",
+                "synth_riders",
+                "table_space",
+                "table_troopers",
+                "tabletop_simulator",
+                "tactical_assault",
+                "tennis_esports",
+                "tetris_effect_connected",
+                "the_break_in",
+                "the_forest",
+                "the_green_spurt",
+                "the_pirate_republic_of_nassau",
+                "the_thrill_of_the_fight_2",
+                "the_under_presents",
+                "the_unspoken",
+                "the_wizards_dark_times",
+                "titan_isles",
+                "tmnt_empire_city",
+                "toss",
+                "totally_baseball",
+                "tower_tag",
+                "toyboom",
+                "tracery_of_fate",
+                "tribe_xr",
+                "trickster",
+                "trivia_crack_world",
+                "uboat",
+                "ug",
+                "ultimate_swing_golf",
+                "ultimechs",
+                "ultrawings_2",
+                "vail",
+                "vampire_survivors",
+                "vegas_infinite",
+                "vermillion",
+                "vircadia",
+                "virtual_fighter_maneuvers",
+                "virtual_hunter",
+                "virtual_pool_irl",
+                "virtual_skate",
+                "virtualcast",
+                "vket_cloud",
+                "vmx",
+                "void_racer_extreme",
+                "vox_machinae",
+                "vr_karts_sprint",
+                "vr_regatta",
+                "vracer_hoverbike",
+                "vrchat",
+                "vrfs",
+                "vrider_sbk",
+                "vsekai",
+                "vzfit",
+                "walkabout_mini_golf",
+                "wander",
+                "wands",
+                "wands_alliances",
+                "war_of_wizards",
+                "war_thunder",
+                "warhammer_40k_battle_sister",
+                "warplanes_air_corp",
+                "warplanes_battles_over_pacific",
+                "warplanes_ww1_fighters",
+                "wave",
+                "we_are_soccer",
+                "werewolves_within",
+                "windlands_2",
+                "wipeout_omega_collection",
+                "wooorld",
+                "world_of_mechs",
+                "x8",
+                "xplane_11",
+                "xplane_12",
+                "yeeps",
+                "zaccaria_pinball",
+                "zenith_nexus",
+                "zero_caliber",
+                "zero_caliber_2",
+                "zero_caliber_reloaded",
+                "zix"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "genders": {
+            "items": {
+              "enum": [
+                "agender",
+                "androgynous",
+                "bigender",
+                "cis_man",
+                "cis_woman",
+                "gender_nonconforming",
+                "genderfluid",
+                "genderqueer",
+                "he_him",
+                "hijra",
+                "intersex",
+                "man",
+                "nonbinary",
+                "other",
+                "pangender",
+                "she_her",
+                "they_them",
+                "trans_man",
+                "trans_woman",
+                "transfeminine",
+                "transgender",
+                "transmasculine",
+                "two_spirit",
+                "woman"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "images": {
+            "description": "Only sent when included.",
+            "items": {
+              "$ref": "#/components/schemas/image"
+            },
+            "type": "array"
+          },
+          "interests": {
+            "items": {
+              "enum": [
+                "3d_modeling",
+                "3d_printing",
+                "420_friendly",
+                "acts_of_service",
+                "adventurer",
+                "aesthetics",
+                "airsoft",
+                "alternative",
+                "always_in_dark_mode",
+                "among_us",
+                "animals",
+                "anime",
+                "apex_legends",
+                "aquarius",
+                "arc_raiders",
+                "aries",
+                "art",
+                "avakin_life",
+                "avatar_creator",
+                "aviation",
+                "bad_at_directions",
+                "baldurs_gate_3",
+                "baseball",
+                "basketball",
+                "battlefield",
+                "biking",
+                "board_games",
+                "booth_avatars",
+                "caffeinated",
+                "call_of_duty",
+                "camping",
+                "cancer",
+                "capricorn",
+                "cars",
+                "cartoons",
+                "cats",
+                "chaotic_evil",
+                "chaotic_good",
+                "chaotic_neutral",
+                "chess",
+                "chillin_like_a_villain",
+                "chuunibyou",
+                "classical",
+                "clubbing",
+                "comedy",
+                "comics",
+                "concerts",
+                "content_creator",
+                "cooking",
+                "cosplay",
+                "cottagecore",
+                "counter_strike",
+                "country",
+                "cuddles",
+                "cyberpunk",
+                "dad_jokester",
+                "dancing",
+                "dead_by_daylight",
+                "deaf",
+                "destiny_2",
+                "disney",
+                "diy",
+                "djing",
+                "documentaries",
+                "dogs",
+                "dota_2",
+                "drawing",
+                "drinking_buddies",
+                "driving_sims",
+                "dungeons_and_dragons",
+                "elden_ring",
+                "electronic",
+                "emo",
+                "emotional_support_homie",
+                "enfj",
+                "enfp",
+                "entj",
+                "entp",
+                "esfj",
+                "esfp",
+                "esports",
+                "estj",
+                "estp",
+                "exploring_worlds",
+                "fan_fiction",
+                "fantasy",
+                "fashion",
+                "femboy",
+                "fighting_games",
+                "final_fantasy_xiv",
+                "fishing",
+                "fitness",
+                "five_nights_at_freddys",
+                "flight_sims",
+                "food",
+                "football",
+                "forklift_certified",
+                "fortnite",
+                "fps",
+                "furry",
+                "gacha",
+                "game_dev",
+                "gaming",
+                "gardening",
+                "gemini",
+                "genshin_impact",
+                "gifts",
+                "golf",
+                "goth",
+                "grand_theft_auto",
+                "guitar",
+                "guns",
+                "halo",
+                "headpats",
+                "helldivers_2",
+                "hiking",
+                "hip_hop",
+                "hippie",
+                "history",
+                "hockey",
+                "honkai_star_rail",
+                "horror",
+                "hunting",
+                "imvu",
+                "indie",
+                "indie_games",
+                "infj",
+                "infp",
+                "intj",
+                "intp",
+                "isfj",
+                "isfp",
+                "istj",
+                "istp",
+                "jazz",
+                "jpop",
+                "jrpgs",
+                "karaoke",
+                "kawaii",
+                "kdrama",
+                "kingdom_hearts",
+                "kpop",
+                "language_learning",
+                "latin",
+                "lawful_evil",
+                "lawful_good",
+                "lawful_neutral",
+                "league_of_legends",
+                "leo",
+                "lgbtq",
+                "libra",
+                "literally_just_vibing",
+                "lives_in_vr",
+                "long_walks_on_the_beach",
+                "looking_for_group",
+                "magic_the_gathering",
+                "manga",
+                "manhwa",
+                "martial_arts",
+                "marvel",
+                "marvel_rivals",
+                "mech_pilot",
+                "meditation",
+                "memelord",
+                "metal",
+                "military",
+                "mind_explorer",
+                "mirror_dweller",
+                "mmos",
+                "mobas",
+                "monster_hunter",
+                "motorcycles",
+                "movies",
+                "music",
+                "music_production",
+                "mute",
+                "mystery",
+                "nature",
+                "nerd",
+                "neutral_evil",
+                "neutral_good",
+                "nintendo",
+                "old_soul",
+                "osu",
+                "otaku",
+                "overwatch",
+                "paranormal_investigator",
+                "partner_in_crime",
+                "party_animal",
+                "path_of_exile",
+                "persona",
+                "phantom_sense",
+                "philosophy",
+                "photography",
+                "physical_touch",
+                "piano",
+                "pisces",
+                "pokemon",
+                "politics",
+                "pool",
+                "pop",
+                "pretty_rave_girl",
+                "programming",
+                "psychology",
+                "pubg",
+                "punk",
+                "puzzles",
+                "quality_time",
+                "rainbow_six_siege",
+                "reading",
+                "religious",
+                "retro_games",
+                "rhythm_games",
+                "rnb",
+                "rock",
+                "rocket_league",
+                "roleplaying",
+                "rpgs",
+                "running",
+                "rust",
+                "sagittarius",
+                "science",
+                "scifi",
+                "scorpio",
+                "second_life",
+                "seeking_a_third",
+                "shy",
+                "sign_language",
+                "singing",
+                "skateboarding",
+                "skating",
+                "sleep_calls",
+                "sleeps_in_vr",
+                "sneakers",
+                "snowboarding",
+                "soccer",
+                "social_butterfly",
+                "social_games",
+                "socially_awkward",
+                "space",
+                "speedrunning",
+                "spiritual",
+                "sports",
+                "sports_games",
+                "star_wars",
+                "stardew_valley",
+                "strategy_games",
+                "streaming",
+                "student",
+                "survival_games",
+                "sweets",
+                "swimming",
+                "tattoos",
+                "taurus",
+                "team_fortress_2",
+                "technology",
+                "tennis",
+                "terraria",
+                "the_sims",
+                "theater",
+                "time_traveler",
+                "touhou",
+                "travel",
+                "true_crime",
+                "true_neutral",
+                "tsundere",
+                "tv",
+                "twitch",
+                "undertale",
+                "valorant",
+                "vaporwave",
+                "vegan",
+                "videography",
+                "virgo",
+                "virtual_nomad",
+                "visual_novels",
+                "vocaloid",
+                "voice_acting",
+                "volleyball",
+                "volunteering",
+                "vtuber",
+                "warframe",
+                "warhammer",
+                "witchcraft",
+                "words_of_affirmation",
+                "world_creator",
+                "world_of_warcraft",
+                "writing",
+                "wuthering_waves",
+                "yandere",
+                "yoga",
+                "youtube",
+                "zen_as_heck",
+                "zepeto"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kinks": {
+            "description": "Only sent to the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows; null otherwise.",
+            "items": {
+              "enum": [
+                "boy_girl",
+                "brat",
+                "brat_tamer",
+                "daddy_mommy",
+                "degradee",
+                "degrader",
+                "exhibitionist",
+                "experimentalist",
+                "hunter",
+                "masochist",
+                "master_mistress",
+                "owner",
+                "pet",
+                "prey",
+                "rigger",
+                "rope_bunny",
+                "sadist",
+                "slave",
+                "voyeur"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "languages": {
+            "items": {
+              "enum": [
+                "aa",
+                "ab",
+                "af",
+                "ak",
+                "am",
+                "an",
+                "ar",
+                "arn",
+                "ary",
+                "as",
+                "ase",
+                "asf",
+                "av",
+                "ay",
+                "az",
+                "ba",
+                "be",
+                "bfi",
+                "bg",
+                "bi",
+                "bm",
+                "bn",
+                "bo",
+                "br",
+                "bs",
+                "bzs",
+                "ca",
+                "ce",
+                "ceb",
+                "ch",
+                "ckb",
+                "cnr",
+                "co",
+                "cr",
+                "cs",
+                "csl",
+                "cv",
+                "cy",
+                "da",
+                "de",
+                "dsb",
+                "dse",
+                "dv",
+                "dz",
+                "ee",
+                "el",
+                "en",
+                "eo",
+                "es",
+                "et",
+                "eu",
+                "fa",
+                "ff",
+                "fi",
+                "fil",
+                "fj",
+                "fo",
+                "fr",
+                "fsl",
+                "fy",
+                "ga",
+                "gd",
+                "gil",
+                "gl",
+                "gn",
+                "gsg",
+                "gsw",
+                "gu",
+                "gv",
+                "ha",
+                "haw",
+                "hbs",
+                "he",
+                "hi",
+                "hmn",
+                "ho",
+                "hr",
+                "hsb",
+                "ht",
+                "hu",
+                "hy",
+                "hz",
+                "id",
+                "ig",
+                "ii",
+                "ik",
+                "inl",
+                "ins",
+                "io",
+                "is",
+                "ise",
+                "isg",
+                "it",
+                "iu",
+                "ja",
+                "jsl",
+                "jv",
+                "ka",
+                "kg",
+                "ki",
+                "kj",
+                "kk",
+                "kl",
+                "km",
+                "kn",
+                "ko",
+                "kok",
+                "kr",
+                "ks",
+                "ku",
+                "kv",
+                "kvk",
+                "kw",
+                "ky",
+                "la",
+                "lb",
+                "lg",
+                "li",
+                "ln",
+                "lo",
+                "lt",
+                "lu",
+                "lv",
+                "mfs",
+                "mg",
+                "mh",
+                "mi",
+                "mk",
+                "ml",
+                "mn",
+                "moh",
+                "mr",
+                "ms",
+                "mt",
+                "my",
+                "na",
+                "nb",
+                "nd",
+                "ne",
+                "ng",
+                "nl",
+                "nn",
+                "no",
+                "nr",
+                "nv",
+                "ny",
+                "nzs",
+                "oc",
+                "oj",
+                "om",
+                "or",
+                "os",
+                "pa",
+                "pap",
+                "pl",
+                "prs",
+                "ps",
+                "psr",
+                "pt",
+                "qu",
+                "quc",
+                "rm",
+                "rn",
+                "ro",
+                "rsl",
+                "ru",
+                "rw",
+                "sah",
+                "sc",
+                "sd",
+                "se",
+                "sg",
+                "si",
+                "sk",
+                "sl",
+                "sm",
+                "sma",
+                "smj",
+                "smn",
+                "sms",
+                "sn",
+                "so",
+                "sq",
+                "sr",
+                "ss",
+                "ssp",
+                "st",
+                "su",
+                "sv",
+                "sw",
+                "ta",
+                "te",
+                "tg",
+                "th",
+                "ti",
+                "tk",
+                "tl",
+                "tn",
+                "to",
+                "tr",
+                "ts",
+                "tt",
+                "tw",
+                "ty",
+                "tzm",
+                "ug",
+                "uk",
+                "ur",
+                "uz",
+                "ve",
+                "vi",
+                "wa",
+                "wo",
+                "xh",
+                "yi",
+                "yo",
+                "yue",
+                "za",
+                "zh",
+                "zu"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "latitude": {
+            "description": "Only sent to the profile's owner; null otherwise.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "longitude": {
+            "description": "Only sent to the profile's owner; null otherwise.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "monopoly": {
+            "enum": [
+              "monogamous",
+              "nonmonogamous",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "new": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "openness": {
+            "description": "Only sent to the owner, and others as their personality privacy setting allows; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "platforms": {
+            "items": {
+              "enum": [
+                "android_xr",
+                "apple_vision",
+                "face_tracking",
+                "full_body_tracking",
+                "haptic_suit",
+                "locomotion_treadmill",
+                "meta_quest",
+                "other_vr",
+                "pcvr",
+                "pico",
+                "playstation_vr",
+                "steam_frame",
+                "vive_standalone"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "playlist": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/profile_preferences"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "prompts": {
+            "description": "Only sent when included.",
+            "items": {
+              "$ref": "#/components/schemas/prompt"
+            },
+            "type": "array"
+          },
+          "relationships": {
+            "items": {
+              "enum": [
+                "friends",
+                "hookups",
+                "serious",
+                "vr"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sexualities": {
+            "description": "Only sent to the owner, and others as their sexuality privacy setting allows; null otherwise.",
+            "items": {
+              "enum": [
+                "asexual",
+                "bisexual",
+                "demisexual",
+                "experimenting_in_vr",
+                "gay",
+                "heteroflexible",
+                "homoflexible",
+                "lesbian",
+                "pansexual",
+                "queer",
+                "questioning",
+                "straight"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "timezone": {
+            "description": "Only sent to the profile's owner; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "Only sent to the profile's owner; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/user"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "vrchat": {
+            "description": "Only sent to the owner, matches and moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vrchat_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "agreeableness",
+          "biography",
+          "color_1",
+          "color_2",
+          "conscientiousness",
+          "country",
+          "custom_interests",
+          "discord",
+          "display_name",
+          "domsub",
+          "facetime",
+          "games",
+          "genders",
+          "interests",
+          "kinks",
+          "languages",
+          "latitude",
+          "longitude",
+          "monopoly",
+          "new",
+          "openness",
+          "platforms",
+          "playlist",
+          "relationships",
+          "sexualities",
+          "timezone",
+          "updated_at",
+          "vrchat",
+          "vrchat_name"
+        ],
+        "type": "object"
+      },
+      "profile_preferences": {
+        "additionalProperties": false,
+        "properties": {
+          "agemax": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "agemin": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "genders": {
+            "items": {
+              "enum": [
+                "agender",
+                "androgynous",
+                "bigender",
+                "cis_man",
+                "cis_woman",
+                "gender_nonconforming",
+                "genderfluid",
+                "genderqueer",
+                "he_him",
+                "hijra",
+                "intersex",
+                "man",
+                "nonbinary",
+                "other",
+                "pangender",
+                "she_her",
+                "they_them",
+                "trans_man",
+                "trans_woman",
+                "transfeminine",
+                "transgender",
+                "transmasculine",
+                "two_spirit",
+                "woman"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "kinks": {
+            "items": {
+              "enum": [
+                "boy_girl",
+                "brat",
+                "brat_tamer",
+                "daddy_mommy",
+                "degradee",
+                "degrader",
+                "exhibitionist",
+                "experimentalist",
+                "hunter",
+                "masochist",
+                "master_mistress",
+                "owner",
+                "pet",
+                "prey",
+                "rigger",
+                "rope_bunny",
+                "sadist",
+                "slave",
+                "voyeur"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "agemax",
+          "agemin",
+          "genders",
+          "kinks"
+        ],
+        "type": "object"
+      },
+      "prompt": {
+        "additionalProperties": false,
+        "properties": {
+          "prompt": {
+            "enum": [
+              "album_on_repeat",
+              "bet_you_cant",
+              "favorite_character",
+              "favorite_game",
+              "favorite_in_vr",
+              "favorite_movie",
+              "favorite_vrchat_world",
+              "getting_to_know_me",
+              "irrational_fear",
+              "just_learned",
+              "life_goal",
+              "looking_for",
+              "nerd_out_on",
+              "never_have_i_ever",
+              "one_food",
+              "think_about",
+              "together_we_could",
+              "unpopular_opinion",
+              "want_someone_who",
+              "wont_shut_up_about"
+            ],
+            "type": "string"
+          },
+          "response": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prompt",
+          "response"
+        ],
+        "type": "object"
+      },
+      "push_notifications": {
+        "additionalProperties": false,
+        "properties": {
+          "likes": {
+            "type": "boolean"
+          },
+          "matches": {
+            "type": "boolean"
+          },
+          "messages": {
+            "type": "boolean"
+          },
+          "newsletter": {
+            "type": "boolean"
+          },
+          "reminders": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "likes",
+          "matches",
+          "messages",
+          "newsletter",
+          "reminders"
+        ],
+        "type": "object"
+      },
+      "user": {
+        "additionalProperties": false,
+        "properties": {
+          "active_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "age": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "age_verifications": {
+            "description": "Only sent to moderators; null otherwise.",
+            "items": {
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "apns_tokens": {
+            "description": "Only sent to the user; null otherwise.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "auto_shadowbanned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ban": {
+            "description": "Only sent to the user; null otherwise.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "banned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocked_by_count": {
+            "description": "Only sent to moderators; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "born_at": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chargebee_id": {
+            "description": "Only sent to admins; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "connections": {
+            "description": "Only sent when included.",
+            "items": {
+              "$ref": "#/components/schemas/connection"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deactivated_at": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed_at": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entitlements": {
+            "description": "Only sent when included.",
+            "items": {
+              "$ref": "#/components/schemas/entitlement"
+            },
+            "type": "array"
+          },
+          "fcm_tokens": {
+            "description": "Only sent to the user; null otherwise.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "has_password": {
+            "description": "Only sent to the user; null otherwise.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "indef_shadowbanned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_login_method": {
+            "description": "Only sent to moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "login_locations": {
+            "description": "Only sent to moderators and admins; null otherwise.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "match_count": {
+            "description": "Only sent to moderators; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "moderator_message": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "moderator_note": {
+            "description": "Only sent to moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "news": {
+            "description": "Only sent to the user; null otherwise.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "passkeys": {
+            "description": "Only sent when included.",
+            "items": {
+              "$ref": "#/components/schemas/passkey"
+            },
+            "type": "array"
+          },
+          "payments_banned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone_confirmed_at": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone_number": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "platforms": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "preferences": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/preferences"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "previous_email": {
+            "description": "Only sent to admins; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/profile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "push_count": {
+            "description": "Only sent to the user; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "rating_prompts": {
+            "description": "Only sent to the user; null otherwise.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "revenuecat_id": {
+            "description": "Only sent to the user and admins; null otherwise.",
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "visible",
+              "finished_profile",
+              "onboarded",
+              "registered"
+            ],
+            "type": "string"
+          },
+          "stripe_id": {
+            "description": "Only sent to admins; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "talkjs_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "talkjs_signature": {
+            "description": "Only sent to the user; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "talkjs_token": {
+            "description": "Only sent to the user; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tns_discord_in_biography": {
+            "description": "Only sent to the user and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "Only sent to the user; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "warn_shadowbanned_at": {
+            "description": "Only sent to moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active_at",
+          "age",
+          "age_verifications",
+          "apns_tokens",
+          "auto_shadowbanned_at",
+          "ban",
+          "banned_at",
+          "blocked_by_count",
+          "born_at",
+          "chargebee_id",
+          "created_at",
+          "deactivated_at",
+          "email",
+          "email_confirmed_at",
+          "fcm_tokens",
+          "has_password",
+          "id",
+          "indef_shadowbanned_at",
+          "last_login_method",
+          "login_locations",
+          "match_count",
+          "moderator_message",
+          "moderator_note",
+          "news",
+          "payments_banned_at",
+          "phone_confirmed_at",
+          "phone_number",
+          "platforms",
+          "previous_email",
+          "push_count",
+          "rating_prompts",
+          "revenuecat_id",
+          "slug",
+          "status",
+          "stripe_id",
+          "tags",
+          "talkjs_id",
+          "talkjs_signature",
+          "talkjs_token",
+          "tns_discord_in_biography",
+          "updated_at",
+          "warn_shadowbanned_at"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Flirtual",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/rest/profiles/{user_id}": {
+      "get": {
+        "operationId": "getProfileByUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: images, prompts, preferences, custom_weights, advanced_filters.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/profile"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "profile"
+        ]
+      }
+    },
+    "/api/rest/users/{id}": {
+      "get": {
+        "operationId": "getUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "user"
+        ]
+      }
+    }
+  }
+}
