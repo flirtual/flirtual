@@ -154,25 +154,30 @@ export async function evictQueries() {
 	await queryClient.resetQueries();
 }
 
-export function useQuery<
-	T = unknown,
-	Key extends QueryKey = ReadonlyArray<unknown>
->(options: Omit<UseQueryOptions<T, Error, T, Key>, "placeholderData">): T;
+// Errors are typed as their query function throws them: the API's `Errors` for the generated
+// client's options.
 export function useQuery<
 	T = unknown,
 	Key extends QueryKey = ReadonlyArray<unknown>,
-	P = unknown
->(options: { placeholderData: P } & Omit<UseQueryOptions<T, Error, T, Key>, "placeholderData">): P | T;
+	E = Error
+>(options: Omit<UseQueryOptions<T, E, T, Key>, "placeholderData">): T;
 export function useQuery<
 	T = unknown,
-	Key extends QueryKey = ReadonlyArray<unknown>
+	Key extends QueryKey = ReadonlyArray<unknown>,
+	P = unknown,
+	E = Error
+>(options: { placeholderData: P } & Omit<UseQueryOptions<T, E, T, Key>, "placeholderData">): P | T;
+export function useQuery<
+	T = unknown,
+	Key extends QueryKey = ReadonlyArray<unknown>,
+	E = Error
 >({
 	queryKey,
 	queryFn,
 	placeholderData,
 	enabled = true,
 	...options
-}: UseQueryOptions<T, Error, T, Key>): unknown {
+}: UseQueryOptions<T, E, T, Key>): unknown {
 	useDebugValue(queryKey);
 
 	if (!enabled && placeholderData === undefined)
