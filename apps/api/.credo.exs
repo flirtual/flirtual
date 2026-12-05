@@ -29,7 +29,7 @@
       #
       # Load and configure plugins here:
       #
-      plugins: [],
+      plugins: [{AshCredo, []}],
       #
       # If you create your own checks, you must specify the source files for
       # them here, so they can be loaded by Credo before running the analysis.
@@ -152,7 +152,15 @@
           {Credo.Check.Warning.UnusedRegexOperation, []},
           {Credo.Check.Warning.UnusedStringOperation, []},
           {Credo.Check.Warning.UnusedTupleOperation, []},
-          {Credo.Check.Warning.UnsafeExec, []}
+          {Credo.Check.Warning.UnsafeExec, []},
+
+          #
+          ## AshCredo's defaults, which an `enabled` list would otherwise replace
+          #
+          {AshCredo.Check.Warning.CompileTimeDefault, []},
+          {AshCredo.Check.Warning.MissingBuiltinWrapper, []},
+          {AshCredo.Check.Warning.MissingMacroDirective, []},
+          {AshCredo.Check.Warning.PinnedTimeInExpression, []}
         ],
         disabled: [
           #

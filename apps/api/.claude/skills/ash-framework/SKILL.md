@@ -28,6 +28,10 @@ metadata:
 - [temporal](references/ash/temporal.md)
 - [testing](references/ash/testing.md)
 
+### ash_credo
+
+- [ash_credo](references/ash_credo/ash_credo.md)
+
 ### ash_oban
 
 - [ash_oban](references/ash_oban/ash_oban.md)
@@ -70,7 +74,7 @@ metadata:
 ## Searching Documentation
 
 ```sh
-mix usage_rules.search_docs "search term" -p ash -p ash_oban -p ash_phoenix -p ash_postgres -p ash_rest -p ash_shortuuid
+mix usage_rules.search_docs "search term" -p ash -p ash_credo -p ash_oban -p ash_phoenix -p ash_postgres -p ash_rest -p ash_shortuuid
 ```
 
 ## Available Mix Tasks
@@ -102,6 +106,7 @@ mix usage_rules.search_docs "search term" -p ash -p ash_oban -p ash_phoenix -p a
 - `mix ash.signals` - Prints the signals of your application, and what emits and listens to them
 - `mix ash.tear_down` - Runs all tear_down tasks for any extension on any resource/domain in your application.
 - `mix compile.ash_signals`
+- `mix ash_credo.install` - Installs AshCredo and configures .credo.exs
 - `mix ash_oban.install` - Installs AshOban and Oban
 - `mix ash_oban.set_default_module_names` - Set module names to their default values for triggers and scheduled actions
 - `mix ash_phoenix.gen.html` - Generates a controller and HTML views for an existing Ash resource.

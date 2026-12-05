@@ -129,6 +129,7 @@ defmodule Flirtual.MixProject do
       {:fast_html, "~> 2.0"},
       {:ex_check, "== 0.17.1", only: [:dev], runtime: false},
       {:credo, "== 1.7.19", only: [:dev, :test], runtime: false},
+      {:ash_credo, "== 0.19.2", only: [:dev, :test], runtime: false},
       {:mix_audit, "== 2.1.5", only: [:dev, :test], runtime: false},
       {:sobelow, "== 0.19.0", only: [:dev, :test], runtime: false},
       {:tidewave, "== 0.9.2", only: :dev},
