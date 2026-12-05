@@ -7,7 +7,6 @@ import type { ProspectKind } from "./matchmaking";
 export type Message = {
 	id: string;
 	content: string;
-	viewed: boolean;
 	system: boolean;
 	kind?: "match";
 	senderId: string;
@@ -40,9 +39,6 @@ export const Conversation = {
 			.options(options)
 			.get()
 			.json<ConversationList>();
-	},
-	token(options: WretchOptions = {}) {
-		return this.api.url("/token").options(options).get().json<{ token: string; expiresIn: number }>();
 	},
 	markRead() {
 		return this.api.url("/unread").delete().res();

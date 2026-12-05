@@ -9,9 +9,11 @@ import { Conversation } from "~/api/conversations";
 import { Button } from "~/components/button";
 import { preloadChat } from "~/components/chat";
 import { talkjsAppId } from "~/const";
+import { markConversationsReadMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useConversations } from "~/hooks/use-conversations";
 import { useToast } from "~/hooks/use-toast";
 import { useUnreadConversations } from "~/hooks/use-unread-conversations";
+import { useMutation } from "~/query";
 
 import { LikesYouButton } from "./likes-you-button";
 import {
@@ -34,6 +36,7 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 
 	const { unreadConversations } = useUnreadConversations();
 	const [markingRead, setMarkingRead] = useState(false);
+	const { mutateAsync: markChatRead } = useMutation(markConversationsReadMutation());
 
 	useEffect(() => {
 		if (!talkjsAppId) preloadChat();
@@ -73,7 +76,8 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 								size="sm"
 								onClick={async () => {
 									setMarkingRead(true);
-									await Conversation.markRead()
+									const request: Promise<unknown> = talkjsAppId ? Conversation.markRead() : markChatRead({});
+									await request
 										.catch(toasts.addError)
 										.finally(() => {
 											setMarkingRead(false);

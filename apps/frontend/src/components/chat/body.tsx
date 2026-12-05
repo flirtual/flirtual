@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 
 import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
+import { chatConversationKey } from "~/hooks/use-conversations";
 import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useToast } from "~/hooks/use-toast";
-import { conversationKey, invalidate } from "~/query";
+import { invalidate } from "~/query";
 import { scrollBehavior } from "~/utilities";
 
 import { Composer } from "./composer";
@@ -73,7 +74,7 @@ const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind })
 	}, [store, t, toasts]);
 
 	useEffect(() => {
-		if (state.status === "closed") void invalidate({ queryKey: conversationKey(conversationId) });
+		if (state.status === "closed") void invalidate({ queryKey: chatConversationKey(conversationId) });
 	}, [state.status, conversationId]);
 
 	const focusField = useCallback(() => field.current?.focus(), []);

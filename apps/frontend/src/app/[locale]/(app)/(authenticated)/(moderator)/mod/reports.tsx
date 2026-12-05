@@ -36,6 +36,7 @@ import { ProfileDropdown } from "~/components/profile/dropdown";
 import { TimeRelative } from "~/components/time-relative";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { talkjsAppId } from "~/const";
+import { observeConversationMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useUser } from "~/hooks/use-user";
@@ -141,6 +142,8 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 		onError: toasts.addError,
 		onSettled: () => invalidate({ queryKey: ["reports"] })
 	});
+
+	const { mutateAsync: observeChat } = useMutation(observeConversationMutation());
 
 	const { mutateAsync: clear } = useMutation({
 		mutationFn: (reportId: string) => Report.clear(reportId),
@@ -299,10 +302,14 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 																	<button
 																		type="button"
 																		onClick={async () => {
-																			await Conversation.observe({
-																				userId: report.userId!,
-																				targetId: report.targetId
-																			});
+																			await (talkjsAppId
+																				? Conversation.observe({
+																						userId: report.userId!,
+																						targetId: report.targetId
+																					})
+																				: observeChat({
+																						body: { user_id: report.userId!, target_id: report.targetId }
+																					}));
 
 																			const conversationId
 																				= await newConversationId(
