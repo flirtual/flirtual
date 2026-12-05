@@ -256,7 +256,7 @@ defmodule Flirtual.Faker do
              ),
            {:ok, _} <-
              create_profile_images(user.profile, image_source, images_to_use, now),
-           user <- User.get(user.id),
+           user <- Flirtual.Users.get(user.id),
            {:ok, user} <- User.update_status(user) do
         log(:info, ["create-user"], user.id)
         user
@@ -368,7 +368,7 @@ defmodule Flirtual.Faker do
       |> Ash.ActionInput.for_action(
         :set_profile_images,
         %{images: Enum.map(file_ids, &%{original_file: &1})},
-        actor: User.get(profile.user_id)
+        actor: Flirtual.Users.get(profile.user_id)
       )
       |> Ash.run_action()
     end
@@ -597,8 +597,8 @@ defmodule Flirtual.Faker do
           |> Repo.one()
 
         if opposite do
-          user_a = User.get(entry.profile_id)
-          user_b = User.get(entry.target_id)
+          user_a = Flirtual.Users.get(entry.profile_id)
+          user_b = Flirtual.Users.get(entry.target_id)
           match_kind = Matchmaking.reduce_kind(entry.kind, opposite.kind)
 
           case Matchmaking.create_match_conversation(user_a, user_b, match_kind) do

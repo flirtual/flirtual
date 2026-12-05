@@ -57,7 +57,7 @@ defmodule Flirtual.ObanWorkers.Email do
             "body_html" => body_html
           } = args
       }) do
-    user = User.get(user_id)
+    user = Flirtual.Users.get(user_id)
 
     if Map.get(args, "reminder") == "true" and
          not user.preferences.email_notifications.reminders do

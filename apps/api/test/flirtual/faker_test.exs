@@ -12,7 +12,7 @@ defmodule Flirtual.FakerTest do
   defp create_user do
     Oban.Testing.with_testing_mode(:manual, fn ->
       {:ok, user} = Flirtual.Faker.create_user(images: {:new, []})
-      Repo.preload(User.get(user.id), preferences: [:email_notifications])
+      Repo.preload(Flirtual.Users.get(user.id), preferences: [:email_notifications])
     end)
   end
 

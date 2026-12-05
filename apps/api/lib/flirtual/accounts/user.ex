@@ -180,7 +180,7 @@ defmodule Flirtual.Accounts.User do
       change set_attribute(:email, arg(:email))
       change set_attribute(:email_confirmed_at, nil)
       change Changes.CheckEmailHash
-      change Changes.RefreshStatus
+      change {Flirtual.Changes.UpdateStatus, owner: :id}
       change {Changes.SendEmail, email: :confirm_email}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
@@ -212,7 +212,7 @@ defmodule Flirtual.Accounts.User do
         where attribute_equals(:deactivated_at, nil)
       end
 
-      change Changes.RefreshStatus
+      change {Flirtual.Changes.UpdateStatus, owner: :id}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
@@ -221,7 +221,7 @@ defmodule Flirtual.Accounts.User do
       require_atomic? false
 
       change set_attribute(:deactivated_at, nil)
-      change Changes.RefreshStatus
+      change {Flirtual.Changes.UpdateStatus, owner: :id}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :id]
     end

@@ -17,7 +17,7 @@ defmodule Flirtual.ObanWorkers.Push do
           } = args,
         scheduled_at: scheduled_at
       }) do
-    case User.get(user_id) do
+    case Flirtual.Users.get(user_id) do
       nil ->
         {:cancel, "deleted"}
 

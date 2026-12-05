@@ -209,7 +209,7 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.ResolveVRChat
       change Changes.IgnoreDisabled
       validate Validations.Required
-      change Changes.UpdateStatus
+      change Flirtual.Changes.UpdateStatus
       change Changes.CheckFlags
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
@@ -378,7 +378,7 @@ defmodule Flirtual.Profiles.Profile do
 
     policy action(:update_colors) do
       description "the profile's owner, with premium"
-      forbid_unless Checks.ActorIsPremium
+      forbid_unless Checks.ActorPremium
       authorize_if expr(user_id == ^actor(:id))
     end
   end

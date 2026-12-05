@@ -151,7 +151,7 @@ defmodule FlirtualWeb.PasskeyController do
              challenge,
              [{credential_id, :erlang.binary_to_term(cose_key, [:safe])}]
            ),
-         %User{} = login_user <- User.get(user_id) do
+         %User{} = login_user <- Flirtual.Users.get(user_id) do
       {session, conn} =
         SessionController.create(conn, login_user, method: :passkey, device_id: device_id)
 

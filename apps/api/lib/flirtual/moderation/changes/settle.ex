@@ -5,18 +5,13 @@ defmodule Flirtual.Moderation.Changes.Settle do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Repo, User}
-
   @shadowbans [:auto_shadowbanned_at, :indef_shadowbanned_at, :warn_shadowbanned_at]
 
   @impl true
-  def change(changeset, _options, _context) do
+  def change(changeset, _options, context) do
     changeset
     |> AshStateMachine.transition_state(status(changeset))
-    |> Ash.Changeset.after_action(fn _changeset, standing ->
-      with {:ok, _} <- User |> Repo.get!(standing.id) |> User.update_status(),
-           do: {:ok, standing}
-    end)
+    |> Flirtual.Changes.UpdateStatus.change([owner: :id], context)
   end
 
   @doc "The status a standing's bans and shadowbans call for."

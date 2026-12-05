@@ -6,13 +6,13 @@ defmodule Flirtual.Accounts.Changes.SyncPushTokens do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Talkjs, User}
+  alias Flirtual.Talkjs
 
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.after_transaction(changeset, fn
       _changeset, {:ok, push_notifications} ->
-        user = User.get(push_notifications.preferences_id)
+        user = Flirtual.Users.get(push_notifications.preferences_id)
 
         result =
           if push_notifications.messages,

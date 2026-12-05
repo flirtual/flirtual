@@ -300,11 +300,11 @@ defmodule Flirtual.User.Email do
         |> Enum.map(fn user_id ->
           if is_premium? do
             user_id
-            |> User.get()
+            |> Flirtual.Users.get()
             |> User.avatar_url("icon")
           else
             user_id
-            |> User.get()
+            |> Flirtual.Users.get()
             |> User.avatar_url("blur")
           end
         end)

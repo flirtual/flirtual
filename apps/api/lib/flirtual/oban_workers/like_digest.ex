@@ -7,7 +7,7 @@ defmodule Flirtual.ObanWorkers.LikeDigest do
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"user_id" => user_id, "cutoff" => cutoff}}) do
-    user = User.get(user_id)
+    user = Flirtual.Users.get(user_id)
 
     likes =
       LikesAndPasses.list_unrequited(

@@ -2,7 +2,6 @@ defmodule Flirtual.User do
   use Flirtual.Schema
   use Flirtual.Policy.Target, policy: Flirtual.User.Policy
 
-  require Flirtual.Utilities
   import Flirtual.Utilities
 
   import Ecto.Changeset
@@ -458,10 +457,6 @@ defmodule Flirtual.User do
       # Users who may be under or over 18 get an error, but are not suspended.
       true -> :maybe
     end
-  end
-
-  def get(id) when is_uid(id) do
-    User |> where(id: ^id) |> preload(^default_assoc()) |> Repo.one()
   end
 
   def get(chargebee_id: chargebee_id) when is_binary(chargebee_id) do

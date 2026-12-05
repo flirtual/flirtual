@@ -29,13 +29,17 @@ defmodule Flirtual.Users do
 
   alias Flirtual.User.{Login, Preferences}
 
+  @doc "The user with this id, with `preload`, or nil, as for anything that isn't an id."
   def get(id, preload \\ User.default_assoc())
-      when is_binary(id) do
+
+  def get(id, preload) when is_uid(id) do
     User
     |> where([user], user.id == ^id)
     |> preload(^preload)
     |> Repo.one()
   end
+
+  def get(_id, _preload), do: nil
 
   def get_by_username(username)
       when is_binary(username) do

@@ -39,7 +39,7 @@ defmodule Flirtual.Profiles.ProfilePreferences do
       validate {Validations.Count, field: :genders, min: 1, max: 3}
       validate Validations.Required
 
-      change {Changes.UpdateStatus, owner: :profile_id}
+      change {Flirtual.Changes.UpdateStatus, owner: :profile_id}
       change Changes.CheckAgeRange
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :profile_id]
