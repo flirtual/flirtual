@@ -119,6 +119,12 @@
         ],
         "type": "object"
       },
+      "customer": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
       "email_notifications": {
         "additionalProperties": false,
         "properties": {
@@ -151,6 +157,7 @@
         "additionalProperties": false,
         "properties": {
           "active": {
+            "description": "Whether it entitles now. A consumable has a quantity instead, and never does.",
             "type": [
               "boolean",
               "null"
@@ -161,6 +168,7 @@
             "type": "string"
           },
           "entitled_until": {
+            "description": "When it stops entitling; never, for a one-time purchase.",
             "format": "date-time",
             "type": [
               "string",
@@ -179,11 +187,9 @@
             ],
             "type": "string"
           },
-          "plan": {
-            "type": [
-              "object",
-              "null"
-            ]
+          "plan_id": {
+            "description": "A plan's id from `GET /plans`.",
+            "type": "string"
           },
           "quantity": {
             "type": [
@@ -224,7 +230,7 @@
           "entitled_until",
           "id",
           "kind",
-          "plan",
+          "plan_id",
           "quantity",
           "renewal_pending",
           "renews",
@@ -308,7 +314,11 @@
             "type": "string"
           },
           "original_file": {
-            "type": "string"
+            "description": "Only sent to the owner and moderators; everyone locally; null otherwise.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "spatial_id": {
             "type": [
@@ -372,6 +382,61 @@
           "aaguid",
           "created_at",
           "id"
+        ],
+        "type": "object"
+      },
+      "plan": {
+        "additionalProperties": false,
+        "properties": {
+          "apple_id": {
+            "description": "The App Store product id.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "google_id": {
+            "description": "The Play Store product id, with its base plan after a colon.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "product": {
+            "enum": [
+              "premium"
+            ],
+            "type": "string"
+          },
+          "purchasable": {
+            "type": "boolean"
+          },
+          "recurring": {
+            "type": "boolean"
+          },
+          "revenuecat_id": {
+            "description": "The RevenueCat package that sells it in the apps.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "apple_id",
+          "google_id",
+          "id",
+          "name",
+          "product",
+          "purchasable",
+          "recurring",
+          "revenuecat_id"
         ],
         "type": "object"
       },
@@ -2339,6 +2404,308 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/rest/billing/checkout": {
+      "post": {
+        "operationId": "createCheckout",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "plan_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "plan_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "created_at": {
+                      "type": "integer"
+                    },
+                    "embed": {
+                      "type": "boolean"
+                    },
+                    "expires_at": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "object": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "url",
+                    "state",
+                    "embed",
+                    "created_at",
+                    "expires_at",
+                    "object"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Opens a Chargebee hosted checkout for the plan.",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/rest/billing/portal_session": {
+      "post": {
+        "operationId": "createPortalSession",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "access_url": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "integer"
+                    },
+                    "customer_id": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "integer"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "object": {
+                      "type": "string"
+                    },
+                    "redirect_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "token",
+                    "access_url",
+                    "status",
+                    "customer_id",
+                    "created_at",
+                    "expires_at",
+                    "object"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Opens a Chargebee portal session, where the actor manages payment.",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/rest/billing/reconcile": {
+      "post": {
+        "operationId": "reconcileEntitlements",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Reconciles the actor's entitlements now, after a purchase the stores may not have told us\nabout yet. Queued for later when a store doesn't answer.\n",
+        "tags": [
+          "customer"
+        ]
+      }
+    },
+    "/api/rest/entitlements": {
+      "get": {
+        "operationId": "listEntitlements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/entitlement"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "The actor's entitlements, newest first.",
+        "tags": [
+          "entitlement"
+        ]
+      }
+    },
+    "/api/rest/plans": {
+      "get": {
+        "operationId": "listPlans",
+        "parameters": [
+          {
+            "description": "The locale of `name`; English by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/plan"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every plan, named in the locale.",
+        "tags": [
+          "plan"
+        ]
+      }
+    },
     "/api/rest/profiles/{user_id}": {
       "get": {
         "operationId": "getProfileByUser",
@@ -2460,6 +2827,94 @@
         },
         "tags": [
           "user"
+        ]
+      }
+    },
+    "/api/rest/users/{user_id}/promotional_premium": {
+      "delete": {
+        "operationId": "revokePromotionalPremium",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Ends the user's promotional Premium now.",
+        "tags": [
+          "customer"
+        ]
+      },
+      "post": {
+        "operationId": "grantPromotionalPremium",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Gives the user promotional Premium until it is revoked.",
+        "tags": [
+          "customer"
         ]
       }
     }
