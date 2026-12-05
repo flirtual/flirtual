@@ -164,59 +164,64 @@ defmodule Flirtual.Faker do
                |> Enum.map(&{&1, Enum.random([true, false])})
                |> Map.new()
              ),
+           profile = Profiles.get_profile!(user.id, authorize?: false),
            {:ok, profile} <-
-             Profiles.update(user.profile, %{
-               display_name: display_name,
-               biography: generate_biography(display_name),
-               relationships: random_n_of(0..4, Relationship.ids()),
-               new: Enum.random([true, false, nil]),
-               country:
-                 if(Enum.random(1..10) === 1,
-                   do: nil,
-                   else:
-                     if(Enum.random(1..2) === 1,
-                       do: "us",
-                       else: Enum.random(Country.ids())
-                     )
-                 ),
-               domsub: Enum.random([nil | Ecto.Enum.values(Flirtual.User.Profile, :domsub)]),
-               monopoly: Enum.random([nil | Ecto.Enum.values(Flirtual.User.Profile, :monopoly)]),
-               languages:
-                 if(Enum.random(1..5) === 1,
-                   do: random_n_of(1..3, Language.ids()),
-                   else: [
-                     "en" | random_n_of(0..2, Language.ids() -- ["en"])
-                   ]
-                 ),
-               custom_interests: random_n_of(0..3, @custom_interests),
-               gender_id: random_gender_ids(genders),
-               sexuality_id: random_n_of(0..3, sexualities |> Enum.map(& &1.id)),
-               kink_id: random_n_of(0..8, kinks |> Enum.map(& &1.id)),
-               game_id: random_n_of(1..5, games |> Enum.map(& &1.id)),
-               platform_id:
-                 if(Enum.random(1..2) === 1,
-                   do: [
-                     "meta_quest" | random_n_of(0..7, platforms |> Enum.map(& &1.id))
-                   ],
-                   else: random_n_of(1..8, platforms |> Enum.map(& &1.id))
-                 ),
-               interest_id: random_n_of(2..7, interests |> Enum.map(& &1.id))
-             }),
+             Profiles.update_profile(
+               profile,
+               %{
+                 display_name: display_name,
+                 biography: generate_biography(display_name),
+                 relationship_types: random_n_of(0..4, Relationship.ids()),
+                 new: Enum.random([true, false, nil]),
+                 country:
+                   if(Enum.random(1..10) === 1,
+                     do: nil,
+                     else:
+                       if(Enum.random(1..2) === 1,
+                         do: "us",
+                         else: Enum.random(Country.ids())
+                       )
+                   ),
+                 domsub: Enum.random([nil, :dominant, :submissive, :switch]),
+                 monopoly: Enum.random([nil, :monogamous, :nonmonogamous]),
+                 languages:
+                   if(Enum.random(1..5) === 1,
+                     do: random_n_of(1..3, Language.ids()),
+                     else: [
+                       "en" | random_n_of(0..2, Language.ids() -- ["en"])
+                     ]
+                   ),
+                 custom_interests: random_n_of(0..3, @custom_interests),
+                 genders: random_gender_ids(genders),
+                 sexualities: random_n_of(0..3, sexualities |> Enum.map(& &1.id)),
+                 kinks: random_n_of(0..8, kinks |> Enum.map(& &1.id)),
+                 games: random_n_of(1..5, games |> Enum.map(& &1.id)),
+                 platforms:
+                   if(Enum.random(1..2) === 1,
+                     do: [
+                       "meta_quest" | random_n_of(0..7, platforms |> Enum.map(& &1.id))
+                     ],
+                     else: random_n_of(1..8, platforms |> Enum.map(& &1.id))
+                   ),
+                 interests: random_n_of(2..7, interests |> Enum.map(& &1.id))
+               }, authorize?: false),
            {:ok, profile} <-
              if(Enum.random(1..5) === 1,
                do: {:ok, profile},
                else:
-                 Profiles.update_personality(profile, %{
-                   question0: Enum.random([true, false, nil]),
-                   question1: Enum.random([true, false, nil]),
-                   question2: Enum.random([true, false, nil]),
-                   question3: Enum.random([true, false, nil]),
-                   question4: Enum.random([true, false, nil]),
-                   question5: Enum.random([true, false, nil]),
-                   question6: Enum.random([true, false, nil]),
-                   question7: Enum.random([true, false, nil]),
-                   question8: Enum.random([true, false, nil])
-                 })
+                 Profiles.update_personality(
+                   profile,
+                   %{
+                     question0: Enum.random([true, false, nil]),
+                     question1: Enum.random([true, false, nil]),
+                     question2: Enum.random([true, false, nil]),
+                     question3: Enum.random([true, false, nil]),
+                     question4: Enum.random([true, false, nil]),
+                     question5: Enum.random([true, false, nil]),
+                     question6: Enum.random([true, false, nil]),
+                     question7: Enum.random([true, false, nil]),
+                     question8: Enum.random([true, false, nil])
+                   }, authorize?: false)
              ),
            agemin <-
              if(Enum.random(1..2) == 1,
@@ -229,13 +234,18 @@ defmodule Flirtual.Faker do
                else: nil
              ),
            {:ok, _} <-
-             Profiles.update_preferences(profile.preferences, %{
-               agemin: agemin,
-               agemax: agemax,
-               genders: random_n_of(1..3, simple_genders |> Enum.map(& &1.id))
-             }),
+             Profiles.ProfilePreferences
+             |> Ash.get!(profile.user_id, authorize?: false)
+             |> Profiles.update_preferences(
+               %{
+                 agemin: agemin,
+                 agemax: agemax,
+                 genders: random_n_of(1..3, simple_genders |> Enum.map(& &1.id))
+               },
+               authorize?: false
+             ),
            {:ok, _} <-
-             create_profile_images(profile, image_source, images_to_use, now),
+             create_profile_images(user.profile, image_source, images_to_use, now),
            user <- User.get(user.id),
            {:ok, user} <- User.update_status(user) do
         log(:info, ["create-user"], user.id)

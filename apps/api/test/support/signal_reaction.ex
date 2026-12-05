@@ -2,6 +2,11 @@ defmodule Flirtual.Test.SignalReaction do
   @moduledoc "Records each `user_changed` signal it receives through AshOban, with its actor."
   use Ash.Resource, domain: Flirtual.Test, data_layer: Ash.DataLayer.Ets
 
+  # Each test process sees only what it recorded, so signals other tests emit don't leak in.
+  ets do
+    private? true
+  end
+
   actions do
     defaults [:read]
 

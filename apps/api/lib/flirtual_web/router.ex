@@ -591,27 +591,9 @@ defmodule FlirtualWeb.Router do
               post("/notifications", UsersController, :update_notifications_preferences)
             end
 
-            scope "/profile" do
-              post("/", ProfileController, :update)
-
-              scope "/personality" do
-                get("/", ProfileController, :get_personality)
-                post("/", ProfileController, :update_personality)
-              end
-
-              post("/colors", ProfileController, :update_colors)
-
-              scope "/images" do
-                post("/", ProfileController, :update_images)
-                put("/", ProfileController, :create_images)
-              end
-
-              post("/prompts", ProfileController, :update_prompts)
-              post("/preferences", ProfileController, :update_preferences)
-              post("/custom-weights", ProfileController, :update_custom_weights)
-              post("/advanced-filters", ProfileController, :update_advanced_filters)
-              post("/geolocation", ProfileController, :update_geolocation)
-              delete("/geolocation", ProfileController, :delete_geolocation)
+            scope "/profile/images" do
+              post("/", ProfileController, :update_images)
+              put("/", ProfileController, :create_images)
             end
           end
         end
