@@ -23,6 +23,7 @@ defmodule AshRest.Test.Blog do
         delete(:destroy)
         post(:word_count, route: "/word-count")
         get :word_count, route: "/word-count", operation_id: "countWords"
+        get :word_stats, route: "/word-stats"
         post(:touch, route: "/:id/touch")
       end
     end
@@ -126,6 +127,16 @@ defmodule AshRest.Test.Author do
   end
 end
 
+defmodule AshRest.Test.WordStats do
+  @moduledoc false
+  use Ash.TypedStruct
+
+  typed_struct do
+    field :count, :integer, allow_nil?: false
+    field :longest, :string, allow_nil?: false
+  end
+end
+
 defmodule AshRest.Test.Post do
   @moduledoc false
   alias AshRest.Test.SecretError
@@ -151,6 +162,16 @@ defmodule AshRest.Test.Post do
     action :word_count, :integer do
       argument :text, :string, allow_nil?: false
       run fn input, _context -> {:ok, length(String.split(input.arguments.text))} end
+    end
+
+    action :word_stats, AshRest.Test.WordStats do
+      argument :text, :string, allow_nil?: false
+
+      run fn input, _context ->
+        words = String.split(input.arguments.text)
+        longest = Enum.max_by(words, &String.length/1)
+        {:ok, %AshRest.Test.WordStats{count: length(words), longest: longest}}
+      end
     end
 
     action :touch do

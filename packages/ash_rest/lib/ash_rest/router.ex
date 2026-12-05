@@ -130,7 +130,7 @@ defmodule AshRest.Router do
       |> Ash.ActionInput.for_action(action.name, inputs, options(conn))
       |> Ash.run_action()
       |> case do
-        {:ok, result} -> {:ok, rendered_result(result, include, conn)}
+        {:ok, result} -> {:ok, rendered_result(action, result, include, conn)}
         {:error, error} -> {:error, error}
       end
     end
@@ -163,7 +163,7 @@ defmodule AshRest.Router do
     |> case do
       :ok -> :no_content
       {:ok, nil} -> :no_content
-      {:ok, result} -> {:ok, 200, rendered_result(result, include, conn)}
+      {:ok, result} -> {:ok, 200, rendered_result(action, result, include, conn)}
       {:error, error} -> {:error, error}
     end
   end
@@ -249,16 +249,29 @@ defmodule AshRest.Router do
     end
   end
 
-  defp rendered_result(result, include, conn) do
+  defp rendered_result(action, result, include, conn) do
     case result do
       %resource{} = record ->
-        if Info.resource?(resource), do: render_loaded(record, include, conn), else: result
+        if Info.resource?(resource),
+          do: render_loaded(record, include, conn),
+          else: dump(action, result)
 
       [%resource{} | _] = records ->
-        if Info.resource?(resource), do: render_loaded(records, include, conn), else: result
+        if Info.resource?(resource),
+          do: render_loaded(records, include, conn),
+          else: dump(action, result)
 
       _ ->
-        result
+        dump(action, result)
+    end
+  end
+
+  # Anything else answers as its declared return type stores it, so a typed struct is a plain map.
+  defp dump(%{returns: type, constraints: constraints}, result) do
+    case Ash.Type.dump_to_embedded(type, result, constraints || []) do
+      {:ok, dumped} -> dumped
+      :error -> raise ArgumentError, "can't dump #{inspect(result)} as #{inspect(type)}"
+      {:error, error} -> raise ArgumentError, "can't dump #{inspect(result)}: #{inspect(error)}"
     end
   end
 

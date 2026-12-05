@@ -147,6 +147,12 @@ defmodule AshRest.RouterTest do
       assert {400, _, _} = get("/posts/word-count", bea)
     end
 
+    # Catches: a generic action's struct result handed to Jason as is, which has no encoder for it.
+    test "a generic action answers with its typed struct as a JSON object", %{bea: bea} do
+      assert {200, %{"count" => 3, "longest" => "three"}, _} =
+               get("/posts/word-stats?text=one+three+two", bea)
+    end
+
     test "path params reach the action as arguments", %{bea: bea} do
       assert {200, %{"slug" => "out"}, _} = get("/posts/by-slug/out", bea)
       assert {404, _, _} = get("/posts/by-slug/draft", bea)

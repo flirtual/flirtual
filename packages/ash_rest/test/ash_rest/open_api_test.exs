@@ -53,6 +53,7 @@ defmodule AshRest.OpenApiTest do
              "get /posts/by-slugs" => "listPostBySlugs",
              "get /posts/featured" => "getPostFeatured",
              "get /posts/word-count" => "countWords",
+             "get /posts/word-stats" => "getPostWordStats",
              "post /posts/word-count" => "wordCountPost",
              "get /posts/{id}" => "getPost",
              "patch /posts/{id}" => "updatePost",
