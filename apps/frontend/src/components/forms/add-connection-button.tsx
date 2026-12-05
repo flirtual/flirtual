@@ -5,7 +5,6 @@ import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { deleteConnection } from "@flirtual/api-client";
-import type { Errors } from "@flirtual/api-client";
 import { Authentication } from "~/api/auth";
 import { isWretchError } from "~/api/common";
 import { ConnectionMetadata } from "~/connections";
@@ -207,15 +206,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 					onClick={async () => {
 						await deleteConnection({ path: { id: connection.id } })
 							.then(() => toasts.add(t("removed_connection")))
-							.catch((reason: unknown) => {
-								const code = (reason as Partial<Errors> | undefined)?.errors?.[0]?.code;
-								if (code) {
-									toasts.add({ type: "error", value: t(`errors.${code}` as any) });
-									return;
-								}
-
-								toasts.addError(reason);
-							});
+							.catch(toasts.addError);
 
 						await invalidate({ queryKey: sessionKey() });
 					}}

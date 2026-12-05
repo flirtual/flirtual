@@ -6,6 +6,7 @@ import { entries, fromEntries, toCamelCase } from "remeda";
 import { WretchError } from "wretch/resolver";
 
 import { isApiError } from "@flirtual/api-client";
+import { errorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
 import type { WretchIssue } from "~/api/common";
 import type { FormCaptchaReference } from "~/components/forms/captcha";
@@ -154,10 +155,10 @@ export function useInputForm<T extends { [s: string]: unknown }>(
 					const errors: Array<string> = [];
 					const fieldErrors: Record<string, Array<string>> = {};
 
-					for (const { code, fields, message } of reason.errors) {
-						const text = t(`errors.${code}` as any, { defaultValue: message }) as string;
-						if (fields.length === 0) errors.push(text);
-						for (const field of fields) (fieldErrors[toCamelCase(field)] ??= []).push(text);
+					for (const error of reason.errors) {
+						const text = errorText(t, error);
+						if (error.fields.length === 0) errors.push(text);
+						for (const field of error.fields) (fieldErrors[toCamelCase(field)] ??= []).push(text);
 					}
 
 					setErrors(errors);

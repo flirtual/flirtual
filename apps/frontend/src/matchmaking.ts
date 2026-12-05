@@ -1,4 +1,4 @@
-import type { Errors, GetQueueResponse, ListLikesData, RespondToProspectData } from "@flirtual/api-client";
+import type { GetQueueResponse, ListLikesData, RespondToProspectData } from "@flirtual/api-client";
 import { homieMode } from "~/features";
 
 // Never narrow: older matches, likes and conversations still carry "friend".
@@ -22,9 +22,3 @@ export type Queue = GetQueueResponse;
 // What someone in trial must do before they see a queue.
 export interface QueueIssue { error: "confirm_email" | "finish_profile" }
 export type QueueResponse = Queue | QueueIssue;
-
-/** The code the API refused a request with, or null for any other failure. */
-export function refusal(reason: unknown): string | null {
-	const errors = (reason as Partial<Errors> | null)?.errors;
-	return Array.isArray(errors) ? errors[0]?.code ?? null : null;
-}

@@ -1,14 +1,13 @@
 import type { InfiniteData } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { respondToProspect, unmatch } from "@flirtual/api-client";
+import { apiErrorCode, respondToProspect, unmatch } from "@flirtual/api-client";
 import type { LikesAndPasses } from "@flirtual/api-client";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { preloadProfile } from "~/components/profile";
 import { useNavigate } from "~/i18n";
 import { log } from "~/log";
 import type { LikesYouFilters, ProspectKind } from "~/matchmaking";
-import { refusal } from "~/matchmaking";
 import {
 	conversationsKey,
 	invalidate,
@@ -164,7 +163,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 				}
 			}
 			catch (reason) {
-				if (refusal(reason) === "already_responded") return;
+				if (apiErrorCode(reason) === "already_responded") return;
 				throw reason;
 			}
 		},

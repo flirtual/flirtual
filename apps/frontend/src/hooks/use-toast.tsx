@@ -13,7 +13,7 @@ import type { PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { apiErrorMessage } from "@flirtual/api-client";
+import { apiErrorText } from "~/api-client";
 import { isPluginUnsupported, reportAppOutdated } from "~/capacitor";
 import type { IconComponent } from "~/components/icons";
 import { NativeNavigationPlugin } from "~/native-navigation";
@@ -174,7 +174,7 @@ export const ToastProvider: React.FC<PropsWithChildren> = ({ children }) => {
 					&& typeof reason.message === "string"
 					&& reason.message)
 				|| (typeof reason === "string" && reason)
-				|| apiErrorMessage(reason)
+				|| apiErrorText(t, reason)
 				|| t("errors.internal_server_error");
 
 			if (!expected && !isPluginUnsupported(reason)) captureException(reason);

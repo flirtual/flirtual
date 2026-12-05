@@ -12,8 +12,9 @@ import {
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { apiError, reconcileEntitlements } from "@flirtual/api-client";
+import { reconcileEntitlements } from "@flirtual/api-client";
 import { createCheckoutMutation, createPortalSessionMutation, reconcileEntitlementsMutation } from "@flirtual/api-client/react-query";
+import { apiErrorText } from "~/api-client";
 import { getChargebee } from "~/api/chargebee";
 import { premium } from "~/api/user";
 import { rcAppleKey, rcGoogleKey } from "~/const";
@@ -203,9 +204,8 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 						chargebee.openCheckout({
 							hostedPage: () =>
 								checkout({ body: { plan_id: planId } }).catch((reason) => {
-									const error = apiError(reason);
-									if (error)
-										throw new Error(t(`errors.${error.code}` as any, { defaultValue: error.message }), { cause: reason });
+									const text = apiErrorText(t, reason);
+									if (text) throw new Error(text, { cause: reason });
 									throw reason;
 								}),
 							success: () => {

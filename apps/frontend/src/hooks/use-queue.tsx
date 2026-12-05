@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { getQueue, respondToProspect, undoResponse } from "@flirtual/api-client";
+import { apiErrorCode, getQueue, respondToProspect, undoResponse } from "@flirtual/api-client";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
 import { log } from "~/log";
 import type { ProspectKind, Queue, QueueResponse, ResponseSource } from "~/matchmaking";
-import { prospectKinds, refusal } from "~/matchmaking";
+import { prospectKinds } from "~/matchmaking";
 import {
 	conversationsKey,
 	invalidate,
@@ -217,8 +217,8 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				else setLikeStreak(mode, 0);
 			}
 			catch (reason) {
-				const code = refusal(reason);
-				if (code === null) throw reason;
+				const code = apiErrorCode(reason);
+				if (code === undefined) throw reason;
 
 				if (code === "confirm_email" || code === "finish_profile") return { error: code };
 

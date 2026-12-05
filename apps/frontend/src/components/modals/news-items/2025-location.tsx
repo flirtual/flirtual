@@ -11,7 +11,7 @@ import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
 import { Slider } from "~/components/inputs/slider";
 import { InputTimezoneSelect } from "~/components/inputs/specialized";
-import { useApplyGeolocation, useGeolocationError } from "~/components/inputs/specialized/geolocation-input";
+import { useApplyGeolocation } from "~/components/inputs/specialized/geolocation-input";
 import { timezones } from "~/features";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
@@ -31,7 +31,6 @@ export const Location2025: FC<{ onSaved?: () => void }> = ({ onSaved }) => {
 	const updateCustomWeights = useProfileMutation(user.id, updateProfileCustomWeightsMutation());
 
 	const applyGeolocation = useApplyGeolocation();
-	const geolocationError = useGeolocationError();
 
 	const browserTimezone = useBrowserTimezone();
 
@@ -57,7 +56,7 @@ export const Location2025: FC<{ onSaved?: () => void }> = ({ onSaved }) => {
 									path: { user_id: user.id },
 									body: { custom_weights: { location: weightLocation } }
 								}),
-								applyGeolocation(geolocation).catch(geolocationError)
+								applyGeolocation(geolocation).catch(toasts.addError)
 							]);
 							toasts.add(t("saved"));
 							onSaved?.();

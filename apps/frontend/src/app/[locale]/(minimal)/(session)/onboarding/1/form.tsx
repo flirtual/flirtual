@@ -13,7 +13,7 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { InputCountrySelect, InputGenderSelect } from "~/components/inputs/specialized";
-import { useApplyGeolocation, useGeolocationError } from "~/components/inputs/specialized/geolocation-input";
+import { useApplyGeolocation } from "~/components/inputs/specialized/geolocation-input";
 import { InputTimezoneSelect } from "~/components/inputs/specialized/timezone-select";
 import { endOfYear, toLocalDateString } from "~/date";
 import { timezones } from "~/features";
@@ -31,7 +31,6 @@ export const Onboarding1Form: FC = () => {
 	const { user } = useSession();
 	const profile = useOwnProfile(user.id);
 	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
-	const geolocationError = useGeolocationError();
 
 	const { t } = useTranslation();
 	const navigate = useNavigate();
@@ -72,7 +71,7 @@ export const Onboarding1Form: FC = () => {
 							genders: values.genders
 						}
 					}),
-					applyGeolocation(geolocation).catch(geolocationError)
+					applyGeolocation(geolocation).catch(toasts.addError)
 				])
 					.then(async () => {
 						await invalidate({ queryKey: sessionKey() });

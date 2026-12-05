@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isApiError, updateProfileGeolocation } from "@flirtual/api-client";
+import { updateProfileGeolocation } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import { useDevice } from "~/hooks/use-device";
 import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
@@ -26,21 +26,6 @@ async function captureGeolocation(userId: string, native: boolean) {
 
 	const { coords: { longitude, latitude } } = await Geolocation.getCurrentPosition();
 	await setGeolocation(userId, { longitude, latitude });
-}
-
-// The message for a failed location change, in the person's language where there is one.
-export function useGeolocationError() {
-	const { t } = useTranslation();
-	const toasts = useToast();
-
-	return useCallback((reason: unknown) => {
-		if (isApiError(reason)) {
-			const [{ code, message } = { code: "", message: "" }] = reason.errors;
-			return toasts.addError(t(`errors.${code}` as any, { defaultValue: message }));
-		}
-
-		toasts.addError(reason as Error);
-	}, [t, toasts]);
 }
 
 export function useApplyGeolocation() {
@@ -65,14 +50,13 @@ export const InputGeolocation: FC = () => {
 	const { user } = useSession();
 	const { native } = useDevice();
 	const { longitude, latitude } = useOwnProfile(user.id);
-	const geolocationError = useGeolocationError();
 
 	const hasLocation = longitude !== null && latitude !== null;
 
 	const { isPending, mutate } = useMutation({
 		mutationFn: () => captureGeolocation(user.id, native),
 		onSuccess: () => toasts.add(t("geolocation_updated")),
-		onError: geolocationError
+		onError: toasts.addError
 	});
 
 	return (
@@ -96,7 +80,7 @@ export const InputGeolocation: FC = () => {
 					onClick={() => {
 						setGeolocation(user.id, null)
 							.then(() => toasts.add(t("geolocation_removed")))
-							.catch(geolocationError);
+							.catch(toasts.addError);
 					}}
 				>
 					{t("remove")}

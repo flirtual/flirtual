@@ -5,7 +5,7 @@ import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
-import { getQueue } from "@flirtual/api-client";
+import { apiErrorCode, getQueue } from "@flirtual/api-client";
 import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
 
 import { getAgeRange } from "./age-range";
@@ -18,7 +18,6 @@ import { reportAppOutdated } from "./capacitor";
 import { development, server } from "./const";
 import { log as _log } from "./log";
 import type { ProspectKind, QueueIssue, QueueResponse } from "./matchmaking";
-import { refusal } from "./matchmaking";
 import { getPreferences } from "./preferences";
 import { isUid } from "./utilities";
 
@@ -68,7 +67,7 @@ export function queueFetcher({ queryKey: [, kind], signal }: QueryFunctionContex
 	return getQueue({ path: { kind }, signal, throwOnError: true })
 		.then(({ data }) => data)
 		.catch((reason: unknown) => {
-			const code = refusal(reason);
+			const code = apiErrorCode(reason);
 			if (code !== "confirm_email" && code !== "finish_profile") throw reason;
 			return { error: code } satisfies QueueIssue;
 		});
@@ -115,8 +114,8 @@ export const queryClient = new QueryClient({
 						if (error.name === "TimeoutError") return true;
 						if (isWretchError(error) && [400, 401, 403, 429].includes(error.status)) return false;
 						// The generated client throws the API's error body, which carries no status.
-						const code = refusal(error);
-						if (code !== null && code !== "internal_error") return false;
+						const code = apiErrorCode(error);
+						if (code !== undefined && code !== "internal_error") return false;
 						return true;
 					},
 			retryDelay: (attempt) => Math.min(100 * 2 ** attempt, 60000),
