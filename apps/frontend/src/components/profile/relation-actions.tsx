@@ -3,7 +3,7 @@ import { useLocation } from "react-router";
 
 import { unmatch } from "@flirtual/api-client";
 import { premium } from "~/api/user";
-import { invalidateMatch, invalidateQueues } from "~/hooks/use-queue";
+import { unmatched } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useRelationship, useUser } from "~/hooks/use-user";
@@ -55,10 +55,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 							.then(() => toasts.add(t("unmatched_name", { name: user.profile.displayName || t("unnamed_user") })))
 							.catch(toasts.addError);
 
-						await Promise.all([
-							invalidateMatch(user.id),
-							invalidateQueues()
-						]);
+						await unmatched(user.id);
 					}}
 				>
 					{t("unmatch")}
@@ -86,10 +83,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					size="sm"
 					onClick={async () => {
 						await unmatch({ path: { target_id: user.id } }).catch(toasts.addError);
-						await Promise.all([
-							invalidateMatch(user.id),
-							invalidateQueues()
-						]);
+						await unmatched(user.id);
 					}}
 				>
 					{t("undo")}

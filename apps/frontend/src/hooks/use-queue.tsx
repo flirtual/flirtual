@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { apiErrorCode, getQueue, respondToProspect, undoResponse } from "@flirtual/api-client";
+import { apiErrorCode, respondToProspect, undoResponse } from "@flirtual/api-client";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
@@ -9,6 +9,7 @@ import type { ProspectKind, Queue, QueueResponse, ResponseSource } from "~/match
 import { prospectKinds } from "~/matchmaking";
 import {
 	conversationsKey,
+	fetchQueue,
 	invalidate,
 	likesYouKey,
 	likesYouPreviewKey,
@@ -30,6 +31,10 @@ import { useUnreadConversations } from "./use-unread-conversations";
 export const invalidateQueue = (mode: ProspectKind = "love") => invalidate({ queryKey: queueKey(mode) });
 
 export const invalidateQueues = () => Promise.all(prospectKinds.map(invalidateQueue));
+
+// After an unmatch, from wherever: the match and its conversation, and the queues, which may
+// offer the person again.
+export const unmatched = (userId: string) => Promise.all([invalidateMatch(userId), invalidateQueues()]);
 
 // Consecutive likes per mode. A module-level store rather than component
 // state, because useQueue() mounts in several components that share one count.
@@ -200,9 +205,9 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				// key change in AnimatePresence and orphan the previous Profile. Skip the profile we just acted
 				// on, which a stale queue response can leave at the head.
 				await queryClient.cancelQueries({ queryKey });
-				const { data: queue } = await getQueue({ path: { kind: mode } });
+				const queue = await fetchQueue(mode);
 				queryClient.setQueryData<QueueResponse>(queryKey, (cache) => {
-					if (action === "undo" || !cache || !("next" in cache)) return queue;
+					if (action === "undo" || !cache || !("next" in cache) || !("next" in queue)) return queue;
 
 					const head = cache.next.find((id) => id !== userId);
 					if (!head) return queue;

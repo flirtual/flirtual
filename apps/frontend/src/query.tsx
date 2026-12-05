@@ -63,7 +63,12 @@ export const userCountKey = () => ["user-count"] as const;
 export const userCountFetcher = ({ signal }: QueryFunctionContext<ReturnType<typeof userCountKey>>) => User.getApproximateCount({ signal });
 
 export const queueKey = (kind: ProspectKind) => ["queue", kind] as const;
-export function queueFetcher({ queryKey: [, kind], signal }: QueryFunctionContext<ReturnType<typeof queueKey>>): Promise<QueueResponse> {
+export function queueFetcher({ queryKey: [, kind], signal }: QueryFunctionContext<ReturnType<typeof queueKey>>) {
+	return fetchQueue(kind, signal);
+}
+
+// A queue, or what someone in trial must do before they see one.
+export function fetchQueue(kind: ProspectKind, signal?: AbortSignal): Promise<QueueResponse> {
 	return getQueue({ path: { kind }, signal })
 		.then(({ data }) => data)
 		.catch((reason: unknown) => {

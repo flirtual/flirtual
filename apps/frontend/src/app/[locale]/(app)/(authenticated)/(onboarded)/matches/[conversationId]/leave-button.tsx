@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { leaveConversationMutation } from "@flirtual/api-client/react-query";
 import { Conversation } from "~/api/conversations";
 import { talkjsAppId } from "~/const";
-import { invalidateMatch } from "~/hooks/use-queue";
+import { unmatched } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 import { useMutation } from "~/query";
@@ -33,7 +33,7 @@ export const LeaveButton: FC<LeaveButtonProps> = (props) => {
 					: leaveChat({ path: { id: conversationId } });
 				await request.catch(toasts.addError);
 
-				await invalidateMatch(userId);
+				await unmatched(userId);
 				await navigate(urls.conversations.list());
 			}}
 		>
