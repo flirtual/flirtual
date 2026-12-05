@@ -62,7 +62,7 @@ defmodule Flirtual.Moderation.Report do
 
       argument :target_id, AshLegacyShortUUID
       argument :user_id, AshLegacyShortUUID
-      argument :search, :string, default: ""
+      argument :search, :string, default: "", constraints: [allow_empty?: true]
       argument :reason_ids, {:array, :string}, default: []
       argument :reviewed, :boolean, default: false
       argument :indef_shadowbanned, :boolean, default: false

@@ -31,6 +31,16 @@ defmodule FlirtualWeb.SignedInReadsTest do
              %{"love" => 0, "friend" => 0, "thumbnails" => []}
   end
 
+  # Catches: a blank `search`, as the Mod Queue sends it, cast to nil and crashing the search.
+  test "the Mod Queue loads with a blank search" do
+    moderator = user!(tags: [:moderator])
+    session = session!(moderator)
+
+    for path <- ["/api/rest/reports?search=", "/api/rest/moderation-events?search="] do
+      assert %{"results" => []} = session |> get_json(path) |> json_response(200), path
+    end
+  end
+
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare users
   # don't have the rows for.
   defp get_json(session, path) do

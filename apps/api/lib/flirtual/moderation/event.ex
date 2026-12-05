@@ -130,7 +130,7 @@ defmodule Flirtual.Moderation.Event do
 
       argument :types, {:array, :atom}, constraints: [items: [one_of: @types]]
       argument :event_id, AshLegacyShortUUID
-      argument :search, :string, default: ""
+      argument :search, :string, default: "", constraints: [allow_empty?: true]
       argument :reason_ids, {:array, :string}, default: []
 
       argument :excluded_duplicate_types, {:array, :string},
