@@ -5,6 +5,8 @@
 !packages/data/content
 !packages/ash_rest/mix.exs
 !packages/ash_rest/lib
+!packages/ash_shortuuid/mix.exs
+!packages/ash_shortuuid/lib
 
 apps/api/_build
 apps/api/deps
