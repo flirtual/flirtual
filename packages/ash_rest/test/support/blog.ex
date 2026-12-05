@@ -1,0 +1,209 @@
+defmodule AshRest.Test.Blog do
+  @moduledoc false
+  use Ash.Domain, otp_app: :ash_rest, extensions: [AshRest.Domain]
+
+  rest do
+    routes do
+      base_route "/authors", AshRest.Test.Author do
+        get :read
+        index :read
+      end
+
+      base_route "/posts", AshRest.Test.Post do
+        # Declared before `/featured` on purpose: the fixed segment must still win.
+        get :read
+        get :featured, route: "/featured"
+        index :paged
+        get :by_slug, route: "/by-slug/:slug"
+        get :broken, route: "/broken"
+        post(:create)
+        patch(:update)
+        delete(:destroy)
+        post(:word_count, route: "/word-count")
+        post(:touch, route: "/:id/touch")
+      end
+    end
+  end
+
+  resources do
+    resource AshRest.Test.Author
+    resource AshRest.Test.Post
+  end
+end
+
+defmodule AshRest.Test.Patterned do
+  @moduledoc false
+  # A string type that documents its `pattern` constraint, for the OpenAPI document.
+  use Ash.Type
+
+  @impl true
+  def constraints, do: [pattern: [type: :string]]
+  @impl true
+  def storage_type(_), do: :string
+  @impl true
+  def cast_input(value, _) when is_binary(value) or is_nil(value), do: {:ok, value}
+  def cast_input(_, _), do: :error
+  @impl true
+  def cast_stored(value, _), do: {:ok, value}
+  @impl true
+  def dump_to_native(value, _), do: {:ok, value}
+
+  def json_schema(constraints), do: %{type: :string, pattern: constraints[:pattern]}
+end
+
+defmodule AshRest.Test.Slug do
+  @moduledoc false
+  use Ash.Type.NewType, subtype_of: AshRest.Test.Patterned, constraints: [pattern: "^[a-z-]+$"]
+end
+
+defmodule AshRest.Test.Author do
+  @moduledoc false
+  use Ash.Resource,
+    domain: AshRest.Test.Blog,
+    data_layer: Ash.DataLayer.Ets,
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshRest.Resource]
+
+  rest do
+    load [:name_length]
+    includes posts: []
+  end
+
+  actions do
+    defaults [:read, create: [:name, :email, :nickname]]
+  end
+
+  policies do
+    policy action_type(:read) do
+      authorize_if always()
+    end
+
+    policy action_type(:create) do
+      authorize_if always()
+    end
+  end
+
+  field_policies do
+    field_policy [:name, :nickname, :name_length, :unsent] do
+      authorize_if always()
+    end
+
+    field_policy :email do
+      description "the author"
+      authorize_if expr(id == ^actor(:id))
+    end
+  end
+
+  attributes do
+    uuid_primary_key :id, public?: true
+    attribute :name, :string, allow_nil?: false, public?: true
+    attribute :email, :string, public?: true
+    attribute :nickname, :string, public?: true
+  end
+
+  relationships do
+    has_many :posts, AshRest.Test.Post, public?: true
+  end
+
+  calculations do
+    calculate :name_length, :integer, expr(string_length(name)), public?: true
+    calculate :unsent, :integer, expr(1), public?: true
+  end
+end
+
+defmodule AshRest.Test.Post do
+  @moduledoc false
+  alias AshRest.Test.SecretError
+
+  use Ash.Resource,
+    domain: AshRest.Test.Blog,
+    data_layer: Ash.DataLayer.Ets,
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshRest.Resource]
+
+  rest do
+    includes [:author]
+    field_names summary: :blurb
+  end
+
+  actions do
+    defaults [:read, :destroy, create: [:title, :slug, :published, :summary, :author_id]]
+
+    update :update do
+      accept [:title, :summary, :published]
+    end
+
+    action :word_count, :integer do
+      argument :text, :string, allow_nil?: false
+      run fn input, _context -> {:ok, length(String.split(input.arguments.text))} end
+    end
+
+    action :touch do
+      argument :id, :uuid, allow_nil?: false
+      run fn _input, _context -> :ok end
+    end
+
+    read :paged do
+      pagination offset?: true, required?: false
+    end
+
+    read :featured do
+      get? true
+      filter expr(slug == "out")
+    end
+
+    read :by_slug do
+      argument :slug, :string, allow_nil?: false, constraints: [max_length: 8]
+      filter expr(slug == ^arg(:slug))
+    end
+
+    read :broken do
+      prepare fn query, _context ->
+        Ash.Query.add_error(query, SecretError.exception([]))
+      end
+    end
+  end
+
+  policies do
+    policy action_type(:read) do
+      authorize_if expr(published == true)
+      authorize_if expr(author_id == ^actor(:id))
+    end
+
+    policy action_type([:create, :action]) do
+      authorize_if always()
+    end
+
+    policy action_type([:update, :destroy]) do
+      authorize_if expr(author_id == ^actor(:id))
+    end
+  end
+
+  attributes do
+    uuid_primary_key :id, public?: true
+    attribute :title, :string, allow_nil?: false, public?: true
+    attribute :summary, :string, public?: true
+    attribute :slug, AshRest.Test.Slug, allow_nil?: false, public?: true
+    attribute :published, :boolean, allow_nil?: false, default: false, public?: true
+  end
+
+  relationships do
+    belongs_to :author, AshRest.Test.Author, public?: true, attribute_public?: true
+  end
+end
+
+defmodule AshRest.Test.SecretError do
+  @moduledoc false
+  use Splode.Error, class: :invalid
+
+  def message(_error), do: "connection to db.internal:5432 refused"
+end
+
+defmodule AshRest.Test.Router do
+  @moduledoc false
+  use AshRest.Router,
+    otp_app: :ash_rest,
+    domains: [AshRest.Test.Blog],
+    open_api: "/open_api",
+    title: "Blog"
+end

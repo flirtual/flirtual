@@ -34,6 +34,7 @@ defmodule Flirtual.Connection do
   # Visible connections are shared with matches; the rest are auth-only.
   @visible_types [:discord, :vrchat, :meta]
 
+  def visible_types, do: @visible_types
   def visible?(type) when type in @provider_types, do: type in @visible_types
 
   schema "connections" do

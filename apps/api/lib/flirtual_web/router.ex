@@ -124,6 +124,25 @@ defmodule FlirtualWeb.Router do
     plug(:require_debugger_user)
   end
 
+  def put_ash_actor(conn, _opts),
+    do: Ash.PlugHelpers.set_actor(conn, conn.assigns[:session].user)
+
+  scope "/api/rest" do
+    pipe_through([
+      :api,
+      :fetch_session,
+      :fetch_current_session,
+      :require_authenticated_user,
+      :put_ash_actor
+    ])
+
+    forward "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
+      path: "/api/rest/open_api",
+      default_model_expand_depth: 4
+
+    forward "/", FlirtualWeb.RestRouter
+  end
+
   scope "/" do
     pipe_through(:debugger_dashboard)
 
@@ -616,6 +635,7 @@ defmodule FlirtualWeb.Router do
       pipe_through(:browser)
 
       forward("/mailbox", Plug.Swoosh.MailboxPreview)
+      get("/login/:user_id", FlirtualWeb.SessionController, :dev_login)
     end
   end
 end

@@ -1,0 +1,68 @@
+defmodule Flirtual.Accounts.User.Computed do
+  @moduledoc """
+  User fields computed in Elixir, from data outside the users table or from who is asking. Field
+  policies decide who gets each one; this only computes it.
+  """
+  use Ash.Resource.Calculation
+
+  alias Flirtual.{AgeVerification, Appeal, LegacyShortUUID, ModerationEvent, Talkjs}
+  alias Flirtual.User.Login
+
+  @impl true
+  def load(_query, options, _context) do
+    case options[:field] do
+      :age -> [:born_at]
+      :active_at -> [:exact_active_at]
+      :ban -> [:banned_at]
+      _ -> []
+    end
+  end
+
+  @impl true
+  def calculate(users, options, context),
+    do: Enum.map(users, &compute(options[:field], &1, context.actor))
+
+  defp compute(:age, %{born_at: nil}, _actor), do: nil
+  defp compute(:age, user, _actor), do: Flirtual.Utilities.get_years_since(user.born_at)
+
+  # Others see the day someone was last active, not the moment.
+  defp compute(:active_at, %{exact_active_at: nil}, _actor), do: nil
+
+  defp compute(:active_at, user, actor) do
+    if user.id == actor.id or :moderator in actor.tags,
+      do: user.exact_active_at,
+      else: DateTime.new!(DateTime.to_date(user.exact_active_at), ~T[00:00:00])
+  end
+
+  defp compute(:talkjs_id, user, _actor), do: LegacyShortUUID.decode!(user.id)
+  defp compute(:talkjs_token, user, _actor), do: Talkjs.new_user_token(user.id)
+
+  defp compute(:ban, %{banned_at: nil}, _actor), do: nil
+
+  defp compute(:ban, user, _actor) do
+    event = ModerationEvent.active(user.id, :banned)
+
+    %{
+      at: user.banned_at,
+      reason_id: event && event.reason_id,
+      message: event && event.message,
+      automatic: !!(event && event.automatic),
+      verification_required: AgeVerification.required?(event, user.id),
+      appealed: Appeal.appealed?(user.id, event)
+    }
+  end
+
+  # Admins see regions, moderators only countries.
+  defp compute(:login_locations, user, actor) do
+    cond do
+      :admin in actor.tags -> Login.locations(user.id, :region)
+      :moderator in actor.tags -> Login.locations(user.id, :country)
+      true -> nil
+    end
+  end
+
+  defp compute(:age_verifications, user, _actor),
+    do: AgeVerification.completed_by_provider(user.id)
+
+  defp compute(:last_login_method, user, _actor), do: Login.last_method(user.id)
+end
