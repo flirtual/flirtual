@@ -9,9 +9,10 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Summarize do
 
   require Ash.Query
 
-  alias Flirtual.{Entitlement, Repo}
+  alias Flirtual.Billing.Entitlement
   alias Flirtual.Matchmaking.LikesAndPasses
   alias Flirtual.Matchmaking.LikesAndPasses.{Preview, Received}
+  alias Flirtual.Repo
   alias Flirtual.User.Profile.Image
 
   @thumbnails 3

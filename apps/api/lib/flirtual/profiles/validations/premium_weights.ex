@@ -3,7 +3,7 @@ defmodule Flirtual.Profiles.Validations.PremiumWeights do
   use Ash.Resource.Validation
 
   alias Ash.Error.Changes.InvalidAttribute
-  alias Flirtual.Entitlement
+  alias Flirtual.Billing.Entitlement
 
   @impl true
   def validate(changeset, options, context) do

@@ -7,7 +7,7 @@ defmodule Flirtual.Checks.ActorPremium do
 
   @impl true
   def match?(%Flirtual.User{entitlements: entitlements}, _context, _options),
-    do: Flirtual.Entitlement.premium?(entitlements)
+    do: Flirtual.Billing.Entitlement.premium?(entitlements)
 
   def match?(_, _, _), do: false
 end

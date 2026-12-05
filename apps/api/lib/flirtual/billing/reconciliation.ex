@@ -6,6 +6,8 @@ defmodule Flirtual.Billing.Reconciliation do
   purchases and rows from a store that wasn't asked are never touched.
   """
 
+  alias Flirtual.Billing.Entitlement
+
   @typedoc "What a store reports, in the shape of an entitlement."
   @type row :: %{
           required(:kind) => :subscription | :one_time,
@@ -74,7 +76,7 @@ defmodule Flirtual.Billing.Reconciliation do
 
   # A row the store no longer reports ends now, if it hadn't already.
   defp ended(row, reconciled_at) do
-    if active?(row, reconciled_at),
+    if Entitlement.active?(row, reconciled_at),
       do: %{
         entitled_until: reconciled_at,
         renews: false,
@@ -97,24 +99,15 @@ defmodule Flirtual.Billing.Reconciliation do
   # renewal is still pending.
   defp premium(before_rows, after_rows, now) do
     cond do
-      not premium?(before_rows, now) and premium?(after_rows, now) ->
+      not Entitlement.premium?(before_rows, now) and Entitlement.premium?(after_rows, now) ->
         :started
 
-      not premium?(after_rows, now) and not Enum.any?(after_rows, &Map.get(&1, :renewal_pending)) ->
+      not Entitlement.premium?(after_rows, now) and
+          not Enum.any?(after_rows, &Map.get(&1, :renewal_pending)) ->
         :ended
 
       true ->
         :unchanged
     end
   end
-
-  defp premium?(rows, now),
-    do: Enum.any?(rows, &(active?(&1, now) and premium_plan?(&1.plan_id)))
-
-  defp premium_plan?(plan_id),
-    do: match?(%Flirtual.Data.Plan{product: "premium"}, Flirtual.Data.Plan.get(plan_id))
-
-  defp active?(%{kind: :consumable}, _now), do: false
-  defp active?(%{entitled_until: nil}, _now), do: true
-  defp active?(%{entitled_until: until}, now), do: DateTime.after?(until, now)
 end

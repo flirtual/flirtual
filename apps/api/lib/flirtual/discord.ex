@@ -5,6 +5,7 @@ defmodule Flirtual.Discord do
   import Flirtual.Utilities
 
   alias Flirtual.ObanWorkers
+  alias Flirtual.Billing
   alias Flirtual.Billing.RevenueCat
   alias Flirtual.Entitlement
   alias Flirtual.User
@@ -409,7 +410,7 @@ defmodule Flirtual.Discord do
   defp entitlement_link(%User{} = user, chargebee_label, play_label, fallback) do
     entitlement =
       user.entitlements
-      |> Enum.filter(&Entitlement.active?/1)
+      |> Enum.filter(&Billing.Entitlement.active?/1)
       |> Enum.find(&(&1.store not in [:promotional, :stripe]))
 
     case entitlement do
@@ -495,7 +496,10 @@ defmodule Flirtual.Discord do
       :moderation_actions,
       %{
         content:
-          if(Entitlement.premium?(user.entitlements), do: "<@&458465845887369243>", else: ""),
+          if(Billing.Entitlement.premium?(user.entitlements),
+            do: "<@&458465845887369243>",
+            else: ""
+          ),
         embeds: [
           %{
             author: webhook_author(user),
@@ -510,7 +514,7 @@ defmodule Flirtual.Discord do
                 }
               ] ++
                 autoban_fields(automatic) ++
-                if(Entitlement.premium?(user.entitlements),
+                if(Billing.Entitlement.premium?(user.entitlements),
                   do: [
                     %{
                       name: "Active subscription",
@@ -591,13 +595,16 @@ defmodule Flirtual.Discord do
       ) do
     webhook(:moderation_actions, %{
       content:
-        if(Entitlement.premium?(user.entitlements), do: "<@&458465845887369243>", else: ""),
+        if(Billing.Entitlement.premium?(user.entitlements),
+          do: "<@&458465845887369243>",
+          else: ""
+        ),
       embeds: [
         %{
           author: webhook_author(user),
           title: "User indefinitely shadowbanned",
           fields:
-            if(Entitlement.premium?(user.entitlements),
+            if(Billing.Entitlement.premium?(user.entitlements),
               do: [
                 %{
                   name: "Active subscription",

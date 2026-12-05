@@ -2,7 +2,7 @@ defmodule Flirtual.User.Push do
   use Gettext, backend: Flirtual.Gettext
 
   alias Flirtual.Brand
-  alias Flirtual.Entitlement
+  alias Flirtual.Billing.Entitlement
   alias Flirtual.User
 
   def deliver(%User{} = user, :daily_profiles_ready, reset_at) do

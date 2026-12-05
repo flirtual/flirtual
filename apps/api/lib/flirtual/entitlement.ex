@@ -33,27 +33,6 @@ defmodule Flirtual.Entitlement do
 
   def plan(%Entitlement{plan_id: plan_id}) when is_binary(plan_id), do: Plan.get(plan_id)
   def plan(_), do: nil
-
-  # nil entitled_until is a one-time purchase. Consumables have quantity, not
-  # activeness.
-  def active?(%Entitlement{kind: :consumable}), do: false
-  def active?(%Entitlement{entitled_until: nil}), do: true
-
-  def active?(%Entitlement{entitled_until: entitled_until}),
-    do: DateTime.after?(entitled_until, DateTime.utc_now())
-
-  def active?(_), do: false
-
-  def promotional?(%Entitlement{plan_id: plan_id}), do: plan_id == "promotional"
-  def promotional?(_), do: false
-
-  def premium?(entitlements) when is_list(entitlements),
-    do: Enum.any?(entitlements, &premium?/1)
-
-  def premium?(%Entitlement{} = entitlement),
-    do: match?(%Plan{product: "premium"}, plan(entitlement)) and active?(entitlement)
-
-  def premium?(nil), do: false
 end
 
 defimpl Jason.Encoder, for: Flirtual.Entitlement do
@@ -91,5 +70,5 @@ defmodule Flirtual.Entitlement.Policy do
   def authorize(_, _, _), do: false
 
   def transform(:active, _, %Entitlement{} = entitlement),
-    do: Entitlement.active?(entitlement)
+    do: Flirtual.Billing.Entitlement.active?(entitlement)
 end

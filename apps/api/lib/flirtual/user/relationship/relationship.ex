@@ -96,7 +96,7 @@ defmodule Flirtual.User.Relationship do
   defmodule Policy do
     use Flirtual.Policy
 
-    alias Flirtual.Entitlement
+    alias Flirtual.Billing.Entitlement
 
     def authorize(_, _, _), do: false
 

@@ -7,7 +7,8 @@ defmodule Flirtual.Media.Image.Checks.SharesWorld do
 
   import Ecto.Query
 
-  alias Flirtual.{Entitlement, Features, Repo, User}
+  alias Flirtual.Billing.Entitlement
+  alias Flirtual.{Features, Repo, User}
 
   @impl true
   def describe(_options), do: "actor subscribes and has an image of their own in the world"

@@ -1,7 +1,8 @@
 defmodule Flirtual.User.Email do
   use Gettext, backend: Flirtual.Gettext
 
-  alias Flirtual.{Brand, Entitlement, Jwt, User}
+  alias Flirtual.Billing.Entitlement
+  alias Flirtual.{Brand, Jwt, User}
   alias Flirtual.Data.{BanReason, Locale}
 
   def deliver(%User{} = user, :suspended, %BanReason{} = reason, message) do

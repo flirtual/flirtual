@@ -11,7 +11,8 @@ defmodule Flirtual.Billing.Entitlement do
     extensions: [AshRest.Resource]
 
   alias Flirtual.AshLegacyShortUUID
-  alias Flirtual.Billing.Entitlement.Changes
+  alias Flirtual.Billing.Entitlement.{Changes, Validations}
+  alias Flirtual.Data.Plan
 
   rest do
     load [:active]
@@ -124,7 +125,7 @@ defmodule Flirtual.Billing.Entitlement do
     update :revoke_promotional do
       description "Ends a promotional grant now."
       require_atomic? false
-      validate Changes.Active
+      validate Validations.Active
       change set_attribute(:entitled_until, &DateTime.utc_now/0)
       change Changes.ResetPremiumSettings
     end
@@ -208,6 +209,21 @@ defmodule Flirtual.Billing.Entitlement do
               description:
                 "Whether it entitles now. A consumable has a quantity instead, and never does."
   end
+
+  @doc """
+  Whether an entitlement entitles at `now`: the `:active` calculation, for rows already in hand.
+  Works on any map with `kind` and `entitled_until`, as a store's reported rows are.
+  """
+  def active?(entitlement, now \\ DateTime.utc_now())
+  def active?(%{kind: :consumable}, _now), do: false
+  def active?(%{entitled_until: nil}, _now), do: true
+  def active?(%{entitled_until: until}, now), do: DateTime.after?(until, now)
+
+  @doc "Whether any of `entitlements` is an active Premium plan at `now`."
+  def premium?(entitlements, now \\ DateTime.utc_now()) when is_list(entitlements),
+    do: Enum.any?(entitlements, &(active?(&1, now) and premium_plan?(&1.plan_id)))
+
+  defp premium_plan?(plan_id), do: match?(%Plan{product: "premium"}, Plan.get(plan_id))
 
   identities do
     identity :user_id_store_kind, [:user_id, :store, :kind]

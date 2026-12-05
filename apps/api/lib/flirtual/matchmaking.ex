@@ -11,7 +11,7 @@ defmodule Flirtual.Matchmaking do
 
   require Ash.Query
 
-  alias Flirtual.Entitlement
+  alias Flirtual.Billing.Entitlement
   alias Flirtual.Matchmaking.{Block, LikesAndPasses, Prospect, Queue}
   alias Flirtual.User
 

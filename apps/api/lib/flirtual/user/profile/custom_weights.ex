@@ -2,7 +2,7 @@ defmodule Flirtual.User.Profile.CustomWeights do
   use Flirtual.Schema, primary_key: false
 
   import Ecto.Changeset
-  alias Flirtual.Entitlement
+  alias Flirtual.Billing.Entitlement
   alias Flirtual.User
   alias Flirtual.User.Profile
 
