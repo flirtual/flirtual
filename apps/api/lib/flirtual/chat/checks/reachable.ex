@@ -13,7 +13,9 @@ defmodule Flirtual.Chat.Checks.Reachable do
   """
   use Ash.Policy.FilterCheck
 
+  alias Flirtual.Chat.Participant
   alias Flirtual.Matchmaking.Block
+  alias Flirtual.Moderation.Report
 
   @impl true
   def describe(options), do: "the actor may #{options[:access] || :read} the conversation"
@@ -53,17 +55,25 @@ defmodule Flirtual.Chat.Checks.Reachable do
       )
 
     if access == :read and :admin in actor.tags do
-      # `reports` has no Ash resource until moderation moves (docs/ash-migration-plan.md,
-      # step 6); this becomes an exists() over it then.
-      expr(
-        ^participant or
-          (not (^in_it) and
-             fragment(
-               "exists (select 1 from reports as report join conversation_participants as reporter on reporter.user_id = report.user_id join conversation_participants as reported on reported.user_id = report.target_id where report.reviewed_at is null and reporter.conversation_id = ? and reported.conversation_id = ? and reporter.left_at is null and reported.left_at is null)",
-               id,
-               id
-             ))
-      )
+      # One of its people, still in it, filed an unreviewed report against the other.
+      reported =
+        expr(
+          exists(
+            participants,
+            is_nil(left_at) and
+              exists(
+                Report,
+                is_nil(reviewed_at) and user_id == parent(user_id) and
+                  exists(
+                    Participant,
+                    conversation_id == parent(parent(conversation_id)) and
+                      user_id == parent(target_id) and is_nil(left_at)
+                  )
+              )
+          )
+        )
+
+      expr(^participant or (not (^in_it) and ^reported))
     else
       participant
     end
