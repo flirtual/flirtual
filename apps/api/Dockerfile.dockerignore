@@ -3,6 +3,8 @@
 !packages/data/mix.exs
 !packages/data/lib
 !packages/data/content
+!packages/ash_rest/mix.exs
+!packages/ash_rest/lib
 
 apps/api/_build
 apps/api/deps

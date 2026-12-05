@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.Profile do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshJsonApi.Resource]
+    extensions: [AshGraphql.Resource, AshJsonApi.Resource, AshRest.Resource]
 
   alias Flirtual.Accounts.{
     AdvancedFilter,
@@ -98,6 +98,12 @@ defmodule Flirtual.Accounts.Profile do
       authorize_if expr(matched)
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
+  end
+
+  rest do
+    load [:openness, :conscientiousness, :agreeableness, :timezone]
+    includes [:images, :prompts, :preferences, :custom_weights, :advanced_filters]
+    field_names relationship_types: :relationships
   end
 
   postgres do

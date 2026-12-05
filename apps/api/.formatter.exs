@@ -3,6 +3,7 @@
     :ash_graphql,
     :absinthe,
     :ash_json_api,
+    :ash_rest,
     :ash_phoenix,
     :ash_postgres,
     :ash,

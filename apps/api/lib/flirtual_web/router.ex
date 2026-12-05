@@ -150,6 +150,22 @@ defmodule FlirtualWeb.Router do
     forward "/", Absinthe.Plug, schema: Module.concat(["FlirtualWeb.GraphqlSchema"])
   end
 
+  scope "/api/rest" do
+    pipe_through([
+      :api,
+      :fetch_session,
+      :fetch_current_session,
+      :require_authenticated_user,
+      :put_ash_actor
+    ])
+
+    forward "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
+      path: "/api/rest/open_api",
+      default_model_expand_depth: 4
+
+    forward "/", FlirtualWeb.RestRouter
+  end
+
   scope "/api/json" do
     pipe_through([
       :api,

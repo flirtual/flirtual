@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.User do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshJsonApi.Resource]
+    extensions: [AshGraphql.Resource, AshJsonApi.Resource, AshRest.Resource]
 
   alias Flirtual.Accounts.{
     Block,
@@ -101,6 +101,28 @@ defmodule Flirtual.Accounts.User do
       description "admins"
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end
+  end
+
+  rest do
+    load [
+      :has_password,
+      :age,
+      :active_at,
+      :talkjs_id,
+      :talkjs_token,
+      :ban,
+      :login_locations,
+      :age_verifications,
+      :last_login_method,
+      :match_count,
+      :blocked_by_count
+    ]
+
+    includes profile: [:images, :prompts, :preferences, :custom_weights, :advanced_filters],
+             preferences: [:email_notifications, :push_notifications, :privacy],
+             entitlements: [],
+             connections: [],
+             passkeys: []
   end
 
   postgres do

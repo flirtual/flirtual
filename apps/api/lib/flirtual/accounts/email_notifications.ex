@@ -4,7 +4,7 @@ defmodule Flirtual.Accounts.EmailNotifications do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource, AshRest.Resource]
 
   graphql do
     type :email_notifications

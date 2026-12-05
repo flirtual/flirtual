@@ -7,12 +7,16 @@ defmodule Flirtual.Accounts.Connection do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource]
+    extensions: [AshGraphql.Resource, AshRest.Resource]
 
   alias Flirtual.Accounts.{Checks, ShortUUID, User}
 
   graphql do
     type :connection
+  end
+
+  rest do
+    load [:avatar_url, :url]
   end
 
   postgres do

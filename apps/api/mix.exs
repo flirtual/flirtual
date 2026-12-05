@@ -117,6 +117,7 @@ defmodule Flirtual.MixProject do
       {:jason, "~> 1.4"},
       {:gettext, "~> 1.0.0"},
       {:flirtual_data, path: "../../packages/data"},
+      {:ash_rest, path: "../../packages/ash_rest"},
       {:ex_cldr_collation, "~> 1.1"},
       {:ex_cldr_messages, "~> 2.0"},
       {:joken, "~> 2.5"},

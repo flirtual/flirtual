@@ -6,8 +6,6 @@ defmodule FlirtualWeb.OpenApi do
   """
   @behaviour Plug
 
-  alias Ash.Policy.{Check, FieldPolicy}
-
   @domains [Flirtual.Accounts]
 
   @impl true
@@ -48,7 +46,7 @@ defmodule FlirtualWeb.OpenApi do
   defp annotate(attributes, resource) do
     restricted =
       for {name, _} <- attributes["properties"] || %{},
-          audience = audience(resource, String.to_existing_atom(name)),
+          audience = AshRest.Audience.describe(resource, String.to_existing_atom(name)),
           into: %{},
           do: {name, audience}
 
@@ -69,29 +67,6 @@ defmodule FlirtualWeb.OpenApi do
       %{^name => audience} -> {name, describe(schema, "Only sent to #{audience}.")}
       _ -> {name, schema}
     end
-  end
-
-  # Who passes the field's policies, or nil when everyone does.
-  defp audience(resource, field) do
-    policies = Ash.Policy.Info.field_policies_for_field(resource, field) || []
-
-    unless Enum.all?(policies, &everyone?/1) do
-      Enum.map_join(policies, "; and ", fn %FieldPolicy{} = policy ->
-        policy.description ||
-          Enum.map_join(
-            policy.policies,
-            ", ",
-            &"#{&1.type} #{Check.describe(&1.check_module, &1.check_opts)}"
-          )
-      end)
-    end
-  end
-
-  defp everyone?(%FieldPolicy{policies: checks}) do
-    Enum.any?(checks, fn check ->
-      check.type == :authorize_if and check.check_module == Ash.Policy.Check.Static and
-        check.check_opts[:result] == true
-    end)
   end
 
   defp describe(schema, sentence) do

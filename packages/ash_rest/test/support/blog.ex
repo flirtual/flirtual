@@ -1,0 +1,136 @@
+defmodule AshRest.Test.Blog do
+  @moduledoc false
+  use Ash.Domain, otp_app: :ash_rest, extensions: [AshRest.Domain]
+
+  rest do
+    routes do
+      base_route "/authors", AshRest.Test.Author do
+        get :read
+        index :read
+      end
+
+      base_route "/posts", AshRest.Test.Post do
+        get :read
+        index :paged
+        get :by_slug, route: "/by-slug/:slug"
+      end
+    end
+  end
+
+  resources do
+    resource AshRest.Test.Author
+    resource AshRest.Test.Post
+  end
+end
+
+defmodule AshRest.Test.Author do
+  @moduledoc false
+  use Ash.Resource,
+    domain: AshRest.Test.Blog,
+    data_layer: Ash.DataLayer.Ets,
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshRest.Resource]
+
+  rest do
+    load [:name_length]
+    includes posts: []
+  end
+
+  actions do
+    defaults [:read, create: [:name, :email, :nickname]]
+  end
+
+  policies do
+    policy action_type(:read) do
+      authorize_if always()
+    end
+
+    policy action_type(:create) do
+      authorize_if always()
+    end
+  end
+
+  field_policies do
+    field_policy [:name, :nickname, :name_length, :unsent] do
+      authorize_if always()
+    end
+
+    field_policy :email do
+      description "the author"
+      authorize_if expr(id == ^actor(:id))
+    end
+  end
+
+  attributes do
+    uuid_primary_key :id, public?: true
+    attribute :name, :string, allow_nil?: false, public?: true
+    attribute :email, :string, public?: true
+    attribute :nickname, :string, public?: true
+  end
+
+  relationships do
+    has_many :posts, AshRest.Test.Post, public?: true
+  end
+
+  calculations do
+    calculate :name_length, :integer, expr(string_length(name)), public?: true
+    calculate :unsent, :integer, expr(1), public?: true
+  end
+end
+
+defmodule AshRest.Test.Post do
+  @moduledoc false
+  use Ash.Resource,
+    domain: AshRest.Test.Blog,
+    data_layer: Ash.DataLayer.Ets,
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshRest.Resource]
+
+  rest do
+    includes [:author]
+  end
+
+  actions do
+    defaults [:read, create: [:title, :slug, :published, :author_id]]
+
+    read :paged do
+      pagination offset?: true, required?: false
+    end
+
+    read :by_slug do
+      argument :slug, :string, allow_nil?: false
+      filter expr(slug == ^arg(:slug))
+    end
+  end
+
+  policies do
+    policy action_type(:read) do
+      authorize_if expr(published == true)
+      authorize_if expr(author_id == ^actor(:id))
+    end
+
+    policy action_type(:create) do
+      authorize_if always()
+    end
+  end
+
+  attributes do
+    uuid_primary_key :id, public?: true
+    attribute :title, :string, allow_nil?: false, public?: true
+    attribute :slug, :string, allow_nil?: false, public?: true
+    attribute :published, :boolean, allow_nil?: false, default: false, public?: true
+  end
+
+  relationships do
+    belongs_to :author, AshRest.Test.Author, public?: true, attribute_public?: true
+  end
+end
+
+defmodule AshRest.Test.Router do
+  @moduledoc false
+  use AshRest.Router,
+    otp_app: :ash_rest,
+    domains: [AshRest.Test.Blog],
+    open_api: "/open_api",
+    title: "Blog"
+end
