@@ -9,7 +9,7 @@ import { getSession } from "~/hooks/use-session";
 import { i18n, redirect } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import { invalidate, queryClient, sessionKey, userCountFetcher, userCountKey } from "~/query";
+import { invalidate, queryClient, sessionKey, userCountOptions } from "~/query";
 import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
@@ -28,10 +28,7 @@ export const meta: Route.MetaFunction = (options) => {
 export const handle = {
 	async preload() {
 		await Promise.all([
-			queryClient.prefetchQuery({
-				queryKey: userCountKey(),
-				queryFn: userCountFetcher
-			}),
+			queryClient.prefetchQuery(userCountOptions()),
 			queryClient.prefetchQuery(listEntitlementsOptions()),
 			queryClient.prefetchQuery(plansOptions(i18n.language))
 		]);

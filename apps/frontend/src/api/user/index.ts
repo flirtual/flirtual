@@ -4,7 +4,6 @@ import type { WretchOptions } from "wretch";
 
 import type { AgeVerification, Preferences as ApiPreferences, Entitlement, Privacy } from "@flirtual/api-client";
 import type { ConnectionType } from "~/connections";
-import { development } from "~/const";
 import type { Locale } from "~/i18n";
 import { isUid } from "~/utilities";
 
@@ -233,18 +232,6 @@ export const User = {
 			.badRequest(() => null)
 			.notFound(() => null)
 			.json<User | null>();
-	},
-	getCount(options: WretchOptions = {}) {
-		return this.api
-			.url("/count")
-			.options({ credentials: development ? "include" : "omit", ...options })
-			.get()
-			.fetchError(() => ({ count: 0 }))
-			.json<{ count: number }>();
-	},
-	async getApproximateCount(options: WretchOptions = {}) {
-		const { count } = await this.getCount(options);
-		return Math.floor(count / 50000) * 50000;
 	},
 	update(
 		userId: string,

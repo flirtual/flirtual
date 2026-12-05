@@ -4,8 +4,6 @@ defmodule FlirtualWeb.VRChatController do
   import Plug.Conn
   import Phoenix.Controller
 
-  import FlirtualWeb.Utilities
-
   require Logger
 
   alias Flirtual.LegacyShortUUID
@@ -23,86 +21,6 @@ defmodule FlirtualWeb.VRChatController do
       |> FlirtualWeb.FallbackController.call({:error, {:not_found, :feature_disabled}})
       |> halt()
     end
-  end
-
-  defp transform_worlds(worlds) do
-    Enum.map(worlds, &transform_world/1)
-  end
-
-  defp transform_world(world) do
-    %{
-      id: world.id,
-      name: world.name,
-      description: Flirtual.VRChat.unescape(Map.get(world, :description, "")),
-      tags: world.tags,
-      authorName: world.authorName,
-      authorId: world.authorId,
-      imageUrl: world.imageUrl,
-      thumbnailImageUrl: world.thumbnailImageUrl
-    }
-  end
-
-  @world_categories [
-    "recommended",
-    "spotlight",
-    "active",
-    "games",
-    "new",
-    "random"
-  ]
-
-  @worlds_per_page 10
-
-  def format_world_params(params) do
-    page =
-      params
-      |> Map.get("page", "0")
-      |> String.to_integer()
-
-    [
-      n: @worlds_per_page,
-      offset: page * @worlds_per_page
-    ]
-  end
-
-  def get_worlds_by_category(conn, %{"category" => category} = params)
-      when category in @world_categories do
-    case Flirtual.VRChat.with_session(
-           &Flirtual.VRChat.get_worlds_by_category(
-             &1,
-             category,
-             format_world_params(params)
-           )
-         ) do
-      {:ok, worlds} ->
-        conn
-        |> json_with_etag(transform_worlds(worlds))
-
-      {:error, %{status: 429}} ->
-        {:error, {:too_many_requests}}
-    end
-  end
-
-  def search_worlds(conn, %{"query" => query} = params) do
-    params = format_world_params(params)
-
-    {:ok, worlds} =
-      Flirtual.VRChat.with_session(
-        &VRChat.Worlds.search_worlds(
-          &1,
-          params
-          |> Keyword.merge(
-            search: query,
-            featured: false,
-            sort: "relevance",
-            fuzzy: true,
-            order: "descending"
-          )
-        )
-      )
-
-    conn
-    |> json_with_etag(transform_worlds(worlds))
   end
 
   def create_instance(conn, params) do

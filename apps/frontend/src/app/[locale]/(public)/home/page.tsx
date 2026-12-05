@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { hideNativeNavigation } from "~/native-navigation";
-import { queryClient, userCountFetcher, userCountKey } from "~/query";
+import { queryClient, userCountOptions } from "~/query";
 
 import { TileGuide, TileProvider } from "./tiles";
 import { Hero } from "./tiles/0";
@@ -20,10 +20,7 @@ const tiles = [
 
 export const handle = {
 	async preload() {
-		await queryClient.prefetchQuery({
-			queryKey: userCountKey(),
-			queryFn: userCountFetcher
-		});
+		await queryClient.prefetchQuery(userCountOptions());
 	}
 };
 

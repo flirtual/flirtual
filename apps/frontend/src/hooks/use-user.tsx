@@ -4,8 +4,7 @@ import {
 	relationshipFetcher,
 	relationshipKey,
 	useQuery,
-	// 	userCountFetcher,
-	// 	userCountKey,
+	// 	userCountOptions,
 	userFetcher,
 	userKey,
 } from "~/query";
@@ -42,7 +41,6 @@ export function useUserCount() {
 	return 100_000;
 
 	// return useQuery({
-	// 	queryKey: userCountKey(),
-	// 	queryFn: userCountFetcher
+	// 	...userCountOptions()
 	// });
 }

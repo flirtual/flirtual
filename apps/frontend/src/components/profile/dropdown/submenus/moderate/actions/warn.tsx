@@ -5,8 +5,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import { revokeWarning, warnUser } from "@flirtual/api-client";
-import { OpenAI } from "~/api/openai";
+import { revokeWarning, translate, warnUser } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -196,9 +195,11 @@ export const WarnDialog: FC<{
 											Icon={Languages}
 											size="sm"
 											onClick={async () => {
-												const { text } = await OpenAI.translate({
-													language: user.preferences?.language ?? defaultLocale,
-													text: message.props.value
+												const { data: text } = await translate({
+													body: {
+														language: user.preferences?.language ?? defaultLocale,
+														text: message.props.value
+													}
 												});
 
 												message.props.onChange(text);

@@ -258,8 +258,6 @@ defmodule FlirtualWeb.Router do
       end
 
       scope "/users" do
-        get("/count", UsersController, :count)
-
         scope "/:user_id" do
           get("/preview", UsersController, :preview)
         end
@@ -389,21 +387,6 @@ defmodule FlirtualWeb.Router do
             post("/", SessionController, :verify)
             post("/resend", SessionController, :resend_verification)
           end
-        end
-
-        scope "/translate" do
-          pipe_through([:require_authenticated_user])
-
-          post("/", LLMController, :translate)
-        end
-
-        scope "/vrchat" do
-          pipe_through([:require_authenticated_user])
-
-          get("/worlds/search", VRChatController, :search_worlds)
-          get("/worlds/:category", VRChatController, :get_worlds_by_category)
-
-          # post("/instances", VRChatController, :create_instance)
         end
 
         scope "/connections" do

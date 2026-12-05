@@ -3606,6 +3606,12 @@
         ],
         "type": "object"
       },
+      "translation": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
       "user": {
         "additionalProperties": false,
         "properties": {
@@ -4016,6 +4022,49 @@
           "tns_discord_in_biography",
           "updated_at",
           "warn_shadowbanned_at"
+        ],
+        "type": "object"
+      },
+      "vrchat_world": {
+        "additionalProperties": false,
+        "properties": {
+          "author_id": {
+            "type": "string"
+          },
+          "author_name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "image_url": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "thumbnail_image_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "author_id",
+          "author_name",
+          "description",
+          "id",
+          "image_url",
+          "name",
+          "tags",
+          "thumbnail_image_url"
         ],
         "type": "object"
       },
@@ -4785,6 +4834,41 @@
           }
         },
         "summary": "What this server offers, and where the request comes from.",
+        "tags": [
+          "config"
+        ]
+      }
+    },
+    "/api/rest/config/user-count": {
+      "get": {
+        "operationId": "countUsers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "How many accounts exist, for the landing page.",
         "tags": [
           "config"
         ]
@@ -12511,6 +12595,72 @@
         ]
       }
     },
+    "/api/rest/translations": {
+      "post": {
+        "operationId": "translate",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "language": {
+                    "description": "The language to translate into, as a name or a locale.",
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "language",
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "`text`, translated into `language`.",
+        "tags": [
+          "translation"
+        ]
+      }
+    },
     "/api/rest/users/{id}": {
       "get": {
         "operationId": "getUser",
@@ -12998,6 +13148,126 @@
         "summary": "Gives the user promotional Premium until it is revoked.",
         "tags": [
           "customer"
+        ]
+      }
+    },
+    "/api/rest/vrchat-worlds/search": {
+      "get": {
+        "operationId": "searchVRChatWorlds",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Which page of 10, from 0.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/vrchat_world"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "A page of worlds matching `query`, most relevant first.",
+        "tags": [
+          "vrchat_world"
+        ]
+      }
+    },
+    "/api/rest/vrchat-worlds/{category}": {
+      "get": {
+        "operationId": "listVRChatWorlds",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "category",
+            "required": true,
+            "schema": {
+              "enum": [
+                "recommended",
+                "spotlight",
+                "active",
+                "games",
+                "new",
+                "random"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Which page of 10, from 0.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/vrchat_world"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "A page of worlds in a category, as VRChat lists them.",
+        "tags": [
+          "vrchat_world"
         ]
       }
     },

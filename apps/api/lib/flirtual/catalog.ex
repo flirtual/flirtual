@@ -16,6 +16,11 @@ defmodule Flirtual.Catalog do
     routes do
       base_route "/config", Config do
         get :get, route: "/", operation_id: "getConfig", cache_control: "no-cache"
+
+        get :count_users,
+          route: "/user-count",
+          operation_id: "countUsers",
+          cache_control: "public, max-age=3600"
       end
 
       base_route "/timezones", Timezone do

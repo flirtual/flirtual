@@ -18,7 +18,8 @@ defmodule Flirtual.Moderation do
     Event,
     Flag,
     Report,
-    Standing
+    Standing,
+    Translation
   }
 
   rest do
@@ -69,6 +70,10 @@ defmodule Flirtual.Moderation do
 
       base_route "/appeals", Appeal do
         post :create
+      end
+
+      base_route "/translations", Translation do
+        post :translate, route: "/", operation_id: "translate"
       end
 
       base_route "/age-verifications", AgeVerification do
@@ -148,6 +153,7 @@ defmodule Flirtual.Moderation do
     end
 
     resource Announcements
+    resource Translation
     resource AgeVerification.Receipt
 
     resource AgeVerification do

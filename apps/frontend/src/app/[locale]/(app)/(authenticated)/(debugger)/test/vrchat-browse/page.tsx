@@ -12,8 +12,8 @@ import { twMerge } from "tailwind-merge";
 import invariant from "tiny-invariant";
 import { withSuspense } from "with-suspense";
 
-import type { World, WorldCategory } from "~/api/vrchat";
-import { VRChat, worldCategories } from "~/api/vrchat";
+import { listVrChatWorlds } from "@flirtual/api-client";
+import type { ListVrChatWorldsData, VrchatWorld as World } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import {
 	DialogBody,
@@ -32,6 +32,10 @@ import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
 
+type WorldCategory = ListVrChatWorldsData["path"]["category"];
+
+const worldCategories = ["recommended", "spotlight", "active", "new", "games", "random"] as const satisfies Array<WorldCategory>;
+
 const worldCategoryIcons = {
 	recommended: Flame,
 	spotlight: Cone,
@@ -45,7 +49,7 @@ const WorldItem: FC<{ world: World; onInvite?: DispatchWithoutAction }> = ({ wor
 	return (
 		<div className="flex w-40 shrink-0 snap-start snap-always flex-col rounded-xl bg-white-10 shadow-brand-1 desktop:w-56">
 			<Image
-				src={urls.arbitraryImage(world.thumbnailImageUrl, {
+				src={urls.arbitraryImage(world.thumbnail_image_url, {
 					fit: "cover",
 					quality: 90,
 					"slow-connection-quality": 50,
@@ -63,7 +67,7 @@ const WorldItem: FC<{ world: World; onInvite?: DispatchWithoutAction }> = ({ wor
 					<span className="truncate text-sm opacity-75">
 						by
 						{" "}
-						{world.authorName}
+						{world.author_name}
 					</span>
 				</div>
 				<div className="flex items-center gap-2">
@@ -83,7 +87,7 @@ const WorldItem: FC<{ world: World; onInvite?: DispatchWithoutAction }> = ({ wor
 						<DrawerContent>
 							<div className="grid grid-cols-2 gap-4">
 								<Image
-									src={urls.arbitraryImage(world.imageUrl, {
+									src={urls.arbitraryImage(world.image_url, {
 										fit: "cover",
 										quality: 90,
 										"slow-connection-quality": 50,
@@ -200,7 +204,7 @@ const WorldCategory: FC<{ category: WorldCategory }> = ({ category }) => {
 const WorldCategoryContent = withSuspense<{ category: WorldCategory }>(({ category }) => {
 	const { data, fetchNextPage } = useSuspenseInfiniteQuery({
 		queryKey: ["vrchat", "worlds", category],
-		queryFn: ({ pageParam: page, signal }) => VRChat.getWorldsByCategory(category, page, { signal }),
+		queryFn: async ({ pageParam: page, signal }) => (await listVrChatWorlds({ path: { category }, query: { page }, signal })).data,
 		initialPageParam: 0,
 		getNextPageParam: (lastPage, allPages, lastPageParameter) => {
 			return lastPageParameter + 1;

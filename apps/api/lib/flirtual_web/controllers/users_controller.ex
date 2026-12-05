@@ -250,8 +250,4 @@ defmodule FlirtualWeb.UsersController do
       end
     end
   end
-
-  def count(conn, _) do
-    conn |> json(%{count: Users.count()})
-  end
 end
