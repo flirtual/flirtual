@@ -1,6 +1,22 @@
 import { setProfileImages } from "@flirtual/api-client";
+import type { ProfileImage } from "~/api/user/profile/images";
+import { urls } from "~/urls";
 
 import type { ImageSetValue } from "./component";
+
+// A profile image as the image set shows it.
+export function imageSetValue(image: ProfileImage): ImageSetValue {
+	return {
+		id: image.id,
+		src: urls.image(image),
+		fullSrc: urls.image(image, "full"),
+		blurHash: image.blurHash,
+		authorId: image.authorId,
+		authorName: image.authorName,
+		worldId: image.worldId,
+		worldName: image.worldName
+	};
+}
 
 // Saves the image set as the signed-in user's profile images, in its order. An empty set
 // changes nothing, since a profile keeps at least one image.

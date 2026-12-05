@@ -7,8 +7,7 @@ import { byId, gamesOptions } from "~/api/data";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputImageSet } from "~/components/forms/input-image-set";
-import type { ImageSetValue } from "~/components/forms/input-image-set";
-import { saveProfileImages } from "~/components/forms/input-image-set/profile-images";
+import { imageSetValue, saveProfileImages } from "~/components/forms/input-image-set/profile-images";
 import { InputPrompts } from "~/components/forms/prompts";
 import {
 	InputEditor,
@@ -26,7 +25,6 @@ import {
 	html
 } from "~/html";
 import { useLocale } from "~/i18n";
-import { urls } from "~/urls";
 
 export const BiographyForm: FC = () => {
 	const { user } = useSession();
@@ -48,16 +46,7 @@ export const BiographyForm: FC = () => {
 		<Form
 			fields={{
 				displayName: profile.display_name || "",
-				images: user.profile.images.map((image): ImageSetValue => ({
-					id: image.id,
-					src: urls.image(image),
-					fullSrc: urls.image(image, "full"),
-					blurHash: image.blurHash,
-					authorId: image.authorId,
-					authorName: image.authorName,
-					worldId: image.worldId,
-					worldName: image.worldName
-				})),
+				images: user.profile.images.map(imageSetValue),
 				biography: html(profile.biography || ""),
 				prompts: profile.prompts ?? []
 			}}
