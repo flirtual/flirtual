@@ -11,8 +11,7 @@ defmodule Flirtual.Discord do
   alias Flirtual.RevenueCat
   alias Flirtual.Entitlement
   alias Flirtual.User
-  alias Flirtual.User.Profile.Image
-  alias Flirtual.User.Profile.Image.Moderation
+  alias Flirtual.Media.{Classification, Storage}
   alias Flirtual.Data.{BanReason, Country, DeleteReason, ReportReason, WarnReason}
 
   @default_color 8_421_504
@@ -869,7 +868,7 @@ defmodule Flirtual.Discord do
                   value:
                     report.images
                     |> Enum.map(fn image ->
-                      "[📎 View file](#{Image.url(:uploads, image)})"
+                      "[📎 View file](#{Storage.object_url(:uploads, image)})"
                     end)
                     |> truncate_join(@embed_field_value_limit, "\n")
                 },
@@ -879,7 +878,7 @@ defmodule Flirtual.Discord do
             |> Enum.filter(&(!!&1)),
           image:
             if(report.images !== [],
-              do: %{url: Image.url(:uploads, List.first(report.images))},
+              do: %{url: Storage.object_url(:uploads, List.first(report.images))},
               else: nil
             ),
           color: @default_color,
@@ -1214,14 +1213,14 @@ defmodule Flirtual.Discord do
 
   def deliver_webhook(:duplicate_image,
         user: %User{} = user,
-        image: %Image{} = image,
+        image: %Flirtual.Media.Image{} = image,
         matches: matches,
         duplicates: duplicates,
         distance: distance
       )
       when is_list(matches) do
     color = if distance == 0, do: @destructive_color, else: @warn_color
-    image_url = Image.url(image)
+    image_url = Storage.url(image)
     user_url = User.url(user) |> URI.to_string()
 
     webhook(:moderation_duplicates, %{
@@ -1242,7 +1241,7 @@ defmodule Flirtual.Discord do
           color: color,
           timestamp: DateTime.utc_now() |> DateTime.to_iso8601()
         }
-        | Enum.map(matches, &%{url: user_url, image: %{url: Image.url(&1)}})
+        | Enum.map(matches, &%{url: user_url, image: %{url: Storage.url(&1)}})
       ],
       components: [
         %{
@@ -1319,7 +1318,7 @@ defmodule Flirtual.Discord do
 
   def deliver_webhook(:flagged_image,
         user: %User{} = user,
-        image: %Image{} = image,
+        image: %Flirtual.Media.Image{} = image,
         classifications: classifications,
         type: _type
       ) do
@@ -1329,13 +1328,13 @@ defmodule Flirtual.Discord do
           author: webhook_author(user),
           title: "Image auto-flagged",
           image: %{
-            url: image |> Image.url()
+            url: Storage.url(image)
           },
           fields: [
             %{
               name: "Classifications",
               value:
-                Moderation.flagged_tags(classifications)
+                Classification.flagged_tags(classifications)
                 |> Map.to_list()
                 |> Enum.sort(fn {_, v1}, {_, v2} -> v1 >= v2 end)
                 |> Enum.map(fn {k, v} ->

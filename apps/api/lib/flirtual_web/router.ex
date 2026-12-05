@@ -124,8 +124,26 @@ defmodule FlirtualWeb.Router do
     plug(:require_debugger_user)
   end
 
-  # Actions read the session they came from as `session_id` in their context.
+  # The image pipeline's services sign in with the image access token as a bearer token, and
+  # act as `Flirtual.Media.Pipeline`; everyone else needs a session.
   def put_ash_actor(conn, _opts) do
+    case get_req_header(conn, "authorization") do
+      ["Bearer " <> token] ->
+        case Flirtual.Media.Pipeline.authenticate(token) do
+          {:ok, actor} -> Ash.PlugHelpers.set_actor(conn, actor)
+          :error -> conn |> put_error(:unauthorized, :invalid_access_token) |> halt()
+        end
+
+      _ ->
+        conn =
+          conn |> fetch_session() |> fetch_current_session([]) |> require_authenticated_user([])
+
+        if conn.halted, do: conn, else: put_session_actor(conn)
+    end
+  end
+
+  # Actions read the session they came from as `session_id` in their context.
+  defp put_session_actor(conn) do
     %{id: session_id, user: user} = conn.assigns[:session]
 
     conn
@@ -134,13 +152,7 @@ defmodule FlirtualWeb.Router do
   end
 
   scope "/api/rest" do
-    pipe_through([
-      :api,
-      :fetch_session,
-      :fetch_current_session,
-      :require_authenticated_user,
-      :put_ash_actor
-    ])
+    pipe_through([:api, :put_ash_actor])
 
     forward "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/rest/open_api",
@@ -191,12 +203,6 @@ defmodule FlirtualWeb.Router do
       end
 
       scope "/images" do
-        scope "/variants" do
-          pipe_through(:fetch_authorization_token)
-
-          post("/", ImageController, :update_variants)
-        end
-
         get("/files/*path", ImageController, :local_file)
 
         scope "/uploads" do
@@ -385,29 +391,6 @@ defmodule FlirtualWeb.Router do
           get("/", SubscriptionController, :list_plans)
         end
 
-        scope "/images" do
-          pipe_through(:require_authenticated_user)
-
-          post("/", ImageController, :upload)
-          post("/search", ImageController, :search)
-
-          scope "/:image_id" do
-            get("/", ImageController, :get)
-            get("/similar", ImageController, :similar)
-
-            delete("/", ImageController, :delete)
-            delete("/illegal", ImageController, :delete_illegal)
-          end
-        end
-
-        scope "/worlds" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          scope "/:world_id" do
-            get("/profiles", ProfileController, :list_by_world)
-          end
-        end
-
         scope "/subscriptions" do
           pipe_through(:require_authenticated_user)
 
@@ -581,11 +564,6 @@ defmodule FlirtualWeb.Router do
             delete("/push-count", UsersController, :reset_push_count)
             post("/rating-prompts", UsersController, :update_rating_prompts)
             delete("/news", UsersController, :remove_news)
-
-            scope "/profile/images" do
-              post("/", ProfileController, :update_images)
-              put("/", ProfileController, :create_images)
-            end
           end
         end
       end

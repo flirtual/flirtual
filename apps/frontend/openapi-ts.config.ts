@@ -7,7 +7,8 @@ export default defineConfig({
 	plugins: [
 		{
 			name: "@hey-api/client-fetch",
-			runtimeConfigPath: "./src/api-client.ts"
+			runtimeConfigPath: "./src/api-client.ts",
+			throwOnError: true
 		},
 		"@tanstack/react-query"
 	]

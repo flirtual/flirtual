@@ -86,6 +86,15 @@ defmodule AshRest.RouterTest do
       assert {204, nil} = send_json(:post, "/posts/#{published.id}/touch", ada, %{})
     end
 
+    # Catches: `max_body_length` ignored, so writes keep Plug's 8 MB default.
+    test "a body over max_body_length is refused", %{ada: ada} do
+      assert_raise Plug.Parsers.RequestTooLargeError, fn ->
+        send_json(:post, "/posts/word-count", ada, %{"text" => String.duplicate("a ", 600)})
+      end
+
+      assert {200, 2} = send_json(:post, "/posts/word-count", ada, %{"text" => "a b"})
+    end
+
     test "a body that isn't a JSON object is refused", %{ada: ada} do
       assert {400, %{"errors" => [%{"code" => "invalid_body"}]}} =
                send_json(:post, "/posts", ada, ["title"])

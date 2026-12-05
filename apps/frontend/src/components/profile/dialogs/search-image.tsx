@@ -3,7 +3,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import { ProfileImage as ProfileImageApi } from "~/api/user/profile/images";
 import {
 	Dialog,
 	DialogBody,
@@ -11,10 +10,11 @@ import {
 	DialogHeader,
 	DialogTitle
 } from "~/components/dialog/dialog";
+import { listSimilarImages, searchImages } from "~/generated/api";
 import { useToast } from "~/hooks/use-toast";
 import { useQuery } from "~/query";
 
-import { ProfileImagesCard } from "./profile-images-card";
+import { byProfile, ProfileImagesCard } from "./profile-images-card";
 
 export type SearchImageSource = { file: File } | { imageId: string } | { url: string };
 
@@ -32,12 +32,22 @@ function searchImageKey(source: SearchImageSource) {
 		: ["search-image", source.imageId] as const;
 }
 
-function search(source: SearchImageSource) {
-	if ("file" in source) return ProfileImageApi.searchByImage(source.file);
+// A file's bytes as base64, without the data URL's prefix.
+function toBase64(file: File): Promise<string> {
+	return new Promise((resolve, reject) => {
+		const reader = new FileReader();
+		reader.addEventListener("load", () => resolve((reader.result as string).split(",", 2)[1] ?? ""));
+		reader.addEventListener("error", () => reject(reader.error));
+		reader.readAsDataURL(file);
+	});
+}
 
-	return "url" in source
-		? ProfileImageApi.searchByUrl(source.url)
-		: ProfileImageApi.searchSimilar(source.imageId);
+async function search(source: SearchImageSource) {
+	if ("imageId" in source)
+		return (await listSimilarImages({ path: { image_id: source.imageId } })).data;
+
+	const body = "file" in source ? { data: await toBase64(source.file) } : { url: source.url };
+	return (await searchImages({ body })).data;
 }
 
 const SearchImageList: FC<{ source: SearchImageSource; onNavigate: () => void }> = withSuspense(({ source, onNavigate }) => {
@@ -47,7 +57,7 @@ const SearchImageList: FC<{ source: SearchImageSource; onNavigate: () => void }>
 	const items = useQuery({
 		queryKey: searchImageKey(source),
 		queryFn: () =>
-			search(source).catch((reason) => {
+			search(source).then(byProfile).catch((reason) => {
 				void toasts.addError(reason);
 				return [];
 			})

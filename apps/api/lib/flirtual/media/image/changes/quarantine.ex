@@ -1,0 +1,44 @@
+defmodule Flirtual.Media.Image.Changes.Quarantine do
+  @moduledoc """
+  Copies an illegal image into quarantine before the transaction, failing the deletion if
+  that fails, then logs an `image_quarantined` event, marks its flags reviewed and tells the
+  moderators' Discord channel.
+  """
+  use Ash.Resource.Change
+
+  alias Flirtual.{Discord, ModerationEvent, Users}
+  alias Flirtual.Media.{Errors, Storage}
+
+  @impl true
+  def change(changeset, _options, %{actor: moderator}) do
+    changeset
+    |> Ash.Changeset.before_transaction(fn changeset ->
+      case Storage.quarantine(changeset.data, moderator.id) do
+        {:ok, key} ->
+          Ash.Changeset.put_context(changeset, :quarantine_key, key)
+
+        :error ->
+          Ash.Changeset.add_error(
+            changeset,
+            Errors.RetentionFailed.exception(image_id: changeset.data.id)
+          )
+      end
+    end)
+    |> Ash.Changeset.after_action(fn changeset, image ->
+      owner = Users.get(image.profile_id)
+      key = changeset.context.quarantine_key
+
+      with {:ok, _} <-
+             ModerationEvent.create(:image_quarantined, %{
+               user: owner,
+               moderator: moderator,
+               details: %{image_id: image.id, key: key, hash: image.hash}
+             }),
+           {_, _} <- ModerationEvent.review_removed_image(image.id, moderator),
+           :ok <-
+             Discord.deliver_webhook(:illegal_image, user: owner, moderator: moderator, key: key) do
+        {:ok, image}
+      end
+    end)
+  end
+end

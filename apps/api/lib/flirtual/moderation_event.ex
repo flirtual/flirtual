@@ -194,10 +194,10 @@ defmodule Flirtual.ModerationEvent do
       events
       |> select([event], fragment("?->>'image_url'", event.details))
       |> Repo.all()
-      |> Enum.map(&Image.retained_object/1)
+      |> Enum.map(&Flirtual.Media.Storage.retained_object/1)
       |> Enum.reject(&is_nil/1)
 
-    with {:ok, _} <- Image.queue_delete_objects(retained) do
+    with {:ok, _} <- Flirtual.Media.Storage.queue_delete_objects(retained) do
       Repo.delete_all(events)
       :ok
     end

@@ -149,7 +149,7 @@ export const urls = {
 	api: apiUrl,
 	media: (id: string, bucket: BucketName = "static", variant: string = "", folder: string = "") =>
 		`${bucketOriginMap[bucket]}/${folder ? `${folder}/` : ""}${id}${variant ? `/${variant}` : ""}`,
-	image: (image: ProfileImage, variant: string = "profile") =>
+	image: (image: Pick<ProfileImage, "externalId" | "originalFile">, variant: string = "profile") =>
 		image.externalId
 			? urls.media(image.externalId, "content", variant)
 			: image.originalFile

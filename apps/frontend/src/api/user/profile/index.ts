@@ -1,5 +1,5 @@
 import type { UpdatedAtModel } from "../../common";
-import { ProfileImage } from "./images";
+import type { ProfileImage } from "./images";
 
 export type ProfilePreferences = {
 	agemin?: number;
@@ -79,7 +79,3 @@ export interface ProfilePrompt {
 	prompt: string;
 	response: string;
 }
-
-export const Profile = {
-	Image: ProfileImage
-};

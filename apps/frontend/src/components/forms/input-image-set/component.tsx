@@ -20,10 +20,10 @@ import { useTranslation } from "react-i18next";
 import { groupBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import { isWretchError } from "~/api/common";
-import { Image } from "~/api/images";
+import { apiErrorCode } from "~/api-client";
 import type { ProfileImageMetadata } from "~/api/user/profile/images";
 import { vrchat } from "~/features";
+import { createImageUpload } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useTheme } from "~/hooks/use-theme";
@@ -53,7 +53,9 @@ import "@uppy/status-bar/dist/style.min.css";
 import "./index.css";
 
 export type ImageSetValue = {
+	// An image's id, or for a new upload (`uploaded`), its object key.
 	id: string;
+	uploaded?: true;
 	src?: string;
 	fullSrc?: string;
 	blurHash?: string;
@@ -131,6 +133,7 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 			...valueReference.current,
 			{
 				id: meta.id,
+				uploaded: true as const,
 				src: urls.media(meta.id, "uploads"),
 				fullSrc: urls.media(meta.id, "uploads"),
 				stereo: meta.stereo,
@@ -363,7 +366,7 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 					if (!file || uploadTokens.has(fileId)) return;
 
 					try {
-						const { id, uploadUrl, uploadToken } = await Image.upload();
+						const { data: { id, upload_url: uploadUrl, upload_token: uploadToken } } = await createImageUpload();
 
 						uploadTokens.set(fileId, uploadToken);
 						uppyInstance.setFileState(fileId, {
@@ -377,8 +380,9 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 						});
 					}
 					catch (reason) {
-						if (isWretchError(reason) && reason.json?.error) {
-							const key = `errors.${reason.json.error}` as any;
+						const code = apiErrorCode(reason);
+						if (code) {
+							const key = `errors.${code}` as any;
 							const translated = t(key);
 
 							if (translated !== key) {

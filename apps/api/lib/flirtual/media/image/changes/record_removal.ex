@@ -1,0 +1,50 @@
+defmodule Flirtual.Media.Image.Changes.RecordRemoval do
+  @moduledoc """
+  When a moderator deletes someone else's image: keeps a copy for the record, before the
+  transaction, then logs an `image_removed` event, marks its flags reviewed and tells the
+  moderators' Discord channel.
+  """
+  use Ash.Resource.Change
+
+  alias Flirtual.{Discord, ModerationEvent, User, Users}
+  alias Flirtual.Media.Storage
+
+  @impl true
+  def change(changeset, _options, %{actor: %User{id: actor_id} = moderator}) do
+    image = changeset.data
+
+    if :moderator in moderator.tags and image.profile_id not in [nil, actor_id] do
+      changeset
+      |> Ash.Changeset.before_transaction(fn changeset ->
+        Ash.Changeset.put_context(changeset, :image_url, Storage.retain(image, actor_id))
+      end)
+      |> Ash.Changeset.after_action(fn changeset, image ->
+        record(image, changeset.context.image_url, moderator)
+      end)
+    else
+      changeset
+    end
+  end
+
+  def change(changeset, _options, _context), do: changeset
+
+  defp record(image, image_url, moderator) do
+    owner = Users.get(image.profile_id)
+
+    with {:ok, _} <-
+           ModerationEvent.create(:image_removed, %{
+             user: owner,
+             moderator: moderator,
+             details: %{image_id: image.id, image_url: image_url, hash: image.hash}
+           }),
+         {_, _} <- ModerationEvent.review_removed_image(image.id, moderator),
+         :ok <-
+           Discord.deliver_webhook(:removed_image,
+             user: owner,
+             moderator: moderator,
+             image_url: image_url
+           ) do
+      {:ok, image}
+    end
+  end
+end

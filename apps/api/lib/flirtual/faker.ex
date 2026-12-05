@@ -361,7 +361,17 @@ defmodule Flirtual.Faker do
         end
       end)
 
-    Profiles.create_images(profile, file_ids |> Enum.map(&%{"id" => &1}))
+    if file_ids == [] do
+      {:ok, []}
+    else
+      Flirtual.Media.Image
+      |> Ash.ActionInput.for_action(
+        :set_profile_images,
+        %{images: Enum.map(file_ids, &%{original_file: &1})},
+        actor: User.get(profile.user_id)
+      )
+      |> Ash.run_action()
+    end
   end
 
   defp create_profile_images(profile, :copy, source_images, now) do

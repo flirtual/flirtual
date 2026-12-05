@@ -59,7 +59,7 @@ defmodule AshRest.Router do
 
       match = match(options[:domains], conn.method, conn.path_info) ->
         {route, path_params} = match
-        respond(conn, run(route, path_params, conn))
+        respond(conn, run(route, path_params, conn, options))
 
       true ->
         send_error(conn, Error.not_found())
@@ -88,7 +88,7 @@ defmodule AshRest.Router do
   defp mount_path(%Plug.Conn{script_name: []}), do: ""
   defp mount_path(%Plug.Conn{script_name: segments}), do: "/" <> Enum.join(segments, "/")
 
-  defp run(%Route{type: type, resource: resource} = route, path_params, conn)
+  defp run(%Route{type: type, resource: resource} = route, path_params, conn, _options)
        when type in [:get, :index] do
     action = Info.action(resource, route.action)
     params = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
@@ -103,10 +103,10 @@ defmodule AshRest.Router do
     end
   end
 
-  defp run(%Route{resource: resource} = route, path_params, conn) do
+  defp run(%Route{resource: resource} = route, path_params, conn, options) do
     action = Info.action(resource, route.action)
 
-    with {:ok, body} <- body(conn, resource),
+    with {:ok, body} <- body(conn, resource, options[:max_body_length]),
          {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
       write(route, action, body, path_params, include, conn)
     end
@@ -223,14 +223,23 @@ defmodule AshRest.Router do
   defp split_arguments(action, params),
     do: Map.split(params, Enum.map(action.arguments, &to_string(&1.name)))
 
-  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: Jason, pass: ["*/*"])
-
   # The JSON object a write was sent, with wire names turned back into the fields they name.
-  defp body(conn, resource) do
+  defp body(conn, resource, max_length) do
     conn =
       case conn.body_params do
-        %Plug.Conn.Unfetched{} -> Plug.Parsers.call(conn, @parsers)
-        _ -> conn
+        %Plug.Conn.Unfetched{} ->
+          Plug.Parsers.call(
+            conn,
+            Plug.Parsers.init(
+              parsers: [:json],
+              json_decoder: Jason,
+              pass: ["*/*"],
+              length: max_length
+            )
+          )
+
+        _ ->
+          conn
       end
 
     case conn.body_params do

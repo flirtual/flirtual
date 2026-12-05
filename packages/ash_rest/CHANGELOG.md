@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `max_body_length` router option, for writes whose JSON body may pass Plug's 8 MB default.
+
 ## v0.1.0
 
 - `get` and `index` routes over read actions, with offset pagination.

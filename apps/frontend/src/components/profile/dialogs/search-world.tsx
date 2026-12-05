@@ -1,9 +1,9 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import { ProfileImage as ProfileImageApi } from "~/api/user/profile/images";
 import { Badge } from "~/components/badge";
 import {
 	Dialog,
@@ -12,9 +12,9 @@ import {
 	DialogHeader,
 	DialogTitle
 } from "~/components/dialog/dialog";
-import { useQuery } from "~/query";
+import { listWorldImagesOptions } from "~/generated/api/@tanstack/react-query.gen";
 
-import { ProfileImagesCard } from "./profile-images-card";
+import { byProfile, ProfileImagesCard } from "./profile-images-card";
 
 export interface SearchWorldDialogProps {
 	worldId: string;
@@ -22,17 +22,13 @@ export interface SearchWorldDialogProps {
 	onClose: () => void;
 }
 
-const searchWorldKey = (worldId: string) => ["search-world", worldId] as const;
-
 const SearchWorldList: FC<{ worldId: string; onNavigate: () => void }> = withSuspense(({ worldId, onNavigate }) => {
 	const { t } = useTranslation();
 
-	const items = useQuery({
-		queryKey: searchWorldKey(worldId),
-		queryFn: () => ProfileImageApi.listByWorld(worldId)
-	});
+	const { data: images } = useSuspenseQuery(listWorldImagesOptions({ path: { world_id: worldId } }));
+	const items = byProfile(images);
 
-	if (!items || items.length === 0) {
+	if (items.length === 0) {
 		return (
 			<div className="flex flex-col gap-8 py-8">
 				<span className="text-center">{t("no_world_profiles_description")}</span>
