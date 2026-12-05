@@ -74,7 +74,7 @@ metadata:
 ## Searching Documentation
 
 ```sh
-mix usage_rules.search_docs "search term" -p ash -p ash_credo -p ash_oban -p ash_phoenix -p ash_postgres -p ash_rest -p ash_shortuuid
+mix usage_rules.search_docs "search term" -p ash -p ash_cloak -p ash_credo -p ash_oban -p ash_phoenix -p ash_postgres -p ash_rest -p ash_shortuuid
 ```
 
 ## Available Mix Tasks
@@ -121,4 +121,5 @@ mix usage_rules.search_docs "search term" -p ash -p ash_credo -p ash_oban -p ash
 - `mix ash_postgres.rollback` - Rolls back the repository migrations for all repositories in the provided (or configured) domains
 - `mix ash_postgres.setup_vector` - Sets up pgvector for AshPostgres
 - `mix ash_postgres.squash_snapshots` - Cleans snapshots folder, leaving only one snapshot per resource
+- `mix ash_rest.open_api` - Writes a router's OpenAPI document to a file, or checks that it's current
 <!-- usage-rules-skill-end -->
