@@ -7,52 +7,37 @@ defmodule Flirtual.Moderation.Errors do
 
   defmodule AccountBanned do
     @moduledoc "The actor is banned, and this request isn't one a banned user may make."
+    @derive {AshRest.ToRestError, status: 403, code: "account_banned"}
     use Splode.Error, class: :forbidden
     def message(_), do: "Your account is banned"
   end
 
   defmodule WarningUnacknowledged do
     @moduledoc "The actor has a warning to acknowledge before they may do this."
+    @derive {AshRest.ToRestError, status: 403, code: "warning_unacknowledged"}
     use Splode.Error, class: :forbidden
     def message(_), do: "Acknowledge your warning first"
   end
 
   defmodule AlreadyAppealed do
     @moduledoc "The actor already appealed the ban they are under."
+    @derive {AshRest.ToRestError, status: 409, code: "already_appealed"}
     use Splode.Error, class: :invalid
     def message(_), do: "You already appealed this ban"
   end
 
   defmodule RateLimited do
     @moduledoc "Too many of these requests, too quickly."
+    @derive {AshRest.ToRestError, status: 429, code: "rate_limited"}
     use Splode.Error, fields: [:retry_after], class: :invalid
     def message(_), do: "Too many requests, try again later"
   end
 
   defmodule AgeVerificationUnavailable do
     @moduledoc "Age verification isn't configured, or its provider didn't answer."
+    @derive {AshRest.ToRestError, status: 503, code: "age_verification_unavailable"}
     use Splode.Error, class: :unknown
     def message(_), do: "Age verification is unavailable, try again later"
-  end
-end
-
-for {module, status, code} <- [
-      {Flirtual.Moderation.Errors.AccountBanned, 403, "account_banned"},
-      {Flirtual.Moderation.Errors.WarningUnacknowledged, 403, "warning_unacknowledged"},
-      {Flirtual.Moderation.Errors.AlreadyAppealed, 409, "already_appealed"},
-      {Flirtual.Moderation.Errors.RateLimited, 429, "rate_limited"},
-      {Flirtual.Moderation.Errors.AgeVerificationUnavailable, 503, "age_verification_unavailable"}
-    ] do
-  defimpl AshRest.ToRestError, for: module do
-    @status status
-    @code code
-    # Splode prefixes a message with its bread crumbs, which name our modules.
-    def to_rest_error(error),
-      do: %AshRest.Error{
-        status: @status,
-        code: @code,
-        message: Exception.message(%{error | bread_crumbs: []})
-      }
   end
 end
 

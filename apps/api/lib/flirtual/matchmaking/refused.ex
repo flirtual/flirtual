@@ -46,7 +46,7 @@ defmodule Flirtual.Matchmaking.Refused do
       %AshRest.Error{
         status: Flirtual.Matchmaking.Refused.status(error.code),
         code: to_string(error.code),
-        message: Exception.message(error)
+        message: AshRest.Error.message(error)
       }
     end
   end

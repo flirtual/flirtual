@@ -3,14 +3,10 @@ defmodule Flirtual.Media.Errors do
 
   defmodule UploadRateLimited do
     @moduledoc "The actor started too many uploads in the last twelve hours."
+    @derive {AshRest.ToRestError, status: 429, code: "upload_rate_limit"}
     use Splode.Error, class: :forbidden
 
     def message(_), do: "Too many uploads; try again later"
-
-    defimpl AshRest.ToRestError do
-      def to_rest_error(_),
-        do: %AshRest.Error{status: 429, code: "upload_rate_limit", message: "Too many uploads"}
-    end
   end
 
   defmodule ImageUnavailable do
