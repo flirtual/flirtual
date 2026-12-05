@@ -48,7 +48,7 @@ defmodule Flirtual.Chat.Conversation do
 
       constraints instance_of: __MODULE__
       argument :user_ids, {:array, AshLegacyShortUUID}, allow_nil?: false
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       argument :id, :string
       argument :match_message, :boolean, allow_nil?: false, default: true
 
@@ -123,10 +123,9 @@ defmodule Flirtual.Chat.Conversation do
   attributes do
     attribute :id, :string, primary_key?: true, allow_nil?: false, public?: true
 
-    attribute :kind, :atom,
+    attribute :kind, Flirtual.Matchmaking.Kind,
       allow_nil?: false,
-      public?: true,
-      constraints: [one_of: [:love, :friend]]
+      public?: true
 
     attribute :seq, :integer, allow_nil?: false, default: 0, public?: true
 

@@ -58,13 +58,13 @@ defmodule Flirtual.Matchmaking.Queue do
 
     action :current, Queue.State do
       description "What the actor sees next in a mode, and how many likes and passes are left."
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       run Queue.Current
     end
 
     action :dismiss_notice do
       description "Hides the notice that the queue has run out of people who fit every filter."
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       run Queue.DismissNotice
     end
 
@@ -178,10 +178,9 @@ defmodule Flirtual.Matchmaking.Queue do
   attributes do
     attribute :profile_id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
-    attribute :kind, :atom,
+    attribute :kind, Flirtual.Matchmaking.Kind,
       primary_key?: true,
-      allow_nil?: false,
-      constraints: [one_of: [:love, :friend]]
+      allow_nil?: false
 
     attribute :computed_at, :utc_datetime_usec
     attribute :fallback_active, :boolean, allow_nil?: false, default: false

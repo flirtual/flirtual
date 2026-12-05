@@ -352,7 +352,7 @@ defmodule Flirtual.Profiles.Profile do
       authorization.
       """
 
-      argument :user_id, :string, allow_nil?: false
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
 
       emit Flirtual.Profiles.Signals, :matching_changed, dynamic?: true
 

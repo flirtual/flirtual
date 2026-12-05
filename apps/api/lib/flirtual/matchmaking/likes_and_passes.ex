@@ -59,7 +59,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
       first, newest first.
       """
 
-      argument :kind, :atom, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind
 
       argument :gender, :atom,
         constraints: [one_of: [:man, :woman, :other]],
@@ -71,9 +71,9 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
     action :respond, LikesAndPasses.Response do
       description "Likes or passes on someone, from Discover, a profile or the likes list."
-      argument :target_id, :string, allow_nil?: false
+      argument :target_id, AshLegacyShortUUID, allow_nil?: false
       argument :type, :atom, allow_nil?: false, constraints: [one_of: [:like, :pass]]
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
 
       argument :source, :atom,
         default: :unknown,
@@ -93,7 +93,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
     action :undo, LikesAndPasses.Undone do
       description "Takes back the actor's last answer in a mode, putting that person back first."
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
 
       emit Flirtual.Matchmaking.Signals, :unmatched,
         dynamic?: true,
@@ -109,7 +109,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
     action :unmatch do
       description "Takes back the actor's answers to someone, ending a match."
-      argument :target_id, :string, allow_nil?: false
+      argument :target_id, AshLegacyShortUUID, allow_nil?: false
 
       emit Flirtual.Matchmaking.Signals, :unmatched,
         dynamic?: true,
@@ -188,11 +188,10 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
     attribute :target_id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
-    attribute :kind, :atom,
+    attribute :kind, Flirtual.Matchmaking.Kind,
       primary_key?: true,
       allow_nil?: false,
-      public?: true,
-      constraints: [one_of: [:love, :friend]]
+      public?: true
 
     attribute :type, :atom, allow_nil?: false, constraints: [one_of: [:like, :pass]]
 

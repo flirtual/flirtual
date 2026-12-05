@@ -40,8 +40,8 @@ defmodule Flirtual.Matchmaking.Prospect do
     defaults [:read, :destroy]
 
     read :uncompleted do
-      argument :profile_id, :string, allow_nil?: false
-      argument :kind, :atom, allow_nil?: false
+      argument :profile_id, AshLegacyShortUUID, allow_nil?: false
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
 
       filter expr(
                profile_id == ^arg(:profile_id) and kind == ^arg(:kind) and is_nil(completed_at)
@@ -51,8 +51,8 @@ defmodule Flirtual.Matchmaking.Prospect do
     end
 
     read :last_completed do
-      argument :profile_id, :string, allow_nil?: false
-      argument :kind, :atom, allow_nil?: false
+      argument :profile_id, AshLegacyShortUUID, allow_nil?: false
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       get? true
 
       filter expr(
@@ -83,7 +83,7 @@ defmodule Flirtual.Matchmaking.Prospect do
 
     action :skip do
       description "Drops someone from the actor's queues once they can no longer be seen."
-      argument :target_id, :string, allow_nil?: false
+      argument :target_id, AshLegacyShortUUID, allow_nil?: false
       run Prospect.Skip
     end
 
@@ -123,7 +123,7 @@ defmodule Flirtual.Matchmaking.Prospect do
       allow_nil?: false,
       default: &Flirtual.LegacyShortUUID.generate/0
 
-    attribute :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+    attribute :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
     attribute :position, :integer, allow_nil?: false
     attribute :score, :float, allow_nil?: false, default: 0.0
     attribute :fallback, :boolean, allow_nil?: false, default: false

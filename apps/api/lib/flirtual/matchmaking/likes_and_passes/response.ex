@@ -6,8 +6,6 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Response do
     field :user_id, :string, allow_nil?: false, description: "Who was answered."
     field :match, :boolean, allow_nil?: false
 
-    field :match_kind, :atom,
-      constraints: [one_of: [:love, :friend]],
-      description: "Null without a match."
+    field :match_kind, Flirtual.Matchmaking.Kind, description: "Null without a match."
   end
 end

@@ -10,7 +10,7 @@ defmodule Flirtual.Matchmaking.Signals do
       description "Two people liked each other: `user_id` liked back, `target_id` liked first."
       argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
       argument :target_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
     end
 
     signal :unmatched do

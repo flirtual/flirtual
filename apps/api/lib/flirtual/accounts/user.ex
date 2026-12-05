@@ -233,7 +233,7 @@ defmodule Flirtual.Accounts.User do
       without authorization.
       """
 
-      argument :user_id, :string, allow_nil?: false
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
 
       emit Flirtual.Accounts.Signals, :user_changed, dynamic?: true
 
@@ -249,7 +249,7 @@ defmodule Flirtual.Accounts.User do
       moved, so only what reads it listens. Called by session upkeep, without authorization.
       """
 
-      argument :user_id, :string, allow_nil?: false
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
 
       emit Flirtual.Accounts.Signals, :user_active, dynamic?: true
 

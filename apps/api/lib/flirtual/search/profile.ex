@@ -47,7 +47,7 @@ defmodule Flirtual.Search.Profile do
     read :prospects do
       description "The people a user may meet in a mode, best first."
       argument :viewer, :struct, allow_nil?: false, constraints: [instance_of: Flirtual.User]
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       argument :fallback, :boolean, default: false
       argument :exclude_ids, {:array, :string}, default: []
       argument :size, :integer, allow_nil?: false
@@ -94,7 +94,7 @@ defmodule Flirtual.Search.Profile do
 
     action :explain, :map do
       description "For debugging: the plan for the actor's next queue refill, and whom it finds."
-      argument :kind, :atom, allow_nil?: false, constraints: [one_of: [:love, :friend]]
+      argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       argument :fallback, :boolean, default: false
       run Flirtual.Search.Profile.Explain
     end
