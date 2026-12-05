@@ -1,5 +1,10 @@
 import Config
 
+config :ash,
+  policies: [show_policy_breakdowns?: true],
+  keyset_signing_secret: "SF/Kthj7ESYen0GCuzCz20ZuKI5C85gYreHTvB1O2Hs",
+  disable_async?: true
+
 # Only in tests, remove the complexity from the password hashing algorithm
 config :bcrypt_elixir, :log_rounds, 1
 

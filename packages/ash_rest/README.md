@@ -1,0 +1,128 @@
+# AshRest
+
+Plain-JSON REST for [Ash](https://hexdocs.pm/ash) resources, beside
+[AshJsonApi](https://hexdocs.pm/ash_json_api) and [AshGraphql](https://hexdocs.pm/ash_graphql).
+
+AshJsonApi speaks the JSON:API spec: records wrapped in `data`, `attributes` and
+`relationships`, with includes in a separate `included` list. AshRest sends records as plain
+objects, the shape most REST clients already expect, and keeps what Ash gives you underneath:
+policies and field policies decide what each actor sees, and the OpenAPI document is built
+from the same resources.
+
+- **Every record of a type has the same keys.** A field the actor may not see is `null`, like
+  one with no value, so the OpenAPI document can mark every field `required` and type it as
+  nullable wherever it may be hidden, saying who gets it from your field policies. A generated
+  client never promises a value the viewer can't see.
+- **Includes are an allowlist.** A resource lists the relationship paths a request may include;
+  anything else is a 400, so a client can't walk the graph.
+- **Errors opt in.** An error reaches the client in its own words only if it implements
+  `AshRest.ToRestError`. Anything else gets a generic message with an id, and is logged under
+  that id.
+- **Routes are checked at compile time.** Each route must name a public action of a type it can
+  run, each path param something the action takes, and no two routes may answer the same
+  method and path or share an operation id.
+- **Operation ids are named for clients.** Each route's `operationId` (`getUser`, `createPost`)
+  is what a generated client names its function, and can be set with `operation_id`.
+- **Reads carry an `ETag`**, and a matching `If-None-Match` gets a 304.
+
+Routes are `get` and `index` over read actions, `post` over create and generic actions, `patch`
+over update actions and `delete` over destroy actions; `patch`, `delete` and `post` also run
+generic actions. `mix ash_rest.open_api` writes the OpenAPI 3.1 document to a file, or with
+`--check` fails when it is out of date.
+
+## Installation
+
+```elixir
+def deps do
+  [
+    {:ash_rest, "~> 0.1"}
+  ]
+end
+```
+
+Add `:ash_rest` to `import_deps` in `.formatter.exs`.
+
+## Usage
+
+Describe how a resource is sent:
+
+```elixir
+defmodule MyApp.Accounts.User do
+  use Ash.Resource,
+    domain: MyApp.Accounts,
+    extensions: [AshRest.Resource]
+
+  rest do
+    load [:age]
+    includes profile: [:images]
+  end
+end
+```
+
+Declare routes on the domain:
+
+```elixir
+defmodule MyApp.Accounts do
+  use Ash.Domain, extensions: [AshRest.Domain]
+
+  rest do
+    routes do
+      base_route "/users", MyApp.Accounts.User do
+        get :read
+        index :read
+      end
+    end
+  end
+end
+```
+
+Serve them with a router, and forward to it after whatever sets the actor:
+
+```elixir
+defmodule MyAppWeb.RestRouter do
+  use AshRest.Router,
+    otp_app: :my_app,
+    domains: [MyApp.Accounts],
+    open_api: "/open_api"
+end
+
+# in your Phoenix router
+scope "/api" do
+  pipe_through [:api, :set_actor]
+  forward "/", MyAppWeb.RestRouter
+end
+```
+
+`GET /api/users/:id?include=profile.images` answers:
+
+```json
+{
+  "id": "…",
+  "name": "Ada",
+  "age": 36,
+  "profile": { "id": "…", "bio": null, "images": [] }
+}
+```
+
+A paginated index answers `{"results": [...], "has_more": true}`, paged with `?limit=` and
+`?offset=`. Errors answer `{"errors": [{"code", "message", "fields"}]}`.
+
+## Errors
+
+Implement `AshRest.ToRestError` for your own errors to show them:
+
+```elixir
+defimpl AshRest.ToRestError, for: MyApp.Errors.SlotTaken do
+  def to_rest_error(_error) do
+    %AshRest.Error{status: 409, code: "slot_taken", message: "That slot is taken", fields: [:starts_at]}
+  end
+end
+```
+
+AshRest implements it for Ash's own input errors (invalid and required arguments and
+attributes, bad filter values and primary keys, unknown inputs), not-found, and forbidden.
+
+## Reference
+
+- [AshRest.Resource DSL](documentation/dsls/DSL-AshRest.Resource.md)
+- [AshRest.Domain DSL](documentation/dsls/DSL-AshRest.Domain.md)

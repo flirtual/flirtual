@@ -204,6 +204,9 @@ jobs:
       - name: Compiles without warnings
         run: mix compile
 
+      - name: OpenAPI document is current
+        run: mix open_api --check
+
   dependencies:
     name: Submit dependencies
     needs: changes

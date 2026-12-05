@@ -22,10 +22,11 @@ cd apps/api
 
 mix phx.server                 # dev server (prefix `iex -S` for a shell)
 mix ecto.migrate               # run migrations (no rollbacks; see priv/repo/migrations/)
-mix ecto.gen.migration [name]  # new migration
+mix ash.codegen [name]         # migration for a table an Ash resource models, from its changes
+mix ecto.gen.migration [name]  # hand-written migration, for tables no Ash resource models yet
 mix format                     # format
 mix credo                      # static analysis
-mix check                      # format + credo + compile
+mix check                      # format + credo + compile + ash.codegen --check
 mix compile / mix clean        # build / clean artifacts
 mix gettext.extract --merge    # extract translatable strings
 ```

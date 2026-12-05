@@ -98,7 +98,12 @@ defmodule Flirtual.Application do
        {2, Flirtual.Chat.Tlds},
        {2, Flirtual.Popularity},
        {3, FlirtualWeb.Endpoint},
-       {9, {Oban, Application.fetch_env!(:flirtual, Oban)}}
+       {9,
+        {Oban,
+         AshOban.config(
+           Application.fetch_env!(:flirtual, :ash_domains),
+           Application.fetch_env!(:flirtual, Oban)
+         )}}
      ] ++ optional)
     |> Enum.sort_by(&elem(&1, 0))
     |> Enum.map(&elem(&1, 1))
