@@ -5,11 +5,16 @@ defmodule AshRest.Router do
   ```elixir
   defmodule MyAppWeb.RestRouter do
     use AshRest.Router,
+      otp_app: :my_app,
       domains: [MyApp.Accounts],
       open_api: "/open_api",
       title: "My App"
   end
   ```
+
+  ## Options
+
+  #{Spark.Options.docs(AshRest.Router.Options.schema())}
 
   Forward to it from Phoenix after whatever sets the actor (`Ash.PlugHelpers.set_actor/2`):
 
@@ -28,7 +33,7 @@ defmodule AshRest.Router do
   defmacro __using__(options) do
     quote do
       @behaviour Plug
-      @options unquote(options)
+      @options Spark.Options.validate!(unquote(options), AshRest.Router.Options.schema())
 
       @impl Plug
       def init(options), do: options

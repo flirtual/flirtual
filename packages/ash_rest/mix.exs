@@ -1,18 +1,25 @@
 defmodule AshRest.MixProject do
   use Mix.Project
 
+  @version "0.1.0"
+  @source_url "https://github.com/flirtual/ash_rest"
+
   def project do
     [
       app: :ash_rest,
-      version: "0.1.0",
-      elixir: "~> 1.20",
+      version: @version,
+      elixir: "~> 1.17",
+      description: "A plain-JSON REST extension for the Ash Framework.",
       elixirc_paths: elixirc_paths(Mix.env()),
-      # Shares the API's dependencies and lockfile, so testing this package fetches nothing
-      # the API hasn't already pinned.
-      deps_path: "../../apps/api/deps",
-      lockfile: "../../apps/api/mix.lock",
+      start_permanent: Mix.env() == :prod,
+      consolidate_protocols: Mix.env() == :prod,
       hex: [cooldown: "3d"],
-      deps: deps()
+      deps: deps(),
+      docs: &docs/0,
+      aliases: aliases(),
+      package: package(),
+      source_url: @source_url,
+      homepage_url: @source_url
     ]
   end
 
@@ -28,7 +35,51 @@ defmodule AshRest.MixProject do
       {:plug, "~> 1.14"},
       {:jason, "~> 1.4"},
       {:picosat_elixir, "~> 0.2", only: :test},
-      {:sourceror, "~> 1.8", only: [:dev, :test]}
+      {:sourceror, "~> 1.8", only: [:dev, :test]},
+      {:ex_doc, "~> 0.37", only: :dev, runtime: false},
+      {:igniter, "~> 0.6", only: [:dev, :test]},
+      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
+    ]
+  end
+
+  defp package do
+    [
+      licenses: ["MIT"],
+      files:
+        ~w(lib .formatter.exs mix.exs README.md CHANGELOG.md LICENSE documentation usage-rules.md),
+      links: %{"GitHub" => @source_url, "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"}
+    ]
+  end
+
+  defp docs do
+    [
+      main: "readme",
+      source_ref: "v#{@version}",
+      extras: [
+        {"README.md", title: "Home"},
+        {"documentation/dsls/DSL-AshRest.Resource.md",
+         search_data: Spark.Docs.search_data_for(AshRest.Resource)},
+        {"documentation/dsls/DSL-AshRest.Domain.md",
+         search_data: Spark.Docs.search_data_for(AshRest.Domain)},
+        "CHANGELOG.md"
+      ],
+      groups_for_extras: [DSLs: ~r'documentation/dsls'],
+      groups_for_modules: [
+        AshRest: [AshRest, AshRest.Router, AshRest.Resource, AshRest.Domain],
+        Introspection: [AshRest.Resource.Info, AshRest.Domain.Info, AshRest.Route],
+        Errors: [AshRest.Error, AshRest.ToRestError],
+        Utilities: [AshRest.OpenApi, AshRest.Audience],
+        Internals: ~r/.*/
+      ]
+    ]
+  end
+
+  defp aliases do
+    [
+      credo: "credo --strict",
+      docs: ["spark.cheat_sheets", "docs", "spark.replace_doc_links"],
+      "spark.formatter": "spark.formatter --extensions AshRest.Resource,AshRest.Domain",
+      "spark.cheat_sheets": "spark.cheat_sheets --extensions AshRest.Resource,AshRest.Domain"
     ]
   end
 end

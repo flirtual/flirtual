@@ -27,7 +27,7 @@ defmodule AshRest.OpenApi do
 
     %{
       openapi: "3.0.3",
-      info: %{title: options[:title] || "API", version: options[:version] || "1"},
+      info: %{title: options[:title], version: options[:version]},
       paths: paths(routes, prefix),
       components: %{
         schemas:
