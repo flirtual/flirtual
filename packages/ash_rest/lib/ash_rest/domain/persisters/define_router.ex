@@ -1,8 +1,9 @@
 defmodule AshRest.Domain.Persisters.DefineRouter do
   @moduledoc false
-  # Compiles the domain's routes into `rest_match_route/1` clauses, most specific first: where
-  # two routes differ, the one with a fixed segment wins over the one with a `:param`, so
-  # `/posts/featured` is never read as a post id, whatever order the routes were declared in.
+  # Compiles the domain's routes into `rest_match_route/2` clauses, by method and path, most
+  # specific first: where two routes differ, the one with a fixed segment wins over the one
+  # with a `:param`, so `/posts/featured` is never read as a post id, whatever order the routes
+  # were declared in.
   use Spark.Dsl.Transformer
 
   alias AshRest.Domain.Info
@@ -19,7 +20,7 @@ defmodule AshRest.Domain.Persisters.DefineRouter do
     fallback =
       quote do
         @doc false
-        def rest_match_route(_path_info), do: :error
+        def rest_match_route(_method, _path_info), do: :error
       end
 
     {:ok, Transformer.eval(dsl, [], clauses ++ [fallback])}
@@ -40,7 +41,7 @@ defmodule AshRest.Domain.Persisters.DefineRouter do
       end
 
     quote do
-      def rest_match_route(unquote(pattern)) do
+      def rest_match_route(unquote(AshRest.Route.method(route)), unquote(pattern)) do
         {:ok, unquote(Macro.escape(route)), unquote({:%{}, [], params})}
       end
     end

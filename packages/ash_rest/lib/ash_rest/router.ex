@@ -29,6 +29,7 @@ defmodule AshRest.Router do
 
   alias Ash.Resource.Info
   alias AshRest.{Error, Includes, Route, Serializer}
+  alias AshRest.Resource.Info, as: RestInfo
 
   defmacro __using__(options) do
     quote do
@@ -49,32 +50,32 @@ defmodule AshRest.Router do
   @reserved ["include", "limit", "offset"]
 
   @doc false
-  def call(%Plug.Conn{method: "GET"} = conn, options) do
+  def call(conn, options) do
     conn = Plug.Conn.fetch_query_params(conn)
 
     cond do
-      options[:open_api] && conn.path_info == segments(options[:open_api]) ->
+      conn.method == "GET" && options[:open_api] && conn.path_info == segments(options[:open_api]) ->
         send_json(conn, 200, AshRest.OpenApi.spec(options, mount_path(conn)))
 
-      match = match(options[:domains], conn.path_info) ->
+      match = match(options[:domains], conn.method, conn.path_info) ->
         {route, path_params} = match
-
-        case run(route, path_params, conn) do
-          {:ok, data} -> send_etagged(conn, data)
-          {:error, error} -> send_error(conn, error)
-        end
+        respond(conn, run(route, path_params, conn))
 
       true ->
         send_error(conn, Error.not_found())
     end
   end
 
-  def call(conn, _options), do: send_error(conn, Error.not_found())
+  # A read answers with an `ETag`; a write with its own status, or no content.
+  defp respond(conn, {:ok, data}), do: send_etagged(conn, data)
+  defp respond(conn, {:ok, status, data}), do: send_json(conn, status, data)
+  defp respond(conn, :no_content), do: conn |> Plug.Conn.send_resp(204, "") |> Plug.Conn.halt()
+  defp respond(conn, {:error, error}), do: send_error(conn, error)
 
   # Each domain matches its own routes, compiled by `AshRest.Domain.Persisters.DefineRouter`.
-  defp match(domains, path_info) do
+  defp match(domains, method, path_info) do
     Enum.find_value(domains, fn domain ->
-      case domain.rest_match_route(path_info) do
+      case domain.rest_match_route(method, path_info) do
         {:ok, route, params} -> {route, params}
         :error -> nil
       end
@@ -87,10 +88,11 @@ defmodule AshRest.Router do
   defp mount_path(%Plug.Conn{script_name: []}), do: ""
   defp mount_path(%Plug.Conn{script_name: segments}), do: "/" <> Enum.join(segments, "/")
 
-  defp run(%Route{resource: resource} = route, path_params, conn) do
+  defp run(%Route{type: type, resource: resource} = route, path_params, conn)
+       when type in [:get, :index] do
     action = Info.action(resource, route.action)
     params = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
-    {arguments, filter} = Map.split(params, Enum.map(action.arguments, &to_string(&1.name)))
+    {arguments, filter} = split_arguments(action, params)
     # Query parameters only reach the action as arguments; path params may also filter.
     filter = Map.take(filter, Map.keys(path_params))
 
@@ -101,17 +103,153 @@ defmodule AshRest.Router do
     end
   end
 
+  defp run(%Route{resource: resource} = route, path_params, conn) do
+    action = Info.action(resource, route.action)
+
+    with {:ok, body} <- body(conn, resource),
+         {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
+      write(route, action, body, path_params, include, conn)
+    end
+  end
+
+  defp write(
+         %Route{resource: resource},
+         %{type: :action} = action,
+         body,
+         path_params,
+         include,
+         conn
+       ) do
+    resource
+    |> Ash.ActionInput.for_action(action.name, Map.merge(body, path_params), options(conn))
+    |> Ash.run_action()
+    |> case do
+      :ok -> :no_content
+      {:ok, nil} -> :no_content
+      {:ok, result} -> {:ok, 200, rendered_result(result, include, conn)}
+      {:error, error} -> {:error, error}
+    end
+  end
+
+  defp write(
+         %Route{resource: resource},
+         %{type: :create} = action,
+         body,
+         path_params,
+         include,
+         conn
+       ) do
+    resource
+    |> Ash.Changeset.for_create(action.name, Map.merge(body, path_params), options(conn))
+    |> Ash.create(load: Includes.load(resource, include))
+    |> case do
+      {:ok, record} -> {:ok, 201, Serializer.render(record, include)}
+      {:error, error} -> {:error, error}
+    end
+  end
+
+  defp write(
+         %Route{resource: resource} = route,
+         %{type: :update} = action,
+         body,
+         path_params,
+         include,
+         conn
+       ) do
+    with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
+         {:ok, record} <- Ash.update(changeset, load: Includes.load(resource, include)) do
+      {:ok, 200, Serializer.render(record, include)}
+    end
+  end
+
+  defp write(route, %{type: :destroy} = action, body, path_params, _include, conn) do
+    with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
+         :ok <- Ash.destroy(changeset) do
+      :no_content
+    end
+  end
+
+  # Path params that aren't arguments name the record; the rest are the action's inputs.
+  defp changeset_for_found(route, action, body, path_params, conn) do
+    {arguments, filter} = split_arguments(action, path_params)
+
+    with {:ok, record} <- find(route, filter, conn) do
+      {:ok,
+       Ash.Changeset.for_action(record, action.name, Map.merge(body, arguments), options(conn))}
+    end
+  end
+
+  # The record a write runs on: the one the path names, if the actor may read it.
+  defp find(%Route{resource: resource}, filter, conn) do
+    resource
+    |> Ash.Query.for_read(Info.primary_action!(resource, :read).name, %{}, options(conn))
+    |> Ash.Query.filter_input(filter)
+    |> Ash.read_one()
+    |> case do
+      {:ok, nil} -> {:error, Error.not_found()}
+      other -> other
+    end
+  end
+
+  defp rendered_result(result, include, conn) do
+    case result do
+      %resource{} = record ->
+        if Info.resource?(resource), do: render_loaded(record, include, conn), else: result
+
+      [%resource{} | _] = records ->
+        if Info.resource?(resource), do: render_loaded(records, include, conn), else: result
+
+      _ ->
+        result
+    end
+  end
+
+  defp render_loaded(records, include, conn) do
+    resource = records |> List.wrap() |> hd() |> Map.fetch!(:__struct__)
+
+    records
+    |> Ash.load!(Includes.load(resource, include), options(conn))
+    |> Serializer.render(include)
+  end
+
+  defp options(conn) do
+    [
+      actor: Ash.PlugHelpers.get_actor(conn),
+      tenant: Ash.PlugHelpers.get_tenant(conn),
+      context: Ash.PlugHelpers.get_context(conn) || %{}
+    ]
+  end
+
+  defp split_arguments(action, params),
+    do: Map.split(params, Enum.map(action.arguments, &to_string(&1.name)))
+
+  @parsers Plug.Parsers.init(parsers: [:json], json_decoder: Jason, pass: ["*/*"])
+
+  # The JSON object a write was sent, with wire names turned back into the fields they name.
+  defp body(conn, resource) do
+    conn =
+      case conn.body_params do
+        %Plug.Conn.Unfetched{} -> Plug.Parsers.call(conn, @parsers)
+        _ -> conn
+      end
+
+    case conn.body_params do
+      %{"_json" => _} ->
+        {:error,
+         %Error{status: 400, code: "invalid_body", message: "The body must be a JSON object"}}
+
+      params ->
+        {:ok, Map.new(params, fn {key, value} -> {RestInfo.field_name(resource, key), value} end)}
+    end
+  end
+
   defp read(%Route{type: :get}, query), do: Ash.read_one(query)
   defp read(%Route{type: :index}, query), do: Ash.read(query)
 
   defp query(route, action, arguments, filter, include, conn) do
     query =
       route.resource
-      |> Ash.Query.for_read(action.name, arguments,
-        actor: Ash.PlugHelpers.get_actor(conn),
-        tenant: Ash.PlugHelpers.get_tenant(conn),
-        context: Ash.PlugHelpers.get_context(conn) || %{}
-      )
+      |> Ash.Query.for_read(action.name, arguments, options(conn))
       |> Ash.Query.filter_input(filter)
       |> Ash.Query.load(Includes.load(route.resource, include))
 

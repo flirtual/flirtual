@@ -1,12 +1,13 @@
 defmodule AshRest.OpenApi do
   @moduledoc """
-  The OpenAPI 3.0 document for an `AshRest.Router`, built from `Ash.Info.Manifest` so field
-  types are Ash's own.
+  The OpenAPI 3.1 document for an `AshRest.Router`, built from `Ash.Info.Manifest` so field
+  and input types are Ash's own.
 
-  It states the serializer's contract: a field visible to everyone is `required`, and is
-  `nullable` when it may have no value; a field behind a field policy is optional and says who
-  gets it; a relationship is optional and sent only when included. A custom type documents
-  itself by exporting `json_schema/1`, which takes its constraints, as for AshJsonApi.
+  It states the serializer's contract: every field is `required`, and may be `null` when it
+  may have no value or sits behind a field policy, which it then describes; a relationship is
+  optional and sent only when included. So a generated client never promises a value the
+  viewer can't see. A custom type documents itself by exporting `json_schema/1`, which takes
+  its constraints, as for AshJsonApi.
   """
 
   alias Ash.Info.Manifest
@@ -20,15 +21,16 @@ defmodule AshRest.OpenApi do
 
     context = %{
       resources: Manifest.resource_lookup(manifest),
+      actions: Manifest.action_lookup(manifest),
       types: Manifest.type_lookup(manifest)
     }
 
     routes = Enum.flat_map(options[:domains], &AshRest.Domain.Info.routes/1)
 
     %{
-      openapi: "3.0.3",
+      openapi: "3.1.0",
       info: %{title: options[:title], version: options[:version]},
-      paths: paths(routes, prefix),
+      paths: paths(routes, prefix, context),
       components: %{
         schemas:
           routes
@@ -88,8 +90,7 @@ defmodule AshRest.OpenApi do
             {Info.wire_name(resource, name), relationship_schema(relationship)}
           end)
         ),
-      required:
-        for({name, _} <- fields, is_nil(restricted[name]), do: Info.wire_name(resource, name)),
+      required: for({name, _} <- fields, do: Info.wire_name(resource, name)),
       additionalProperties: false
     }
     |> compact()
@@ -98,8 +99,8 @@ defmodule AshRest.OpenApi do
   defp field_schema(field, audience, context) do
     field.type
     |> type_schema(context)
-    |> nullable(field.allow_nil?)
-    |> describe([field.description, audience && "Only sent to #{audience}."])
+    |> nullable(field.allow_nil? or not is_nil(audience))
+    |> describe([field.description, audience && "Only sent to #{audience}; null otherwise."])
   end
 
   defp relationship_schema(%{cardinality: :many, destination: destination}) do
@@ -107,7 +108,7 @@ defmodule AshRest.OpenApi do
   end
 
   defp relationship_schema(%{destination: destination}) do
-    %{allOf: [ref(destination)], nullable: true, description: "Only sent when included."}
+    %{anyOf: [ref(destination), %{type: :null}], description: "Only sent when included."}
   end
 
   defp type_schema(%Manifest.Type{kind: kind}, _context)
@@ -188,50 +189,167 @@ defmodule AshRest.OpenApi do
     end
   end
 
-  defp paths(routes, prefix) do
+  defp paths(routes, prefix, context) do
     routes
     |> Enum.group_by(&openapi_path(prefix <> &1.path))
-    |> Map.new(fn {path, [route | _]} -> {path, %{get: operation(route)}} end)
+    |> Map.new(fn {path, routes} ->
+      {path,
+       Map.new(routes, &{&1 |> Route.method() |> String.downcase(), operation(&1, context)})}
+    end)
   end
 
-  defp operation(%Route{resource: resource} = route) do
+  defp operation(%Route{resource: resource} = route, context) do
     action = Ash.Resource.Info.action(resource, route.action)
+    inputs = Map.fetch!(context.actions, {resource, route.action}).inputs
     path_params = Route.params(route)
+    {path_inputs, other_inputs} = Enum.split_with(inputs, &(to_string(&1.name) in path_params))
 
     %{
-      operationId: "#{Info.type(resource)}_#{route.type}_#{route.action}",
+      operationId: Route.operation_id(route),
       summary: route.description || action.description,
       tags: [Info.type(resource)],
       parameters:
-        Enum.map(path_params, &%{name: &1, in: :path, required: true, schema: %{type: :string}}) ++
-          argument_parameters(action, path_params) ++
-          include_parameter(resource) ++ page_parameters(route, action),
-      responses: %{
-        "200" => %{
-          description: "OK",
-          content: %{"application/json" => %{schema: response_schema(route, action)}}
-        },
-        "304" => %{description: "Not modified since the `ETag` sent in `If-None-Match`."},
-        "400" => error_response("The request is invalid."),
-        "404" => error_response("There is nothing here the actor may read.")
-      }
+        path_parameters(resource, path_params, path_inputs, context) ++
+          query_parameters(route, other_inputs, context) ++
+          include_parameter(route, action, context) ++ page_parameters(route, action),
+      requestBody: request_body(route, resource, other_inputs, context),
+      responses: Map.merge(responses(route, action, context), error_responses(route, action))
     }
     |> compact()
   end
 
-  defp argument_parameters(action, path_params) do
-    for argument <- action.arguments,
-        argument.public?,
-        to_string(argument.name) not in path_params,
+  # A path param is an input of the action, or else an attribute the record must match.
+  defp path_parameters(resource, path_params, path_inputs, context) do
+    inputs = Map.new(path_inputs, &{to_string(&1.name), &1})
+    fields = Map.fetch!(context.resources, resource).fields
+
+    for param <- path_params do
+      type =
+        case inputs do
+          %{^param => input} -> input.type
+          _ -> Map.fetch!(fields, String.to_existing_atom(param)).type
+        end
+
+      %{name: param, in: :path, required: true, schema: type_schema(type, context)}
+    end
+  end
+
+  # A read's other inputs are query parameters; a write's go in its body.
+  defp query_parameters(%Route{type: type}, inputs, context) when type in [:get, :index] do
+    for input <- inputs,
         do:
           %{
-            name: argument.name,
+            name: input.name,
             in: :query,
-            required: not argument.allow_nil? and is_nil(argument.default),
-            description: argument.description,
-            schema: %{type: :string}
+            required: input.required?,
+            description: input.description,
+            schema: type_schema(input.type, context)
           }
           |> compact()
+  end
+
+  defp query_parameters(_route, _inputs, _context), do: []
+
+  defp request_body(%Route{type: type}, _resource, _inputs, _context)
+       when type in [:get, :index, :delete],
+       do: nil
+
+  defp request_body(_route, _resource, [], _context), do: nil
+
+  defp request_body(_route, resource, inputs, context) do
+    %{
+      required: Enum.any?(inputs, & &1.required?),
+      content: %{
+        "application/json" => %{
+          schema:
+            %{
+              type: :object,
+              properties:
+                Map.new(inputs, fn input ->
+                  {Info.wire_name(resource, input.name),
+                   input.type
+                   |> type_schema(context)
+                   |> nullable(input.allow_nil?)
+                   |> describe([input.description])}
+                end),
+              required:
+                case for(
+                       input <- inputs,
+                       input.required?,
+                       do: Info.wire_name(resource, input.name)
+                     ) do
+                  [] -> nil
+                  required -> required
+                end,
+              additionalProperties: false
+            }
+            |> compact()
+        }
+      }
+    }
+  end
+
+  defp responses(%Route{type: type} = route, action, _context) when type in [:get, :index] do
+    %{
+      "200" => json_response("OK", response_schema(route, action)),
+      "304" => %{description: "Not modified since the `ETag` sent in `If-None-Match`."}
+    }
+  end
+
+  defp responses(route, %{type: :create}, _context),
+    do: %{"201" => json_response("Created", ref(route.resource))}
+
+  defp responses(route, %{type: :update}, _context),
+    do: %{"200" => json_response("OK", ref(route.resource))}
+
+  defp responses(_route, %{type: :destroy}, _context),
+    do: %{"204" => %{description: "Destroyed."}}
+
+  defp responses(route, %{type: :action} = action, context) do
+    case Map.fetch!(context.actions, {route.resource, action.name}).returns do
+      nil ->
+        %{"204" => %{description: "Done."}}
+
+      returns ->
+        %{
+          "200" =>
+            json_response("OK", returns |> type_schema(context) |> nullable(returns.allow_nil?))
+        }
+    end
+  end
+
+  # Whether the route answers with records of its resource, which `?include=` can extend.
+  defp answers_with_records?(%Route{resource: resource}, %{type: :action} = action, context) do
+    case Map.fetch!(context.actions, {resource, action.name}).returns do
+      %{resource_module: ^resource} -> true
+      %{kind: :array, item_type: %{resource_module: ^resource}} -> true
+      _ -> false
+    end
+  end
+
+  defp answers_with_records?(_route, action, _context), do: action.type != :destroy
+
+  defp json_response(description, schema) do
+    %{description: description, content: %{"application/json" => %{schema: schema}}}
+  end
+
+  # A route that finds a record by its path may not find one; only a write may be forbidden,
+  # since a read answers with what the actor may see.
+  defp error_responses(%Route{type: type}, action) do
+    [
+      {"400", "The request is invalid.", true},
+      {"403", "The actor may not do this.", type not in [:get, :index]},
+      {"404", "There is nothing here the actor may read.",
+       type in [:get, :patch, :delete] and action.type != :action}
+    ]
+    |> Enum.filter(fn {_status, _description, documented?} -> documented? end)
+    |> Map.new(fn {status, description, _} -> {status, error_response(description)} end)
+  end
+
+  defp include_parameter(%Route{resource: resource} = route, action, context) do
+    if answers_with_records?(route, action, context),
+      do: include_parameter(resource),
+      else: []
   end
 
   defp include_parameter(resource) do
@@ -308,7 +426,20 @@ defmodule AshRest.OpenApi do
     end)
   end
 
-  defp nullable(schema, true), do: Map.put(schema, :nullable, true)
+  # OpenAPI 3.1 is JSON Schema: null is a type, so a schema with a `type` gains it, and one
+  # without (a `$ref`, a union) becomes a choice with null. An empty schema already allows it.
+  defp nullable(schema, true) when map_size(schema) == 0, do: schema
+
+  defp nullable(%{type: type} = schema, true) do
+    schema
+    |> Map.put(:type, Enum.uniq(List.wrap(type) ++ [:null]))
+    |> then(fn
+      %{enum: values} = schema -> %{schema | enum: values ++ [nil]}
+      schema -> schema
+    end)
+  end
+
+  defp nullable(schema, true), do: %{anyOf: [schema, %{type: :null}]}
   defp nullable(schema, _), do: schema
 
   defp describe(schema, sentences) do

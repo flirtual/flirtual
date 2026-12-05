@@ -3,7 +3,12 @@ defmodule AshRest.Domain do
     action: [
       type: :atom,
       required: true,
-      doc: "The read action that answers the route."
+      doc: "The action that answers the route."
+    ],
+    operation_id: [
+      type: :string,
+      doc:
+        "The route's OpenAPI `operationId`, which generated clients name their function after. Defaults to the verb and resource type, as `getUser`, `listPost` or `updateProfile`; see `AshRest.Route.operation_id/1`."
     ],
     route: [
       type: :string,
@@ -44,6 +49,39 @@ defmodule AshRest.Domain do
     schema: @route_schema
   }
 
+  @post %Spark.Dsl.Entity{
+    name: :post,
+    target: AshRest.Route,
+    auto_set_fields: [type: :post],
+    describe:
+      "Runs a create action, answering 201 with the record, or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; path params are arguments. The default route is `/`.",
+    examples: ["post :create", ~s(post :respond, route: "/:id/respond")],
+    args: [:action],
+    schema: @route_schema
+  }
+
+  @patch %Spark.Dsl.Entity{
+    name: :patch,
+    target: AshRest.Route,
+    auto_set_fields: [type: :patch],
+    describe:
+      "Runs an update action on the record the path names, answering with it updated, or 404 when there is none the actor may read. The JSON body holds the action's inputs. The default route is `/:id`.",
+    examples: ["patch :update"],
+    args: [:action],
+    schema: @route_schema
+  }
+
+  @delete %Spark.Dsl.Entity{
+    name: :delete,
+    target: AshRest.Route,
+    auto_set_fields: [type: :delete],
+    describe:
+      "Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read. The default route is `/:id`.",
+    examples: ["delete :destroy"],
+    args: [:action],
+    schema: @route_schema
+  }
+
   @base_route %Spark.Dsl.Entity{
     name: :base_route,
     target: AshRest.BaseRoute,
@@ -65,7 +103,7 @@ defmodule AshRest.Domain do
         doc: "The resource the contained routes read."
       ]
     ],
-    entities: [routes: [@get, @index]]
+    entities: [routes: [@get, @index, @post, @patch, @delete]]
   }
 
   @rest %Spark.Dsl.Section{

@@ -9,19 +9,26 @@ objects, the shape most REST clients already expect, and keeps what Ash gives yo
 policies and field policies decide what each actor sees, and the OpenAPI document is built
 from the same resources.
 
-- **Absent is not null.** A field the actor may not see is left out; a field with no value is
-  `null`. The OpenAPI document says which fields everyone gets (`required`) and who gets the
-  rest, from your field policies.
+- **Every record of a type has the same keys.** A field the actor may not see is `null`, like
+  one with no value, so the OpenAPI document can mark every field `required` and type it as
+  nullable wherever it may be hidden, saying who gets it from your field policies. A generated
+  client never promises a value the viewer can't see.
 - **Includes are an allowlist.** A resource lists the relationship paths a request may include;
   anything else is a 400, so a client can't walk the graph.
 - **Errors opt in.** An error reaches the client in its own words only if it implements
   `AshRest.ToRestError`. Anything else gets a generic message with an id, and is logged under
   that id.
-- **Routes are checked at compile time.** Each route must name a public read action, each path
-  param an argument or public attribute, and no two routes may match the same path.
-- **Answers carry an `ETag`**, and a matching `If-None-Match` gets a 304.
+- **Routes are checked at compile time.** Each route must name a public action of a type it can
+  run, each path param something the action takes, and no two routes may answer the same
+  method and path or share an operation id.
+- **Operation ids are named for clients.** Each route's `operationId` (`getUser`, `createPost`)
+  is what a generated client names its function, and can be set with `operation_id`.
+- **Reads carry an `ETag`**, and a matching `If-None-Match` gets a 304.
 
-Reads only, for now: `get` and `index` routes over read actions.
+Routes are `get` and `index` over read actions, `post` over create and generic actions, `patch`
+over update actions and `delete` over destroy actions; `patch`, `delete` and `post` also run
+generic actions. `mix ash_rest.open_api` writes the OpenAPI 3.1 document to a file, or with
+`--check` fails when it is out of date.
 
 ## Installation
 

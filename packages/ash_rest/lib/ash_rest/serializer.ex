@@ -3,13 +3,10 @@ defmodule AshRest.Serializer do
   Turns records into plain JSON-ready maps.
 
   A record sends its public attributes, the calculations and aggregates its `rest` `load`
-  names, and the relationships the request included. The rules for what is absent:
-
-    * a field the actor may not see (a field policy fails) is left out;
-    * a field without a value is sent as `null`.
-
-  So a missing key always means "not for you", never "empty", and a client can tell the two
-  apart.
+  names, and the relationships the request included. A field the actor may not see (a field
+  policy fails) is sent as `null`, like one without a value, so every record of a type has the
+  same keys and the OpenAPI document can mark them all required. Only a relationship that
+  wasn't included is left out.
   """
 
   alias AshRest.Resource.Info
@@ -24,7 +21,7 @@ defmodule AshRest.Serializer do
     |> Enum.flat_map(fn {name, children} ->
       case Map.get(record, name) do
         %Ash.NotLoaded{} -> []
-        %Ash.ForbiddenField{} -> []
+        %Ash.ForbiddenField{} -> [{Info.wire_name(resource, name), nil}]
         value when is_nil(children) -> [{Info.wire_name(resource, name), value(value)}]
         value -> [{Info.wire_name(resource, name), render(value, children)}]
       end

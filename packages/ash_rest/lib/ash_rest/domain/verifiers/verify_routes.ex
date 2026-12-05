@@ -1,8 +1,8 @@
 defmodule AshRest.Domain.Verifiers.VerifyRoutes do
   @moduledoc """
-  Checks each route: its resource uses `AshRest.Resource`, its action is a public read action,
-  each path param is an argument of the action or a public attribute, and no two routes match
-  the same paths.
+  Checks each route: its resource uses `AshRest.Resource`, its action is public and of a type
+  the route can run, each path param is something the action can take, no two routes answer
+  the same method and path, and no two share an `operationId`.
   """
   use Spark.Dsl.Verifier
 
@@ -18,6 +18,7 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
     routes
     |> Enum.flat_map(&problems/1)
     |> Enum.concat(duplicates(routes))
+    |> Enum.concat(duplicate_operation_ids(routes))
     |> case do
       [] ->
         :ok
@@ -34,36 +35,62 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
   end
 
   defp problems(%Route{resource: resource} = route) do
+    action = Ash.Resource.Info.action(resource, route.action)
+    types = Route.action_types(route.type)
+
     cond do
       not AshRest.Resource.Info.rest?(resource) ->
         [{route, "#{inspect(resource)} must use the `AshRest.Resource` extension"}]
 
-      match?(%{type: :read, public?: true}, Ash.Resource.Info.action(resource, route.action)) ->
-        action = Ash.Resource.Info.action(resource, route.action)
-
-        for param <- Route.params(route),
-            not param?(resource, action, param),
-            do:
-              {route,
-               "`:#{param}` in #{route.path} is neither an argument of #{inspect(route.action)} nor a public attribute of #{inspect(resource)}"}
+      is_nil(action) or not action.public? or action.type not in types ->
+        [
+          {route,
+           "#{inspect(route.action)} is not a public #{Enum.join(types, " or ")} action on #{inspect(resource)}"}
+        ]
 
       true ->
-        [{route, "#{inspect(route.action)} is not a public read action on #{inspect(resource)}"}]
+        for param <- Route.params(route),
+            not param?(resource, route, action, param),
+            do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
     end
   end
 
-  defp param?(resource, action, param) do
-    Enum.any?(action.arguments, &(to_string(&1.name) == param)) or
-      Enum.any?(Ash.Resource.Info.public_attributes(resource), &(to_string(&1.name) == param))
+  # A route that runs on a record finds it by path params that aren't arguments; one that
+  # doesn't passes them all to the action as inputs.
+  defp param?(resource, route, action, param) do
+    argument?(action, param) or
+      if finds_record?(route, action),
+        do:
+          Enum.any?(Ash.Resource.Info.public_attributes(resource), &(to_string(&1.name) == param)),
+        else: to_string(param) in Enum.map(Map.get(action, :accept, []), &to_string/1)
   end
 
-  # Every route is a GET, so two routes collide when their paths match the same requests.
+  defp argument?(action, param), do: Enum.any?(action.arguments, &(to_string(&1.name) == param))
+
+  defp finds_record?(%Route{type: type}, action),
+    do: type in [:get, :index, :patch, :delete] and action.type != :action
+
+  defp param_rule(route, action) do
+    if finds_record?(route, action),
+      do: "neither an argument of #{inspect(action.name)} nor a public attribute",
+      else: "not an input of #{inspect(action.name)}"
+  end
+
   defp duplicates(routes) do
     routes
-    |> Enum.group_by(&normalized(&1.path))
+    |> Enum.group_by(&{Route.method(&1), normalized(&1.path)})
     |> Enum.flat_map(fn
       {_, [_]} -> []
-      {_, [route | _]} -> [{route, "#{route.path} is declared twice"}]
+      {{method, _}, [route | _]} -> [{route, "#{method} #{route.path} is declared twice"}]
+    end)
+  end
+
+  defp duplicate_operation_ids(routes) do
+    routes
+    |> Enum.group_by(&Route.operation_id/1)
+    |> Enum.flat_map(fn
+      {_, [_]} -> []
+      {id, [_, route | _]} -> [{route, "operation id #{id} is used by more than one route"}]
     end)
   end
 

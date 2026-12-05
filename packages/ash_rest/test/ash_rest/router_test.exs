@@ -35,13 +35,72 @@ defmodule AshRest.RouterTest do
     {conn.status, body, conn}
   end
 
+  defp send_json(method, path, actor, body) do
+    conn =
+      conn(method, path, body && Jason.encode!(body))
+      |> Plug.Conn.put_req_header("content-type", "application/json")
+      |> Ash.PlugHelpers.set_actor(actor)
+      |> Router.call([])
+
+    {conn.status, if(conn.resp_body == "", do: nil, else: Jason.decode!(conn.resp_body))}
+  end
+
+  describe "writes" do
+    # Catches: the body ignored, or a renamed field not mapped back to its attribute.
+    test "a create takes its inputs from the body, by their wire names", %{ada: ada} do
+      body = %{"title" => "New", "slug" => "new", "blurb" => "Short", "author_id" => ada.id}
+
+      assert {201, %{"id" => id, "title" => "New", "blurb" => "Short"}} =
+               send_json(:post, "/posts", ada, body)
+
+      assert %Post{title: "New", summary: "Short"} = Ash.get!(Post, id, authorize?: false)
+    end
+
+    # Catches: an update that skips its policy, or runs on a record the actor can't see,
+    # which would also reveal that the record exists.
+    test "an update runs only for an actor allowed it, on a record they can read",
+         %{ada: ada, bea: bea, published: published, draft: draft} do
+      assert {403, %{"errors" => [%{"code" => "forbidden"}]}} =
+               send_json(:patch, "/posts/#{published.id}", bea, %{"title" => "Mine"})
+
+      assert {404, _} = send_json(:patch, "/posts/#{draft.id}", bea, %{"title" => "Mine"})
+
+      assert {200, %{"title" => "Renamed"}} =
+               send_json(:patch, "/posts/#{published.id}", ada, %{"title" => "Renamed"})
+
+      assert %Post{title: "Renamed"} = Ash.get!(Post, published.id, authorize?: false)
+      assert %Post{title: "Draft"} = Ash.get!(Post, draft.id, authorize?: false)
+    end
+
+    test "a destroy answers 204 and the record is gone", %{ada: ada, published: published} do
+      assert {204, nil} = send_json(:delete, "/posts/#{published.id}", ada, nil)
+      assert {:error, _} = Ash.get(Post, published.id, authorize?: false)
+    end
+
+    # Catches: a generic action's result dropped, or one returning nothing sent as `null`.
+    test "a generic action answers with what it returns, or 204", %{
+      ada: ada,
+      published: published
+    } do
+      assert {200, 3} = send_json(:post, "/posts/word-count", ada, %{"text" => "one two three"})
+      assert {204, nil} = send_json(:post, "/posts/#{published.id}/touch", ada, %{})
+    end
+
+    test "a body that isn't a JSON object is refused", %{ada: ada} do
+      assert {400, %{"errors" => [%{"code" => "invalid_body"}]}} =
+               send_json(:post, "/posts", ada, ["title"])
+    end
+  end
+
   describe "fields" do
-    test "a hidden field is absent, an empty one is null", %{ada: ada, bea: bea} do
+    # Catches: a hidden field leaking its value, or dropped so records of a type differ in keys.
+    test "a hidden field is null, like an empty one", %{ada: ada, bea: bea} do
       assert {200, body, _} = get("/authors/#{bea.id}", ada)
 
       assert body == %{
                "id" => bea.id,
                "name" => "Bea",
+               "email" => nil,
                "nickname" => "B",
                "name_length" => 3
              }

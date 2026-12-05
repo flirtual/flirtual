@@ -16,6 +16,11 @@ defmodule AshRest.Test.Blog do
         index :paged
         get :by_slug, route: "/by-slug/:slug"
         get :broken, route: "/broken"
+        post(:create)
+        patch(:update)
+        delete(:destroy)
+        post(:word_count, route: "/word-count")
+        post(:touch, route: "/:id/touch")
       end
     end
   end
@@ -118,10 +123,25 @@ defmodule AshRest.Test.Post do
 
   rest do
     includes [:author]
+    field_names summary: :blurb
   end
 
   actions do
-    defaults [:read, create: [:title, :slug, :published, :author_id]]
+    defaults [:read, :destroy, create: [:title, :slug, :published, :summary, :author_id]]
+
+    update :update do
+      accept [:title, :summary, :published]
+    end
+
+    action :word_count, :integer do
+      argument :text, :string, allow_nil?: false
+      run fn input, _context -> {:ok, length(String.split(input.arguments.text))} end
+    end
+
+    action :touch do
+      argument :id, :uuid, allow_nil?: false
+      run fn _input, _context -> :ok end
+    end
 
     read :paged do
       pagination offset?: true, required?: false
@@ -150,14 +170,19 @@ defmodule AshRest.Test.Post do
       authorize_if expr(author_id == ^actor(:id))
     end
 
-    policy action_type(:create) do
+    policy action_type([:create, :action]) do
       authorize_if always()
+    end
+
+    policy action_type([:update, :destroy]) do
+      authorize_if expr(author_id == ^actor(:id))
     end
   end
 
   attributes do
     uuid_primary_key :id, public?: true
     attribute :title, :string, allow_nil?: false, public?: true
+    attribute :summary, :string, public?: true
     attribute :slug, AshRest.Test.Slug, allow_nil?: false, public?: true
     attribute :published, :boolean, allow_nil?: false, default: false, public?: true
   end
