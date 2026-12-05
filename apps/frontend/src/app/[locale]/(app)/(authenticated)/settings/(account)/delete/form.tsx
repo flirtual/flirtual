@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { deleteReasonsOptions } from "~/api/data";
 import { activeEntitlements, User } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormAlternativeActionLink } from "~/components/forms/alt-action-link";
@@ -12,6 +11,7 @@ import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputSelect, InputText } from "~/components/inputs";
 import { InputTextArea } from "~/components/inputs/textarea";
 import { SupportButton } from "~/components/layout/support-button";
+import { deleteReasonsOptions } from "~/data";
 import { useDevice } from "~/hooks/use-device";
 import { useSession } from "~/hooks/use-session";
 import { useSupport } from "~/hooks/use-support";

@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
 import { revokeWarning, warnUser } from "@flirtual/api-client";
-import { byId, languagesOptions, warnReasonsOptions } from "~/api/data";
 import { OpenAI } from "~/api/openai";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
@@ -22,6 +21,7 @@ import { DropdownMenuItem } from "~/components/dropdown";
 import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputCheckbox, InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { byId, languagesOptions, warnReasonsOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";

@@ -8,7 +8,6 @@ import { twMerge } from "tailwind-merge";
 
 import { updateProfileColors } from "@flirtual/api-client";
 import type { Session } from "~/api/auth";
-import { byId, languagesOptions } from "~/api/data";
 import { premium } from "~/api/user";
 import type { ProfileColors } from "~/api/user/profile";
 import * as brand from "~/brand";
@@ -19,6 +18,7 @@ import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
 import { Slider } from "~/components/inputs/slider";
 import { InputLanguageSelect } from "~/components/inputs/specialized/language-select";
 import { useSnowfall } from "~/components/snowfall";
+import { byId, languagesOptions } from "~/data";
 import { fun } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useSession } from "~/hooks/use-session";

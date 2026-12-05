@@ -8,12 +8,12 @@ import { twMerge } from "tailwind-merge";
 
 import { listModerationEvents, listReports, reviewModerationEvent, reviewReport } from "@flirtual/api-client";
 import type { ModerationEvent } from "@flirtual/api-client";
-import { banReasonsOptions, deleteReasonsOptions, reportReasonsOptions, warnReasonsOptions } from "~/api/data";
 import { InputCheckbox, InputLabel, InputSwitch, InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
 import { ModerationEntryCard, toModerationEntries } from "~/components/moderation-entry";
 import type { ModerationEntry } from "~/components/moderation-entry";
 import { Tabs } from "~/components/tabs";
+import { banReasonsOptions, deleteReasonsOptions, reportReasonsOptions, warnReasonsOptions } from "~/data";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";

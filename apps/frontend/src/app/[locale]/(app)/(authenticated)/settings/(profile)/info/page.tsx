@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import { countriesOptions, gamesOptions, gendersOptions, languagesOptions, platformsOptions, sexualitiesOptions } from "~/api/data";
 import { ModelCard } from "~/components/model-card";
+import { countriesOptions, gamesOptions, gendersOptions, languagesOptions, platformsOptions, sexualitiesOptions } from "~/data";
 import { timezones } from "~/features";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";

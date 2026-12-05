@@ -245,6 +245,36 @@
         ],
         "type": "object"
       },
+      "ban_reason": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "default",
+          "details",
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "block": {
         "additionalProperties": false,
         "properties": {
@@ -266,6 +296,12 @@
           "profile_id",
           "target_id"
         ],
+        "type": "object"
+      },
+      "config": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
         "type": "object"
       },
       "connection": {
@@ -402,6 +438,18 @@
         ],
         "type": "object"
       },
+      "country": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
       "custom_weights": {
         "additionalProperties": false,
         "properties": {
@@ -458,6 +506,22 @@
         "additionalProperties": false,
         "properties": {},
         "required": [],
+        "type": "object"
+      },
+      "delete_reason": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
         "type": "object"
       },
       "email_notifications": {
@@ -648,6 +712,173 @@
         ],
         "type": "object"
       },
+      "game": {
+        "additionalProperties": false,
+        "properties": {
+          "androidxr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "crossplay": {
+            "items": {
+              "enum": [
+                "androidxr",
+                "frame",
+                "horizon",
+                "pcvr",
+                "pico",
+                "psvr",
+                "vision",
+                "vive"
+              ],
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "frame": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "horizon": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pcvr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pico": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "psvr": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vive": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "androidxr",
+          "crossplay",
+          "frame",
+          "horizon",
+          "id",
+          "name",
+          "pcvr",
+          "pico",
+          "psvr",
+          "vision",
+          "vive"
+        ],
+        "type": "object"
+      },
+      "gender": {
+        "additionalProperties": false,
+        "properties": {
+          "alias_of": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "default": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "definition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "definition_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plural": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pronoun": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "simple": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "alias_of",
+          "conflicts",
+          "default",
+          "definition",
+          "definition_link",
+          "id",
+          "name",
+          "plural",
+          "pronoun",
+          "simple"
+        ],
+        "type": "object"
+      },
       "image": {
         "additionalProperties": false,
         "properties": {
@@ -746,6 +977,111 @@
           "updated_at",
           "world_id",
           "world_name"
+        ],
+        "type": "object"
+      },
+      "interest": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "strength": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "synonyms": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "category",
+          "id",
+          "name",
+          "strength",
+          "synonyms"
+        ],
+        "type": "object"
+      },
+      "interest_category": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "kink": {
+        "additionalProperties": false,
+        "properties": {
+          "definition_link": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "dominant",
+              "submissive",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "pair": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition_link",
+          "id",
+          "kind",
+          "name",
+          "pair"
+        ],
+        "type": "object"
+      },
+      "language": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ],
         "type": "object"
       },
@@ -1209,6 +1545,37 @@
           "purchasable",
           "recurring",
           "revenuecat_id"
+        ],
+        "type": "object"
+      },
+      "platform": {
+        "additionalProperties": false,
+        "properties": {
+          "example": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "accessory",
+              "headset"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "example",
+          "id",
+          "kind",
+          "name"
         ],
         "type": "object"
       },
@@ -2503,7 +2870,7 @@
           "prompts": {
             "description": "Only sent when included.",
             "items": {
-              "$ref": "#/components/schemas/prompt"
+              "$ref": "#/components/schemas/profile_prompt"
             },
             "type": "array"
           },
@@ -2770,7 +3137,7 @@
         ],
         "type": "object"
       },
-      "prompt": {
+      "profile_prompt": {
         "additionalProperties": false,
         "properties": {
           "prompt": {
@@ -2805,6 +3172,22 @@
         "required": [
           "prompt",
           "response"
+        ],
+        "type": "object"
+      },
+      "prompt": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
         ],
         "type": "object"
       },
@@ -2851,6 +3234,22 @@
         "additionalProperties": false,
         "properties": {},
         "required": [],
+        "type": "object"
+      },
+      "relationship": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
         "type": "object"
       },
       "report": {
@@ -2923,6 +3322,29 @@
           "target_id",
           "updated_at",
           "user_id"
+        ],
+        "type": "object"
+      },
+      "report_reason": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "default",
+          "id",
+          "name"
         ],
         "type": "object"
       },
@@ -3030,6 +3452,33 @@
         ],
         "type": "object"
       },
+      "sexuality": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "type": "string"
+          },
+          "definition_link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition",
+          "definition_link",
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "standing": {
         "additionalProperties": false,
         "properties": {
@@ -3128,6 +3577,32 @@
           "tags",
           "warn_shadowbanned_at",
           "warned"
+        ],
+        "type": "object"
+      },
+      "timezone": {
+        "additionalProperties": false,
+        "properties": {
+          "aliases": {
+            "description": "Older ids a browser may report for it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "The IANA timezone id.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Seconds ahead of UTC, now.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "aliases",
+          "id",
+          "offset"
         ],
         "type": "object"
       },
@@ -3543,6 +4018,43 @@
           "warn_shadowbanned_at"
         ],
         "type": "object"
+      },
+      "warn_reason": {
+        "additionalProperties": false,
+        "properties": {
+          "default": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "shadowban": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "default",
+          "details",
+          "id",
+          "name",
+          "shadowban"
+        ],
+        "type": "object"
       }
     }
   },
@@ -3805,6 +4317,81 @@
         "summary": "Appeal the ban the actor is under.",
         "tags": [
           "appeal"
+        ]
+      }
+    },
+    "/api/rest/ban-reasons": {
+      "get": {
+        "operationId": "listBanReasons",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ban_reason"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `ban-reasons.json`.",
+        "tags": [
+          "ban_reason"
         ]
       }
     },
@@ -4128,6 +4715,78 @@
         "summary": "Lifts the actor's block on someone.",
         "tags": [
           "block"
+        ]
+      }
+    },
+    "/api/rest/config": {
+      "get": {
+        "operationId": "getConfig",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "country": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "data_version": {
+                      "type": "string"
+                    },
+                    "knowledge_base": {
+                      "type": "boolean"
+                    },
+                    "login_providers": {
+                      "items": {
+                        "enum": [
+                          "email",
+                          "phone",
+                          "apple",
+                          "discord",
+                          "google"
+                        ],
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "support": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "country",
+                    "login_providers",
+                    "support",
+                    "knowledge_base",
+                    "data_version"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "What this server offers, and where the request comes from.",
+        "tags": [
+          "config"
         ]
       }
     },
@@ -4576,6 +5235,156 @@
         ]
       }
     },
+    "/api/rest/countries": {
+      "get": {
+        "operationId": "listCountries",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/country"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `countries.json`.",
+        "tags": [
+          "country"
+        ]
+      }
+    },
+    "/api/rest/delete-reasons": {
+      "get": {
+        "operationId": "listDeleteReasons",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/delete_reason"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `delete-reasons.json`.",
+        "tags": [
+          "delete_reason"
+        ]
+      }
+    },
     "/api/rest/entitlements": {
       "get": {
         "operationId": "listEntitlements",
@@ -4846,6 +5655,158 @@
         },
         "tags": [
           "flag"
+        ]
+      }
+    },
+    "/api/rest/games": {
+      "get": {
+        "operationId": "listGames",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,-popularity,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "popularity",
+                  "-popularity",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/game"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `games.json`.",
+        "tags": [
+          "game"
+        ]
+      }
+    },
+    "/api/rest/genders": {
+      "get": {
+        "operationId": "listGenders",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/gender"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `genders.json`.",
+        "tags": [
+          "gender"
         ]
       }
     },
@@ -5424,6 +6385,306 @@
         "summary": "Images on other profiles like this one, closest first.",
         "tags": [
           "image"
+        ]
+      }
+    },
+    "/api/rest/interest-categories": {
+      "get": {
+        "operationId": "listInterestCategories",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/interest_category"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `interest-categories.json`.",
+        "tags": [
+          "interest_category"
+        ]
+      }
+    },
+    "/api/rest/interests": {
+      "get": {
+        "operationId": "listInterests",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/interest"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `interests.json`.",
+        "tags": [
+          "interest"
+        ]
+      }
+    },
+    "/api/rest/kinks": {
+      "get": {
+        "operationId": "listKinks",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/kink"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `kinks.json`.",
+        "tags": [
+          "kink"
+        ]
+      }
+    },
+    "/api/rest/languages": {
+      "get": {
+        "operationId": "listLanguages",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/language"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `languages.json`.",
+        "tags": [
+          "language"
         ]
       }
     },
@@ -6029,6 +7290,81 @@
         "summary": "Every plan, named in the locale.",
         "tags": [
           "plan"
+        ]
+      }
+    },
+    "/api/rest/platforms": {
+      "get": {
+        "operationId": "listPlatforms",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/platform"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `platforms.json`.",
+        "tags": [
+          "platform"
         ]
       }
     },
@@ -8852,6 +10188,81 @@
         ]
       }
     },
+    "/api/rest/prompts": {
+      "get": {
+        "operationId": "listPrompts",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/prompt"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `prompts.json`.",
+        "tags": [
+          "prompt"
+        ]
+      }
+    },
     "/api/rest/prospects/{target_id}": {
       "delete": {
         "operationId": "skipProspect",
@@ -8968,7 +10379,8 @@
                       },
                       "required": [
                         "likes",
-                        "browses"
+                        "browses",
+                        "reset_at"
                       ],
                       "type": [
                         "object",
@@ -9002,8 +10414,11 @@
                     }
                   },
                   "required": [
+                    "previous",
                     "next",
                     "fallback",
+                    "notice",
+                    "limits",
                     "can_undo",
                     "pending"
                   ],
@@ -9078,6 +10493,156 @@
         "summary": "Hides the notice that the queue has run out of people who fit every filter.",
         "tags": [
           "queue"
+        ]
+      }
+    },
+    "/api/rest/relationships": {
+      "get": {
+        "operationId": "listRelationships",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/relationship"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `relationships.json`.",
+        "tags": [
+          "relationship"
+        ]
+      }
+    },
+    "/api/rest/report-reasons": {
+      "get": {
+        "operationId": "listReportReasons",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/report_reason"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `report-reasons.json`.",
+        "tags": [
+          "report_reason"
         ]
       }
     },
@@ -9557,7 +11122,8 @@
                   },
                   "required": [
                     "user_id",
-                    "match"
+                    "match",
+                    "match_kind"
                   ],
                   "type": "object"
                 }
@@ -9756,6 +11322,81 @@
         "summary": "For debugging: the plan for the actor's next queue refill, and whom it finds.",
         "tags": [
           "search_profile"
+        ]
+      }
+    },
+    "/api/rest/sexualities": {
+      "get": {
+        "operationId": "listSexualities",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/sexuality"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `sexualities.json`.",
+        "tags": [
+          "sexuality"
         ]
       }
     },
@@ -10832,6 +12473,44 @@
         ]
       }
     },
+    "/api/rest/timezones": {
+      "get": {
+        "operationId": "listTimezones",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/timezone"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every timezone, by offset, then city.",
+        "tags": [
+          "timezone"
+        ]
+      }
+    },
     "/api/rest/users/{id}": {
       "get": {
         "operationId": "getUser",
@@ -11319,6 +12998,81 @@
         "summary": "Gives the user promotional Premium until it is revoked.",
         "tags": [
           "customer"
+        ]
+      }
+    },
+    "/api/rest/warn-reasons": {
+      "get": {
+        "operationId": "listWarnReasons",
+        "parameters": [
+          {
+            "description": "The locale of the entries' text; the default locale's by default.",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keys to sort by, each breaking ties in the one before, `-` reversing one. Defaults to `curated,name`.",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "curated",
+                  "-curated",
+                  "name",
+                  "-name"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "The `data_version` from `getConfig`. While it's current, the answer can be cached for a year.",
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/warn_reason"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every entry of `warn-reasons.json`.",
+        "tags": [
+          "warn_reason"
         ]
       }
     }

@@ -5,13 +5,13 @@ import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
-import { apiErrorCode, getQueue } from "@flirtual/api-client";
+import { apiErrorCode, getConfig, getQueue, listTimezones } from "@flirtual/api-client";
+import type { GetConfigResponse } from "@flirtual/api-client";
+import { getConfigQueryKey, listTimezonesQueryKey } from "@flirtual/api-client/react-query";
 
 import { getAgeRange } from "./age-range";
 import { Authentication } from "./api/auth";
 import { isWretchError } from "./api/common";
-import { Config } from "./api/config";
-import { listTimezones } from "./api/timezones";
 import { User } from "./api/user";
 import { reportAppOutdated } from "./capacitor";
 import { development, server } from "./const";
@@ -20,15 +20,20 @@ import type { ProspectKind, QueueIssue, QueueResponse } from "./matchmaking";
 import { getPreferences } from "./preferences";
 import { isUid } from "./utilities";
 
-export const configKey = () => ["config"] as const;
-export async function configFetcher({ signal }: QueryFunctionContext<ReturnType<typeof configKey>>) {
-	const previous = queryClient.getQueryData<Config>(configKey());
-	const config = await Config.get({ signal });
+// A new data version means every list of `packages/data` entries changed with it.
+export function configOptions() {
+	return queryOptions({
+		queryKey: getConfigQueryKey(),
+		queryFn: async ({ queryKey, signal }) => {
+			const previous = queryClient.getQueryData<GetConfigResponse>(queryKey);
+			const { data: config } = await getConfig({ signal });
 
-	if (previous && previous.dataVersion !== config.dataVersion)
-		void queryClient.invalidateQueries({ queryKey: ["data"] });
+			if (previous && previous.data_version !== config.data_version)
+				void queryClient.invalidateQueries({ queryKey: ["data"] });
 
-	return config;
+			return config;
+		}
+	});
 }
 
 export const sessionKey = () => ["session"] as const;
@@ -42,8 +47,8 @@ export const ageRangeFetcher = () => getAgeRange();
 // Timezones change with tzdb releases, so a day is fresh enough.
 export function timezonesOptions() {
 	return queryOptions({
-		queryKey: ["timezones"],
-		queryFn: ({ signal }) => listTimezones({ signal }),
+		queryKey: listTimezonesQueryKey(),
+		queryFn: async ({ signal }) => (await listTimezones({ signal })).data,
 		staleTime: ms("1d")
 	});
 }
@@ -97,7 +102,7 @@ export async function preloadAll() {
 
 	await Promise.all([
 		// `staleTime: 0` to force a refetch on every hard-reload.
-		preload({ queryKey: configKey(), queryFn: configFetcher, staleTime: 0 }),
+		preload({ ...configOptions(), staleTime: 0 }),
 		preload({ queryKey: sessionKey(), queryFn: sessionFetcher, staleTime: 0 }),
 
 		preload({ queryKey: ageRangeKey(), queryFn: ageRangeFetcher, staleTime: Number.POSITIVE_INFINITY })

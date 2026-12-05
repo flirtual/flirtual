@@ -1,100 +1,120 @@
 import { queryOptions } from "@tanstack/react-query";
 import ms from "ms" with { type: "macro" };
-import type { WretchOptions } from "wretch";
 
+import {
+	listBanReasons,
+	listCountries,
+	listDeleteReasons,
+	listGames,
+	listGenders,
+	listInterestCategories,
+	listInterests,
+	listKinks,
+	listLanguages,
+	listPlatforms,
+	listPrompts,
+	listRelationships,
+	listReportReasons,
+	listSexualities,
+	listWarnReasons
+} from "@flirtual/api-client";
+import type {
+	BanReason,
+	Country,
+	DeleteReason,
+	Game,
+	Gender,
+	Interest,
+	InterestCategory,
+	Kink,
+	Language,
+	ListBanReasonsData,
+	ListCountriesData,
+	ListDeleteReasonsData,
+	ListGamesData,
+	ListGendersData,
+	ListInterestCategoriesData,
+	ListInterestsData,
+	ListKinksData,
+	ListLanguagesData,
+	ListPlatformsData,
+	ListPromptsData,
+	ListRelationshipsData,
+	ListReportReasonsData,
+	ListSexualitiesData,
+	ListWarnReasonsData,
+	Platform,
+	Prompt,
+	Relationship,
+	ReportReason,
+	Sexuality,
+	WarnReason
+} from "@flirtual/api-client";
 import { development } from "~/const";
-import { configFetcher, configKey } from "~/query";
-import type { Expand } from "~/utilities";
+import { configOptions } from "~/query";
 
-import { api } from "./common";
-
-// Types only, so none of the data is bundled.
-interface DataFiles {
-	"ban-reasons": typeof import("@flirtual/data/ban-reasons");
-	countries: typeof import("@flirtual/data/countries");
-	"delete-reasons": typeof import("@flirtual/data/delete-reasons");
-	games: typeof import("@flirtual/data/games");
-	genders: typeof import("@flirtual/data/genders");
-	interests: typeof import("@flirtual/data/interests");
-	"interest-categories": typeof import("@flirtual/data/interest-categories");
-	kinks: typeof import("@flirtual/data/kinks");
-	languages: typeof import("@flirtual/data/languages");
-	platforms: typeof import("@flirtual/data/platforms");
-	prompts: typeof import("@flirtual/data/prompts");
-	relationships: typeof import("@flirtual/data/relationships");
-	"report-reasons": typeof import("@flirtual/data/report-reasons");
-	sexualities: typeof import("@flirtual/data/sexualities");
-	"warn-reasons": typeof import("@flirtual/data/warn-reasons");
-}
-
-export type DataType = keyof DataFiles;
-
-// The English overlays hold every text field an entry can have.
-type Overlays
-	= | typeof import("@flirtual/data/ban-reasons.en")
-		| typeof import("@flirtual/data/delete-reasons.en")
-		| typeof import("@flirtual/data/games.en")
-		| typeof import("@flirtual/data/genders.en")
-		| typeof import("@flirtual/data/interest-categories.en")
-		| typeof import("@flirtual/data/interests.en")
-		| typeof import("@flirtual/data/kinks.en")
-		| typeof import("@flirtual/data/languages.en")
-		| typeof import("@flirtual/data/platforms.en")
-		| typeof import("@flirtual/data/prompts.en")
-		| typeof import("@flirtual/data/relationships.en")
-		| typeof import("@flirtual/data/report-reasons.en")
-		| typeof import("@flirtual/data/sexualities.en")
-		| typeof import("@flirtual/data/warn-reasons.en");
-
-type CamelCase<S extends string> = S extends `${infer Head}_${infer Tail}`
-	? `${Head}${Capitalize<CamelCase<Tail>>}`
-	: S;
-
-type KeysOf<U> = U extends unknown ? keyof U : never;
-type ValueAt<U, K extends PropertyKey> = U extends Record<K, infer V> ? V : never;
-
-type Merged<U> = Expand<
-	{ [K in Exclude<keyof U, "internal"> as CamelCase<K & string>]: U[K] }
-	& { [K in Exclude<KeysOf<U>, "internal" | keyof U> as CamelCase<K & string>]?: ValueAt<U, K> }
->;
-
-type EntryOf<File> = Merged<File[keyof File]>;
-
-export type DataText = { id: string; name: string } & Partial<EntryOf<Overlays>>;
-
-export type DataEntry<T extends DataType> = T extends DataType
-	? Expand<{ id: string } & EntryOf<DataFiles[T]> & (T extends "countries" ? unknown : DataText)>
-	: never;
-
-type OrderKey<T extends DataType> = "curated" | "name" | (T extends "games" ? "popularity" : never);
-
-export type DataOrder<T extends DataType = DataType> = ReadonlyArray<`-${OrderKey<T>}` | OrderKey<T>>;
-
-export function defaultOrder<T extends DataType>(type: T): DataOrder<T> {
-	return (type === "games" ? ["curated", "-popularity", "name"] : ["curated", "name"]) as DataOrder<T>;
-}
-
-export const Data = {
-	list<T extends DataType>(type: T, locale: string, order: DataOrder<T> = defaultOrder(type), version?: string | null, options: WretchOptions = {}): Promise<Array<DataEntry<T>>> {
-		return api
-			.url(type)
-			.query({ locale, order: order.join(","), ...(version ? { v: version } : {}) })
-			.options({ credentials: development ? "include" : "omit", ...options })
-			.get()
-			.json<Array<DataEntry<T>>>();
-	}
+// Each file of `packages/data` the API serves, by name.
+const lists = {
+	"ban-reasons": listBanReasons,
+	countries: listCountries,
+	"delete-reasons": listDeleteReasons,
+	games: listGames,
+	genders: listGenders,
+	"interest-categories": listInterestCategories,
+	interests: listInterests,
+	kinks: listKinks,
+	languages: listLanguages,
+	platforms: listPlatforms,
+	prompts: listPrompts,
+	relationships: listRelationships,
+	"report-reasons": listReportReasons,
+	sexualities: listSexualities,
+	"warn-reasons": listWarnReasons
 };
 
+export type DataType = keyof typeof lists;
+
+interface Files {
+	"ban-reasons": [BanReason, ListBanReasonsData];
+	countries: [Country, ListCountriesData];
+	"delete-reasons": [DeleteReason, ListDeleteReasonsData];
+	games: [Game, ListGamesData];
+	genders: [Gender, ListGendersData];
+	"interest-categories": [InterestCategory, ListInterestCategoriesData];
+	interests: [Interest, ListInterestsData];
+	kinks: [Kink, ListKinksData];
+	languages: [Language, ListLanguagesData];
+	platforms: [Platform, ListPlatformsData];
+	prompts: [Prompt, ListPromptsData];
+	relationships: [Relationship, ListRelationshipsData];
+	"report-reasons": [ReportReason, ListReportReasonsData];
+	sexualities: [Sexuality, ListSexualitiesData];
+	"warn-reasons": [WarnReason, ListWarnReasonsData];
+}
+
+export type DataEntry<T extends DataType> = Files[T][0];
+
+type Query<T extends DataType> = NonNullable<Files[T][1]["query"]>;
+
+export type DataOrder<T extends DataType = DataType> = NonNullable<Query<T>["order"]>;
+
 function options<T extends DataType>(type: T) {
-	return ({ locale, order = defaultOrder(type) }: { locale: string; order?: DataOrder<T> }) => queryOptions({
-		queryKey: ["data", type, locale, order] as const,
-		queryFn: async ({ client, signal }) => {
-			const version = await client.ensureQueryData({ queryKey: configKey(), queryFn: configFetcher })
-				.then(({ dataVersion }) => dataVersion)
-				.catch(() => null);
-			return Data.list(type, locale, order, version, { signal });
+	return ({ locale, order }: { locale: string; order?: DataOrder<T> }) => queryOptions({
+		queryKey: ["data", type, locale, order ?? null] as const,
+		queryFn: async ({ client, signal }): Promise<Array<DataEntry<T>>> => {
+			const version = await client.ensureQueryData(configOptions())
+				.then(({ data_version }) => data_version)
+				.catch(() => {});
+
+			const list = lists[type] as unknown as (options: { query: Query<T>; signal: AbortSignal; credentials: RequestCredentials }) => Promise<{ data: Array<DataEntry<T>> }>;
+			// Without cookies, so a shared cache can keep the answer.
+			const { data } = await list({ query: { locale, order, version } as Query<T>, signal, credentials: development ? "include" : "omit" });
+			return data;
 		},
-		staleTime: order.some((key) => key.endsWith("popularity")) ? ms("1d") : Number.POSITIVE_INFINITY
+		// Popularity changes daily, and games are ordered by it unless asked otherwise.
+		staleTime: (order ? order.some((key) => key.endsWith("popularity")) : type === "games")
+			? ms("1d")
+			: Number.POSITIVE_INFINITY
 	});
 }
 

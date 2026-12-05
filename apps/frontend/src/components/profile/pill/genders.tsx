@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { indexBy, prop } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import { gendersOptions } from "~/api/data";
 import { InlineLink } from "~/components/inline-link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
+import { gendersOptions } from "~/data";
 import { useLocale } from "~/i18n";
 
 import { Pill } from "./pill";
@@ -39,8 +39,8 @@ export const GenderPills: FC<GenderPillsProps> = ({
 			simple
 				? profileGenders
 						.map((gender) =>
-							gender.aliasOf
-								? keyedGenders[gender.aliasOf] ?? gender
+							gender.alias_of
+								? keyedGenders[gender.alias_of] ?? gender
 								: gender
 						)
 						.filter((gender) => {
@@ -64,7 +64,7 @@ export const GenderPills: FC<GenderPillsProps> = ({
 	return (
 		<>
 			{visibleGenders.map((gender, genderIndex) => {
-				const { name, definition, definitionLink } = gender;
+				const { name, definition, definition_link: definitionLink } = gender;
 				if (!name) return null;
 
 				return (

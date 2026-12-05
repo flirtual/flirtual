@@ -4,7 +4,6 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
-import { sexualitiesOptions } from "~/api/data";
 import { ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
@@ -16,6 +15,7 @@ import {
 } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { InputLanguageAutocomplete } from "~/components/inputs/specialized";
+import { sexualitiesOptions } from "~/data";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useLocale, useNavigate } from "~/i18n";
@@ -94,7 +94,7 @@ export const Finish2Form: FC = () => {
 								<InputAutocomplete
 									{...field.props}
 									options={sexualities.map((sexuality) => {
-										const { id, name, definition, definitionLink } = sexuality;
+										const { id, name, definition, definition_link: definitionLink } = sexuality;
 
 										return {
 											key: id,

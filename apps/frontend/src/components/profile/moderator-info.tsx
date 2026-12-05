@@ -6,11 +6,11 @@ import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
 import type { AgeVerification, Entitlement } from "@flirtual/api-client";
-import { byId, gendersOptions, languagesOptions } from "~/api/data";
 import type { UserAgeVerification } from "~/api/user";
 import { activeEntitlements, premium } from "~/api/user";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
+import { byId, gendersOptions, languagesOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
 import { useMountTime } from "~/hooks/use-mount-time";
 import { usePreferences } from "~/hooks/use-preferences";

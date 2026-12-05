@@ -113,7 +113,8 @@ defmodule FlirtualWeb.Router do
   end
 
   # The image pipeline's services sign in with the image access token as a bearer token, and
-  # act as `Flirtual.Media.Pipeline`; everyone else needs a session.
+  # act as `Flirtual.Media.Pipeline`; everyone else needs a session, except on the routes of
+  # `@public_domains`.
   def put_ash_actor(conn, _opts) do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token] ->
@@ -130,10 +131,24 @@ defmodule FlirtualWeb.Router do
         end
 
       _ ->
-        conn = conn |> fetch_session() |> fetch_current_session([]) |> require_rest_user([])
-        if conn.halted, do: conn, else: put_session_actor(conn)
+        conn |> fetch_session() |> fetch_current_session([]) |> put_session_actor_unless_public()
     end
   end
+
+  defp put_session_actor_unless_public(conn) do
+    if is_nil(conn.assigns[:session]) and public_route?(conn) do
+      conn
+    else
+      conn = require_rest_user(conn, [])
+      if conn.halted, do: conn, else: put_session_actor(conn)
+    end
+  end
+
+  # Domains whose every route is open to anyone, signed in or not.
+  @public_domains [Flirtual.Catalog]
+
+  defp public_route?(%{path_info: ["api", "rest" | path]} = conn),
+    do: Enum.any?(@public_domains, &match?({:ok, _, _}, &1.rest_match_route(conn.method, path)))
 
   # Actions read the session they came from as `session` in their context.
   defp put_session_actor(%{assigns: %{session: session}} = conn) do
@@ -176,10 +191,15 @@ defmodule FlirtualWeb.Router do
     conn |> put_status(status) |> Phoenix.Controller.json(body) |> halt()
   end
 
-  # Where the request comes from, for actions that record it.
+  # Where the request comes from, for actions that record or report it.
   def put_ash_context(conn, _opts) do
     region = FlirtualWeb.Utilities.get_conn_region(conn)
-    Ash.PlugHelpers.update_context(conn, &Map.put(&1 || %{}, :region, region))
+    country = FlirtualWeb.Utilities.get_conn_country(conn)
+
+    Ash.PlugHelpers.update_context(
+      conn,
+      &Map.merge(&1 || %{}, %{region: region, country: country})
+    )
   end
 
   scope "/api/rest" do
@@ -232,18 +252,9 @@ defmodule FlirtualWeb.Router do
     pipe_through(:api)
 
     scope "/v1" do
-      get("/config", ConfigController, :get)
-
-      get("/timezones", DataController, :timezones)
-
       scope "/support/articles" do
         get("/", SupportController, :list_articles)
         get("/:article_id", SupportController, :get_article)
-      end
-
-      for module <- Flirtual.Data.modules(),
-          function_exported?(Code.ensure_loaded!(module), :endpoint, 0) do
-        get("/#{module.file()}", DataController, :list, assigns: %{data: module})
       end
 
       scope "/users" do

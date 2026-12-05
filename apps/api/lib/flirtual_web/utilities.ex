@@ -136,6 +136,14 @@ defmodule FlirtualWeb.Utilities do
     end
   end
 
+  @doc "The request's country as a lowercase ISO 3166 code, or nil when Cloudflare can't tell."
+  def get_conn_country(conn) do
+    case get_req_header(conn, "cf-ipcountry") do
+      [country | _] when country not in ["XX", "T1"] -> String.downcase(country)
+      _ -> nil
+    end
+  end
+
   def get_conn_platform(conn) do
     user_agent =
       conn

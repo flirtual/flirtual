@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import type { FC } from "react";
 
-import { byId, promptsOptions } from "~/api/data";
 import type { ProfilePrompt } from "~/api/user/profile";
+import { byId, promptsOptions } from "~/data";
 import { useLocale } from "~/i18n";
 
 export const ProfilePrompts: FC<{

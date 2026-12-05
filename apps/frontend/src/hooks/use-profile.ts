@@ -5,7 +5,7 @@ import type { Profile } from "@flirtual/api-client";
 import { getProfileOptions } from "@flirtual/api-client/react-query";
 import { invalidate, sessionKey, userKey } from "~/query";
 
-// The API types each data id as its file's enum, but the inputs take ids from `@flirtual/data`,
+// The API types each data id as its file's enum, but the inputs take ids from the data lists,
 // typed as plain strings; the API checks every id it receives.
 export type LooseIds<T> = T extends string
 	? string

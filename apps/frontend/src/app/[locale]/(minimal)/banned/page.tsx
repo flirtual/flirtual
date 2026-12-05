@@ -2,10 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import { banReasonsOptions, byId } from "~/api/data";
 import { ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
+import { banReasonsOptions, byId } from "~/data";
 import { useOptionalSession, verifyAgeDirect } from "~/hooks/use-session";
 import { i18n, useLocale } from "~/i18n";
 import { intlLocale, isLocale } from "~/i18n/languages";

@@ -13,7 +13,6 @@ import {
 	updateProfileMutation,
 	updateProfilePreferencesMutation
 } from "@flirtual/api-client/react-query";
-import { gendersOptions } from "~/api/data";
 import { premium as hasPremium } from "~/api/user";
 import { CustomWeightSteps, ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
 import { PremiumBadge } from "~/components/badge";
@@ -34,6 +33,7 @@ import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputLabelHint, InputSelect } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { Slider } from "~/components/inputs/slider";
+import { gendersOptions } from "~/data";
 import { advancedFilters, customInterests, personality, vrTags } from "~/features";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";

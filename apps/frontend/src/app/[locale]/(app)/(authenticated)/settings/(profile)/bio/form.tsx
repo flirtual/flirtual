@@ -3,7 +3,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import { updateProfileMutation, updateProfilePromptsMutation } from "@flirtual/api-client/react-query";
-import { byId, gamesOptions } from "~/api/data";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputImageSet } from "~/components/forms/input-image-set";
@@ -15,6 +14,7 @@ import {
 	InputLabelHint,
 	InputText
 } from "~/components/inputs";
+import { byId, gamesOptions } from "~/data";
 import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

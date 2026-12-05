@@ -89,12 +89,12 @@ TalkJS-free helpers.
 
 The support widget (`components/support`, opened with `useSupport({ title, knowledgeBase, group })`)
 talks to Freshdesk only through the API, which needs `FRESHDESK_DOMAIN` and `FRESHDESK_API_KEY`;
-without them `/v1/config`'s `support` is false and every support link hides.
+without them `getConfig`'s `support` is false and every support link hides.
 
 - **Knowledge base**: `Flirtual.Support.Articles` holds every published article in a folder visible
   to all users in ETS, reloaded daily, and answers `GET /v1/support/articles?q=` from it.
   Article links to the app navigate in place, and links to the portal's ticket form or another
-  article stay in the widget. Until articles load, or with none published, `/v1/config`'s
+  article stay in the widget. Until articles load, or with none published, `getConfig`'s
   `knowledge_base` is false; it and `VITE_BRAND_KNOWLEDGE_BASE=0` both open every widget on the
   contact form.
 - **Tickets**: `POST /v1/support/tickets` (multipart, up to 5 attachments) files one directly, with
@@ -143,14 +143,15 @@ only in the root `package.json`.
 ## Data catalog
 
 `packages/data` (`@flirtual/data`) holds Flirtual's reference data as JSON in the repo, not in the
-database. The API compiles it in and serves it (`GET /v1/<name>?locale=`, as `/v1/genders`);
-the frontend and the watch read it from there rather than bundling it, so a change is live
-everywhere once the API deploys. The frontend bundles only `locales.json`, which its routes need
-at build time, and takes the others' types from the package without their data. Each file sits
+database. The API compiles it in and serves each file as a `Flirtual.Catalog` resource
+(`GET /api/rest/<name>?locale=`, as `listGenders`); the frontend and the watch read it from there
+rather than bundling it, so a change is live everywhere once the API deploys. The frontend
+bundles only `locales.json`, which its routes need at build time, and takes the others' types
+from the generated client. Each file sits
 flat under `content/`, named in the plural for what it holds. `meta.json` has a row for every
 file: its `type`, the singular for one of its entries (`genders.json` holds genders, each of type
 `gender`), the JSON Schema each entry follows, besides its id, and, for a file served at
-`GET /v1/<name>`, its `endpoint`: the default `order`, whose keys are the ones it accepts. Text
+`GET /api/rest/<name>`, its `endpoint`: the default `order`, whose keys are the ones it accepts. Text
 fields aren't in it; the English overlays define those:
 
 - `genders.json`, `sexualities.json`, `interests.json`, `interest-categories.json`, `games.json`,
@@ -218,14 +219,17 @@ A new file gets its struct and getters on the next compile.
   `platforms`, `kinks`; preferences `genders` and `kinks`), declared as
   `field :genders, Flirtual.Entries, of: Gender`, which loads that file's structs in display
   order and refuses ids it doesn't have. Nothing stores a list that mixes files, and profile JSON
-  sends each field as its ids. `GET /v1/<name>` lists a file (`/v1/genders`), with its text
-  given `?locale=`, in the order `?order=` asks for (`Flirtual.Order`): a list of keys, each
-  breaking ties in the one before, `-` reversing one: `curated`, `name` (collated for the locale,
-  with `ex_cldr_collation`) and, for games, `popularity`. It defaults to the file's `endpoint`
-  order in `meta.json`.
+  sends each field as its ids. `Flirtual.Catalog.Entry` makes each served file a resource
+  (`Flirtual.Catalog.Gender`) with the fields of its schema and text, listed at
+  `GET /api/rest/<name>` with its text given `?locale=`, in the order `?order=` asks for
+  (`Flirtual.Order`): keys, each breaking ties in the one before, `-` reversing one: `curated`,
+  `name` (collated for the locale, with `ex_cldr_collation`) and, for games, `popularity`. It
+  defaults to the file's `endpoint` order in `meta.json`. Given the current `data_version` as
+  `?version=`, a list is cached for a year, unless it's ordered by popularity.
 - **Game order** is the one runtime part: each API node scores games by popularity at boot and
   then daily (`Flirtual.Popularity`, held in ETS, not the database), served as
-  `GET /v1/games?order=curated,-popularity`. Timezones are computed by the API, at `GET /v1/timezones`.
+  `GET /api/rest/games?order=curated&order=-popularity`. Timezones are computed by the API, at
+  `GET /api/rest/timezones`.
 - **Search index**: Manticore holds tags as the `tags`/`tags_lf` columns and `tag:`/`lf:` tokens.
   Changing a column means a new table name (`config :flirtual, Flirtual.Search, table:`): each node
   creates the table at boot and reindexes it while it's empty.
@@ -275,7 +279,7 @@ vars, read separately by each app:
   which `/` is a welcome screen with sign-up and login, the Share button on your own profile,
   custom emoji in chat, and the list of fun features
   (`VITE_FEATURE_FUN`: snowfall, assistant, ranked; empty removes the fun settings page). Login methods are API-only
-  (`FEATURE_LOGIN`): the frontend renders what `/v1/config`'s `login_providers` lists, minus any
+  (`FEATURE_LOGIN`): the frontend renders what `getConfig`'s `login_providers` lists, minus any
   method not configured.
 - **The rule**: a flag gates what the UI offers and what new writes may use. It never shrinks a
   wire type or `Ecto.Enum` (queue kinds, connection types, advanced filter categories), because

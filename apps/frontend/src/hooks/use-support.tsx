@@ -9,7 +9,7 @@ import { useDialog } from "./use-dialog";
 export function useSupport({ title, confirmation, knowledgeBase, group }: SupportOptions = {}) {
 	const config = useOptionalConfig();
 	const support = config?.support ?? false;
-	const knowledgeBaseLoaded = config?.knowledgeBase ?? false;
+	const knowledgeBaseLoaded = config?.knowledge_base ?? false;
 	const { add, remove } = useDialog();
 
 	const openSupport = useCallback(() => {

@@ -2,7 +2,6 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { updatePreferencesMutation, updatePrivacyMutation, updateProfileMutation } from "@flirtual/api-client/react-query";
-import { kinksOptions } from "~/api/data";
 import { ProfileDomsubList } from "~/api/user/profile";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -13,6 +12,7 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { InputPrivacySelect } from "~/components/inputs/specialized";
+import { kinksOptions } from "~/data";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -96,7 +96,7 @@ export const NsfwForm: React.FC = () => {
 										<InputLabel {...field.labelProps}>{t("kinks")}</InputLabel>
 										<InputAutocomplete
 											{...field.props}
-											options={kinks.map(({ id, name, definitionLink }) => {
+											options={kinks.map(({ id, name, definition_link: definitionLink }) => {
 												return {
 													key: id,
 													label: name,

@@ -5,12 +5,12 @@ import type { Dispatch, FC } from "react";
 import { useTranslation } from "react-i18next";
 import { groupBy, prop, uniqueBy } from "remeda";
 
-import { byId, promptsOptions } from "~/api/data";
 import type { ProfilePrompt } from "~/api/user/profile";
 import { Button } from "~/components/button";
 import { DrawerOrDialog } from "~/components/drawer-or-dialog";
 import { SortableGrid, SortableItem } from "~/components/forms/sortable";
 import { InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
+import { byId, promptsOptions } from "~/data";
 import { useLocale } from "~/i18n";
 
 import {

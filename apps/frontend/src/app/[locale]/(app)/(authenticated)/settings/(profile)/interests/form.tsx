@@ -19,7 +19,6 @@ import { groupBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
-import { interestCategoriesOptions, interestsOptions } from "~/api/data";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -29,6 +28,7 @@ import {
 	InputText
 } from "~/components/inputs";
 import { Pill } from "~/components/profile/pill/pill";
+import { interestCategoriesOptions, interestsOptions } from "~/data";
 import { customInterests as customInterestsEnabled } from "~/features";
 import { useDevice } from "~/hooks/use-device";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";

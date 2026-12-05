@@ -6,6 +6,11 @@ defmodule Flirtual.Profiles.Prompt do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
+  # Not `prompt`, which names `Flirtual.Catalog.Prompt`, the question it answers.
+  rest do
+    type "profile_prompt"
+  end
+
   postgres do
     table "profile_prompts"
     repo Flirtual.Repo

@@ -21,9 +21,9 @@ import { InputOptionWindow } from "./option-window";
 export interface InputAutocompleteOption<K extends string = string> {
 	key: K;
 	label: string;
-	example?: string;
-	definition?: string;
-	definitionLink?: string;
+	example?: string | null;
+	definition?: string | null;
+	definitionLink?: string | null;
 	hidden?: boolean;
 	suffix?: ReactNode;
 }

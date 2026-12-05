@@ -17,19 +17,19 @@ function deviceOrder(device: ReturnType<typeof useDevice>): ReadonlyArray<Connec
 }
 
 export function useEmailLogin(): boolean {
-	return useConfig().loginProviders.includes("email");
+	return useConfig().login_providers.includes("email");
 }
 
 export function usePhoneLogin(): boolean {
-	return useConfig().loginProviders.includes("phone");
+	return useConfig().login_providers.includes("phone");
 }
 
 // Pins the last successful login connection to the top of the list.
 export function useLoginConnectionTypes(): ReadonlyArray<ConnectionType> {
-	const { loginProviders } = useConfig();
+	const { login_providers } = useConfig();
 	const [last] = usePreferences<ConnectionType | null>(lastKey, null);
 
-	const types = deviceOrder(useDevice()).filter((type) => loginProviders.includes(type));
+	const types = deviceOrder(useDevice()).filter((type) => login_providers.includes(type));
 
 	const [remembered] = types.filter((type) => type === last);
 	if (!remembered) return types;

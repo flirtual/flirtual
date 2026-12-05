@@ -2,8 +2,8 @@ import { queryOptions, useSuspenseQueries } from "@tanstack/react-query";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { byId, gamesOptions, interestsOptions, kinksOptions, languagesOptions, platformsOptions, relationshipsOptions, sexualitiesOptions } from "~/api/data";
 import type { User } from "~/api/user";
+import { byId, gamesOptions, interestsOptions, kinksOptions, languagesOptions, platformsOptions, relationshipsOptions, sexualitiesOptions } from "~/data";
 import { customInterests, personality, playlists, vrTags } from "~/features";
 import { useGameStoreLinks, useSessionGameStores } from "~/hooks/use-game-stores";
 import { useOptionalSession } from "~/hooks/use-session";

@@ -4,7 +4,6 @@ import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
 import { createReport } from "@flirtual/api-client";
-import { reportReasonsOptions } from "~/api/data";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -23,6 +22,7 @@ import {
 import type { ImageSetValue } from "~/components/forms/input-image-set";
 import { InputLabel, InputLabelHint, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { reportReasonsOptions } from "~/data";
 import { invalidateMatch, useQueue } from "~/hooks/use-queue";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

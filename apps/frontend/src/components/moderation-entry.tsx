@@ -42,8 +42,8 @@ import { withSuspense } from "with-suspense";
 
 import { createFlag } from "@flirtual/api-client";
 import type { ModerationEvent, Report } from "@flirtual/api-client";
-import { banReasonsOptions, byId, deleteReasonsOptions, gendersOptions, reportReasonsOptions, warnReasonsOptions } from "~/api/data";
 import type { ProfileImage } from "~/api/user/profile/images";
+import { banReasonsOptions, byId, deleteReasonsOptions, gendersOptions, reportReasonsOptions, warnReasonsOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

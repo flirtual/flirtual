@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import { gendersOptions } from "~/api/data";
 import { ModelCard } from "~/components/model-card";
+import { gendersOptions } from "~/data";
 import { advancedFilters } from "~/features";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";

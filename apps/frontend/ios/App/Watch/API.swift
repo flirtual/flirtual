@@ -247,7 +247,7 @@ struct API: Sendable {
         try await request("session")
     }
 
-    // Matchmaking is served by the REST API, beside `/v1`.
+    // Matchmaking and reference data are served by the REST API, beside `/v1`.
     private var restURL: URL { URL(string: "/api/rest/", relativeTo: baseURL)!.absoluteURL }
 
     func queue(_ mode: Mode) async throws -> Queue {
@@ -286,7 +286,7 @@ struct API: Sendable {
     }
 
     func entries(_ file: String, locale: String? = nil) async throws -> [DataEntry] {
-        try await request(file, query: locale.map { ["locale": $0] } ?? [:])
+        try await request(file, query: locale.map { ["locale": $0] } ?? [:], base: restURL)
     }
 
     func conversations(cursor: String? = nil) async throws -> ConversationList {

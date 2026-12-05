@@ -4,9 +4,9 @@ import { Trans, useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { countriesOptions, gamesOptions, gendersOptions, interestsOptions, kinksOptions, languagesOptions, platformsOptions, promptsOptions, relationshipsOptions, reportReasonsOptions, sexualitiesOptions } from "~/api/data";
 import { profileColors } from "~/colors";
 import { Html } from "~/components/html";
+import { countriesOptions, gamesOptions, gendersOptions, interestsOptions, kinksOptions, languagesOptions, platformsOptions, promptsOptions, relationshipsOptions, reportReasonsOptions, sexualitiesOptions } from "~/data";
 import { timezones, vrTags } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useSession } from "~/hooks/use-session";

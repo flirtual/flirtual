@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { isWretchError } from "~/api/common";
-import { platformsOptions, sexualitiesOptions } from "~/api/data";
 import { User } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -23,6 +22,7 @@ import {
 	InputLanguageAutocomplete,
 	InputTimezoneSelect
 } from "~/components/inputs/specialized";
+import { platformsOptions, sexualitiesOptions } from "~/data";
 import { endOfYear, toLocalDateString } from "~/date";
 import { timezones, vrTags } from "~/features";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
@@ -124,7 +124,7 @@ export const InfoForm: FC = () => {
 								<InputAutocomplete
 									{...field.props}
 									options={sexualities.map((sexuality) => {
-										const { id, name, definition, definitionLink } = sexuality;
+										const { id, name, definition, definition_link: definitionLink } = sexuality;
 
 										return {
 											key: id,

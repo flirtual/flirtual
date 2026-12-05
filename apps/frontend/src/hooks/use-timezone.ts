@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import type { Timezone } from "~/api/timezones";
+import type { Timezone } from "@flirtual/api-client";
 import { timezones as timezonesEnabled } from "~/features";
 import { timezonesOptions, useQuery } from "~/query";
 

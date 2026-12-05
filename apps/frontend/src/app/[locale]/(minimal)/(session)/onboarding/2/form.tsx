@@ -4,7 +4,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
-import { interestsOptions, platformsOptions } from "~/api/data";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -15,6 +14,7 @@ import {
 	InputLabelHint,
 	InputSwitch
 } from "~/components/inputs";
+import { interestsOptions, platformsOptions } from "~/data";
 import { vrTags } from "~/features";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";

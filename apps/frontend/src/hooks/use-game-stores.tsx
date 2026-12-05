@@ -1,11 +1,11 @@
 import { queryOptions, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
-import { byId, gamesOptions, platformsOptions } from "~/api/data";
-import type { DataEntry } from "~/api/data";
 import type { GameStoreLink } from "~/components/game-stores";
 import { GameStoreLinks } from "~/components/game-stores";
 import type { InputAutocompleteOption } from "~/components/inputs/autocomplete";
+import { byId, gamesOptions, platformsOptions } from "~/data";
+import type { DataEntry } from "~/data";
 import { useLocale } from "~/i18n";
 
 import { useOptionalSession } from "./use-session";
