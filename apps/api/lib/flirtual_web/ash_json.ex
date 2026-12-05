@@ -31,7 +31,7 @@ defmodule FlirtualWeb.AshJSON do
       :match_count,
       :blocked_by_count,
       :passkeys,
-      entitlements: [:active, :plan],
+      entitlements: [:active],
       connections: [:avatar_url, :url],
       preferences: [:email_notifications, :push_notifications, :privacy],
       profile: [
