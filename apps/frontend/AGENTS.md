@@ -8,7 +8,7 @@ flow, environment setup, and image pipeline.
 - **Framework**: React Router 8 (SSR off, SPA mode)
 - **Deployment**: Cloudflare Workers
 - **State**: TanStack Query (server state), React hooks (client state)
-- **API client**: wretch, auto snake_case (api) ↔ camelCase (frontend)
+- **API client**: `@flirtual/api-client`, generated from the API's OpenAPI document (snake_case, as the API sends it); wretch in `src/api/` for `/v1` routes without a REST one yet
 - **i18n**: i18next (ICU), Weblate
 - **Mobile**: Capacitor (iOS/Android); plain webview for visionOS
 - **watchOS**: native SwiftUI app in `ios/App/Watch/`, embedded in the iOS app. `App/WatchSession.swift` sends the web view's API cookies to it over WatchConnectivity.
@@ -63,7 +63,8 @@ Tailwind 4 with custom classes and variants. `src/app/index.css` loads `tailwind
 - **Utilities**: check `src/urls.ts`, `src/date.ts`, `src/utilities.ts` before adding one; put reusable helpers there.
 - **Components/hooks**: prefer ours in `src/components/`, `src/hooks/` (Form, InputText/InputLabel, Button, Link/InlineLink, Image, Dialog/DrawerOrDialog/useDialog, useToasts).
 - **Native**: use Capacitor APIs/plugins (preferences, clipboard, capacitor-datetime-picker).
-- **API**: clients in `src/api/` (wretch, auto case conversion).
+- **API**: call the API through `@flirtual/api-client`. Read with its `*Options` (`listReportsOptions()`) in `~/query`'s `useQuery` or `useSuspenseQuery`, and invalidate with its `*QueryKey()`, which matches every query under it whatever its `query`. The generated client throws the API's error body: branch on `apiErrorCode(reason)`, show it with `toasts.addError(reason)`, or translate it with `apiErrorText(t, reason)` (`src/api-client.ts`). `src/api/` (wretch, auto camelCase) covers only the `/v1` routes with no REST route yet (session, auth, config, data, …); don't add to it.
+- **Mutations**: `~/query`'s `useMutation` when its `mutationKey` is the query key whose data the result replaces: it runs mutations with that key one at a time and writes the result into the cache. Otherwise use TanStack's own. After a change that touches several queries, call the shared invalidation for it rather than listing keys: `unmatched(userId)` (`hooks/use-queue`), `standingChanged(userId)` (`src/moderation.ts`).
 - **Data** (genders, games, reasons, …): fetched from the API's `/v1/<file>?locale=`, never bundled; each file has query options in `src/api/data.ts` (`gendersOptions({ locale, order })`) for `useSuspenseQuery` or a loader's `prefetchQuery`, its entries carrying their text in that locale; `select: byId` looks entries up by id. Types come from `@flirtual/data` as type-only imports (`src/api/data.ts`); only `locales.json` is imported at runtime.
 - **Auth**: session via TanStack Query (`useSession`, `useUser`).
 - **Routing**: import from `~/i18n`, not `react-router`, for locale-aware `Navigate`/`useNavigate`/`useMatch`/`redirect`.
