@@ -49,11 +49,13 @@ defmodule AshShortUUIDTest do
              {:ok, "usr_H9cNmGXLEc8NWcZzSThA9S"}
   end
 
-  # Catches: generated IDs, or the schema's example, from another encoding than the type's.
+  # Catches: generated IDs, or the schema's example, from another encoding than the type's, or
+  # a random example, which changes every document built from the schema.
   test "generated IDs and the JSON Schema example are IDs the type accepts" do
     for type <- [AshShortUUID, PrefixedID] do
       ids = type |> Ash.Type.generator([]) |> Enum.take(20)
       %{type: :string, example: example} = type.json_schema([])
+      assert type.json_schema([]) == %{type: :string, example: example}
 
       assert length(Enum.uniq(ids)) == 20
 

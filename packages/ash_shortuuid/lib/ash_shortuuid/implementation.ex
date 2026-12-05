@@ -55,8 +55,13 @@ defmodule AshShortUUID.Implementation do
       Used by AshJsonApi and other OpenAPI generators. Returns a plain map with OpenAPI's keys.
       """
       @spec json_schema(Keyword.t()) :: map()
+      # The example is a fixed UUID (RFC 9562's DNS namespace) encoded, so the document a
+      # schema goes into is the same every time it's built.
       def json_schema(_constraints),
-        do: %{type: :string, example: AshShortUUID.Implementation.generate(unquote(encoder))}
+        do: %{
+          type: :string,
+          example: unquote(encoder).encode!("6ba7b810-9dad-11d1-80b4-00c04fd430c8")
+        }
 
       @doc "AshGraphql's type for the IDs: its `ID` scalar."
       @spec graphql_type(Keyword.t()) :: :id
