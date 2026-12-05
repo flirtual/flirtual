@@ -3,14 +3,10 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { countriesOptions, gamesOptions, gendersOptions, interestsOptions, kinksOptions, languagesOptions, platformsOptions, sexualitiesOptions } from "~/api/data";
-import type { User } from "~/api/user";
-import type {
-	AdvancedFilter,
-	AdvancedFilterCategory,
-	ProfileAdvancedFilters
-} from "~/api/user/profile";
 import { getCountryName } from "~/components/profile/pill/country";
 import { personality, vrTags } from "~/features";
+import type { AdvancedFilter, Profile, UpdateProfileAdvancedFiltersData } from "~/generated/api/types.gen";
+import type { LooseIds } from "~/hooks/use-profile";
 import { useDisplayLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
 import { queryClient } from "~/query";
@@ -19,18 +15,19 @@ import type { AdvancedFilterGroup, AdvancedFilterOption } from "./advanced-filte
 
 export const maximumAdvancedFilters = 30;
 
+type AdvancedFilterCategory = AdvancedFilter["category"];
+type AdvancedFilterInput = UpdateProfileAdvancedFiltersData["body"]["advanced_filters"][number];
+
 // "Popular" interest-category listed separately.
 const popularInterestCategory = "popular";
 
 // Selections are encoded as "<category>:<value>" so a single
 // select can hold every category.
-export function advancedFiltersToSelections(filters: ProfileAdvancedFilters | undefined) {
+export function advancedFiltersToSelections(filters: LooseIds<Array<AdvancedFilter>> | undefined) {
 	const include: Array<string> = [];
 	const exclude: Array<string> = [];
 
 	for (const filter of filters ?? []) {
-		if (!filter.value) continue;
-
 		(filter.kind === "include" ? include : exclude).push(`${filter.category}:${filter.value}`);
 	}
 
@@ -40,8 +37,8 @@ export function advancedFiltersToSelections(filters: ProfileAdvancedFilters | un
 export function selectionsToAdvancedFilters(
 	include: Array<string>,
 	exclude: Array<string>
-): ProfileAdvancedFilters {
-	const parse = (kind: "exclude" | "include") => (selection: string): AdvancedFilter | null => {
+): Array<AdvancedFilterInput> {
+	const parse = (kind: AdvancedFilterInput["kind"]) => (selection: string): AdvancedFilterInput | null => {
 		const separator = selection.indexOf(":");
 		if (separator === -1) return null;
 
@@ -54,7 +51,7 @@ export function selectionsToAdvancedFilters(
 	return [
 		...include.map(parse("include")),
 		...exclude.map(parse("exclude"))
-	].filter((filter): filter is AdvancedFilter => !!filter);
+	].filter((filter) => !!filter);
 }
 
 export function advancedFilterQueries(locale: string) {
@@ -266,9 +263,8 @@ export function useAdvancedFilterGroups(
 
 // The keys of the user's own tags, so the "I only want to see..." list can
 // show them first within each category.
-export function ownFilterKeys(user: User): Set<string> {
-	const { profile } = user;
-	const tagKeys = (category: AdvancedFilterCategory, ids: Array<string> | undefined) =>
+export function ownFilterKeys(profile: LooseIds<Profile>): Set<string> {
+	const tagKeys = (category: AdvancedFilterCategory, ids: Array<string> | null) =>
 		(ids ?? []).map((id) => `${category}:${id}`);
 
 	const pole = (value: number | null | undefined, positive: string, negative: string) =>
@@ -282,9 +278,9 @@ export function ownFilterKeys(user: User): Set<string> {
 		...tagKeys("game", profile.games),
 		...tagKeys("platform", profile.platforms),
 		...tagKeys("kink", profile.kinks),
-		...(profile.languages ?? []).map((language) => `language:${language}`),
+		...profile.languages.map((language) => `language:${language}`),
 		...(profile.country ? [`country:${profile.country.toLowerCase()}`] : []),
-		...(profile.relationships ?? []).map((value) => `relationships:${value}`),
+		...profile.relationship_types.map((value) => `relationships:${value}`),
 		...(profile.monopoly ? [`monopoly:${profile.monopoly}`] : []),
 		...(profile.domsub ? [`domsub:${profile.domsub}`] : []),
 		...pole(profile.openness, "openminded", "practical"),

@@ -4,7 +4,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import { interestsOptions, platformsOptions } from "~/api/data";
-import { Profile } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -16,17 +15,17 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { vrTags } from "~/features";
+import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useLocale, useNavigate } from "~/i18n";
 import { useOptimisticRoute } from "~/preload";
-import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
-
-const FormTypes = [...(["game", "interest", "platform"] as const)];
 
 export const Onboarding2Form: FC = () => {
 	const { user } = useSession();
-	const { profile } = user;
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 
 	const { t } = useTranslation();
 	const navigate = useNavigate();
@@ -42,21 +41,18 @@ export const Onboarding2Form: FC = () => {
 		<Form
 			fields={{
 				new: profile.new ?? false,
-				game: profile.games || [],
-				interest: profile.interests || [],
-				platform: profile.platforms || []
+				games: profile.games,
+				interests: profile.interests,
+				platforms: profile.platforms
 			}}
 			className="flex flex-col gap-8"
 			requireChange={false}
 			onSubmit={async (values) => {
-				await Profile.update(user.id, {
-					new: values.new,
-					...Object.fromEntries(
-						FormTypes.map((type) => [`${type}Id`, values[type]])
-					)
+				await updateProfile.mutateAsync({
+					path: { user_id: user.id },
+					body: values
 				});
 
-				await invalidate({ queryKey: sessionKey() });
 				navigate(urls.onboarding(3));
 			}}
 		>
@@ -72,7 +68,7 @@ export const Onboarding2Form: FC = () => {
 									</>
 								)}
 							</FormField>
-							<FormField name="platform">
+							<FormField name="platforms">
 								{(field) => (
 									<>
 										<InputLabel>{t("vr_setup")}</InputLabel>
@@ -92,7 +88,7 @@ export const Onboarding2Form: FC = () => {
 									</>
 								)}
 							</FormField>
-							<FormField name="game">
+							<FormField name="games">
 								{() => (
 									<>
 										<InputLabel hint={t("up_to_number", { number: 5 })}>{t("vr_apps_games")}</InputLabel>
@@ -105,7 +101,7 @@ export const Onboarding2Form: FC = () => {
 							</FormField>
 						</>
 					)}
-					<FormField name="interest">
+					<FormField name="interests">
 						{(field) => (
 							<>
 								<InputLabel hint={t("up_to_number", { number: 10 })}>{t("interests")}</InputLabel>

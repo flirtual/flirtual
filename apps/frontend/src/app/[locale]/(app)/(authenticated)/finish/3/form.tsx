@@ -2,13 +2,14 @@ import { MoveLeft, Search } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Profile } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputText } from "~/components/inputs";
 import { customInterests as customInterestsEnabled } from "~/features";
-import { useOptionalSession } from "~/hooks/use-session";
+import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
+import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 
@@ -21,28 +22,26 @@ import {
 import { isLastFinishStep, nextFinishStepUrl, previousFinishStepUrl } from "../navigation";
 
 export const Finish3Form: FC = () => {
-	const session = useOptionalSession();
+	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 	const toasts = useToast();
 	const navigate = useNavigate();
 	const { t } = useTranslation();
-
-	if (!session) return null;
-	const { user } = session;
-	const { profile } = user;
 
 	return (
 		<Form
 			fields={{
 				filter: "",
-				defaultInterests: profile.interests || [],
-				customInterests: customInterestsEnabled ? profile.customInterests : []
+				defaultInterests: profile.interests,
+				customInterests: customInterestsEnabled ? profile.custom_interests : []
 			}}
 			className="flex flex-col gap-8"
 			requireChange={false}
 			onSubmit={async ({ defaultInterests, customInterests }) => {
-				await Profile.update(user.id, {
-					customInterests,
-					interestId: defaultInterests
+				await updateProfile.mutateAsync({
+					path: { user_id: user.id },
+					body: { custom_interests: customInterests, interests: defaultInterests }
 				})
 					.then(() => {
 						return navigate(nextFinishStepUrl("interests", user));

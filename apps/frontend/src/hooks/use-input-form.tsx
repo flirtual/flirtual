@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { entries, fromEntries, toCamelCase } from "remeda";
 import { WretchError } from "wretch/resolver";
 
+import { isApiError } from "~/api-client";
 import { isWretchError } from "~/api/common";
 import type { WretchIssue } from "~/api/common";
 import type { FormCaptchaReference } from "~/components/forms/captcha";
@@ -149,6 +150,22 @@ export function useInputForm<T extends { [s: string]: unknown }>(
 				return { errors: [], fieldErrors: {}, fields: _values };
 			})
 			.catch((reason) => {
+				if (isApiError(reason)) {
+					const errors: Array<string> = [];
+					const fieldErrors: Record<string, Array<string>> = {};
+
+					for (const { fields, message } of reason.errors) {
+						if (fields.length === 0) errors.push(message);
+						for (const field of fields) (fieldErrors[toCamelCase(field)] ??= []).push(message);
+					}
+
+					setErrors(errors);
+					setFieldErrors(fieldErrors as FieldErrors<T>);
+					setSubmitCount((count) => count + 1);
+
+					return { errors, fieldErrors: fieldErrors as FieldErrors<T>, fields: _values };
+				}
+
 				if (isWretchError(reason, "invalid_properties")) {
 					const { details: properties } = reason.json;
 

@@ -18,7 +18,6 @@ import { Matchmaking } from "./api/matchmaking";
 import { Plan } from "./api/plan";
 import { listTimezones } from "./api/timezones";
 import { User } from "./api/user";
-import { Personality } from "./api/user/profile/personality";
 import { reportAppOutdated } from "./capacitor";
 import { development, server } from "./const";
 import { log as _log } from "./log";
@@ -91,9 +90,6 @@ export const conversationFetcher = async ({ queryKey: [, conversationId], signal
 
 export const plansKey = (locale: string = i18n.language) => ["plans", locale] as const;
 export const plansFetcher = ({ queryKey: [, locale], signal }: QueryFunctionContext<ReturnType<typeof plansKey>>) => Plan.list(locale, { signal });
-
-export const personalityKey = (userId: string) => ["personality", userId] as const;
-export const personalityFetcher = ({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof personalityKey>>) => Personality.get(userId, { signal });
 
 export const preferencesKey = (key: string) => ["preferences", key] as const;
 export function preferencesFetcher<T>({ queryKey: [, key] }: QueryFunctionContext<ReturnType<typeof preferencesKey>>) {

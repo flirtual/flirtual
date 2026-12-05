@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { Session } from "~/api/auth";
 import { kinksOptions } from "~/api/data";
 import { Preferences } from "~/api/user/preferences";
-import { Profile, ProfileDomsubList } from "~/api/user/profile";
+import { ProfileDomsubList } from "~/api/user/profile";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -14,36 +14,37 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { InputPrivacySelect } from "~/components/inputs/specialized";
+import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
 import { invalidate, mutate, sessionKey } from "~/query";
 
 export const NsfwForm: React.FC = () => {
-	const session = useSession();
+	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 	const toasts = useToast();
 
 	const { t } = useTranslation();
 	const [locale] = useLocale();
 	const { data: kinks } = useSuspenseQuery(kinksOptions({ locale }));
 
-	if (!session) return null;
-	const { user } = session;
-
 	return (
 		<Form
 			fields={{
 				nsfw: user.preferences?.nsfw ?? false,
-				domsub: user.profile.domsub,
-				kinks: user.profile.kinks ?? [],
+				domsub: profile.domsub ?? undefined,
+				kinks: profile.kinks ?? [],
 				kinksPrivacy: user.preferences?.privacy.kinks ?? "everyone"
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async ({ domsub, kinks, kinksPrivacy, nsfw }) => {
-				const [newProfile, newPreferences, newPrivacy] = await Promise.all([
-					Profile.update(user.id, {
-						domsub: domsub ?? null,
-						kinkId: kinks
+				const [, newPreferences, newPrivacy] = await Promise.all([
+					updateProfile.mutateAsync({
+						path: { user_id: user.id },
+						body: { domsub: domsub ?? null, kinks }
 					}),
 					Preferences.update(user.id, { nsfw }),
 					Preferences.updatePrivacy(user.id, {
@@ -58,7 +59,6 @@ export const NsfwForm: React.FC = () => {
 						...session,
 						user: {
 							...session.user,
-							profile: newProfile,
 							preferences: {
 								...newPreferences,
 								privacy: newPrivacy

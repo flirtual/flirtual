@@ -4,11 +4,7 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { sexualitiesOptions } from "~/api/data";
-import {
-	Profile,
-	ProfileMonopolyList,
-	ProfileRelationshipList
-} from "~/api/user/profile";
+import { ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -19,9 +15,10 @@ import {
 } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { InputLanguageAutocomplete } from "~/components/inputs/specialized";
-import { useOptionalSession } from "~/hooks/use-session";
+import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
+import { useSession } from "~/hooks/use-session";
 import { useLocale, useNavigate } from "~/i18n";
-import { mutate, sessionKey } from "~/query";
 
 import { nextFinishStepUrl, previousFinishStepUrl } from "../navigation";
 
@@ -29,38 +26,31 @@ export const Finish2Form: FC = () => {
 	const [locale] = useLocale();
 	const { data: sexualities } = useSuspenseQuery(sexualitiesOptions({ locale }));
 
-	const session = useOptionalSession();
+	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 	const { t } = useTranslation();
 
 	const navigate = useNavigate();
 
-	if (!session) return null;
-	const { user } = session;
-	const { profile } = user;
-
 	return (
 		<Form
 			fields={{
-				relationships: profile.relationships ?? [],
+				relationshipTypes: profile.relationship_types,
 				monopoly: profile.monopoly,
-				languages: user.profile.languages ?? [],
-				sexualityId: user.profile.sexualities || []
+				languages: profile.languages,
+				sexualities: profile.sexualities ?? []
 			}}
 			className="flex flex-col gap-8"
 			requireChange={false}
-			onSubmit={async ({ ...values }) => {
-				const newProfile = await Profile.update(user.id, {
-					...values,
-					relationships: values.relationships ?? [],
-					monopoly: values.monopoly ?? null,
-					languages: values.languages
-				});
-
-				await mutate(sessionKey(), {
-					...session,
-					user: {
-						...user,
-						profile: newProfile
+			onSubmit={async (values) => {
+				await updateProfile.mutateAsync({
+					path: { user_id: user.id },
+					body: {
+						relationship_types: values.relationshipTypes,
+						monopoly: values.monopoly ?? null,
+						languages: values.languages,
+						sexualities: values.sexualities
 					}
 				});
 
@@ -78,7 +68,7 @@ export const Finish2Form: FC = () => {
 						</div>
 						<hr className="border-t-2 border-white-30 dark:border-black-60" />
 					</div>
-					<FormField name="relationships">
+					<FormField name="relationshipTypes">
 						{(field) => (
 							<>
 								<InputLabel>{t("im_open_to")}</InputLabel>
@@ -97,7 +87,7 @@ export const Finish2Form: FC = () => {
 							</>
 						)}
 					</FormField>
-					<FormField name="sexualityId">
+					<FormField name="sexualities">
 						{(field) => (
 							<>
 								<InputLabel>{t("sexuality")}</InputLabel>
