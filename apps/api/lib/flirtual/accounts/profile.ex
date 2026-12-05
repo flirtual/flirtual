@@ -103,6 +103,12 @@ defmodule Flirtual.Accounts.Profile do
 
   actions do
     defaults [:read]
+
+    read :by_user do
+      argument :user_id, ShortUUID, allow_nil?: false
+      get? true
+      filter expr(user_id == ^arg(:user_id))
+    end
   end
 
   policies do

@@ -23,8 +23,8 @@ defmodule Flirtual.Accounts.Entry do
   # AshJsonApi asks without constraints for filter inputs.
   def json_schema(constraints) do
     case constraints[:of] do
-      nil -> %{"type" => "string"}
-      module -> %{"type" => "string", "enum" => module.ids()}
+      nil -> %OpenApiSpex.Schema{type: :string}
+      module -> %OpenApiSpex.Schema{type: :string, enum: module.ids()}
     end
   end
 end

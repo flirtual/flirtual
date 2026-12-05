@@ -22,5 +22,5 @@ defmodule Flirtual.Accounts.ShortUUID do
   def dump_to_native(nil, _), do: {:ok, nil}
   def dump_to_native(value, _), do: LegacyShortUUID.dump(value)
 
-  def json_schema(_), do: %{"type" => "string", "pattern" => "^[0-9A-Za-z]{22}$"}
+  def json_schema(_), do: %OpenApiSpex.Schema{type: :string, pattern: "^[0-9A-Za-z]{22}$"}
 end

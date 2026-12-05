@@ -27,5 +27,5 @@ defmodule Flirtual.Accounts.Entries do
     do: Flirtual.Entries.dump(entries, nil, constraints[:of])
 
   def json_schema(constraints),
-    do: %{"type" => "array", "items" => Entry.json_schema(constraints)}
+    do: %OpenApiSpex.Schema{type: :array, items: Entry.json_schema(constraints)}
 end
