@@ -5,6 +5,8 @@ defmodule Flirtual.Accounts.Entries do
   """
   use Ash.Type
 
+  alias Flirtual.Accounts.Entry
+
   @impl true
   def constraints, do: [of: [type: :atom, required: true, doc: "The `Flirtual.Data` module."]]
 
@@ -25,5 +27,5 @@ defmodule Flirtual.Accounts.Entries do
     do: Flirtual.Entries.dump(entries, nil, constraints[:of])
 
   def json_schema(constraints),
-    do: %{"type" => "array", "items" => Flirtual.Accounts.Entry.json_schema(constraints)}
+    do: %{"type" => "array", "items" => Entry.json_schema(constraints)}
 end

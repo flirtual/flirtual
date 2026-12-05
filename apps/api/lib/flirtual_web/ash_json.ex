@@ -5,6 +5,7 @@ defmodule FlirtualWeb.AshJSON do
   `Flirtual.Encoder` leaves them out.
   """
 
+  alias Ash.Resource.Info
   alias Flirtual.Accounts.{CustomWeights, Profile}
 
   # Wire names for fields Ash reserves, and lists clients read even when hidden, so they go out
@@ -50,7 +51,7 @@ defmodule FlirtualWeb.AshJSON do
   def render(records) when is_list(records), do: Enum.map(records, &render/1)
 
   def render(%resource{} = record) do
-    if Ash.Resource.Info.resource?(resource),
+    if Info.resource?(resource),
       do: render(resource, record),
       else: record
   end
@@ -74,10 +75,10 @@ defmodule FlirtualWeb.AshJSON do
 
   defp fields(resource) do
     [
-      Ash.Resource.Info.public_attributes(resource),
-      Ash.Resource.Info.public_calculations(resource),
-      Ash.Resource.Info.public_aggregates(resource),
-      Ash.Resource.Info.public_relationships(resource)
+      Info.public_attributes(resource),
+      Info.public_calculations(resource),
+      Info.public_aggregates(resource),
+      Info.public_relationships(resource)
     ]
     |> Enum.concat()
     |> Enum.map(& &1.name)

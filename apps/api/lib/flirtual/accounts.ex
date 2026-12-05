@@ -1,4 +1,8 @@
 defmodule Flirtual.Accounts do
+  @moduledoc """
+  Users and their profiles as Ash resources over the tables the Ecto schemas own: who may read
+  each one, and which of its fields, is decided here.
+  """
   use Ash.Domain,
     otp_app: :flirtual,
     extensions: [AshJsonApi.Domain]

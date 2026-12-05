@@ -20,6 +20,11 @@ defmodule Flirtual.Accounts.Entry do
   @impl true
   def dump_to_native(entry, constraints), do: Flirtual.Entry.dump(entry, nil, constraints[:of])
 
-  def json_schema(constraints),
-    do: %{"type" => "string", "enum" => constraints[:of].ids()}
+  # AshJsonApi asks without constraints for filter inputs.
+  def json_schema(constraints) do
+    case constraints[:of] do
+      nil -> %{"type" => "string"}
+      module -> %{"type" => "string", "enum" => module.ids()}
+    end
+  end
 end

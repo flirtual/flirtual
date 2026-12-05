@@ -7,9 +7,10 @@
 # General application configuration
 import Config
 
+# Lets `accepts ["json"]` take JSON:API requests, while `.json` files stay `application/json`.
 config :mime,
-  extensions: %{"json" => "application/vnd.api+json"},
-  types: %{"application/vnd.api+json" => ["json"]}
+  types: %{"application/vnd.api+json" => ["json"]},
+  extensions: %{"json" => "application/json"}
 
 config :ash_json_api,
   show_public_calculations_when_loaded?: false,

@@ -1,4 +1,8 @@
 defmodule Flirtual.Accounts.Profile do
+  @moduledoc """
+  A user's profile. Readable wherever its user is; its private fields follow the user's privacy
+  settings and whether the viewer is a match.
+  """
   use Ash.Resource,
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
@@ -56,28 +60,33 @@ defmodule Flirtual.Accounts.Profile do
     end
 
     field_policy [:longitude, :latitude, :timezone, :updated_at] do
+      description "the profile's owner"
       authorize_if expr(user_id == ^actor(:id))
     end
 
     field_policy :country do
+      description "the owner, and others as their country privacy setting allows"
       authorize_if expr(user_id == ^actor(:id))
       authorize_if expr(country_visibility == :everyone)
       authorize_if expr(country_visibility == :matches and matched)
     end
 
     field_policy [:openness, :conscientiousness, :agreeableness] do
+      description "the owner, and others as their personality privacy setting allows"
       authorize_if expr(user_id == ^actor(:id))
       authorize_if expr(personality_visibility == :everyone)
       authorize_if expr(personality_visibility == :matches and matched)
     end
 
     field_policy :sexualities do
+      description "the owner, and others as their sexuality privacy setting allows"
       authorize_if expr(user_id == ^actor(:id))
       authorize_if expr(sexuality_visibility == :everyone)
       authorize_if expr(sexuality_visibility == :matches and matched)
     end
 
     field_policy [:kinks, :domsub] do
+      description "the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows"
       authorize_if expr(user_id == ^actor(:id))
       forbid_unless expr(nsfw and ^actor([:preferences, :nsfw]) == true)
       authorize_if expr(kinks_visibility == :everyone)
@@ -85,6 +94,7 @@ defmodule Flirtual.Accounts.Profile do
     end
 
     field_policy [:vrchat, :discord, :facetime] do
+      description "the owner, matches and moderators"
       authorize_if expr(user_id == ^actor(:id))
       authorize_if expr(matched)
       authorize_if {Checks.ActorHasTag, tag: :moderator}

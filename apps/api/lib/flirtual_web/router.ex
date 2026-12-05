@@ -136,6 +136,8 @@ defmodule FlirtualWeb.Router do
       :put_ash_actor
     ])
 
+    get "/open_api", FlirtualWeb.OpenApi, []
+
     forward "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/api/json/open_api",
       default_model_expand_depth: 4

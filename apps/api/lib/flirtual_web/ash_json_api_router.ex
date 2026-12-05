@@ -1,5 +1,4 @@
 defmodule FlirtualWeb.AshJsonApiRouter do
-  use AshJsonApi.Router,
-    domains: [Flirtual.Accounts],
-    open_api: "/open_api"
+  # `FlirtualWeb.OpenApi` serves the OpenAPI document.
+  use AshJsonApi.Router, domains: [Flirtual.Accounts]
 end
