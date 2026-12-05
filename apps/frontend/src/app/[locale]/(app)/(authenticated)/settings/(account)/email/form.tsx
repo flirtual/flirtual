@@ -1,13 +1,13 @@
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { User } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputText } from "~/components/inputs";
+import { updateUserEmailMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useSession } from "~/hooks/use-session";
 import { useNavigate } from "~/i18n";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 export const EmailForm: React.FC = () => {
@@ -16,18 +16,19 @@ export const EmailForm: React.FC = () => {
 
 	const { user } = useSession();
 	const hasPassword = user.hasPassword === true;
+	const { mutateAsync: updateEmail } = useMutation(updateUserEmailMutation());
 
 	return (
 		<Form
 			fields={{
 				email: user.email ?? "",
-				emailConfirmation: "",
-				...(hasPassword ? { currentPassword: "" } : {})
+				email_confirmation: "",
+				...(hasPassword ? { current_password: "" } : {})
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async (body) => {
-				const newUser = await User.updateEmail(user.id, body);
-				await mutate<Session>(sessionKey(), (session) => ({ ...session, user: newUser }));
+				await updateEmail({ path: { id: user.id }, body });
+				await invalidate({ queryKey: sessionKey() });
 
 				navigate(urls.confirmEmail({ to: urls.settings.list() }));
 			}}
@@ -42,7 +43,7 @@ export const EmailForm: React.FC = () => {
 							</>
 						)}
 					</FormField>
-					<FormField name="emailConfirmation">
+					<FormField name="email_confirmation">
 						{(field) => (
 							<>
 								<InputLabel>{t("confirm_new_email_address")}</InputLabel>
@@ -51,7 +52,7 @@ export const EmailForm: React.FC = () => {
 						)}
 					</FormField>
 					{hasPassword && (
-						<FormField name="currentPassword">
+						<FormField name="current_password">
 							{(field) => (
 								<>
 									<InputLabel>{t("confirm_current_password")}</InputLabel>

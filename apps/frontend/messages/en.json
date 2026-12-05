@@ -530,6 +530,8 @@
 		"email_domain_blocked": "Sorry, your email service has been blocked due to abuse.",
 		"email_must_be_different": "New email cannot be the same as the old email.",
 		"password_must_be_different": "New password cannot be the same as the old password.",
+		"password_too_short": "Must be at least 8 characters long.",
+		"password_too_long": "Too long, please choose a shorter password.",
 		"account_banned": "You have been suspended, please check your account email for details and appeal instructions.",
 		"warning_unacknowledged": "Your account is disabled until you acknowledge the message from Trust & Safety.",
 		"connection_in_use": "This account is already connected to another {brand_name} profile. Please delete your other {brand_name} account first.",

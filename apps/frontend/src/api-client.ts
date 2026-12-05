@@ -1,6 +1,7 @@
 import ms from "ms" with { type: "macro" };
 
 import type { CreateClientConfig } from "~/generated/api/client.gen";
+import type { Errors } from "~/generated/api/types.gen";
 import { urls } from "~/urls";
 import { newIdempotencyKey } from "~/utilities";
 
@@ -24,3 +25,8 @@ export const createClientConfig: CreateClientConfig = (config) => ({
 	fetch: apiFetch,
 	throwOnError: true
 });
+
+// What the generated client throws for an error response: AshRest's `{ errors: [...] }`.
+export function isApiError(reason: unknown): reason is Errors {
+	return typeof reason === "object" && reason !== null && Array.isArray((reason as Partial<Errors>).errors);
+}

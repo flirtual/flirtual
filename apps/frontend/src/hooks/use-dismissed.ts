@@ -1,5 +1,5 @@
 import type { Session } from "~/api/auth";
-import { Preferences } from "~/api/user/preferences";
+import { dismissPreferences } from "~/generated/api";
 import { mutate, sessionKey } from "~/query";
 
 import { useSession } from "./use-session";
@@ -12,13 +12,21 @@ export function useDismissed(key: string): [boolean, () => Promise<void>] {
 	const dismiss = async () => {
 		if (isDismissed) return;
 
-		const preferences = await Preferences.update(user.id, {
-			dismissed: [...dismissed, key]
+		const { data: preferences } = await dismissPreferences({
+			path: { user_id: user.id },
+			body: { key },
+			throwOnError: true
 		});
 
 		await mutate<Session>(
 			sessionKey(),
-			(session) => session && { ...session, user: { ...session.user, preferences } }
+			(session) => session && {
+				...session,
+				user: {
+					...session.user,
+					preferences: session.user.preferences && { ...session.user.preferences, dismissed: preferences.dismissed }
+				}
+			}
 		);
 	};
 

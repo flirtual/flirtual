@@ -1,22 +1,21 @@
 import { useTranslation } from "react-i18next";
 
-import {
-
-	PrivacyPreferenceOptions
-} from "~/api/user/preferences";
-import type { PrivacyPreferenceOption } from "~/api/user/preferences";
 import { InputSelect } from "~/components/inputs";
 import type { InputSelectProps } from "~/components/inputs";
+import type { Privacy } from "~/generated/api";
+
+export type PrivacyOption = Privacy["kinks"];
+const privacyOptions = ["everyone", "matches", "me"] as const satisfies ReadonlyArray<PrivacyOption>;
 
 export const InputPrivacySelect: React.FC<
-	Omit<InputSelectProps<PrivacyPreferenceOption>, "options">
+	Omit<InputSelectProps<PrivacyOption>, "options">
 > = (props) => {
 	const { t } = useTranslation();
 
 	return (
 		<InputSelect
 			{...props}
-			options={PrivacyPreferenceOptions.map((option) => ({
+			options={privacyOptions.map((option) => ({
 				id: option,
 				name: t(({
 					everyone: "anyone_on_flirtual",

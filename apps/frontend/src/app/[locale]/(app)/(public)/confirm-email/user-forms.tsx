@@ -1,3 +1,4 @@
+import { useMutation } from "@tanstack/react-query";
 import ms from "ms" with { type: "macro" };
 import { Trans, useTranslation } from "react-i18next";
 
@@ -5,6 +6,7 @@ import { User } from "~/api/user";
 import { CopyClick } from "~/components/copy-click";
 import { Form, FormButton } from "~/components/forms";
 import { InputLabel, InputText } from "~/components/inputs";
+import { updateUserEmailMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useInterval } from "~/hooks/use-interval";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -15,6 +17,7 @@ export const UserForms: React.FC = () => {
 
 	const toasts = useToast();
 	const { t } = useTranslation();
+	const { mutateAsync: updateEmail } = useMutation(updateUserEmailMutation());
 
 	useInterval(() => invalidate({ queryKey: sessionKey() }), ms("1s"));
 
@@ -26,7 +29,7 @@ export const UserForms: React.FC = () => {
 				fields={{ email: "" }}
 				requireChange={["email"]}
 				onSubmit={async (body) => {
-					await User.updateEmail(user.id, body);
+					await updateEmail({ path: { id: user.id }, body });
 					toasts.add(t("confirmation_email_resent"));
 
 					await invalidate({ queryKey: sessionKey() });
@@ -89,13 +92,13 @@ export const UserForms: React.FC = () => {
 			<Form
 				fields={{
 					email: user.email,
-					emailConfirmation: "",
-					currentPassword: ""
+					email_confirmation: "",
+					current_password: ""
 				}}
 				className="mt-8"
-				requireChange={["email", "emailConfirmation", "currentPassword"]}
+				requireChange={["email", "email_confirmation", "current_password"]}
 				onSubmit={async (body) => {
-					await User.updateEmail(user.id, body);
+					await updateEmail({ path: { id: user.id }, body });
 					toasts.add(t("email_changed"));
 
 					await invalidate({ queryKey: sessionKey() });
@@ -125,7 +128,7 @@ export const UserForms: React.FC = () => {
 								</>
 							)}
 						</FormField>
-						<FormField name="emailConfirmation">
+						<FormField name="email_confirmation">
 							{(field) => (
 								<>
 									<InputLabel {...field.labelProps}>
@@ -135,7 +138,7 @@ export const UserForms: React.FC = () => {
 								</>
 							)}
 						</FormField>
-						<FormField name="currentPassword">
+						<FormField name="current_password">
 							{(field) => (
 								<>
 									<InputLabel {...field.labelProps}>

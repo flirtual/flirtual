@@ -9,7 +9,6 @@ import { twMerge } from "tailwind-merge";
 import type { Session } from "~/api/auth";
 import { byId, languagesOptions } from "~/api/data";
 import { premium } from "~/api/user";
-import { PreferenceThemes } from "~/api/user/preferences";
 import { Profile } from "~/api/user/profile";
 import type { ProfileColors } from "~/api/user/profile";
 import * as brand from "~/brand";
@@ -23,7 +22,7 @@ import { useSnowfall } from "~/components/snowfall";
 import { fun } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useSession } from "~/hooks/use-session";
-import { useTheme } from "~/hooks/use-theme";
+import { themes, useTheme } from "~/hooks/use-theme";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale, useNavigate } from "~/i18n";
 import { mutate, sessionKey, useMutation } from "~/query";
@@ -353,7 +352,7 @@ export const AppearanceForm: FC = () => {
 			<div className="flex flex-col gap-2 vision:hidden">
 				<InputLabel>{t("theme")}</InputLabel>
 				<div className="grid grid-cols-3 gap-4">
-					{PreferenceThemes.map((theme) => (
+					{themes.map((theme) => (
 						<ThemePreview key={theme} theme={theme} />
 					))}
 				</div>

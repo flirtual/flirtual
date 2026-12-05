@@ -1,9 +1,8 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import type { Session } from "~/api/auth";
 import { kinksOptions } from "~/api/data";
-import { Preferences } from "~/api/user/preferences";
 import { Profile, ProfileDomsubList } from "~/api/user/profile";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -14,6 +13,7 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { InputPrivacySelect } from "~/components/inputs/specialized";
+import { updatePreferencesMutation, updatePrivacyMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
@@ -26,6 +26,8 @@ export const NsfwForm: React.FC = () => {
 	const { t } = useTranslation();
 	const [locale] = useLocale();
 	const { data: kinks } = useSuspenseQuery(kinksOptions({ locale }));
+	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());
+	const { mutateAsync: updatePrivacy } = useMutation(updatePrivacyMutation());
 
 	if (!session) return null;
 	const { user } = session;
@@ -40,31 +42,23 @@ export const NsfwForm: React.FC = () => {
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async ({ domsub, kinks, kinksPrivacy, nsfw }) => {
-				const [newProfile, newPreferences, newPrivacy] = await Promise.all([
+				const [newProfile] = await Promise.all([
 					Profile.update(user.id, {
 						domsub: domsub ?? null,
 						kinkId: kinks
 					}),
-					Preferences.update(user.id, { nsfw }),
-					Preferences.updatePrivacy(user.id, {
-						kinks: kinksPrivacy
-					})
+					updatePreferences({ path: { user_id: user.id }, body: { nsfw } }),
+					updatePrivacy({ path: { preferences_id: user.id }, body: { kinks: kinksPrivacy } })
 				]);
 
 				toasts.add(t("saved_nsfw"));
 
+				await mutate<Session>(sessionKey(), (session) => ({
+					...session,
+					user: { ...session.user, profile: newProfile }
+				}));
 				await Promise.all([
-					mutate<Session>(sessionKey(), (session) => ({
-						...session,
-						user: {
-							...session.user,
-							profile: newProfile,
-							preferences: {
-								...newPreferences,
-								privacy: newPrivacy
-							}
-						}
-					})),
+					invalidate({ queryKey: sessionKey() }),
 					invalidate({ queryKey: ["user"], exact: false })
 				]);
 			}}

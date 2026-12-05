@@ -1,7 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { premium, User } from "~/api/user";
+import { premium } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Form,
@@ -9,10 +9,11 @@ import {
 	FormButton
 } from "~/components/forms";
 import { ModelCard } from "~/components/model-card";
+import { reactivateUserMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { usePurchase } from "~/hooks/use-purchase";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { throwRedirect } from "~/redirect";
 import { urls } from "~/urls";
 
@@ -23,6 +24,7 @@ export const ReactivationForm: React.FC = () => {
 	const { t } = useTranslation();
 
 	const toasts = useToast();
+	const { mutateAsync: reactivateUser } = useMutation(reactivateUserMutation());
 
 	if (!user.deactivatedAt)
 		throwRedirect(urls.settings.deactivateAccount);
@@ -38,13 +40,8 @@ export const ReactivationForm: React.FC = () => {
 				fields={{}}
 				requireChange={false}
 				onSubmit={async () => {
-					const newUser = await User.reactivate(user.id);
-					await mutate<Session>(
-						sessionKey(),
-						(session) => session
-							? { ...session, user: newUser }
-							: session
-					);
+					await reactivateUser({ path: { id: user.id } });
+					await invalidate({ queryKey: sessionKey() });
 
 					toasts.add(t("reactivated_account"));
 				}}

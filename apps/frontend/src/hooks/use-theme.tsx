@@ -1,6 +1,6 @@
 import type { Session } from "~/api/auth";
-import { Preferences } from "~/api/user/preferences";
-import type { PreferenceTheme } from "~/api/user/preferences";
+import { updatePreferences } from "~/generated/api";
+import type { Preferences } from "~/generated/api";
 import { getPreferences } from "~/preferences";
 import { mutate, sessionKey, useMutation } from "~/query";
 
@@ -11,6 +11,9 @@ import { getSession } from "./use-session";
 export type Theme = "dark" | "light";
 export type LocalTheme = "system" | Theme;
 export type ThemeStyle = "default" | "friend";
+
+export type PreferenceTheme = Preferences["theme"];
+export const themes = ["light", "dark", "system"] as const satisfies ReadonlyArray<PreferenceTheme>;
 
 declare global {
 	// eslint-disable-next-line vars-on-top
@@ -70,7 +73,7 @@ export function useTheme() {
 			const session = await getSession();
 			if (!session) return;
 
-			await Preferences.update(session.user.id, { theme });
+			await updatePreferences({ path: { user_id: session.user.id }, body: { theme }, throwOnError: true });
 		},
 	});
 

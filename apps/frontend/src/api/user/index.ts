@@ -4,6 +4,7 @@ import type { WretchOptions } from "wretch";
 
 import type { AgeRangeReport } from "~/age-range";
 import { development } from "~/const";
+import type { Preferences as ApiPreferences, Privacy } from "~/generated/api";
 import type { Locale } from "~/i18n";
 import { isUid } from "~/utilities";
 
@@ -14,7 +15,6 @@ import type { Connection } from "../connections";
 import type { DataType } from "../data";
 import { timeout } from "../middleware";
 import type { Entitlement } from "../subscription";
-import { Preferences } from "./preferences";
 import type { Profile } from "./profile";
 import type { Relationship } from "./relationship";
 
@@ -90,6 +90,26 @@ export interface UserAgeVerification {
 	ageLower?: number;
 	ageUpper?: number;
 	completedAt: string;
+}
+
+interface NotificationPreferences {
+	matches: boolean;
+	messages: boolean;
+	likes: boolean;
+	reminders: boolean;
+	newsletter: boolean;
+}
+
+// The preferences `/v1/session` still sends with the user; settings pages read their own
+// through the generated client.
+export interface Preferences {
+	nsfw: boolean;
+	theme: ApiPreferences["theme"];
+	language?: Locale;
+	dismissed: Array<string>;
+	emailNotifications: NotificationPreferences;
+	pushNotifications: NotificationPreferences;
+	privacy: Omit<Privacy, "preferences_id">;
 }
 
 export type User = {
@@ -176,20 +196,7 @@ export type UpdateUserOptions = Partial<
 	Pick<User, "bornAt" | "slug" | "tnsDiscordInBiography">
 >;
 
-export interface UpdateUserEmailOptions {
-	currentPassword?: string;
-	email: string;
-	emailConfirmation?: string;
-}
-
-export interface UpdateUserPasswordOptions {
-	currentPassword?: string;
-	password: string;
-	passwordConfirmation: string;
-}
-
 export const User = {
-	Preferences,
 	api: api.url("users"),
 	create(options: {
 		email: string;
@@ -268,27 +275,11 @@ export const User = {
 			.post()
 			.json<User>();
 	},
-	updateEmail(userId: string, options: UpdateUserEmailOptions) {
-		return this.api.url(`/${userId}/email`).json(options).post().json<User>();
-	},
-	updatePassword(userId: string, options: UpdateUserPasswordOptions) {
-		return this.api
-			.url(`/${userId}/password`)
-			.json(options)
-			.post()
-			.json<User>();
-	},
 	confirmEmail(token: string) {
 		return api.url("auth/email/confirm").json({ token }).post().json<unknown>();
 	},
 	resendConfirmEmail() {
 		return api.url("auth/email/confirm").delete().json<unknown>();
-	},
-	deactivate(userId: string) {
-		return this.api.url(`/${userId}/deactivate`).post().json<User>();
-	},
-	reactivate(userId: string) {
-		return this.api.url(`/${userId}/deactivate`).delete().json<User>();
 	},
 	block(userId: string) {
 		return this.api.url(`/${userId}/block`).post().json<unknown>();

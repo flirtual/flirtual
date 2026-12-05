@@ -1,17 +1,17 @@
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { HelpCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { Preferences } from "~/api/user/preferences";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
 import { InputPrivacySelect } from "~/components/inputs/specialized";
 import { personality } from "~/features";
+import { getPrivacyOptions, getPrivacyQueryKey, updatePrivacyMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, mutate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 export const PrivacyForm: React.FC = () => {
@@ -19,24 +19,22 @@ export const PrivacyForm: React.FC = () => {
 	const toasts = useToast();
 	const { t } = useTranslation();
 
-	if (!user.preferences) return null;
+	const path = { preferences_id: user.id };
+	const { data: { preferences_id: _, ...privacy } } = useSuspenseQuery(getPrivacyOptions({ path }));
+	const { mutateAsync: updatePrivacy } = useMutation(updatePrivacyMutation());
 
 	return (
 		<Form
 			className="flex flex-col gap-8"
-			fields={{ ...user.preferences.privacy }}
-			onSubmit={async (body, { reset }) => {
-				const privacy = await Preferences.updatePrivacy(user.id, body);
-				reset(privacy);
-
+			fields={privacy}
+			onSubmit={async (body) => {
+				const privacy = await updatePrivacy({ path, body });
 				toasts.add(t("saved_privacy"));
 
-				await mutate<Session>(
-					sessionKey(),
-					(session) => session
-						? { ...session, user: { ...session.user, preferences: { ...session.user.preferences, privacy } } }
-						: session
-				);
+				await Promise.all([
+					mutate(getPrivacyQueryKey({ path }), privacy),
+					invalidate({ queryKey: sessionKey() })
+				]);
 			}}
 		>
 			{({ FormField }) => (
