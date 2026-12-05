@@ -8,7 +8,12 @@ defmodule Flirtual.BillingTest do
 
   import Ecto.Query
 
+  require Ash.Query
+
   alias Flirtual.Billing.{Customer, Entitlement, Errors, Reconciliation}
+  alias Flirtual.Matchmaking.Queue
+  alias Flirtual.Profiles
+  alias Flirtual.Profiles.CustomWeights
   alias Flirtual.Repo
   alias Flirtual.Test.Billing
 
@@ -17,6 +22,9 @@ defmodule Flirtual.BillingTest do
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
     Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+
+    # Billing's own writes are under test; the jobs they enqueue run elsewhere.
+    Process.put(:oban_testing, :manual)
 
     saved = Application.get_all_env(:chargebeex)
     saved_billing = Billing.configure!("chargebee-test-secret", "revenuecat-test-secret")
@@ -155,6 +163,37 @@ defmodule Flirtual.BillingTest do
 
       assert {:error, %Ash.Error.Invalid{errors: [%Errors.NotPromotional{}]}} =
                run(:revoke_promotional_premium, %{user_id: target.id}, admin)
+    end
+
+    # A grant leaving today's spent likes counted, Premium-only settings outliving Premium, or
+    # the free location weight reset with them.
+    test "a grant lifts today's limits, and revoking it resets Premium-only settings" do
+      admin = Billing.user!(tags: [:admin])
+      target = Billing.user!([])
+
+      Ash.Seed.seed!(Queue, %{
+        profile_id: target.id,
+        kind: :love,
+        likes_count: 7,
+        passes_count: 3,
+        reset_at: ~U[2026-01-02 00:00:00Z]
+      })
+
+      target.id
+      |> Profiles.get_profile!(authorize?: false)
+      |> Ash.Seed.update!(%{color_1: "#ff0000", color_2: "#00ff00"})
+
+      Ash.Seed.seed!(CustomWeights, %{profile_id: target.id, location: 3.0, games: 4.0, likes: 0.0})
+
+      assert :ok = run(:grant_promotional_premium, %{user_id: target.id}, admin)
+
+      assert [%{likes_count: 0, passes_count: 0, reset_at: nil}] =
+               Queue |> Ash.Query.filter(profile_id == ^target.id) |> Ash.read!(authorize?: false)
+
+      assert :ok = run(:revoke_promotional_premium, %{user_id: target.id}, admin)
+
+      assert %{color_1: nil, color_2: nil, custom_weights: %{location: 3.0, games: 1.0, likes: 1.0}} =
+               Profiles.get_profile!(target.id, authorize?: false, load: [:custom_weights])
     end
   end
 

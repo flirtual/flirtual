@@ -42,7 +42,7 @@ defmodule Flirtual.Profiles do
       define :update_profile, action: :update
       define :update_personality
       define :update_colors
-      define :reset_colors
+      define :reset_premium_settings
       define :update_geolocation, args: [:longitude, :latitude]
       define :update_prompts, args: [:prompts]
       define :update_custom_weights, args: [:custom_weights]

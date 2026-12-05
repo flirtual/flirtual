@@ -239,10 +239,15 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.Colors
     end
 
-    update :reset_colors do
-      description "Return the profile to the theme's colours, as when premium ends."
+    update :reset_premium_settings do
+      description "Return the Premium-only settings to their defaults, as when Premium ends."
+      require_atomic? false
       change set_attribute(:color_1, nil)
       change set_attribute(:color_2, nil)
+      change Changes.ResetPremiumWeights
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
     update :update_geolocation do

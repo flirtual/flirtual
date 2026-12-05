@@ -58,6 +58,14 @@ defmodule Flirtual.Profiles.CustomWeights do
       accept @weights
       validate {Flirtual.Profiles.Validations.PremiumWeights, fields: @weights -- [:location]}
     end
+
+    update :reset_premium do
+      description "Put every Premium-only weight back to its default, as when Premium ends."
+
+      for weight <- @weights -- [:location] do
+        change set_attribute(weight, 1.0)
+      end
+    end
   end
 
   policies do
@@ -65,9 +73,14 @@ defmodule Flirtual.Profiles.CustomWeights do
       authorize_if expr(profile_id == ^actor(:id))
     end
 
-    policy action_type([:create, :update]) do
+    policy action([:create, :update]) do
       description "through its profile's `update_custom_weights`"
       authorize_if accessing_from(Flirtual.Profiles.Profile, :custom_weights)
+    end
+
+    policy action(:reset_premium) do
+      description "only billing, when Premium ends"
+      forbid_if always()
     end
   end
 
