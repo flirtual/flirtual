@@ -21,7 +21,6 @@ defmodule Flirtual.Connections do
     resource Flirtual.Connections.Connection do
       define :link_connection, action: :link, args: [:type, :account]
       define :unlink_connection, action: :unlink
-      define :remove_connection, action: :remove
     end
   end
 end

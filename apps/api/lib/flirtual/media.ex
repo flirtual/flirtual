@@ -29,9 +29,7 @@ defmodule Flirtual.Media do
   end
 
   resources do
-    resource Image do
-      define :retain_image_hash, action: :retain_hash, args: [:suspended_url]
-    end
+    resource Image
   end
 
   @doc """
