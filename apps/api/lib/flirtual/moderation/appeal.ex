@@ -9,7 +9,7 @@ defmodule Flirtual.Moderation.Appeal do
     domain: Flirtual.Moderation,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource, AshStateMachine]
+    extensions: [AshRest.Resource, AshStateMachine, AshRateLimiter]
 
   require Ash.Query
 
@@ -42,6 +42,11 @@ defmodule Flirtual.Moderation.Appeal do
     end
   end
 
+  rate_limit do
+    backend(Flirtual.RateLimiter)
+    action :create, limit: 5, per: :timer.hours(24), key: &Flirtual.RateLimiter.per_actor/2
+  end
+
   actions do
     defaults [:read]
 
@@ -51,7 +56,6 @@ defmodule Flirtual.Moderation.Appeal do
       accept [:message]
 
       validate string_length(:message, min: 16, max: 10_000)
-      validate {Flirtual.Moderation.Validations.RateLimit, key: "appeal", per: :day, limit: 5}
 
       change relate_actor(:user, allow_nil?: false)
       change Flirtual.Moderation.Appeal.Changes.File

@@ -1,0 +1,38 @@
+defmodule Flirtual.RateLimiter do
+  @moduledoc """
+  The backend for `AshRateLimiter`: ExRated's buckets, held on each node, which the
+  controllers' own limits use too. An action's limit is declared on its resource:
+
+      rate_limit do
+        backend Flirtual.RateLimiter
+        action :create, limit: 5, per: :timer.hours(24), key: &Flirtual.RateLimiter.per_actor/2
+      end
+  """
+  @behaviour AshRateLimiter.Backend
+
+  @impl true
+  def hit(key, window_ms, limit) do
+    case ExRated.check_rate(key, window_ms, limit) do
+      {:ok, count} -> {:allow, count}
+      {:error, count} -> {:deny, count}
+    end
+  end
+
+  @doc "One bucket per action and actor."
+  def per_actor(subject, context),
+    do:
+      AshRateLimiter.key_for_action(subject, context,
+        include_actor_attributes: [:id],
+        include_pk?: false
+      )
+end
+
+defimpl AshRest.ToRestError, for: AshRateLimiter.LimitExceeded do
+  def to_rest_error(_error) do
+    %AshRest.Error{
+      status: 429,
+      code: "rate_limited",
+      message: "Too many tries; try again later"
+    }
+  end
+end

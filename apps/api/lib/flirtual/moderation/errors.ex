@@ -26,13 +26,6 @@ defmodule Flirtual.Moderation.Errors do
     def message(_), do: "You already appealed this ban"
   end
 
-  defmodule RateLimited do
-    @moduledoc "Too many of these requests, too quickly."
-    @derive {AshRest.ToRestError, status: 429, code: "rate_limited"}
-    use Splode.Error, fields: [:retry_after], class: :invalid
-    def message(_), do: "Too many requests, try again later"
-  end
-
   defmodule AgeVerificationUnavailable do
     @moduledoc "Age verification isn't configured, or its provider didn't answer."
     @derive {AshRest.ToRestError, status: 503, code: "age_verification_unavailable"}

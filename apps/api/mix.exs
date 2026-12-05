@@ -83,6 +83,7 @@ defmodule Flirtual.MixProject do
       {:tz_extra, "~> 0.45.0"},
       {:distance, "~> 1.1"},
       {:ex_rated, "~> 2.1"},
+      {:ash_rate_limiter, "~> 2.0"},
       {:fly_postgres, "~> 0.3.4"},
       {:myxql, "~> 0.9.0"},
       {:ex_aws, "~> 2.5"},

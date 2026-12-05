@@ -11,7 +11,7 @@ defmodule Flirtual.Billing.Customer do
     domain: Flirtual.Billing,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshOban, AshRest.Resource]
+    extensions: [AshOban, AshRest.Resource, AshRateLimiter]
 
   alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Billing.Customer
@@ -78,6 +78,15 @@ defmodule Flirtual.Billing.Customer do
         scheduler_module_name Flirtual.Billing.Customer.ReconcileDailyScheduler
       end
     end
+  end
+
+  rate_limit do
+    backend(Flirtual.RateLimiter)
+
+    action :reconcile_now,
+      limit: 10,
+      per: :timer.minutes(15),
+      key: &Flirtual.RateLimiter.per_actor/2
   end
 
   actions do

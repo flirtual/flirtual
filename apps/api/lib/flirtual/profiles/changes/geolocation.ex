@@ -1,14 +1,10 @@
 defmodule Flirtual.Profiles.Changes.Geolocation do
   @moduledoc """
   Stores a location 5 to 15 km from the one given, in a random direction, so the stored point
-  never pins someone down; at most three times a week per profile. No location clears it.
+  never pins someone down. No location clears it.
   """
   use Ash.Resource.Change
 
-  alias Flirtual.Profiles.Errors.GeolocationRateLimited
-
-  @week_ms 604_800_000
-  @changes_per_week 3
   @km_per_degree 111.0
 
   @impl true
@@ -32,25 +28,17 @@ defmodule Flirtual.Profiles.Changes.Geolocation do
   end
 
   defp fuzz(changeset, longitude, latitude) do
-    key = "update_geolocation:#{changeset.data.user_id}"
+    distance = 5 + :rand.uniform() * 10
+    angle = :rand.uniform() * 2 * :math.pi()
+    latitude_offset = distance / @km_per_degree * :math.cos(angle)
 
-    case ExRated.check_rate(key, @week_ms, @changes_per_week) do
-      {:ok, _} ->
-        distance = 5 + :rand.uniform() * 10
-        angle = :rand.uniform() * 2 * :math.pi()
-        latitude_offset = distance / @km_per_degree * :math.cos(angle)
+    longitude_offset =
+      distance / (@km_per_degree * :math.cos(latitude * :math.pi() / 180)) *
+        :math.sin(angle)
 
-        longitude_offset =
-          distance / (@km_per_degree * :math.cos(latitude * :math.pi() / 180)) *
-            :math.sin(angle)
-
-        Ash.Changeset.force_change_attributes(changeset,
-          longitude: longitude + longitude_offset,
-          latitude: latitude + latitude_offset
-        )
-
-      {:error, _} ->
-        Ash.Changeset.add_error(changeset, GeolocationRateLimited.exception([]))
-    end
+    Ash.Changeset.force_change_attributes(changeset,
+      longitude: longitude + longitude_offset,
+      latitude: latitude + latitude_offset
+    )
   end
 end

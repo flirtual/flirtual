@@ -7,7 +7,7 @@ defmodule Flirtual.Profiles.Profile do
     domain: Flirtual.Profiles,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource]
+    extensions: [AshRest.Resource, AshRateLimiter]
 
   alias Flirtual.Accounts.{Preferences, Privacy, User}
   alias Flirtual.Checks
@@ -138,6 +138,10 @@ defmodule Flirtual.Profiles.Profile do
     end
   end
 
+  rate_limit do
+    backend(Flirtual.RateLimiter)
+  end
+
   actions do
     defaults [:read]
 
@@ -247,6 +251,14 @@ defmodule Flirtual.Profiles.Profile do
 
       argument :longitude, :float, constraints: [min: -180, max: 180]
       argument :latitude, :float, constraints: [min: -90, max: 90]
+
+      # Clearing a location is never limited; setting one is, three times a week.
+      change {AshRateLimiter.Change,
+              limit: 3, per: :timer.hours(24 * 7), key: &Flirtual.RateLimiter.per_actor/2},
+             where: [
+               argument_does_not_equal(:longitude, nil),
+               argument_does_not_equal(:latitude, nil)
+             ]
 
       change Changes.Geolocation
 

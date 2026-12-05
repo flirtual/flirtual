@@ -18,7 +18,7 @@ defmodule Flirtual.Media.Image do
     domain: Flirtual.Media,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource, AshOban]
+    extensions: [AshRest.Resource, AshOban, AshRateLimiter]
 
   alias Flirtual.{AshLegacyShortUUID, LegacyShortUUID}
   alias Flirtual.Media.Classification
@@ -105,6 +105,15 @@ defmodule Flirtual.Media.Image do
         scheduler_module_name Flirtual.Media.Image.AshOban.Scheduler.MakeSpatial
       end
     end
+  end
+
+  rate_limit do
+    backend(Flirtual.RateLimiter)
+
+    action :create_upload,
+      limit: 100,
+      per: :timer.hours(12),
+      key: &Flirtual.RateLimiter.per_actor/2
   end
 
   actions do

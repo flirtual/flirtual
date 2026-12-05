@@ -174,8 +174,15 @@ defmodule Flirtual.Profiles.ActionsTest do
     test "allows three changes a week, and clearing any time", %{user: user, profile: profile} do
       for _ <- 1..3, do: Profiles.update_geolocation!(profile, 0.0, 0.0, actor: user)
 
-      assert {:error, %Ash.Error.Invalid{errors: [%Profiles.Errors.GeolocationRateLimited{}]}} =
-               Profiles.update_geolocation(profile, 0.0, 0.0, actor: user)
+      assert {:error, error} = Profiles.update_geolocation(profile, 0.0, 0.0, actor: user)
+
+      assert AshRest.Error.response(error) ==
+               {429,
+                %{
+                  errors: [
+                    %{code: "rate_limited", message: "Too many tries; try again later", fields: []}
+                  ]
+                }}
 
       Profiles.update_geolocation!(reload(user), nil, nil, actor: user)
       assert {reload(user).longitude, reload(user).latitude} == {nil, nil}

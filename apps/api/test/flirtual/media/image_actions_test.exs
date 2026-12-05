@@ -176,14 +176,12 @@ defmodule Flirtual.Media.ImageActionsTest do
 
   # Catches: the upload limit not enforced, letting one account fill the bucket.
   test "a user gets 100 uploads in twelve hours", %{owner: owner} do
-    ExRated.delete_bucket("upload_image:#{owner.id}")
-
     create = fn ->
       Image |> Ash.ActionInput.for_action(:create_upload, %{}, actor: owner) |> Ash.run_action()
     end
 
     assert Enum.all?(1..100, fn _ -> match?({:ok, %{id: _, upload_token: _}}, create.()) end)
-    assert {:error, %Ash.Error.Forbidden{errors: [%Flirtual.Media.Errors.UploadRateLimited{}]}} = create.()
+    assert {:error, %Ash.Error.Forbidden{errors: [%AshRateLimiter.LimitExceeded{}]}} = create.()
   end
 
   describe "the pipeline's REST boundary" do

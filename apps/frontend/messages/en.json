@@ -502,7 +502,6 @@
 		"reset_password_rate_limit": "Too many password reset requests. Please try again later.",
 		"reset_password_link_invalid": "Your password reset link is invalid or has expired. <forgot>Request a new one</forgot>.",
 		"registration_rate_limit": "Too many registration attempts. Please try again later.",
-		"upload_rate_limit": "You're uploading too many images! Please try again later.",
 		"message_rate_limit": "You're sending messages too fast. Slow down!",
 		"is_still_associated_with_this_entry": "Still associated with this entry.",
 		"are_still_associated_with_this_entry": "Still associated with this entry.",
@@ -569,7 +568,6 @@
 		"turnstile_expired": "Verification expired, please try again.",
 		"invalid_playlist_url": "Invalid playlist URL.",
 		"geolocation_failed": "Failed to update location.",
-		"geolocation_rate_limit": "You can only update your location 3 times per week.",
 		"geolocation_permission_denied": "Location permission denied.",
 		"geolocation_not_supported": "Geolocation is not supported by your device.",
 		"plan_not_available": "There was an error initiating the purchase, please refresh the page and try again. You have not been charged.",
@@ -580,7 +578,8 @@
 		"phone_rate_limit": "Too many codes for now. Try again in an hour.",
 		"sms_failed": "We couldn't text that number. Check it and try again.",
 		"sms_unavailable": "Phone login isn't available right now.",
-		"phone_login_disabled": "Phone login isn't available."
+		"phone_login_disabled": "Phone login isn't available.",
+		"rate_limited": "You're doing that too often. Please try again later."
 	},
 	"support": "Support",
 	"forgot_your_password": "Forgot your password?",

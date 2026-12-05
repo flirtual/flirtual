@@ -13,7 +13,7 @@ defmodule Flirtual.Moderation.AgeVerification do
     domain: Flirtual.Moderation,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource, AshStateMachine]
+    extensions: [AshRest.Resource, AshStateMachine, AshRateLimiter]
 
   require Ash.Query
 
@@ -79,6 +79,11 @@ defmodule Flirtual.Moderation.AgeVerification do
     end
   end
 
+  rate_limit do
+    backend(Flirtual.RateLimiter)
+    action :start, limit: 5, per: :timer.minutes(15), key: &Flirtual.RateLimiter.per_actor/2
+  end
+
   actions do
     defaults [:read]
 
@@ -97,9 +102,6 @@ defmodule Flirtual.Moderation.AgeVerification do
       argument :methods, :atom,
         default: :recommended,
         constraints: [one_of: [:recommended, :alternative]]
-
-      validate {Flirtual.Moderation.Validations.RateLimit,
-                key: "age_verification", per: :quarter_hour, limit: 5}
 
       change relate_actor(:user, allow_nil?: false)
       change set_attribute(:provider, :yoti)

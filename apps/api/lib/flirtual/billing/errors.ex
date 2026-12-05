@@ -39,12 +39,4 @@ defmodule Flirtual.Billing.Errors do
 
     def message(error), do: "#{error.provider} is unavailable: #{inspect(error.reason)}"
   end
-
-  defmodule RateLimited do
-    @moduledoc "Too many reconciles in a short time."
-    @derive {AshRest.ToRestError, status: 429, code: "reconcile_rate_limit"}
-    use Splode.Error, fields: [], class: :invalid
-
-    def message(_), do: "Too many requests; try again later"
-  end
 end

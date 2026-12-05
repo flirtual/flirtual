@@ -1,14 +1,6 @@
 defmodule Flirtual.Media.Errors do
   @moduledoc "The errors media actions answer with, each shown to clients through AshRest."
 
-  defmodule UploadRateLimited do
-    @moduledoc "The actor started too many uploads in the last twelve hours."
-    @derive {AshRest.ToRestError, status: 429, code: "upload_rate_limit"}
-    use Splode.Error, class: :forbidden
-
-    def message(_), do: "Too many uploads; try again later"
-  end
-
   defmodule ImageUnavailable do
     @moduledoc """
     An upload can't be attached: it is on someone else's profile, or moderators kept it as a
