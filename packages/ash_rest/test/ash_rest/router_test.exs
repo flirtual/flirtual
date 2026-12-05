@@ -84,13 +84,18 @@ defmodule AshRest.RouterTest do
       assert {:error, _} = Ash.get(Post, published.id, authorize?: false)
     end
 
-    # Catches: a generic action's result dropped, or one returning nothing sent as `null`.
-    test "a generic action answers with what it returns, or 204", %{
-      ada: ada,
-      published: published
-    } do
-      assert {200, 3} = send_json(:post, "/posts/word-count", ada, %{"text" => "one two three"})
-      assert {204, nil} = send_json(:post, "/posts/#{published.id}/touch", ada, %{})
+    # Catches: a generic action's result dropped, one returning nothing sent as `null`, or a
+    # body ignored behind a method other than post.
+    test "a generic action answers with what it returns, or 204, behind any write method",
+         %{ada: ada, published: published} do
+      for {method, path, body, expected} <- [
+            {:post, "/posts/word-count", %{"text" => "one two three"}, {200, 3}},
+            {:post, "/posts/#{published.id}/touch", %{}, {204, nil}},
+            {:patch, "/posts/#{published.id}/pin", %{}, {204, nil}},
+            {:delete, "/posts/#{published.id}/purge", %{"reason" => "spam"}, {200, 4}}
+          ] do
+        assert send_json(method, path, ada, body) == expected, "#{method} #{path}"
+      end
     end
 
     # Catches: `max_body_length` ignored, so writes keep Plug's 8 MB default.

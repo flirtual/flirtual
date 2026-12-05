@@ -36,7 +36,8 @@ defmodule AshRest.OpenApi do
           routes
           |> Enum.map(& &1.resource)
           |> reachable()
-          |> Map.new(&{Info.type(&1), resource_schema(&1, context)})
+          |> by_type()
+          |> Map.new(fn {type, resource} -> {type, resource_schema(resource, context)} end)
           |> Map.put("errors", errors_schema())
       }
     }
@@ -55,6 +56,23 @@ defmodule AshRest.OpenApi do
     end
   end
 
+  # Each resource under its schema name, which no two may share.
+  defp by_type(resources) do
+    Enum.reduce(resources, %{}, fn resource, by_type ->
+      type = Info.type(resource)
+
+      case by_type do
+        %{^type => other} ->
+          raise ArgumentError,
+                "#{inspect(resource)} and #{inspect(other)} are both type #{inspect(type)}; " <>
+                  "give one its own with `rest do type ... end`"
+
+        _ ->
+          Map.put(by_type, type, resource)
+      end
+    end)
+  end
+
   defp included_resources(resource, tree) do
     Enum.flat_map(tree, fn {name, children} ->
       destination = Ash.Resource.Info.relationship(resource, name).destination
@@ -71,9 +89,11 @@ defmodule AshRest.OpenApi do
           field.kind == :attribute or MapSet.member?(loaded, name),
           do: {name, field}
 
+    includable = resource |> Info.includes() |> Keyword.keys()
+
     relationships =
       for {name, relationship} <- manifest.relationships,
-          Info.rest?(relationship.destination),
+          name in includable,
           do: {name, relationship}
 
     restricted = Map.new(fields, fn {name, _} -> {name, Audience.describe(resource, name)} end)
@@ -252,7 +272,7 @@ defmodule AshRest.OpenApi do
   defp query_parameters(_route, _inputs, _context), do: []
 
   defp request_body(%Route{type: type}, _resource, _inputs, _context)
-       when type in [:get, :index, :delete],
+       when type in [:get, :index],
        do: nil
 
   defp request_body(_route, _resource, [], _context), do: nil
@@ -414,7 +434,11 @@ defmodule AshRest.OpenApi do
       properties: %{
         code: %{type: :string},
         message: %{type: :string},
-        fields: %{type: :array, items: %{type: :string}}
+        fields: %{type: :array, items: %{type: :string}},
+        id: %{
+          type: :string,
+          description: "Sent with an error the server logged instead of describing it."
+        }
       },
       required: [:code, :message, :fields]
     }

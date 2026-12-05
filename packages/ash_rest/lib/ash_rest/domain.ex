@@ -65,8 +65,8 @@ defmodule AshRest.Domain do
     target: AshRest.Route,
     auto_set_fields: [type: :patch],
     describe:
-      "Runs an update action on the record the path names, answering with it updated, or 404 when there is none the actor may read. The JSON body holds the action's inputs. The default route is `/:id`.",
-    examples: ["patch :update"],
+      "Runs an update action on the record the path names, answering with it updated, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; a generic action takes its path params as arguments. The default route is `/:id`.",
+    examples: ["patch :update", ~s(patch :dismiss, route: "/:kind/notice")],
     args: [:action],
     schema: @route_schema
   }
@@ -76,8 +76,8 @@ defmodule AshRest.Domain do
     target: AshRest.Route,
     auto_set_fields: [type: :delete],
     describe:
-      "Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read. The default route is `/:id`.",
-    examples: ["delete :destroy"],
+      "Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.",
+    examples: ["delete :destroy", ~s(delete :unblock, route: "/:target_id")],
     args: [:action],
     schema: @route_schema
   }

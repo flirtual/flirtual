@@ -214,13 +214,17 @@ patch action
 ```
 
 
-Runs an update action on the record the path names, answering with it updated, or 404 when there is none the actor may read. The JSON body holds the action's inputs. The default route is `/:id`.
+Runs an update action on the record the path names, answering with it updated, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; a generic action takes its path params as arguments. The default route is `/:id`.
 
 
 
 ### Examples
 ```
 patch :update
+```
+
+```
+patch :dismiss, route: "/:kind/notice"
 ```
 
 
@@ -253,13 +257,17 @@ delete action
 ```
 
 
-Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read. The default route is `/:id`.
+Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.
 
 
 
 ### Examples
 ```
 delete :destroy
+```
+
+```
+delete :unblock, route: "/:target_id"
 ```
 
 

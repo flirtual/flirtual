@@ -25,6 +25,8 @@ defmodule AshRest.Test.Blog do
         get :word_count, route: "/word-count", operation_id: "countWords"
         get :word_stats, route: "/word-stats"
         post(:touch, route: "/:id/touch")
+        patch(:pin, route: "/:id/pin")
+        delete(:purge, route: "/:id/purge")
       end
     end
   end
@@ -179,6 +181,17 @@ defmodule AshRest.Test.Post do
       run fn _input, _context -> :ok end
     end
 
+    action :pin do
+      argument :id, :uuid, allow_nil?: false
+      run fn _input, _context -> :ok end
+    end
+
+    action :purge, :integer do
+      argument :id, :uuid, allow_nil?: false
+      argument :reason, :string, allow_nil?: false
+      run fn input, _context -> {:ok, String.length(input.arguments.reason)} end
+    end
+
     read :paged do
       pagination offset?: true, required?: false
     end
@@ -230,6 +243,53 @@ defmodule AshRest.Test.Post do
 
   relationships do
     belongs_to :author, AshRest.Test.Author, public?: true, attribute_public?: true
+    # Public, but not in `includes`, so never sent.
+    belongs_to :editor, AshRest.Test.Author, public?: true
+  end
+end
+
+defmodule AshRest.Test.Clash do
+  @moduledoc false
+  # Two routed resources under one schema name, which the OpenAPI document must refuse.
+  use Ash.Domain, otp_app: :ash_rest, extensions: [AshRest.Domain]
+
+  rest do
+    routes do
+      base_route "/a", AshRest.Test.ClashA do
+        get :read
+      end
+
+      base_route "/b", AshRest.Test.ClashB do
+        get :read, operation_id: "getOtherClash"
+      end
+    end
+  end
+
+  resources do
+    resource AshRest.Test.ClashA
+    resource AshRest.Test.ClashB
+  end
+end
+
+for name <- [AshRest.Test.ClashA, AshRest.Test.ClashB] do
+  defmodule name do
+    @moduledoc false
+    use Ash.Resource,
+      domain: AshRest.Test.Clash,
+      data_layer: Ash.DataLayer.Ets,
+      extensions: [AshRest.Resource]
+
+    rest do
+      type "clash"
+    end
+
+    actions do
+      defaults [:read]
+    end
+
+    attributes do
+      uuid_primary_key :id, public?: true
+    end
   end
 end
 

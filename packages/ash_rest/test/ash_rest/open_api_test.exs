@@ -10,6 +10,37 @@ defmodule AshRest.OpenApiTest do
     %{spec: Jason.decode!(conn.resp_body)}
   end
 
+  # Catches: a relationship documented though no request may include it, so a generated client
+  # promises a field that never arrives.
+  test "documents only the relationships a request may include", %{spec: spec} do
+    post = spec["components"]["schemas"]["post"]["properties"]
+
+    assert post["author"]["description"] == "Only sent when included."
+    refute Map.has_key?(post, "editor")
+  end
+
+  # Catches: a second resource under a taken schema name silently replacing the first.
+  test "refuses two resources under one schema name" do
+    assert_raise ArgumentError, ~r/both type "clash"/, fn ->
+      AshRest.OpenApi.spec([otp_app: :ash_rest, domains: [AshRest.Test.Clash]], "")
+    end
+  end
+
+  # Catches: a delete's body inputs left out of the document, though the route reads them.
+  test "a delete's body lists its inputs", %{spec: spec} do
+    purge = spec["paths"]["/posts/{id}/purge"]["delete"]["requestBody"]
+
+    assert purge["content"]["application/json"]["schema"]["required"] == ["reason"]
+  end
+
+  # Catches: the id a logged error is answered with missing from the error schema.
+  test "an error may carry the id it was logged under", %{spec: spec} do
+    error = spec["components"]["schemas"]["errors"]["properties"]["errors"]["items"]
+
+    assert error["properties"]["id"]["type"] == "string"
+    refute "id" in error["required"]
+  end
+
   test "states which author fields every viewer gets", %{spec: spec} do
     author = spec["components"]["schemas"]["author"]
 
@@ -58,7 +89,9 @@ defmodule AshRest.OpenApiTest do
              "get /posts/{id}" => "getPost",
              "patch /posts/{id}" => "updatePost",
              "delete /posts/{id}" => "destroyPost",
-             "post /posts/{id}/touch" => "touchPost"
+             "post /posts/{id}/touch" => "touchPost",
+             "patch /posts/{id}/pin" => "pinPost",
+             "delete /posts/{id}/purge" => "purgePost"
            }
   end
 
