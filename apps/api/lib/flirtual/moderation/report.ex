@@ -136,9 +136,7 @@ defmodule Flirtual.Moderation.Report do
   policies do
     policy action_type([:read, :update]) do
       description "nobody can see or review a report against themselves"
-      # `forbid_unless`, not `forbid_if`: Ash before 3.39.0 inverts a `forbid_if` decided
-      # against the records (https://osv.dev/vulnerability/EEF-CVE-2026-126333).
-      forbid_unless expr(target_id != ^actor(:id))
+      forbid_if expr(target_id == ^actor(:id))
       authorize_if always()
     end
 

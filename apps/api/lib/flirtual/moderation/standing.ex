@@ -366,10 +366,8 @@ defmodule Flirtual.Moderation.Standing do
 
     policy action(:ban) do
       description "moderators, never on themselves or on a review account"
-      # `forbid_unless`, not `forbid_if`: Ash before 3.39.0 inverts a `forbid_if` decided
-      # against the records (https://osv.dev/vulnerability/EEF-CVE-2026-126333).
-      forbid_unless expr(id != ^actor(:id))
-      forbid_unless expr(is_nil(tags) or :review not in tags)
+      forbid_if expr(id == ^actor(:id))
+      forbid_if expr(not is_nil(tags) and :review in tags)
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
 
