@@ -86,6 +86,7 @@ defmodule AshRest.OpenApiTest do
              "get /posts/word-count" => "countWords",
              "get /posts/word-stats" => "getPostWordStats",
              "post /posts/word-count" => "wordPostCount",
+             "post /posts/file-names" => "filePostNames",
              "get /posts/{id}" => "getPost",
              "patch /posts/{id}" => "updatePost",
              "delete /posts/{id}" => "deletePost",
@@ -124,6 +125,17 @@ defmodule AshRest.OpenApiTest do
   end
 
   # Catches: a generic action behind `get` documented with a body, or without its result.
+  # Catches: a body with files documented as JSON, which a client would send its files in.
+  test "a body with files is multipart, each file a binary string", %{spec: spec} do
+    assert %{"multipart/form-data" => %{"schema" => schema}} =
+             spec["paths"]["/posts/file-names"]["post"]["requestBody"]["content"]
+
+    assert schema["properties"]["files"] == %{
+             "type" => "array",
+             "items" => %{"type" => "string", "format" => "binary"}
+           }
+  end
+
   test "a generic action behind get takes query params and answers its result", %{spec: spec} do
     count = spec["paths"]["/posts/word-count"]["get"]
 

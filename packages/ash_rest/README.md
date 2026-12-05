@@ -109,6 +109,21 @@ end
 A paginated index answers `{"results": [...], "has_more": true}`, paged with `?limit=` and
 `?offset=`. Errors answer `{"errors": [{"code", "message", "fields"}]}`.
 
+## Uploads
+
+A write whose inputs include an `Ash.Type.File` (or an array of them) takes a
+`multipart/form-data` body, and the OpenAPI document says so, with each file a binary string.
+OpenAPI sends an array as one part per item under the field's name, which Plug's own reading
+collapses to the last; when something parses the body before the router, as Phoenix's endpoint
+does, give its multipart parser `AshRest.Multipart`:
+
+```elixir
+plug Plug.Parsers,
+  parsers: [:json, {:multipart, multipart_to_params: {AshRest.Multipart, :to_params, []}}],
+  pass: ["*/*"],
+  json_decoder: Jason
+```
+
 ## Errors
 
 Implement `AshRest.ToRestError` for your own errors to show them:

@@ -17,7 +17,15 @@ defmodule AshRest.OpenApi do
   @doc "The document for a router's options, with its paths under `prefix`."
   @spec spec(keyword(), String.t()) :: map()
   def spec(options, prefix) do
-    {:ok, manifest} = Manifest.generate(otp_app: Keyword.fetch!(options, :otp_app))
+    routes = Enum.flat_map(options[:domains], &AshRest.Domain.Info.routes/1)
+
+    # Only the routed actions: the document describes nothing else, and naming them makes Ash
+    # walk each one's inputs and result even on a resource it already reached another way.
+    {:ok, manifest} =
+      Manifest.generate(
+        otp_app: Keyword.fetch!(options, :otp_app),
+        action_entrypoints: routes |> Enum.map(&{&1.resource, &1.action}) |> Enum.uniq()
+      )
 
     context = %{
       resources: Manifest.resource_lookup(manifest),
@@ -28,8 +36,6 @@ defmodule AshRest.OpenApi do
 
     # Records and action results, as the router sends them; everything else is a request's.
     answer = %{context | answer?: true}
-
-    routes = Enum.flat_map(options[:domains], &AshRest.Domain.Info.routes/1)
 
     %{
       openapi: "3.1.0",
@@ -190,6 +196,9 @@ defmodule AshRest.OpenApi do
     if Info.rest?(resource), do: ref(resource), else: %{type: :object}
   end
 
+  defp type_schema(%Manifest.Type{module: Ash.Type.File}, _context),
+    do: %{type: :string, format: :binary}
+
   defp type_schema(%Manifest.Type{kind: :type_ref, module: module}, context) do
     case context.types do
       %{^module => definition} -> type_schema(definition, context)
@@ -295,7 +304,7 @@ defmodule AshRest.OpenApi do
     %{
       required: Enum.any?(inputs, & &1.required?),
       content: %{
-        "application/json" => %{
+        media_type(inputs) => %{
           schema:
             %{
               type: :object,
@@ -323,6 +332,15 @@ defmodule AshRest.OpenApi do
       }
     }
   end
+
+  # Files can't be sent in JSON: a body with one goes as `multipart/form-data`.
+  defp media_type(inputs),
+    do:
+      if(Enum.any?(inputs, &file?(&1.type)), do: "multipart/form-data", else: "application/json")
+
+  defp file?(%Manifest.Type{module: Ash.Type.File}), do: true
+  defp file?(%Manifest.Type{kind: :array, item_type: item}) when not is_nil(item), do: file?(item)
+  defp file?(_type), do: false
 
   defp responses(%Route{type: :get} = route, %{type: :action} = action, context) do
     returns = Map.fetch!(context.actions, {route.resource, action.name}).returns

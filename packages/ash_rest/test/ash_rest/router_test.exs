@@ -45,6 +45,26 @@ defmodule AshRest.RouterTest do
     {conn.status, if(conn.resp_body == "", do: nil, else: Jason.decode!(conn.resp_body))}
   end
 
+  defp send_multipart(path, actor, parts) do
+    body =
+      Enum.map_join(parts, fn {name, filename, value} ->
+        disposition =
+          if filename,
+            do: ~s(form-data; name="#{name}"; filename="#{filename}"),
+            else: ~s(form-data; name="#{name}")
+
+        "--boundary\r\ncontent-disposition: #{disposition}\r\n\r\n#{value}\r\n"
+      end) <> "--boundary--\r\n"
+
+    conn =
+      conn(:post, path, body)
+      |> Plug.Conn.put_req_header("content-type", "multipart/form-data; boundary=boundary")
+      |> Ash.PlugHelpers.set_actor(actor)
+      |> Router.call([])
+
+    {conn.status, Jason.decode!(conn.resp_body)}
+  end
+
   describe "writes" do
     test "a write sees the fields its actor may not read, and still sends them hidden",
          %{ada: ada, bea: bea} do
@@ -95,6 +115,18 @@ defmodule AshRest.RouterTest do
             {:delete, "/posts/#{published.id}/purge", %{"reason" => "spam"}, {200, 4}}
           ] do
         assert send_json(method, path, ada, body) == expected, "#{method} #{path}"
+      end
+    end
+
+    # Catches: Plug's reading, which keeps only the last part of an array sent as OpenAPI sends
+    # it, or a one-item array, sent as a single part, refused as not a list.
+    test "a multipart body takes each array item from a part of its own", %{ada: ada} do
+      for {files, expected} <- [
+            {["a.txt", "b.txt"], ["re-a.txt", "re-b.txt"]},
+            {["a.txt"], ["re-a.txt"]}
+          ] do
+        parts = [{"prefix", nil, "re-"} | Enum.map(files, &{"files", &1, "contents of " <> &1})]
+        assert send_multipart("/posts/file-names", ada, parts) == {200, expected}, inspect(files)
       end
     end
 

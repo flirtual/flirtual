@@ -119,7 +119,7 @@ defmodule AshRest.Router do
 
     with {:ok, body} <- body(conn, options[:max_body_length]),
          {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
-      write(route, action, body, path_params, include, conn)
+      write(route, action, listed(body, resource, action, conn), path_params, include, conn)
     end
   end
 
@@ -312,7 +312,10 @@ defmodule AshRest.Router do
           Plug.Parsers.call(
             conn,
             Plug.Parsers.init(
-              parsers: [:json],
+              parsers: [
+                :json,
+                {:multipart, multipart_to_params: {AshRest.Multipart, :to_params, []}}
+              ],
               json_decoder: Jason,
               pass: ["*/*"],
               length: max_length
@@ -331,6 +334,41 @@ defmodule AshRest.Router do
       params ->
         {:ok, params}
     end
+  end
+
+  # A multipart body sends a one-item array as one part, which reads as the item alone.
+  defp listed(body, resource, action, conn) do
+    if multipart?(conn) do
+      arrays = array_inputs(resource, action)
+
+      Map.new(body, fn
+        {name, value} when not is_list(value) -> {name, wrap(name in arrays, value)}
+        pair -> pair
+      end)
+    else
+      body
+    end
+  end
+
+  defp wrap(true, value), do: [value]
+  defp wrap(false, value), do: value
+
+  defp multipart?(conn) do
+    case Plug.Conn.get_req_header(conn, "content-type") do
+      ["multipart/form-data" <> _ | _] -> true
+      _ -> false
+    end
+  end
+
+  defp array_inputs(resource, action) do
+    arguments = for %{type: {:array, _}, name: name} <- action.arguments, do: to_string(name)
+
+    attributes =
+      for name <- Map.get(action, :accept) || [],
+          %{type: {:array, _}} <- [Info.attribute(resource, name)],
+          do: to_string(name)
+
+    arguments ++ attributes
   end
 
   defp read(%Route{type: :get}, query), do: Ash.read_one(query)

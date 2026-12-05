@@ -26,6 +26,7 @@ defmodule AshRest.Test.Blog do
         patch(:update)
         delete(:destroy)
         post(:word_count, route: "/word-count")
+        post(:file_names, route: "/file-names")
 
         get :word_count,
           route: "/word-count",
@@ -190,6 +191,19 @@ defmodule AshRest.Test.Post do
         words = String.split(input.arguments.text)
         longest = Enum.max_by(words, &String.length/1)
         {:ok, %AshRest.Test.WordStats{count: length(words), longest: longest}}
+      end
+    end
+
+    action :file_names, {:array, :string} do
+      argument :files, {:array, :file}, allow_nil?: false
+      argument :prefix, :string, default: ""
+
+      run fn input, _context ->
+        {:ok,
+         Enum.map(input.arguments.files, fn file ->
+           {:ok, name} = Ash.Type.File.filename(file)
+           input.arguments.prefix <> name
+         end)}
       end
     end
 
