@@ -27,6 +27,8 @@ ENV MIX_ENV="prod"
 # install mix dependencies
 COPY apps/api/mix.exs apps/api/mix.lock ./
 COPY packages/data/mix.exs /build/packages/data/
+COPY packages/ash_rest/mix.exs /build/packages/ash_rest/
+COPY packages/ash_shortuuid/mix.exs /build/packages/ash_shortuuid/
 RUN mix deps.get --only $MIX_ENV
 RUN mkdir config
 
@@ -40,6 +42,8 @@ COPY apps/api/priv priv
 
 COPY packages/data/lib /build/packages/data/lib
 COPY packages/data/content /build/packages/data/content
+COPY packages/ash_rest/lib /build/packages/ash_rest/lib
+COPY packages/ash_shortuuid/lib /build/packages/ash_shortuuid/lib
 COPY apps/api/lib lib
 
 # Compile the release

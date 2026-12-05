@@ -1,0 +1,15 @@
+# Changelog
+
+## v0.1.0
+
+- `get` and `index` routes over read actions, with offset pagination.
+- `post`, `patch` and `delete` routes over create, update, destroy and generic actions, taking
+  their inputs from a JSON body.
+- Plain-JSON serialization that sends `null` for fields the actor may not see, as for fields
+  with no value.
+- Include allowlists per resource.
+- Errors shown through the `AshRest.ToRestError` protocol, with a generic, logged fallback.
+- OpenAPI 3.1 document, with field visibility read from field policies, request bodies from
+  action inputs, and `operationId`s named for generated clients.
+- `mix ash_rest.open_api`, which writes the document or checks that a written one is current.
+- Weak `ETag`s and 304 answers.

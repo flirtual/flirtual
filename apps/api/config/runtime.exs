@@ -191,7 +191,8 @@ config :flirtual, FlirtualWeb.Endpoint,
   url: [host: origin.host, port: origin.port]
 
 config :flirtual, FlirtualWeb.Session,
-  same_site: if(dev?, do: "None", else: "Lax"),
+  # Browsers drop a SameSite=None cookie that isn't Secure.
+  same_site: if(dev? and origin.scheme == "https", do: "None", else: "Lax"),
   secure: origin.scheme == "https"
 
 local_uploads? = is_nil(Env.get("R2_HOSTNAME"))
@@ -528,4 +529,8 @@ if sentry_dsn do
       :baggage,
       Sentry.OpenTelemetry.Propagator
     ]
+end
+
+if config_env() == :prod do
+  config :ash, keyset_signing_secret: Env.get!("ASH_KEYSET_SIGNING_SECRET")
 end
