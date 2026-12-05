@@ -7,9 +7,14 @@ defmodule Flirtual.Accounts.Preferences do
     extensions: [AshRest.Resource]
 
   alias Flirtual.Accounts.{EmailNotifications, Privacy, PushNotifications, User}
+  alias Flirtual.Accounts.Changes.SyncUser
   alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Types.Entry
+
+  rest do
+    includes [:email_notifications, :push_notifications, :privacy]
+  end
 
   postgres do
     table "preferences"
@@ -28,11 +33,39 @@ defmodule Flirtual.Accounts.Preferences do
 
   actions do
     defaults [:read]
+
+    update :update do
+      accept [:nsfw, :theme, :language]
+      change {SyncUser, user_id: :user_id}
+    end
+
+    update :dismiss do
+      description "Marks a notice dismissed, once however often it is sent."
+      argument :key, :string, allow_nil?: false, constraints: [max_length: 255]
+
+      change atomic_update(
+               :dismissed,
+               expr(
+                 fragment(
+                   "array_append(array_remove(?, ?), ?)",
+                   dismissed,
+                   ^arg(:key),
+                   ^arg(:key)
+                 )
+               ),
+               cast_atomic?: false
+             )
+    end
   end
 
   policies do
     policy action_type(:read) do
       authorize_if {Checks.SelfOrModerator, owner: :user_id}
+    end
+
+    policy action_type(:update) do
+      forbid_if expr(not is_nil(^actor(:banned_at)))
+      authorize_if expr(user_id == ^actor(:id))
     end
   end
 
@@ -51,6 +84,7 @@ defmodule Flirtual.Accounts.Preferences do
   relationships do
     belongs_to :user, User,
       attribute_type: AshLegacyShortUUID,
+      attribute_public?: true,
       primary_key?: true,
       allow_nil?: false
 

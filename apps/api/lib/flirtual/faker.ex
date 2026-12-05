@@ -6,6 +6,7 @@ defmodule Flirtual.Faker do
   alias Flirtual.User.Profile.LikesAndPasses
   alias Flirtual.User.Profile.Prospect
   alias Flirtual.User
+  alias Flirtual.Accounts
   alias Flirtual.Matchmaking
   alias Flirtual.Profiles
   alias Flirtual.Users
@@ -130,16 +131,20 @@ defmodule Flirtual.Faker do
                active_at: now
              })
              |> Repo.update(),
-           {:ok, preferences} <-
-             Users.update_preferences(user.preferences, %{
-               nsfw: Enum.random([true, false]),
-               theme: Ecto.Enum.values(Flirtual.User.Preferences, :theme) |> Enum.random()
-             }),
+           {:ok, _} <-
+             Accounts.update_preferences(
+               Ash.get!(Accounts.Preferences, user.id, authorize?: false),
+               %{
+                 nsfw: Enum.random([true, false]),
+                 theme: Ecto.Enum.values(Flirtual.User.Preferences, :theme) |> Enum.random()
+               },
+               authorize?: false
+             ),
            {:ok, _} <-
              if(Enum.random(1..4) === 1,
                do:
-                 Users.update_privacy_preferences(
-                   preferences.privacy,
+                 Accounts.update_privacy(
+                   Ash.get!(Accounts.Privacy, user.id, authorize?: false),
                    %{
                      personality: Enum.random(User.Preferences.Privacy.get_possible_values()),
                      connections: Enum.random(User.Preferences.Privacy.get_possible_values()),
@@ -147,22 +152,23 @@ defmodule Flirtual.Faker do
                      country: Enum.random(User.Preferences.Privacy.get_possible_values()),
                      kinks: Enum.random(User.Preferences.Privacy.get_possible_values()),
                      analytics: Enum.random([true, false])
-                   }
+                   },
+                   authorize?: false
                  ),
-               else: {:ok, preferences.privacy}
+               else: {:ok, nil}
              ),
            {:ok, _} <-
-             Users.update_notification_preferences(
-               preferences.email_notifications,
-               [:matches, :messages, :likes, :reminders, :newsletter]
-               |> Map.new(&{&1, false})
+             Accounts.update_email_notifications(
+               Ash.get!(Accounts.EmailNotifications, user.id, authorize?: false),
+               [:matches, :messages, :likes, :reminders, :newsletter] |> Map.new(&{&1, false}),
+               authorize?: false
              ),
            {:ok, _} <-
-             Users.update_notification_preferences(
-               preferences.push_notifications,
+             Accounts.update_push_notifications(
+               Ash.get!(Accounts.PushNotifications, user.id, authorize?: false),
                [:matches, :messages, :likes, :reminders, :newsletter]
-               |> Enum.map(&{&1, Enum.random([true, false])})
-               |> Map.new()
+               |> Map.new(&{&1, Enum.random([true, false])}),
+               authorize?: false
              ),
            {:ok, profile} <-
              Profiles.update(user.profile, %{

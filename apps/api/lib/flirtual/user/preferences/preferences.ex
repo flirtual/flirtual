@@ -2,11 +2,8 @@ defmodule Flirtual.User.Preferences do
   use Flirtual.Schema, primary_key: false
   use Flirtual.Policy.Target, policy: Flirtual.User.Preferences.Policy
 
-  import Ecto.Changeset
-
   alias Flirtual.Data.Locale
   alias Flirtual.User
-  alias Flirtual.User.Preferences
   alias Flirtual.User.Preferences.{EmailNotifications, Privacy, PushNotifications}
 
   schema "preferences" do
@@ -36,16 +33,6 @@ defmodule Flirtual.User.Preferences do
       :push_notifications,
       :privacy
     ]
-  end
-
-  def update_changeset(%Preferences{} = preferences, attrs) do
-    preferences
-    |> cast(attrs, [
-      :nsfw,
-      :theme,
-      :language,
-      :dismissed
-    ])
   end
 end
 

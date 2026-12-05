@@ -124,8 +124,14 @@ defmodule FlirtualWeb.Router do
     plug(:require_debugger_user)
   end
 
-  def put_ash_actor(conn, _opts),
-    do: Ash.PlugHelpers.set_actor(conn, conn.assigns[:session].user)
+  # Actions read the session they came from as `session_id` in their context.
+  def put_ash_actor(conn, _opts) do
+    %{id: session_id, user: user} = conn.assigns[:session]
+
+    conn
+    |> Ash.PlugHelpers.set_actor(user)
+    |> Ash.PlugHelpers.set_context(%{session_id: session_id})
+  end
 
   scope "/api/rest" do
     pipe_through([
@@ -539,9 +545,6 @@ defmodule FlirtualWeb.Router do
             get("/inspect", UsersController, :inspect)
             get("/moderation-events", UsersController, :list_moderation_events)
 
-            post("/deactivate", UsersController, :deactivate)
-            delete("/deactivate", UsersController, :reactivate)
-
             post("/block", UsersController, :block)
             delete("/block", UsersController, :unblock)
 
@@ -573,23 +576,11 @@ defmodule FlirtualWeb.Router do
               delete("/", UsersController, :remove_tag)
             end
 
-            scope "/email" do
-              post("/", UsersController, :update_email)
-            end
-
-            post("/password", UsersController, :update_password)
-
             post("/age-range", UsersController, :age_range)
             post("/push-token", UsersController, :add_push_token)
             delete("/push-count", UsersController, :reset_push_count)
             post("/rating-prompts", UsersController, :update_rating_prompts)
             delete("/news", UsersController, :remove_news)
-
-            scope "/preferences" do
-              post("/", UsersController, :update_preferences)
-              post("/privacy", UsersController, :update_privacy_preferences)
-              post("/notifications", UsersController, :update_notifications_preferences)
-            end
 
             scope "/profile" do
               post("/", ProfileController, :update)

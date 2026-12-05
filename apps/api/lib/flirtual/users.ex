@@ -189,51 +189,6 @@ defmodule Flirtual.Users do
     end
   end
 
-  defmodule UpdatePassword do
-    use Flirtual.EmbeddedSchema
-
-    @optional [:current_password]
-
-    embedded_schema do
-      field(:password, :string, redact: true)
-      field(:password_confirmation, :string, redact: true)
-      field(:current_password, :string, redact: true)
-    end
-
-    def changeset(value, _, %{user: user}) do
-      value
-      |> User.validate_current_password_if_set(user)
-      |> User.validate_password()
-      |> User.validate_password_confirmation()
-      |> then(fn changeset ->
-        if User.has_password?(user) do
-          validate_predicate(
-            changeset,
-            &(not User.valid_password?(&2, &1)),
-            {:password, {:value, user.password_hash}},
-            message: "password_must_be_different"
-          )
-        else
-          changeset
-        end
-      end)
-    end
-  end
-
-  def update_password(%User{} = user, attrs) do
-    Repo.transaction(fn ->
-      with {:ok, attrs} <- UpdatePassword.apply(attrs, context: %{user: user}),
-           {:ok, user} <-
-             User.update_password(user, attrs.password),
-           {:ok, _} <- User.Email.deliver(user, :password_changed) do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
-  end
-
   def reset_password(%User{} = user) do
     with {:ok, token} <-
            Jwt.config("reset-password")
@@ -292,31 +247,6 @@ defmodule Flirtual.Users do
     end)
   end
 
-  defmodule UpdateEmail do
-    use Flirtual.EmbeddedSchema
-
-    # email_confirmation is enforced only when changing an existing email, not
-    # when adding an email to a Meta account.
-    @optional [:current_password, :email_confirmation]
-
-    embedded_schema do
-      field(:email, :string)
-      field(:email_confirmation, :string)
-      field(:current_password, :string, redact: true)
-    end
-
-    def changeset(value, _, %{user: user}) do
-      value
-      |> User.validate_current_password_if_set(user)
-      |> User.validate_email()
-      |> validate_confirmation(:email)
-      |> validate_predicate(:not_equal, {:email, {:value, user.email}},
-        message: "email_must_be_different"
-      )
-      |> Flag.validate_allowed_email(:email)
-    end
-  end
-
   def deliver_email_confirmation(user) do
     with {:ok, token} <-
            Jwt.sign(Jwt.config("confirm-email"), %{
@@ -326,25 +256,6 @@ defmodule Flirtual.Users do
          {:ok, _} = User.Email.deliver(user, :confirm_email, token) do
       {:ok, token}
     end
-  end
-
-  def update_email(%User{} = user, attrs) do
-    Repo.transaction(fn ->
-      with {:ok, attrs} <- UpdateEmail.apply(attrs, context: %{user: user}),
-           {:ok, user} <-
-             user
-             |> User.update_email_changeset(attrs |> Map.from_struct())
-             |> Repo.update(),
-           :ok <- Hash.check_hash(user.id, "email", attrs[:email]),
-           {:ok, user} <- User.update_status(user),
-           {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :listmonk, :talkjs]),
-           {:ok, _} <- deliver_email_confirmation(user) do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
   end
 
   defmodule ConfirmUpdateEmail do
@@ -389,64 +300,6 @@ defmodule Flirtual.Users do
     end)
   end
 
-  def update_preferences(%Preferences{} = preferences, attrs) do
-    Repo.transaction(fn ->
-      with {:ok, preferences} <-
-             preferences
-             |> Preferences.update_changeset(attrs)
-             |> Repo.update(),
-           {:ok, _} <- ObanWorkers.update_user(preferences.user_id) do
-        preferences
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  def update_privacy_preferences(%Preferences.Privacy{} = privacy_preferences, attrs) do
-    privacy_preferences
-    |> Preferences.Privacy.update_changeset(attrs)
-    |> Repo.update()
-  end
-
-  def update_notification_preferences(
-        %Preferences.EmailNotifications{} = notification_preferences,
-        attrs
-      ) do
-    with {:ok, notification_preferences} <-
-           notification_preferences
-           |> Preferences.EmailNotifications.update_changeset(attrs)
-           |> Repo.update(),
-         {:ok, _} <-
-           ObanWorkers.update_user(notification_preferences.preferences_id, [:listmonk, :talkjs]) do
-      {:ok, notification_preferences}
-    else
-      {:error, reason} -> Repo.rollback(reason)
-      reason -> Repo.rollback(reason)
-    end
-  end
-
-  def update_notification_preferences(
-        %Preferences.PushNotifications{} = notification_preferences,
-        attrs
-      ) do
-    with {:ok, notification_preferences} <-
-           notification_preferences
-           |> Preferences.PushNotifications.update_changeset(attrs)
-           |> Repo.update(),
-         %User{} = user <- User.get(notification_preferences.preferences_id),
-         if(notification_preferences.messages,
-           do: Talkjs.update_push_tokens(user),
-           else: Talkjs.remove_push_tokens(user)
-         ) do
-      {:ok, notification_preferences}
-    else
-      {:error, reason} -> Repo.rollback(reason)
-      reason -> Repo.rollback(reason)
-    end
-  end
-
   def add_news(user_ids, news) when is_list(user_ids) and is_binary(news) do
     {count, _} =
       User
@@ -481,46 +334,6 @@ defmodule Flirtual.Users do
       {1, [news]} -> {:ok, %{user | news: news, updated_at: now}}
       {0, _} -> {:error, {:not_found}}
     end
-  end
-
-  def deactivate(%User{} = user) do
-    now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-    Repo.transaction(fn ->
-      with {:ok, user} <-
-             user
-             |> change(%{deactivated_at: now})
-             |> Repo.update(),
-           {:ok, user} <- User.update_status(user),
-           {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :listmonk, :talkjs]) do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  def reactivate(%User{} = user) do
-    Repo.transaction(fn ->
-      with {:ok, user} <-
-             user
-             |> change(%{deactivated_at: nil})
-             |> Repo.update(),
-           {:ok, user} <- User.update_status(user),
-           {:ok, _} <-
-             ObanWorkers.update_user(user.id, [
-               :search_index,
-               :listmonk,
-               :compute_queue,
-               :talkjs
-             ]) do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
   end
 
   defmodule Delete do

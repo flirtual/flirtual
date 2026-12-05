@@ -125,25 +125,17 @@ defmodule Flirtual.Flag do
   end
 
   def validate_allowed_email(changeset, field) do
-    case get_field(changeset, field) do
-      email when is_binary(email) -> validate_allowed_email_domain(changeset, field, email)
-      _ -> changeset
-    end
+    email = get_field(changeset, field)
+
+    if is_binary(email) and not allowed_email?(email),
+      do: add_error(changeset, field, "email_domain_blocked"),
+      else: changeset
   end
 
-  defp validate_allowed_email_domain(changeset, field, email) do
+  @doc "Whether an address's domain is neither disposable nor flagged."
+  def allowed_email?(email) when is_binary(email) do
     domain = email |> String.split("@") |> List.last()
-
-    cond do
-      Disposable.disposable?(domain) ->
-        add_error(changeset, field, "email_domain_blocked")
-
-      not is_nil(get(domain, "email")) ->
-        add_error(changeset, field, "email_domain_blocked")
-
-      true ->
-        changeset
-    end
+    not Disposable.disposable?(domain) and is_nil(get(domain, "email"))
   end
 
   def validate_allowed_slug(%Ecto.Changeset{valid?: true} = changeset, field) do

@@ -1,6 +1,5 @@
 defmodule Flirtual.User.Preferences.Privacy do
   use Flirtual.Schema, primary_key: false
-  import Ecto.Changeset
 
   alias Flirtual.User.Preferences
 
@@ -22,25 +21,4 @@ defmodule Flirtual.User.Preferences.Privacy do
   end
 
   def get_possible_values(), do: @privacy_enum_values
-
-  def update_changeset(%Preferences.Privacy{} = privacy, attrs) do
-    privacy
-    |> cast(attrs, [
-      :analytics,
-      :personality,
-      :connections,
-      :sexuality,
-      :country,
-      :kinks
-    ])
-    |> validate_option(:personality)
-    |> validate_option(:connections)
-    |> validate_option(:sexuality)
-    |> validate_option(:country)
-    |> validate_option(:kinks)
-  end
-
-  def validate_option(changeset, key) do
-    changeset |> validate_inclusion(key, @privacy_enum_values)
-  end
 end

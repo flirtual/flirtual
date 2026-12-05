@@ -1,10 +1,15 @@
 defmodule Flirtual.Accounts.PushNotifications do
-  @moduledoc "Which push notifications a user gets, readable by them and by moderators."
+  @moduledoc """
+  Which push notifications a user gets, readable by them and by moderators. While TalkJS sends
+  message notifications, it holds the user's push tokens only while `messages` is on.
+  """
   use Ash.Resource,
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource]
+    extensions: [AshRest.Resource, AshOban]
+
+  import AshOban.Changes.BuiltinChanges
 
   postgres do
     table "preferences_push_notifications"
@@ -21,13 +26,44 @@ defmodule Flirtual.Accounts.PushNotifications do
     end
   end
 
+  oban do
+    triggers do
+      trigger :sync_to_talkjs do
+        action :sync_to_talkjs
+        scheduler_cron false
+        queue :default
+        max_attempts 3
+        worker_module_name __MODULE__.SyncToTalkjs.Worker
+        scheduler_module_name __MODULE__.SyncToTalkjs.Scheduler
+      end
+    end
+  end
+
   actions do
     defaults [:read]
+
+    update :update do
+      accept [:matches, :messages, :likes, :reminders, :newsletter]
+      # Whether `messages` changes is known only once the row is read.
+      require_atomic? false
+      change run_oban_trigger(:sync_to_talkjs), where: changing(:messages)
+    end
+
+    update :sync_to_talkjs do
+      description "Gives TalkJS the user's push tokens while `messages` is on, and takes them back when it's off."
+      require_atomic? false
+      change Flirtual.Accounts.Changes.SyncPushTokens
+    end
   end
 
   policies do
     policy action_type(:read) do
       authorize_if {Flirtual.Checks.SelfOrModerator, owner: :preferences_id}
+    end
+
+    policy action_type(:update) do
+      forbid_if expr(not is_nil(^actor(:banned_at)))
+      authorize_if expr(preferences_id == ^actor(:id))
     end
   end
 
@@ -41,6 +77,7 @@ defmodule Flirtual.Accounts.PushNotifications do
     belongs_to :preferences, Flirtual.Accounts.Preferences do
       attribute_type Flirtual.AshLegacyShortUUID
       destination_attribute :user_id
+      attribute_public? true
       primary_key? true
       allow_nil? false
     end

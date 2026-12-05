@@ -1,8 +1,6 @@
 defmodule Flirtual.User.Preferences.PushNotifications do
   use Flirtual.Schema, primary_key: false
 
-  import Ecto.Changeset
-
   alias Flirtual.User.Preferences
 
   @derive {Jason.Encoder, only: [:matches, :messages, :likes, :reminders, :newsletter]}
@@ -18,16 +16,5 @@ defmodule Flirtual.User.Preferences.PushNotifications do
     field(:likes, :boolean, default: true)
     field(:reminders, :boolean, default: true)
     field(:newsletter, :boolean, default: false)
-  end
-
-  def update_changeset(%Preferences.PushNotifications{} = push_notifications, attrs) do
-    push_notifications
-    |> cast(attrs, [
-      :matches,
-      :messages,
-      :likes,
-      :reminders,
-      :newsletter
-    ])
   end
 end

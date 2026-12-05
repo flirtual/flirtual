@@ -23,11 +23,23 @@ defmodule Flirtual.Accounts.EmailNotifications do
 
   actions do
     defaults [:read]
+
+    update :update do
+      accept [:matches, :messages, :likes, :reminders, :newsletter]
+
+      change {Flirtual.Accounts.Changes.SyncUser,
+              user_id: :preferences_id, to: [:listmonk, :talkjs]}
+    end
   end
 
   policies do
     policy action_type(:read) do
       authorize_if {Flirtual.Checks.SelfOrModerator, owner: :preferences_id}
+    end
+
+    policy action_type(:update) do
+      forbid_if expr(not is_nil(^actor(:banned_at)))
+      authorize_if expr(preferences_id == ^actor(:id))
     end
   end
 
@@ -41,6 +53,7 @@ defmodule Flirtual.Accounts.EmailNotifications do
     belongs_to :preferences, Flirtual.Accounts.Preferences do
       attribute_type Flirtual.AshLegacyShortUUID
       destination_attribute :user_id
+      attribute_public? true
       primary_key? true
       allow_nil? false
     end

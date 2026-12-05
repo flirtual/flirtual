@@ -174,91 +174,6 @@ defmodule FlirtualWeb.UsersController do
     end
   end
 
-  def update_privacy_preferences(conn, %{"user_id" => user_id} = params) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    preferences = if user, do: %{user.preferences | user: user}
-
-    if is_nil(user) or Policy.cannot?(conn, :update, user.profile) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, privacy} <- Users.update_privacy_preferences(preferences.privacy, params) do
-        conn |> json(privacy)
-      end
-    end
-  end
-
-  def update_preferences(conn, %{"user_id" => user_id} = params) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    preferences = if user, do: %{user.preferences | user: user}
-
-    if is_nil(user) or Policy.cannot?(conn, :update, user.profile) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, privacy} <- Users.update_preferences(preferences, params) do
-        conn |> json(privacy)
-      end
-    end
-  end
-
-  def update_notifications_preferences(
-        conn,
-        %{"user_id" => user_id, "email" => email_preferences, "push" => push_preferences}
-      ) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    preferences = if user, do: %{user.preferences | user: user}
-
-    if is_nil(user) or Policy.cannot?(conn, :update, user.profile) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, email_notifications} <-
-             Users.update_notification_preferences(
-               preferences.email_notifications,
-               email_preferences
-             ),
-           {:ok, push_notifications} <-
-             Users.update_notification_preferences(
-               preferences.push_notifications,
-               push_preferences
-             ) do
-        conn |> json(%{"email" => email_notifications, "push" => push_notifications})
-      end
-    end
-  end
-
-  def update_password(conn, %{"user_id" => user_id} = params) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    token = get_session(conn, :token)
-
-    if is_nil(user) or Policy.cannot?(conn, :update, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- Users.update_password(user, params),
-           {_, _} <- Session.delete_others(user_id: user.id, token: token) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
   def reset_password(conn, %{"email" => email}) do
     ip = get_conn_ip(conn)
     user = Users.get_by_email(email)
@@ -279,22 +194,6 @@ defmodule FlirtualWeb.UsersController do
     end
   end
 
-  def update_email(conn, %{"user_id" => user_id} = params) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    if is_nil(user) or Policy.cannot?(conn, :update, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- Users.update_email(user, params) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
   def confirm_email(conn, params) do
     with {:ok, user} <- Users.confirm_update_email(params),
          {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :listmonk, :talkjs]) do
@@ -309,38 +208,6 @@ defmodule FlirtualWeb.UsersController do
   def resend_confirm_email(conn, _) do
     with {:ok, _} <- Users.deliver_email_confirmation(conn.assigns[:session].user) do
       conn |> put_status(:accepted) |> json(%{})
-    end
-  end
-
-  def deactivate(conn, %{"user_id" => user_id}) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    if is_nil(user) or Policy.cannot?(conn, :update, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- Users.deactivate(user) do
-        conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def reactivate(conn, %{"user_id" => user_id}) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    if is_nil(user) or Policy.cannot?(conn, :update, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, user} <- Users.reactivate(user) do
-        conn |> json(Policy.transform(conn, user))
-      end
     end
   end
 

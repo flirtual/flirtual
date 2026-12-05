@@ -9,7 +9,8 @@ defmodule Flirtual.Accounts.User do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.{Passkey, Preferences}
+  alias Flirtual.Accounts.{Changes, Passkey, Preferences}
+  alias Flirtual.Accounts.Validations.{Email, Password}
   alias Flirtual.Billing.Entitlement
   alias Flirtual.Checks
   alias Flirtual.Connections.Connection
@@ -158,6 +159,73 @@ defmodule Flirtual.Accounts.User do
 
   actions do
     defaults [:read]
+
+    update :update_email do
+      description "Changes the user's email, which they then confirm from the link sent to it."
+      require_atomic? false
+
+      argument :email, :string, allow_nil?: false
+      # Kept when blank, so a form that sends one empty is refused rather than skipped.
+      argument :email_confirmation, :string, constraints: [allow_empty?: true]
+      argument :current_password, :string, sensitive?: true
+
+      validate {Password, rule: :current}
+      validate {Email, rule: :format}
+      validate {Email, rule: :confirmed}
+      validate {Email, rule: :changed}
+      validate {Email, rule: :allowed}
+      validate {Email, rule: :available}, only_when_valid?: true
+
+      change atomic_update(:previous_email, expr(email))
+      change set_attribute(:email, arg(:email))
+      change set_attribute(:email_confirmed_at, nil)
+      change Changes.CheckEmailHash
+      change Changes.RefreshStatus
+      change {Changes.SyncUser, user_id: :id, to: [:search_index, :listmonk, :talkjs]}
+      change {Changes.SendEmail, email: :confirm_email}
+    end
+
+    update :update_password do
+      description "Sets the user's password, signing them out everywhere else."
+      require_atomic? false
+
+      argument :password, :string, allow_nil?: false, sensitive?: true
+      argument :password_confirmation, :string, allow_nil?: false, sensitive?: true
+      argument :current_password, :string, sensitive?: true
+
+      validate {Password, rule: :current}
+      validate {Password, rule: :length}
+      validate {Password, rule: :confirmed}
+      validate {Password, rule: :changed}
+      validate {Password, rule: :not_leaked}, only_when_valid?: true
+
+      change Changes.HashPassword
+      change {Changes.SendEmail, email: :password_changed}
+      change Changes.EndOtherSessions
+    end
+
+    update :deactivate do
+      description "Hides the user from everyone until they reactivate."
+      require_atomic? false
+
+      change set_attribute(:deactivated_at, &DateTime.utc_now/0) do
+        where attribute_equals(:deactivated_at, nil)
+      end
+
+      change Changes.RefreshStatus
+      change {Changes.SyncUser, user_id: :id, to: [:search_index, :listmonk, :talkjs]}
+    end
+
+    update :reactivate do
+      description "Shows a deactivated user again."
+      require_atomic? false
+
+      change set_attribute(:deactivated_at, nil)
+      change Changes.RefreshStatus
+
+      change {Changes.SyncUser,
+              user_id: :id, to: [:search_index, :listmonk, :compute_queue, :talkjs]}
+    end
   end
 
   policies do
@@ -167,6 +235,16 @@ defmodule Flirtual.Accounts.User do
       authorize_if {Checks.ActorHasTag, tag: :moderator}
       authorize_if expr(status == :visible and not exists(blocks, target_id == ^actor(:id)))
     end
+
+    policy action([:update_email, :update_password, :deactivate, :reactivate]) do
+      description "the user, unless banned"
+      forbid_if expr(not is_nil(^actor(:banned_at)))
+      authorize_if expr(id == ^actor(:id))
+    end
+  end
+
+  changes do
+    change set_attribute(:updated_at, &DateTime.utc_now/0), on: [:update]
   end
 
   attributes do

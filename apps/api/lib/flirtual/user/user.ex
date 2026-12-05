@@ -1397,22 +1397,17 @@ defmodule Flirtual.User do
   @invalid_email "must be a valid email address"
 
   def validate_email(changeset) do
-    changeset =
-      changeset
-      |> validate_required([:email])
-      |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: @invalid_email)
-      |> validate_length(:email, max: 254, count: :codepoints, message: @invalid_email)
-
-    if Keyword.has_key?(changeset.errors, :email),
-      do: changeset,
-      else: validate_change(changeset, :email, &validate_email_idn/2)
+    changeset
+    |> validate_required([:email])
+    |> validate_change(:email, fn :email, email ->
+      if valid_email?(email), do: [], else: [email: @invalid_email]
+    end)
   end
 
-  defp validate_email_idn(:email, email) do
-    case validate_idn(email) do
-      :ok -> []
-      {:error, _} -> [email: @invalid_email]
-    end
+  @doc "Whether an address has a local part and a valid domain, in at most 254 codepoints."
+  def valid_email?(email) when is_binary(email) do
+    String.match?(email, ~r/^[^\s]+@[^\s]+$/) and length(String.codepoints(email)) <= 254 and
+      validate_idn(email) == :ok
   end
 
   def validate_idn(address) when is_binary(address) do
@@ -1490,19 +1485,6 @@ defmodule Flirtual.User do
            |> Repo.update() do
       {:ok, user}
     end
-  end
-
-  @doc """
-  A user changeset for changing the email.
-
-  It requires the email to change otherwise an error is added.
-  """
-  def update_email_changeset(user, attrs) do
-    user
-    |> cast(attrs, [:email])
-    |> validate_unique_email()
-    |> put_change(:previous_email, user.email)
-    |> put_change(:email_confirmed_at, nil)
   end
 
   def confirm_email_changeset(user) do

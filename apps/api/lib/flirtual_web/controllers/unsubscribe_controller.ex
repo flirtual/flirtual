@@ -1,8 +1,7 @@
 defmodule FlirtualWeb.UnsubscribeController do
   use FlirtualWeb, :controller
 
-  alias Flirtual.User
-  alias Flirtual.Users
+  alias Flirtual.{Accounts, User, Users}
 
   def get(conn, _) do
     conn
@@ -17,14 +16,19 @@ defmodule FlirtualWeb.UnsubscribeController do
 
   def post(conn, %{"token" => token}) do
     with %User{} = user <- Users.get_by_unsubscribe_token(token),
+         # The token stands in for the user, so there's no actor to authorize.
          {:ok, _} <-
-           Users.update_notification_preferences(user.preferences.email_notifications, %{
-             matches: false,
-             messages: false,
-             likes: false,
-             reminders: false,
-             newsletter: false
-           }) do
+           Accounts.update_email_notifications(
+             Ash.get!(Accounts.EmailNotifications, user.id, authorize?: false),
+             %{
+               matches: false,
+               messages: false,
+               likes: false,
+               reminders: false,
+               newsletter: false
+             },
+             authorize?: false
+           ) do
       conn
       |> put_status(:ok)
       |> json(%{success: true})
