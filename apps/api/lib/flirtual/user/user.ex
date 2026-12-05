@@ -678,7 +678,7 @@ defmodule Flirtual.User do
   def validate_password(changeset) do
     changeset
     |> validate_required([:password])
-    |> validate_length(:password, min: 8, max: 72, count: :bytes)
+    |> validate_length(:password, min: 8, max: 256, count: :bytes)
     |> check_for_leaked_password()
   end
 

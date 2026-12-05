@@ -115,7 +115,7 @@ defmodule Flirtual.Accounts.SettingsTest do
             {@new_password, @new_password, "not my password",
              [{:current_password, :invalid_password}]},
             {"short", "short", "the old password", [{:password, :password_too_short}]},
-            {String.duplicate("x", 73), String.duplicate("x", 73), "the old password",
+            {String.duplicate("x", 257), String.duplicate("x", 257), "the old password",
              [{:password, :password_too_long}]},
             {@new_password, "a typo", "the old password",
              [{:password_confirmation, :password_does_not_match}]},
@@ -135,6 +135,22 @@ defmodule Flirtual.Accounts.SettingsTest do
 
         assert {password, refusals(result)} == {password, expected}
       end
+    end
+
+    # Bug: the cap left at the 72 bytes bcrypt read, refusing long passphrases.
+    test "a 256-byte password is accepted", %{owner: owner} do
+      password = "7f3c9e" <> String.duplicate("x", 250)
+
+      assert {:ok, _} =
+               manually(fn ->
+                 Accounts.update_password(
+                   get!(User, owner.id),
+                   password,
+                   password,
+                   %{current_password: "the old password"},
+                   actor: owner
+                 )
+               end)
     end
 
     # Bug: refusals reaching the client as a generic `invalid_argument` it can't translate.
