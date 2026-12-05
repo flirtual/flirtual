@@ -1,53 +1,114 @@
 defmodule AshRest.Error do
   @moduledoc """
-  Errors as REST answers them: a status and `{"errors": [...]}`, each error a `code` (the
-  error's name, snake_cased), a `message`, and the `fields` it concerns, if any.
+  An error as a REST client sees it, and the answer a route sends for the errors it ran into:
+  `{"errors": [...]}`, each with a `code`, a `message` and the `fields` it concerns.
 
-  Invalid input is 400, a forbidden action 403, a missing or unreadable record 404. Anything
-  else is a 500 whose detail is logged and never sent.
+  Errors are shown through `AshRest.ToRestError`. Ash's class errors (`Ash.Error.Invalid` and
+  the rest) are unwrapped into the errors they hold. An error without an implementation is
+  answered with a generic message carrying an id, and logged under that id. The status is the
+  highest of the errors' statuses.
   """
 
   require Logger
 
-  @type t :: %{code: String.t(), message: String.t(), fields: [String.t()]}
+  @enforce_keys [:status, :code, :message]
+  defstruct [:status, :code, :message, :id, fields: []]
 
-  @doc "The status and body for an error a route ran into."
-  @spec response(term()) :: {Plug.Conn.status(), %{errors: [t()]}}
-  def response({:invalid_include, path}) do
-    {400, body("invalid_include", "#{path} can't be included", ["include"])}
+  @type t :: %__MODULE__{
+          status: Plug.Conn.status(),
+          code: String.t(),
+          message: String.t(),
+          id: String.t() | nil,
+          fields: [atom() | String.t()]
+        }
+
+  @doc "No record the actor may read is there."
+  @spec not_found() :: t()
+  def not_found, do: %__MODULE__{status: 404, code: "not_found", message: "Not found"}
+
+  @doc "The status and body for an error, or errors, a route ran into."
+  @spec response(term()) :: {Plug.Conn.status(), %{errors: [map()]}}
+  def response(error) do
+    errors = to_rest_errors(error)
+    status = errors |> Enum.map(& &1.status) |> Enum.max()
+    {status, %{errors: Enum.map(errors, &body/1)}}
   end
 
-  def response({:invalid_page, message}),
-    do: {400, body("invalid_page", message, ["limit", "offset"])}
+  @doc "The errors to send for an error, unwrapping Ash's class errors."
+  @spec to_rest_errors(term()) :: [t()]
+  def to_rest_errors(errors) when is_list(errors), do: Enum.flat_map(errors, &to_rest_errors/1)
 
-  def response(:not_found), do: {404, body("not_found", "Not found", [])}
+  def to_rest_errors(%class{errors: [_ | _] = errors})
+      when class in [
+             Ash.Error.Forbidden,
+             Ash.Error.Framework,
+             Ash.Error.Invalid,
+             Ash.Error.Unknown
+           ],
+      do: to_rest_errors(errors)
 
-  def response(error) do
-    case Ash.Error.to_error_class(error) do
-      %Ash.Error.Invalid{errors: errors} ->
-        {400, %{errors: Enum.map(errors, &describe/1)}}
+  def to_rest_errors(%Reactor.Error.Invalid.RunStepError{error: error}),
+    do: error |> Ash.Error.to_error_class() |> to_rest_errors()
 
-      %Ash.Error.Forbidden{} ->
-        {403, body("forbidden", "Forbidden", [])}
+  def to_rest_errors(%__MODULE__{} = error), do: [error]
 
-      other ->
-        Logger.error("AshRest route failed: " <> Exception.message(other))
-        {500, body("internal_error", "Internal server error", [])}
+  def to_rest_errors(error) do
+    if AshRest.ToRestError.impl_for(error) do
+      error |> AshRest.ToRestError.to_rest_error() |> List.wrap()
+    else
+      [unexposed(error)]
     end
   end
 
-  defp describe(error) do
-    %{
-      code: error.__struct__ |> Module.split() |> List.last() |> Macro.underscore(),
-      message: Exception.message(error),
-      fields: error |> fields() |> Enum.map(&to_string/1)
-    }
+  @doc """
+  Fills `%{key}` placeholders in an error's message template from its `vars`, as Splode does
+  when it renders a message. Splode documents `vars` as safe to show.
+  """
+  @spec interpolate(String.t(), keyword() | map()) :: String.t()
+  def interpolate(message, vars) do
+    Enum.reduce(vars || [], message, fn {key, value}, message ->
+      String.replace(message, "%{#{key}}", inspect(value))
+    end)
   end
 
-  defp fields(%{fields: fields}) when is_list(fields), do: fields
-  defp fields(%{field: field}) when not is_nil(field), do: [field]
-  defp fields(_), do: []
+  defp unexposed(error) do
+    id = Ash.UUID.generate()
+    class = error |> Ash.Error.to_error_class() |> Map.get(:class)
 
-  defp body(code, message, fields),
-    do: %{errors: [%{code: code, message: message, fields: fields}]}
+    Logger.error(
+      "AshRest error #{id} has no AshRest.ToRestError implementation:\n\n" <>
+        Exception.format(:error, error, stacktrace(error))
+    )
+
+    case class do
+      :forbidden ->
+        %__MODULE__{status: 403, code: "forbidden", message: "Forbidden", id: id}
+
+      :invalid ->
+        %__MODULE__{
+          status: 400,
+          code: "invalid",
+          message: "Invalid request (error #{id})",
+          id: id
+        }
+
+      _ ->
+        %__MODULE__{
+          status: 500,
+          code: "internal_error",
+          message: "Something went wrong (error #{id})",
+          id: id
+        }
+    end
+  end
+
+  defp stacktrace(%{stacktrace: %{stacktrace: stacktrace}}) when is_list(stacktrace),
+    do: stacktrace
+
+  defp stacktrace(_), do: []
+
+  defp body(%__MODULE__{} = error) do
+    %{code: error.code, message: error.message, fields: Enum.map(error.fields, &to_string/1)}
+    |> then(&if error.id, do: Map.put(&1, :id, error.id), else: &1)
+  end
 end

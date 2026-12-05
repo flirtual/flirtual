@@ -4,6 +4,7 @@ defmodule AshRest.RouterTest do
   import Plug.Test
 
   alias Ash.DataLayer.Ets
+  alias Ash.Error.Query.InvalidFilterValue
   alias AshRest.Test.{Author, Post, Router}
 
   setup do
@@ -59,6 +60,10 @@ defmodule AshRest.RouterTest do
       assert {404, _, _} = get("/posts/#{Ash.UUID.generate()}", bea)
     end
 
+    test "a fixed segment wins over a param, whatever the declaration order", %{bea: bea} do
+      assert {200, %{"slug" => "out"}, _} = get("/posts/featured", bea)
+    end
+
     test "path params reach the action as arguments", %{bea: bea} do
       assert {200, %{"slug" => "out"}, _} = get("/posts/by-slug/out", bea)
       assert {404, _, _} = get("/posts/by-slug/draft", bea)
@@ -104,6 +109,53 @@ defmodule AshRest.RouterTest do
 
       # What the actor sees is part of the answer, so another actor's copy doesn't match.
       assert {200, _, _} = get("/authors/#{bea.id}", bea, [{"if-none-match", etag}])
+    end
+  end
+
+  describe "errors" do
+    test "an error without a ToRestError implementation keeps its message to the logs",
+         %{ada: ada} do
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {400, %{"errors" => [error]}, _} = get("/posts/broken", ada)
+          assert %{"code" => "invalid", "fields" => [], "id" => id} = error
+          assert error["message"] == "Invalid request (error #{id})"
+          send(self(), {:id, id})
+        end)
+
+      assert_received {:id, id}
+      assert log =~ id
+      assert log =~ "db.internal:5432"
+    end
+
+    test "an argument error names the field and rule, not the value sent", %{ada: ada} do
+      assert {400, %{"errors" => [error]}, _} = get("/posts/by-slug/secret-value", ada)
+
+      assert error == %{
+               "code" => "invalid_argument",
+               "message" => "Invalid value for slug: length must be less than or equal to 8",
+               "fields" => ["slug"]
+             }
+    end
+
+    test "a bad filter value names the value, not the query the data layer attached" do
+      error =
+        InvalidFilterValue.exception(
+          value: "not-a-uuid",
+          context: %{query: "select * from posts where secret_column = $1"}
+        )
+
+      assert AshRest.Error.response(error) ==
+               {400,
+                %{
+                  errors: [
+                    %{
+                      code: "invalid_filter_value",
+                      message: ~s(Invalid value "not-a-uuid"),
+                      fields: []
+                    }
+                  ]
+                }}
     end
   end
 end

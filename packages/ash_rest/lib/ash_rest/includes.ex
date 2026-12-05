@@ -12,7 +12,7 @@ defmodule AshRest.Includes do
   includes. Returns the tree to load and render.
   """
   @spec parse(String.t() | nil, Ash.Resource.t(), keyword()) ::
-          {:ok, keyword()} | {:error, {:invalid_include, String.t()}}
+          {:ok, keyword()} | {:error, AshRest.Error.t()}
   def parse(param, resource, always) do
     allowed = Info.includes(resource)
 
@@ -23,8 +23,18 @@ defmodule AshRest.Includes do
       segments = String.split(path, ".")
 
       case lookup(allowed, segments) do
-        {:ok, names} -> {:cont, {:ok, merge(tree, nest(names))}}
-        :error -> {:halt, {:error, {:invalid_include, path}}}
+        {:ok, names} ->
+          {:cont, {:ok, merge(tree, nest(names))}}
+
+        :error ->
+          {:halt,
+           {:error,
+            %AshRest.Error{
+              status: 400,
+              code: "invalid_include",
+              message: "#{path} can't be included",
+              fields: ["include"]
+            }}}
       end
     end)
   end

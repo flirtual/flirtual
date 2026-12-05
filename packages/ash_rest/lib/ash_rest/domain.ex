@@ -95,5 +95,6 @@ defmodule AshRest.Domain do
 
   use Spark.Dsl.Extension,
     sections: [@rest],
-    verifiers: [AshRest.Domain.Verifiers.VerifyRoutes]
+    verifiers: [AshRest.Domain.Verifiers.VerifyRoutes],
+    persisters: [AshRest.Domain.Persisters.DefineRouter]
 end

@@ -10,9 +10,12 @@ defmodule AshRest.Test.Blog do
       end
 
       base_route "/posts", AshRest.Test.Post do
+        # Declared before `/featured` on purpose: the fixed segment must still win.
         get :read
+        get :featured, route: "/featured"
         index :paged
         get :by_slug, route: "/by-slug/:slug"
+        get :broken, route: "/broken"
       end
     end
   end
@@ -80,6 +83,8 @@ end
 
 defmodule AshRest.Test.Post do
   @moduledoc false
+  alias AshRest.Test.SecretError
+
   use Ash.Resource,
     domain: AshRest.Test.Blog,
     data_layer: Ash.DataLayer.Ets,
@@ -97,9 +102,20 @@ defmodule AshRest.Test.Post do
       pagination offset?: true, required?: false
     end
 
+    read :featured do
+      get? true
+      filter expr(slug == "out")
+    end
+
     read :by_slug do
-      argument :slug, :string, allow_nil?: false
+      argument :slug, :string, allow_nil?: false, constraints: [max_length: 8]
       filter expr(slug == ^arg(:slug))
+    end
+
+    read :broken do
+      prepare fn query, _context ->
+        Ash.Query.add_error(query, SecretError.exception([]))
+      end
     end
   end
 
@@ -124,6 +140,13 @@ defmodule AshRest.Test.Post do
   relationships do
     belongs_to :author, AshRest.Test.Author, public?: true, attribute_public?: true
   end
+end
+
+defmodule AshRest.Test.SecretError do
+  @moduledoc false
+  use Splode.Error, class: :invalid
+
+  def message(_error), do: "connection to db.internal:5432 refused"
 end
 
 defmodule AshRest.Test.Router do

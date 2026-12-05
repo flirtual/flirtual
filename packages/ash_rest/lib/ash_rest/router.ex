@@ -22,6 +22,7 @@ defmodule AshRest.Router do
   `If-None-Match` matches it gets a bodyless 304.
   """
 
+  alias Ash.Resource.Info
   alias AshRest.{Error, Includes, Route, Serializer}
 
   defmacro __using__(options) do
@@ -59,28 +60,21 @@ defmodule AshRest.Router do
         end
 
       true ->
-        send_error(conn, :not_found)
+        send_error(conn, Error.not_found())
     end
   end
 
-  def call(conn, _options), do: send_error(conn, :not_found)
+  def call(conn, _options), do: send_error(conn, Error.not_found())
 
+  # Each domain matches its own routes, compiled by `AshRest.Domain.Persisters.DefineRouter`.
   defp match(domains, path_info) do
-    domains
-    |> Enum.flat_map(&AshRest.Domain.Info.routes/1)
-    |> Enum.find_value(fn route ->
-      with {:ok, params} <- match_path(segments(route.path), path_info, %{}),
-           do: {route, params}
+    Enum.find_value(domains, fn domain ->
+      case domain.rest_match_route(path_info) do
+        {:ok, route, params} -> {route, params}
+        :error -> nil
+      end
     end)
   end
-
-  defp match_path([], [], params), do: {:ok, params}
-
-  defp match_path([":" <> name | route], [value | path], params),
-    do: match_path(route, path, Map.put(params, name, value))
-
-  defp match_path([same | route], [same | path], params), do: match_path(route, path, params)
-  defp match_path(_, _, _), do: nil
 
   defp segments(path), do: String.split(path, "/", trim: true)
 
@@ -89,7 +83,7 @@ defmodule AshRest.Router do
   defp mount_path(%Plug.Conn{script_name: segments}), do: "/" <> Enum.join(segments, "/")
 
   defp run(%Route{resource: resource} = route, path_params, conn) do
-    action = Ash.Resource.Info.action(resource, route.action)
+    action = Info.action(resource, route.action)
     params = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
     {arguments, filter} = Map.split(params, Enum.map(action.arguments, &to_string(&1.name)))
     # Query parameters only reach the action as arguments; path params may also filter.
@@ -137,12 +131,21 @@ defmodule AshRest.Router do
 
   defp integer(value, name) do
     case Integer.parse(value) do
-      {integer, ""} when integer >= 0 -> {:ok, integer}
-      _ -> {:error, {:invalid_page, "#{name} must be a whole number"}}
+      {integer, ""} when integer >= 0 ->
+        {:ok, integer}
+
+      _ ->
+        {:error,
+         %Error{
+           status: 400,
+           code: "invalid_page",
+           message: "#{name} must be a whole number",
+           fields: [name]
+         }}
     end
   end
 
-  defp render(%Route{type: :get}, _action, nil, _include), do: {:error, :not_found}
+  defp render(%Route{type: :get}, _action, nil, _include), do: {:error, Error.not_found()}
 
   defp render(%Route{type: :get}, _action, record, include),
     do: {:ok, Serializer.render(record, include)}
