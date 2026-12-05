@@ -7,7 +7,7 @@ defmodule Flirtual.User.Login do
 
   alias Flirtual.Connections.Providers
   alias Flirtual.{Features, Flag, Hash, Notify, Repo, User}
-  alias Flirtual.User.{Login, Session}
+  alias Flirtual.User.Login
 
   @methods [:email, :phone, :apple, :discord, :google]
 
@@ -21,7 +21,8 @@ defmodule Flirtual.User.Login do
 
   schema "logins" do
     belongs_to(:user, User)
-    belongs_to(:session, Session)
+    # The `jti` of the session token the login started.
+    field(:session_id, :string)
 
     field(:status, :string)
     field(:method, :string)

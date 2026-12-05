@@ -6,8 +6,8 @@ defmodule FlirtualWeb.ConnectionsRestTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.{Connections, Repo, User, Users}
+  alias Flirtual.Test.Accounts
   alias Flirtual.User.Profile.LikesAndPasses
-  alias Flirtual.User.Session
 
   @endpoint FlirtualWeb.Endpoint
 
@@ -48,11 +48,11 @@ defmodule FlirtualWeb.ConnectionsRestTest do
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare
   # users don't have the rows for.
   defp delete_connection(user, id) do
-    session = Session.create(user)
+    session = Accounts.session!(user)
 
     Oban.Testing.with_testing_mode(:manual, fn ->
       build_conn()
-      |> init_test_session(token: session.token)
+      |> init_test_session(user_token: session.token)
       |> put_req_header("accept", "application/json")
       |> delete("/api/rest/connections/#{id}")
     end)

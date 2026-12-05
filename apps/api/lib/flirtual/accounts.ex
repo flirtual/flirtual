@@ -77,6 +77,7 @@ defmodule Flirtual.Accounts do
 
     resource Flirtual.Accounts.ThirdPartySync
     resource Flirtual.Accounts.Passkey
+    resource Flirtual.Accounts.Token
   end
 
   policies do

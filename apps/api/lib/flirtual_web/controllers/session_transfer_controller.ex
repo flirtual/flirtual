@@ -4,7 +4,8 @@ defmodule FlirtualWeb.SessionTransferController do
   import Plug.Conn
   import Phoenix.Controller
 
-  alias Flirtual.User
+  alias Flirtual.Accounts.Sessions
+  alias Flirtual.{User, Users}
   alias Flirtual.User.{Session, SessionTransfer}
   alias FlirtualWeb.SessionController
 
@@ -29,15 +30,13 @@ defmodule FlirtualWeb.SessionTransferController do
   def consume(conn, %{"token" => token} = params) do
     next = next_url(params["next"])
 
-    case SessionTransfer.consume(token) do
-      %Session{user: %User{banned_at: nil} = user} = session ->
-        Session.delete(id: session.id)
-
-        {_, conn} = SessionController.create(conn, user, method: :transfer)
-        conn |> redirect(external: next)
-
-      _ ->
-        conn |> redirect(external: next)
+    with session_id when is_binary(session_id) <- SessionTransfer.consume(token),
+         {:ok, user_id} <- Sessions.take(session_id),
+         %User{banned_at: nil} = user <- Users.get(user_id) do
+      {_, conn} = SessionController.create(conn, user, method: :transfer)
+      redirect(conn, external: next)
+    else
+      _ -> redirect(conn, external: next)
     end
   end
 

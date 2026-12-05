@@ -10,6 +10,7 @@ defmodule FlirtualWeb.LegacySessionTest do
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
+  alias Flirtual.Accounts.Sessions
   alias Flirtual.Repo
   alias Flirtual.User.Session
 
@@ -35,6 +36,18 @@ defmodule FlirtualWeb.LegacySessionTest do
     )
   end
 
+  # The old session's token, as the cookie holds it.
+  defp token_from(cookie) do
+    conn =
+      build_conn()
+      |> Map.put(:secret_key_base, @endpoint.config(:secret_key_base))
+      |> put_req_header("cookie", "session=" <> cookie)
+      |> FlirtualWeb.Session.call([])
+      |> fetch_session()
+
+    get_session(conn, "token")
+  end
+
   defp read_session(cookie) do
     Oban.Testing.with_testing_mode(:manual, fn ->
       build_conn()
@@ -52,6 +65,30 @@ defmodule FlirtualWeb.LegacySessionTest do
 
     assert %{"user" => %{"id" => id}} = json_response(conn, 200)
     assert id == user.id
+  end
+
+  # Catches: the conversion not kept in the cookie, so the old session is looked up again on
+  # every request and its user is signed out once it expires.
+  test "the cookie an old session is answered with signs in without the old session" do
+    user = user!()
+    legacy = legacy_session!(user)
+
+    cookie = read_session(@fixture["cookie"]).resp_cookies["session"].value
+    Repo.delete!(legacy)
+
+    assert %{"user" => %{"id" => id}} = cookie |> read_session() |> json_response(200)
+    assert id == user.id
+  end
+
+  # Catches: a converted session given a fresh year, outliving the old one's limit.
+  test "a converted session ends when the old one would have" do
+    started_at = DateTime.utc_now() |> DateTime.add(-300, :day) |> DateTime.truncate(:second)
+    legacy_session!(user!(), created_at: started_at)
+
+    assert {:ok, _token, %{"exp" => exp}} =
+             Sessions.from_legacy(token_from(@fixture["cookie"]))
+
+    assert_in_delta exp, DateTime.to_unix(DateTime.add(started_at, 365, :day)), 5
   end
 
   # Catches: an expired old session revived by the conversion.

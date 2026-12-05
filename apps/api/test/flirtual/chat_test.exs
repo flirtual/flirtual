@@ -7,9 +7,10 @@ defmodule Flirtual.ChatTest do
   @endpoint FlirtualWeb.Endpoint
 
   alias Flirtual.{Chat, Repo, User}
+  alias Flirtual.Accounts.Sessions
   alias Flirtual.Chat.{Broadcast, Conversation, Participant, Render}
+  alias Flirtual.Test.Accounts
   alias Flirtual.User.Profile.LikesAndPasses
-  alias Flirtual.User.Session
 
   defp state do
     conversation = Repo.get(Conversation, @conversation)
@@ -408,14 +409,7 @@ defmodule Flirtual.ChatTest do
   end
 
   test "a socket token stops working once its session is gone", %{sender: sender} do
-    [session, other] =
-      for _ <- 1..2 do
-        Repo.insert!(%Session{
-          user_id: sender.id,
-          hashed_token: Session.hash_token(Session.new_token()),
-          expire_at: Session.new_expire_at()
-        })
-      end
+    [session, other] = for _ <- 1..2, do: Accounts.session!(sender)
 
     token = fn session ->
       {:ok, %{token: token}} = Chat.socket_token(actor: sender, context: %{session: session})
@@ -425,7 +419,7 @@ defmodule Flirtual.ChatTest do
     first = token.(session)
     assert {:ok, _} = connect(FlirtualWeb.ChatSocket, %{"token" => first})
 
-    Session.delete(id: session.id)
+    :ok = Sessions.finish(session.token)
 
     assert :error = connect(FlirtualWeb.ChatSocket, %{"token" => first})
     assert {:ok, _} = connect(FlirtualWeb.ChatSocket, %{"token" => token.(other)})

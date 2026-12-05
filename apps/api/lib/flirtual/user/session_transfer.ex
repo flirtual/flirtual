@@ -8,7 +8,8 @@ defmodule Flirtual.User.SessionTransfer do
   alias Flirtual.User.{Session, SessionTransfer}
 
   schema "session_transfers" do
-    belongs_to(:session, Session)
+    # The `jti` of the session token it carries over.
+    field(:session_id, :string)
 
     field(:token, :string, virtual: true, redact: true)
     field(:hashed_token, :binary, redact: true)
@@ -16,8 +17,6 @@ defmodule Flirtual.User.SessionTransfer do
 
     timestamps(updated_at: false, inserted_at: :created_at)
   end
-
-  def default_assoc(), do: [session: [:user]]
 
   @lifetime_in_seconds 60
 
@@ -40,7 +39,7 @@ defmodule Flirtual.User.SessionTransfer do
     end
   end
 
-  # The row is deleted on use. Returns the session it pointed at, or nil when the
+  # The row is deleted on use. Returns the id of the session it carries over, or nil when the
   # token is unknown, spent, or expired.
   def consume(encoded_token) when is_binary(encoded_token) do
     with {:ok, raw_token} <- Base.url_decode64(encoded_token, padding: false),
@@ -50,9 +49,7 @@ defmodule Flirtual.User.SessionTransfer do
            |> where([transfer], transfer.expire_at > ^DateTime.utc_now())
            |> select([transfer], transfer)
            |> Repo.delete_all() do
-      transfer
-      |> Repo.preload(SessionTransfer.default_assoc())
-      |> Map.get(:session)
+      transfer.session_id
     else
       _ -> nil
     end

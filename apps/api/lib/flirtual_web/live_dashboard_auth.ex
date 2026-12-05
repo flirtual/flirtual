@@ -1,8 +1,8 @@
 defmodule FlirtualWeb.LiveDashboardAuth do
   import Phoenix.LiveView
 
-  alias Flirtual.User
-  alias Flirtual.User.Session
+  alias Flirtual.Accounts.Sessions
+  alias Flirtual.{User, Users}
 
   def on_mount(:require_debugger, _params, _session, socket) do
     if connected?(socket) do
@@ -13,8 +13,9 @@ defmodule FlirtualWeb.LiveDashboardAuth do
   end
 
   defp verify_debugger(socket) do
-    with %{"token" => token} when is_binary(token) <- get_connect_info(socket, :session),
-         %Session{user: %User{tags: tags}} when is_list(tags) <- Session.get(token: token),
+    with %{"user_token" => token} <- get_connect_info(socket, :session),
+         {:ok, user_id, _claims} <- Sessions.authenticate(token),
+         %User{tags: tags} <- Users.get(user_id, []),
          true <- :debugger in tags do
       {:cont, socket}
     else

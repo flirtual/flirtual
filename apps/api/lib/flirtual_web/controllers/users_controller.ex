@@ -24,7 +24,7 @@ defmodule FlirtualWeb.UsersController do
 
   alias FlirtualWeb.AshJSON
 
-  alias Flirtual.User.Session
+  alias Flirtual.Accounts.Sessions
   alias FlirtualWeb.SessionController
 
   @one_hour 3_600_000
@@ -135,7 +135,7 @@ defmodule FlirtualWeb.UsersController do
 
   def confirm_reset_password(conn, params) do
     with {:ok, user} <- Users.confirm_reset_password(params),
-         {_, _} <- Session.delete(user_id: user.id) do
+         :ok <- Sessions.finish_others(user.id) do
       conn |> json(%{success: true})
     end
   end

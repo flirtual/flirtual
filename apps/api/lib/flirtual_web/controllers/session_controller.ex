@@ -9,7 +9,8 @@ defmodule FlirtualWeb.SessionController do
   import Flirtual.Utilities.Changeset
 
   alias Flirtual.{Features, IpAddress, Jwt, Policy, Turnstile, User, Users}
-  alias Flirtual.User.{Login, Session, Verification}
+  alias Flirtual.User.{Login, Verification}
+  alias FlirtualWeb.Authentication
 
   action_fallback(FlirtualWeb.FallbackController)
 
@@ -112,17 +113,10 @@ defmodule FlirtualWeb.SessionController do
     with %Login{user_id: user_id} <- Login.get(login_id),
          %User{} = user <- Users.get(user_id),
          :ok <- Verification.verify(login_id, code) do
-      session = Session.create(user)
+      {session, conn} = Authentication.sign_in(conn, user.id)
 
       Login.verify(login_id, session.id)
       User.update_platforms(user)
-
-      conn =
-        conn
-        |> fetch_session()
-        |> renew_session()
-        |> assign(:session, session)
-        |> put_session(:token, session.token)
 
       conn
       |> put_status(:created)
@@ -186,15 +180,15 @@ defmodule FlirtualWeb.SessionController do
         else: Users.get(user_id)
       )
 
-    if is_nil(user) or Policy.cannot?(conn, :sudo, user) do
+    sudoer_id = session.sudoer_id || session.user_id
+
+    if is_nil(user) or user.id == sudoer_id or Policy.cannot?(conn, :sudo, user) do
       {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
     else
-      with {:ok, session} <-
-             session |> Session.sudo(user) do
-        conn
-        |> assign(:session, session)
-        |> then(&json(&1, Policy.transform(&1, session)))
-      end
+      {session, conn} =
+        Authentication.replace(conn, user.id, sudoer_id: sudoer_id)
+
+      json(conn, Policy.transform(conn, session))
     end
   end
 
@@ -204,68 +198,21 @@ defmodule FlirtualWeb.SessionController do
     if is_nil(session.sudoer_id) do
       {:error, {:bad_request, :missing_permission}}
     else
-      with {:ok, session} <-
-             session |> Session.sudo(nil) do
-        conn
-        |> assign(:session, session)
-        |> json(Policy.transform(conn, session))
-      end
+      {session, conn} = Authentication.replace(conn, session.sudoer_id)
+      json(conn, Policy.transform(conn, session))
     end
   end
 
   def create(%Plug.Conn{} = conn, %User{} = user, opts \\ []) do
-    session = Session.create(user)
+    {session, conn} = Authentication.sign_in(conn, user.id)
 
     Login.log_login_attempt(conn, user.id, session.id, opts)
     User.update_platforms(user)
-
-    conn =
-      conn
-      |> fetch_session()
-      |> renew_session()
-      |> assign(:session, session)
-      |> put_session(:token, session.token)
 
     {session, conn}
   end
 
   def delete(%Plug.Conn{} = conn, _params) do
-    conn |> logout() |> resp(:no_content, "") |> halt()
-  end
-
-  def logout(conn) do
-    token = get_session(conn, :token)
-    token && Session.delete(token: token)
-
-    conn
-    |> clear_session()
-    |> configure_session(drop: true)
-    |> delete_resp_cookie("session")
-  end
-
-  defp renew_session(conn) do
-    conn
-    |> configure_session(renew: true)
-    |> clear_session()
-  end
-
-  def fetch_current_session(conn, _) do
-    with token when not is_nil(token) <- get_session(conn, :token),
-         %Session{} = session <- Session.get(token: token),
-         {:ok, session} <- Session.maybe_update_activity(session),
-         %User{} = user <- session.user do
-      Sentry.Context.set_user_context(%{
-        id: user.id
-      })
-
-      conn
-      |> assign(:session, session)
-      |> assign(:user, user)
-    else
-      _ ->
-        conn
-        |> assign(:session, nil)
-        |> assign(:user, nil)
-    end
+    conn |> Authentication.sign_out() |> resp(:no_content, "") |> halt()
   end
 end

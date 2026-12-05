@@ -5,23 +5,16 @@ defmodule Flirtual.Accounts.Changes.EndOtherSessions do
   """
   use Ash.Resource.Change
 
-  import Ecto.Query, only: [where: 2, where: 3]
-  import Ash.Expr, only: []
-
-  alias Flirtual.User.Session
+  alias Flirtual.Accounts.Sessions
 
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.after_action(changeset, fn changeset, record ->
-      Session
-      |> where(user_id: ^record.id)
-      |> except_session(changeset.context[:session])
-      |> Session.delete_all()
-
+      :ok = Sessions.finish_others(record.id, session_id(changeset.context[:session]))
       {:ok, record}
     end)
   end
 
-  defp except_session(query, nil), do: query
-  defp except_session(query, %Session{id: id}), do: where(query, [session], session.id != ^id)
+  defp session_id(%{id: id}), do: id
+  defp session_id(nil), do: nil
 end

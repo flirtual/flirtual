@@ -55,6 +55,8 @@ defmodule Flirtual.MixProject do
     [
       {:sourceror, "~> 1.8", only: [:dev, :test]},
       {:open_api_spex, "~> 3.0"},
+      # 5.0 for its WebAuthn and OTP strategies; an exact pin, as release candidates break.
+      {:ash_authentication, "== 5.0.0-rc.18"},
       {:ash_cloak, "~> 0.5.0"},
       {:cloak, "~> 1.1"},
       {:ash_oban, "~> 0.10.3"},
@@ -64,7 +66,8 @@ defmodule Flirtual.MixProject do
       {:ash_postgres, "~> 2.0"},
       {:ash, "~> 3.0"},
       {:picosat_elixir, "~> 0.2"},
-      {:bcrypt_elixir, "~> 4.0"},
+      # ash_authentication still asks for 3.x; drop the override once team-alembic/ash_authentication#1270 is released.
+      {:bcrypt_elixir, "~> 4.0", override: true},
       {:phoenix, "~> 1.8.0"},
       {:phoenix_view, "~> 2.0"},
       {:phoenix_live_dashboard, "~> 0.9.0"},

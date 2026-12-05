@@ -46,7 +46,7 @@ defmodule FlirtualWeb.SignedInReadsTest do
   defp get_json(session, path) do
     Oban.Testing.with_testing_mode(:manual, fn ->
       build_conn()
-      |> init_test_session(token: session.token)
+      |> init_test_session(user_token: session.token)
       |> put_req_header("accept", "application/json")
       |> get(path)
     end)

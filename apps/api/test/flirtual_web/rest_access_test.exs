@@ -102,7 +102,7 @@ defmodule FlirtualWeb.RestAccessTest do
     Oban.Testing.with_testing_mode(:manual, fn ->
       conn =
         build_conn()
-        |> init_test_session(token: session.token)
+        |> init_test_session(user_token: session.token)
         |> put_req_header("accept", "application/json")
         |> put_req_header("content-type", "application/json")
         |> dispatch(@endpoint, method, path, body && Jason.encode!(body))

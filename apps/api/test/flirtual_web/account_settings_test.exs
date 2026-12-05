@@ -2,13 +2,12 @@ defmodule FlirtualWeb.AccountSettingsTest do
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Flirtual.Repo
 
-  import Ecto.Query
   import Plug.Test
 
   alias Ecto.Adapters.SQL.Sandbox
+  alias Flirtual.Accounts.Sessions
   alias Flirtual.Repo
   alias Flirtual.Test.Accounts, as: Fixtures
-  alias Flirtual.User.Session
 
   # Not in Have I Been Pwned, which the leaked-password rule asks.
   @new_password "Ash accounts settings 7f3c9e"
@@ -19,7 +18,7 @@ defmodule FlirtualWeb.AccountSettingsTest do
 
   defp request(method, path, body, session) do
     conn(method, path, body)
-    |> init_test_session(%{token: session.token})
+    |> init_test_session(%{user_token: session.token})
     |> FlirtualWeb.Router.call(FlirtualWeb.Router.init([]))
   end
 
@@ -28,7 +27,7 @@ defmodule FlirtualWeb.AccountSettingsTest do
   test "a password changed over REST keeps the session it came from signed in" do
     owner = Fixtures.user!(password: "the old password")
     current = Fixtures.session!(owner)
-    _other = Fixtures.session!(owner)
+    other = Fixtures.session!(owner)
 
     conn =
       Oban.Testing.with_testing_mode(:manual, fn ->
@@ -46,9 +45,8 @@ defmodule FlirtualWeb.AccountSettingsTest do
 
     assert conn.status == 200
 
-    assert Repo.all(from s in Session, where: s.user_id == ^owner.id, select: s.id) == [
-             current.id
-           ]
+    assert {Sessions.active?(current.id, owner.id), Sessions.active?(other.id, owner.id)} ==
+             {true, false}
   end
 
   # Bug: an AshRest route answering for someone else's settings.

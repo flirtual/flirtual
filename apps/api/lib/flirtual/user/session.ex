@@ -1,10 +1,15 @@
 defmodule Flirtual.User.Session do
+  @moduledoc """
+  A session from before sessions became AshAuthentication tokens. Its rows are read only to
+  convert an old cookie (`Flirtual.Accounts.Sessions.from_legacy/1`) and go once they expire;
+  the struct is how the `/v1` controllers still receive a token session
+  (`Flirtual.Accounts.Sessions.to_legacy/2`).
+  """
   use Flirtual.Schema
   use Flirtual.Policy.Target, policy: Flirtual.User.Session.Policy
 
   import Ecto.Query
   import Ecto.Changeset
-  import Flirtual.Utilities.Changeset
 
   alias Flirtual.{Repo, User}
   alias Flirtual.User.Session
@@ -27,77 +32,12 @@ defmodule Flirtual.User.Session do
     ]
   end
 
-  @forty_five_days_in_seconds 3_888_000
   @year_in_seconds 31_556_952
 
-  def max_age(), do: @forty_five_days_in_seconds
   def max_age(:absolute), do: @year_in_seconds
-
-  def new_expire_at() do
-    DateTime.utc_now()
-    |> DateTime.add(max_age(), :second)
-    |> DateTime.truncate(:second)
-  end
 
   @hash_algorithm :sha256
   @rand_size 32
-
-  def create(%User{} = user) do
-    raw_token = new_token()
-
-    %Session{
-      hashed_token: hash_token(raw_token),
-      token: encode_token(raw_token),
-      user_id: user.id,
-      expire_at: new_expire_at()
-    }
-    |> Repo.insert!()
-    |> Repo.preload(Session.default_assoc())
-  end
-
-  def sudo(%Session{} = session, %User{} = user) do
-    with {:ok, session} <-
-           cast(
-             session,
-             %{
-               sudoer_id: session.sudoer_id || session.user_id,
-               user_id: user.id
-             },
-             [:sudoer_id, :user_id]
-           )
-           |> validate_uid(:sudoer_id)
-           |> validate_uid(:user_id)
-           |> then(
-             &if(get_field(&1, :user_id) === get_field(&1, :sudoer_id)) do
-               add_error(&1, :user_id, "cannot sudo yourself")
-             else
-               &1
-             end
-           )
-           |> Repo.update(),
-         session <- Repo.preload(session, Session.default_assoc()) do
-      {:ok, session}
-    end
-  end
-
-  def sudo(%Session{sudoer_id: sudoer_id} = session, nil) when is_binary(sudoer_id) do
-    with {:ok, session} <-
-           change(
-             session,
-             %{
-               sudoer_id: nil,
-               user_id: sudoer_id
-             }
-           )
-           |> Repo.update(),
-         session <- Repo.preload(session, Session.default_assoc()) do
-      {:ok, session}
-    end
-  end
-
-  def sudo(%Session{} = session, nil) do
-    session
-  end
 
   def get(token: token) when is_binary(token) do
     Session
@@ -107,28 +47,8 @@ defmodule Flirtual.User.Session do
     |> Repo.one()
   end
 
-  def active?(id: id, user_id: user_id) when is_binary(id) and is_binary(user_id) do
-    Session |> where(id: ^id, user_id: ^user_id) |> where_not_expired() |> Repo.exists?()
-  end
-
   def delete(user_id: user_id) when is_binary(user_id) do
     Session |> where(user_id: ^user_id) |> delete_all()
-  end
-
-  def delete(token: token) when is_binary(token) do
-    Session |> where_token(token) |> delete_all()
-  end
-
-  def delete(id: id) when is_binary(id) do
-    Session |> where(id: ^id) |> delete_all()
-  end
-
-  def delete_others(user_id: user_id, token: token)
-      when is_binary(user_id) and is_binary(token) do
-    Session
-    |> where(user_id: ^user_id)
-    |> where_not_token(token)
-    |> delete_all()
   end
 
   def delete_all(query) do
@@ -140,11 +60,6 @@ defmodule Flirtual.User.Session do
   def where_token(query, encoded_token) do
     hashed_token = Session.hash_token(Session.decode_token(encoded_token))
     query |> where(hashed_token: ^hashed_token)
-  end
-
-  def where_not_token(query, encoded_token) do
-    hashed_token = Session.hash_token(Session.decode_token(encoded_token))
-    query |> where([session], session.hashed_token != ^hashed_token)
   end
 
   def where_not_expired(query) do
@@ -181,10 +96,6 @@ defmodule Flirtual.User.Session do
       with {:ok, user} <-
              session.user
              |> change(%{active_at: now, tags: new_tags})
-             |> Repo.update(),
-           {:ok, session} <-
-             session
-             |> change(%{expire_at: new_expire_at()})
              |> Repo.update(),
            :ok <- Flirtual.Accounts.user_active(user.id, authorize?: false) do
         {:ok, Map.put(session, :user, user)}

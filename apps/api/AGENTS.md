@@ -10,7 +10,7 @@ flow, and environment setup.
 - **Matchmaking**: Manticore
 - **Jobs**: Oban
 - **i18n**: Gettext for emails and push notifications (`priv/gettext`). The data's text is ICU MessageFormat, like the frontend's: `Flirtual.ICU` formats it with `ex_cldr_messages` and binds `brand_name` in every message, and `Flirtual.Cldr` installs only enabled locales.
-- **Auth**: token in the Plug session cookie; email/username+password, passkey (WebAuthn), OAuth; email verification for new login locations; JWT for confirmation links and Canny SSO.
+- **Auth**: an AshAuthentication token (`Flirtual.Accounts.Sessions`) in the Plug session cookie; email/username+password, passkey (WebAuthn), OAuth; email verification for new login locations; JWT for confirmation links and Canny SSO.
 - **Push**: APNS + FCM via Pigeon; tokens synced to TalkJS, which sends message notifications unless TalkJS is unset and `Flirtual.Chat` sends them (see the root AGENTS.md).
 - **Integrations**: Chargebee (web pay), RevenueCat (mobile pay; Stripe deprecated), TalkJS (messaging), Listmonk (newsletters), VRChat (worlds/invites), OpenAI (bio moderation, translating mod messages).
 - **Key contexts**: `User.*`/`Users`/`Profiles` (profiles, auth, notifications); `Matchmaking`/`Search` (Ash domains: queue, likes and passes, blocks; Manticore via `ash_manticore`); `Talkjs`/`Conversation`/`Chat` (messaging); `Flag`/`Hash`/`Disposable`/`IpAddress`/`OpenAI`/`Turnstile` (moderation/security); `Subscription`/`Plan`/`Billing` (Ash: plans, entitlements, Chargebee and RevenueCat); `Connection` (OAuth).
@@ -38,7 +38,7 @@ mix gettext.extract --merge    # extract translatable strings
 - **Changesets**: Ecto changesets validate and transform.
 - **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding), never `ShortUUID` or `Ecto.ShortUUID`, which decode existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.
-- **Sessions**: `FlirtualWeb.Session`. **Errors**: `FlirtualWeb.ErrorHelpers`.
+- **Sessions**: the cookie is `FlirtualWeb.Session`; `FlirtualWeb.Authentication` reads the token in it (`user_token`), converts a pre-token cookie (`token`, a `sessions` row) in place, and slides its 45-day expiry. **Errors**: `FlirtualWeb.ErrorHelpers`.
 - **Native clients**: the watchOS app (`apps/frontend/ios/App/Watch/API.swift`) should be updated with any relevant breaking API changes. Unlike the web frontend, watchOS doesn't get API changes until an App Store update.
 
 ## Matchmaking
@@ -155,7 +155,7 @@ Key tables:
 - **blocks**: user blocks.
 - **conversations** / **conversation_participants** / **messages** / **message_reactions**: the built-in chat (see the root AGENTS.md).
 - **connections**: OAuth connection metadata (Discord, VRChat, Google, Apple, ...).
-- **sessions**: active sessions + tokens. **user_passkeys**: WebAuthn credentials. **logins**: attempt history. **verifications**: email codes for new login locations.
+- **tokens**: AshAuthentication's tokens; a session is one of purpose `user`, by `jti`. **sessions**: pre-token sessions, kept until they expire so their cookies convert. **user_passkeys**: WebAuthn credentials. **logins**: attempt history. **verifications**: email codes for new login locations.
 - **reports**: reasons, messages, evidence images. **flags**: keyword/domain patterns. **hashes**: historical hashes for duplicate detection.
 - **moderation_events**: audit log of bans, shadowbans, warns, payments bans, flags and image actions; no user FK, so a banned account's record outlives it. Deleting an non-banned account (self, inactivity or admin) erases its events and retained images.
 - **age_verifications**: Yoti sessions and results, plus Apple/Google age-range reports. **age_verification_receipts**: Yoti's notifications. **appeals**: one per ban.

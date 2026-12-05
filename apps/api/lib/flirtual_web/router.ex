@@ -8,7 +8,7 @@ defmodule FlirtualWeb.Router do
   import Oban.Web.Router
 
   import FlirtualWeb.ErrorHelpers
-  import FlirtualWeb.SessionController
+  import FlirtualWeb.Authentication, only: [fetch_current_session: 2]
 
   pipeline :api do
     plug(:accepts, ["json"])

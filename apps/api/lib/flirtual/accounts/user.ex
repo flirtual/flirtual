@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.User do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource]
+    extensions: [AshRest.Resource, AshAuthentication]
 
   alias Flirtual.Accounts.{Changes, Passkey, Preferences}
   alias Flirtual.Accounts.Validations.{Email, Password}
@@ -157,6 +157,21 @@ defmodule Flirtual.Accounts.User do
     end
   end
 
+  # A session lasts a year at most, and ends sooner when it goes unused for 45 days
+  # (`Flirtual.Accounts.Sessions`).
+  authentication do
+    session_identifier(:jti)
+
+    tokens do
+      enabled?(true)
+      token_resource(Flirtual.Accounts.Token)
+      store_all_tokens?(true)
+      require_token_presence_for_authentication?(true)
+      token_lifetime({365, :days})
+      signing_secret(Flirtual.Accounts.Secrets)
+    end
+  end
+
   actions do
     defaults [:read]
 
@@ -261,6 +276,10 @@ defmodule Flirtual.Accounts.User do
   end
 
   policies do
+    bypass AshAuthentication.Checks.AshAuthenticationInteraction do
+      authorize_if always()
+    end
+
     policy action_type(:read) do
       forbid_if expr(not is_nil(^actor(:banned_at)))
       authorize_if expr(id == ^actor(:id))

@@ -1,8 +1,9 @@
 defmodule Flirtual.Test.Accounts do
   @moduledoc "Users as signup leaves them: with their preferences, privacy and notification rows."
 
+  alias Flirtual.Accounts.Sessions
   alias Flirtual.{Repo, User}
-  alias Flirtual.User.{Preferences, Profile, Session}
+  alias Flirtual.User.{Preferences, Profile}
 
   @doc "Inserts a user, each identity unique. `password` sets one; any other key is a user field."
   def user!(attrs \\ []) do
@@ -39,6 +40,9 @@ defmodule Flirtual.Test.Accounts do
     Repo.get!(User, id)
   end
 
-  @doc "Inserts a signed-in session for the user."
-  def session!(%User{} = user), do: Session.create(user)
+  @doc "Starts a signed-in session for the user; its `token` goes in the cookie as `user_token`."
+  def session!(%User{} = user) do
+    {:ok, token, claims} = Sessions.start(user.id)
+    %{Sessions.to_legacy(claims, user) | token: token}
+  end
 end
