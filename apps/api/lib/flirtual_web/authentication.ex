@@ -6,7 +6,8 @@ defmodule FlirtualWeb.Authentication do
   import Plug.Conn
 
   alias Flirtual.Accounts.Sessions
-  alias Flirtual.User.Session
+  alias Flirtual.User
+  alias Flirtual.User.{Login, Session}
   alias Flirtual.Users
 
   # Where AshAuthentication keeps the `user` subject's token in the session.
@@ -47,19 +48,31 @@ defmodule FlirtualWeb.Authentication do
 
   @doc """
   Stores the session an action signed its user into, from the `token` in the record's metadata
-  (an `AshRest` route's `on_success`). Like `sign_in/3`, it renews the cookie and drops the old
-  session, ending it; the rest of the request, its answer included, is theirs.
+  (an `AshRest` route's `on_success`), and records the login by `method`, from the device the
+  record's `device_id` metadata names, if any. Like `sign_in/3`, it renews the cookie and drops
+  the old session, ending it; the rest of the request, its answer included, is theirs.
   """
-  def put_token(conn, %{__metadata__: %{token: token}}) do
+  def put_token(conn, %{__metadata__: %{token: token} = metadata}, method) do
     conn = fetch_session(conn)
     if old = get_session(conn, @token_key), do: Sessions.finish(old)
 
-    conn
-    |> configure_session(renew: true)
-    |> clear_session()
-    |> put_session(@token_key, token)
-    |> fetch_current_session([])
-    |> put_actor()
+    conn =
+      conn
+      |> configure_session(renew: true)
+      |> clear_session()
+      |> put_session(@token_key, token)
+      |> fetch_current_session([])
+
+    %{session: session, user: user} = conn.assigns
+
+    Login.log_login_attempt(conn, user.id, session.id,
+      method: method,
+      device_id: metadata[:device_id]
+    )
+
+    User.update_platforms(user)
+
+    put_actor(conn)
   end
 
   @doc """

@@ -13,6 +13,7 @@ defmodule FlirtualWeb.AuthRestTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Accounts.Sessions
   alias Flirtual.{Repo, User, Users}
+  alias Flirtual.User.Login
 
   @endpoint FlirtualWeb.Endpoint
   @password "the old password"
@@ -67,15 +68,17 @@ defmodule FlirtualWeb.AuthRestTest do
       })
     end
 
-    # Catches: a reset that leaves the old password working, doesn't sign in, or leaves a
-    # session someone else holds open.
+    # Catches: a reset that leaves the old password working, doesn't sign in or record the
+    # login, or leaves a session someone else holds open.
     test "sets the password, signs in here and out everywhere else" do
       user = user!(password: @password)
       elsewhere = session!(user)
 
       conn = user |> reset_token() |> reset()
 
-      assert {conn.status, signed_in_as(conn)} == {200, user.id}
+      assert {conn.status, signed_in_as(conn), Login.last_method(user.id)} ==
+               {200, user.id, "password_reset"}
+
       assert {Sessions.active?(elsewhere.id, user.id),
               User.valid_password?(Repo.get!(User, user.id), @new_password)} == {false, true}
     end
@@ -111,15 +114,16 @@ defmodule FlirtualWeb.AuthRestTest do
   describe "email confirmation" do
     defp confirm(token), do: post_json("/api/rest/auth/email-confirmation/confirm", %{token: token})
 
-    # Catches: a link that doesn't confirm, or doesn't sign in.
+    # Catches: a link that doesn't confirm, or doesn't sign in and record the login.
     test "confirms the email and signs in" do
       user = user!(password: @password, email_confirmed_at: nil)
       {:ok, token} = Users.deliver_email_confirmation(user)
 
       conn = confirm(token)
 
-      assert {conn.status, signed_in_as(conn), is_nil(Repo.get!(User, user.id).email_confirmed_at)} ==
-               {200, user.id, false}
+      assert {conn.status, signed_in_as(conn), Login.last_method(user.id),
+              is_nil(Repo.get!(User, user.id).email_confirmed_at)} ==
+               {200, user.id, "email_confirmation", false}
     end
 
     # Catches: a link sent to an earlier address confirming the one that replaced it.
@@ -167,12 +171,14 @@ defmodule FlirtualWeb.AuthRestTest do
 
     defp redeem(token), do: post_json("/api/rest/auth/magic-link", %{token: token})
 
-    # Catches: a deletion reminder whose link doesn't sign its user in.
+    # Catches: a deletion reminder whose link doesn't sign its user in, or leaves no record of
+    # the login.
     test "the link in a deletion reminder signs in" do
       user = user!(password: @password)
       conn = user |> magic_token() |> redeem()
 
-      assert {conn.status, signed_in_as(conn)} == {200, user.id}
+      assert {conn.status, signed_in_as(conn), Login.last_method(user.id)} ==
+               {200, user.id, "magic"}
     end
 
     # Catches: a link that signs in again for whoever finds it later.

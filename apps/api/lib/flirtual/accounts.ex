@@ -16,7 +16,7 @@ defmodule Flirtual.Accounts do
         post :redeem_magic_link,
           route: "/magic-link",
           operation_id: "redeemMagicLink",
-          on_success: {FlirtualWeb.Authentication, :put_token, []}
+          on_success: {FlirtualWeb.Authentication, :put_token, [:magic]}
 
         post :request_password_reset,
           route: "/password-reset",
@@ -25,7 +25,7 @@ defmodule Flirtual.Accounts do
         post :reset_password_with_token,
           route: "/password-reset/confirm",
           operation_id: "resetPassword",
-          on_success: {FlirtualWeb.Authentication, :put_token, []}
+          on_success: {FlirtualWeb.Authentication, :put_token, [:password_reset]}
 
         post :send_email_confirmation,
           route: "/email-confirmation",
@@ -34,7 +34,7 @@ defmodule Flirtual.Accounts do
         post :confirm_email_with_token,
           route: "/email-confirmation/confirm",
           operation_id: "confirmEmail",
-          on_success: {FlirtualWeb.Authentication, :put_token, []}
+          on_success: {FlirtualWeb.Authentication, :put_token, [:email_confirmation]}
       end
 
       base_route "/users", User do

@@ -68,6 +68,8 @@ const loginMethodLabels: Record<string, string> = {
 	password: "Password",
 	passkey: "Passkey",
 	magic: "Magic link",
+	password_reset: "Password reset",
+	email_confirmation: "Email confirmation",
 	transfer: "Session transfer"
 };
 
