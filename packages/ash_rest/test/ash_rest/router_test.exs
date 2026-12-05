@@ -128,6 +128,14 @@ defmodule AshRest.RouterTest do
       assert {404, _, _} = get("/posts/by-slug/draft", bea)
     end
 
+    test "a query parameter given more than once reaches an array argument whole", %{ada: ada} do
+      # Keeping only the last value, as Plug's own parsing of `?slugs=out&slugs=draft` does.
+      assert {200, results, _} = get("/posts/by-slugs?slugs=out&slugs=draft", ada)
+      assert results |> Enum.map(& &1["slug"]) |> Enum.sort() == ["draft", "out"]
+      # Passing one value as a bare string, which the array argument refuses.
+      assert {200, [%{"slug" => "out"}], _} = get("/posts/by-slugs?slugs=out", ada)
+    end
+
     test "an index holds only what the actor may read", %{ada: ada, bea: bea} do
       assert {200, %{"results" => results, "has_more" => false}, _} = get("/posts", bea)
       assert Enum.map(results, & &1["title"]) == ["Out"]

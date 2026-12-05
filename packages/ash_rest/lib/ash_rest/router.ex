@@ -88,10 +88,25 @@ defmodule AshRest.Router do
   defp mount_path(%Plug.Conn{script_name: []}), do: ""
   defp mount_path(%Plug.Conn{script_name: segments}), do: "/" <> Enum.join(segments, "/")
 
+  # An array argument takes every value its query parameter is given, as OpenAPI's default
+  # form style sends an array (`?slugs=a&slugs=b`); Plug keeps only the last.
+  defp query_params(conn, action) do
+    arrays =
+      for %{type: {:array, _}, public?: true, name: name} <- action.arguments, do: to_string(name)
+
+    lists =
+      conn.query_string
+      |> URI.query_decoder()
+      |> Enum.filter(fn {key, _value} -> key in arrays end)
+      |> Enum.group_by(fn {key, _value} -> key end, fn {_key, value} -> value end)
+
+    Map.merge(conn.query_params, lists)
+  end
+
   defp run(%Route{type: type, resource: resource} = route, path_params, conn)
        when type in [:get, :index] do
     action = Info.action(resource, route.action)
-    params = Map.merge(Map.drop(conn.query_params, @reserved), path_params)
+    params = Map.merge(Map.drop(query_params(conn, action), @reserved), path_params)
     {arguments, filter} = split_arguments(action, params)
     # Query parameters only reach the action as arguments; path params may also filter.
     filter = Map.take(filter, Map.keys(path_params))
