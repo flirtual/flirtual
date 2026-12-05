@@ -99,7 +99,11 @@ defmodule Flirtual.Moderation do
     end
 
     resource Event do
-      define :record_event, action: :record, args: [:type]
+      define :record_event,
+        action: :record,
+        args: [:type],
+        default_options: [authorize?: false]
+
       define :review_event, action: :review
 
       define :active_event,
@@ -108,7 +112,25 @@ defmodule Flirtual.Moderation do
         get?: true,
         not_found_error?: false
 
-      define :removed_images, action: :removed_images, args: [:user_id]
+      define :removed_images,
+        action: :removed_images,
+        args: [:user_id],
+        default_options: [authorize?: false]
+
+      define :flag_repeated,
+        action: :repeated,
+        args: [:user_id, :type, :identity],
+        default_options: [authorize?: false]
+
+      define :review_image_flags,
+        action: :review_image_flags,
+        args: [:image_id, :reviewer_id],
+        default_options: [authorize?: false]
+
+      define :forget_user_events,
+        action: :forget_user,
+        args: [:user_id],
+        default_options: [authorize?: false]
     end
 
     resource Report do

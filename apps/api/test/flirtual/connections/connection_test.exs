@@ -5,9 +5,12 @@ defmodule Flirtual.Connections.ConnectionTest do
   import Ash.Signals.Test
   import Ecto.Query
 
+  require Ash.Query
+
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Connections, ModerationEvent, Repo, User, Users}
+  alias Flirtual.{Connections, Repo, User, Users}
   alias Flirtual.Connections.{Connection, Refused, Signals}
+  alias Flirtual.Moderation.Event
 
   setup do
     :ok = Sandbox.checkout(Repo)
@@ -63,13 +66,12 @@ defmodule Flirtual.Connections.ConnectionTest do
       assert stored(:discord, "d1").user_id == user.id
 
       assert [%{details: %{"duplicate_user_ids" => [other_id]}}] =
-               Repo.all(
-                 from(event in ModerationEvent,
-                   where:
-                     event.user_id == ^user.id and event.type == :flagged_duplicate and
-                       fragment("?->>'type' = 'connection'", event.details)
-                 )
+               Event
+               |> Ash.Query.filter(
+                 user_id == ^user.id and type == :flagged_duplicate and
+                   fragment("?->>'type' = 'connection'", details)
                )
+               |> Ash.read!(authorize?: false)
 
       assert other_id == other.id
     end

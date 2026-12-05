@@ -263,6 +263,37 @@ defmodule Flirtual.Moderation.ActionsTest do
     assert Enum.map(images, &{&1["image"]["id"], &1["user_id"]}) == [{image.id, users.other.id}]
   end
 
+  # Catches: a list that only overlaps or contains the flag's counted as the same flag, a flag
+  # of another type counted, or a flag silenced for good after the user acknowledged a warning.
+  test "a flag repeats while an identical one stands since the last acknowledgement",
+       %{users: %{other: user}} do
+    seed = fn type, details, created_at ->
+      Ash.Seed.seed!(Event, %{
+        type: type,
+        user_id: user.id,
+        details: details,
+        created_at: created_at
+      })
+    end
+
+    seed.(:flagged_keyword, %{"flags" => ["a", "b"], "context" => []}, ~U[2026-01-01 00:00:00Z])
+
+    for {type, identity, repeated} <- [
+          {:flagged_keyword, %{flags: ["b", "a"]}, true},
+          {:flagged_keyword, %{}, true},
+          {:flagged_keyword, %{flags: ["a"]}, false},
+          {:flagged_keyword, %{flags: ["a", "b", "c"]}, false},
+          {:flagged_domain, %{}, false}
+        ] do
+      assert Moderation.flag_repeated!(user.id, type, identity) == repeated,
+             "#{type} #{inspect(identity)}"
+    end
+
+    seed.(:warn_acknowledged, %{}, ~U[2026-02-01 00:00:00Z])
+
+    refute Moderation.flag_repeated!(user.id, :flagged_keyword, %{flags: ["a", "b"]})
+  end
+
   describe "the REST gate" do
     defp gate(user, method, path) do
       conn(method, "/api/rest" <> path)

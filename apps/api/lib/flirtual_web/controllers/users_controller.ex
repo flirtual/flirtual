@@ -15,7 +15,7 @@ defmodule FlirtualWeb.UsersController do
     Discord,
     Features,
     IpAddress,
-    ModerationEvent,
+    Moderation,
     Policy,
     Repo,
     User,
@@ -239,7 +239,8 @@ defmodule FlirtualWeb.UsersController do
       moderator = conn.assigns[:session].user
 
       with {:ok, _} <- Users.admin_delete(user),
-           {:ok, _} <- ModerationEvent.create(:deleted, %{user: user, moderator: moderator}) do
+           {:ok, _} <-
+             Moderation.record_event(:deleted, %{user_id: user.id, moderator_id: moderator.id}) do
         Discord.deliver_webhook(:admin_deleted,
           user: user,
           moderator: moderator

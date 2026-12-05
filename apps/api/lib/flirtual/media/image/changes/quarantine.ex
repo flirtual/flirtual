@@ -6,7 +6,7 @@ defmodule Flirtual.Media.Image.Changes.Quarantine do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Discord, ModerationEvent, Users}
+  alias Flirtual.{Discord, Moderation, Users}
   alias Flirtual.Media.{Errors, Storage}
 
   @impl true
@@ -29,12 +29,12 @@ defmodule Flirtual.Media.Image.Changes.Quarantine do
       key = changeset.context.quarantine_key
 
       with {:ok, _} <-
-             ModerationEvent.create(:image_quarantined, %{
-               user: owner,
-               moderator: moderator,
+             Moderation.record_event(:image_quarantined, %{
+               user_id: owner.id,
+               moderator_id: moderator && moderator.id,
                details: %{image_id: image.id, key: key, hash: image.hash}
              }),
-           {_, _} <- ModerationEvent.review_removed_image(image.id, moderator),
+           :ok <- Moderation.review_image_flags(image.id, moderator && moderator.id),
            :ok <-
              Discord.deliver_webhook(:illegal_image, user: owner, moderator: moderator, key: key) do
         {:ok, image}

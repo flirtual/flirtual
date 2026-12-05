@@ -2,15 +2,14 @@ defmodule Flirtual.Media.ImageActionsTest do
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Flirtual.Repo
 
-  import Ecto.Query
-
   require Ash.Query
   import Flirtual.Test.Media
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{ModerationEvent, Repo}
   alias Flirtual.Media.{Image, Pipeline}
+  alias Flirtual.Moderation.Event
   alias Flirtual.ObanWorkers.DeleteImageObjects
+  alias Flirtual.Repo
 
   setup do
     :ok = Sandbox.checkout(Repo)
@@ -44,6 +43,12 @@ defmodule Flirtual.Media.ImageActionsTest do
     |> Ash.read!(authorize?: false)
     |> Enum.sort_by(& &1.order)
     |> Enum.map(&{&1.original_file, &1.order})
+  end
+
+  defp events_of(user_id) do
+    Event
+    |> Ash.Query.filter(user_id == ^user_id)
+    |> Ash.read!(authorize?: false)
   end
 
   describe "set_profile_images" do
@@ -128,8 +133,8 @@ defmodule Flirtual.Media.ImageActionsTest do
         assert :ok = Ash.destroy(removed, actor: context.moderator)
       end)
 
-      assert [%ModerationEvent{type: :image_removed, details: %{"hash" => 42}}] =
-               Repo.all(from(event in ModerationEvent, where: event.user_id == ^context.owner.id))
+      assert [%Event{type: :image_removed, details: %{"hash" => 42}}] =
+               events_of(context.owner.id)
     end
 
     # Catches: an owner deleting their own picture logged as a moderator removal.
@@ -140,7 +145,7 @@ defmodule Flirtual.Media.ImageActionsTest do
         assert :ok = Ash.destroy(mine, actor: owner)
       end)
 
-      assert Repo.all(from(event in ModerationEvent, where: event.user_id == ^owner.id)) == []
+      assert events_of(owner.id) == []
     end
 
     # Catches: quarantine deleting the image without the legally required record.
@@ -151,8 +156,8 @@ defmodule Flirtual.Media.ImageActionsTest do
         assert :ok = Ash.destroy(illegal, action: :quarantine, actor: context.moderator)
       end)
 
-      assert [%ModerationEvent{type: :image_quarantined, details: %{"hash" => 7}}] =
-               Repo.all(from(event in ModerationEvent, where: event.user_id == ^context.owner.id))
+      assert [%Event{type: :image_quarantined, details: %{"hash" => 7}}] =
+               events_of(context.owner.id)
     end
   end
 
@@ -220,8 +225,8 @@ defmodule Flirtual.Media.ImageActionsTest do
     # Catches: a re-upload of a removed image only flagged instead of removed, or a removal
     # outranking a quarantine.
     test "a match with a removed image removes the re-upload, quarantines first" do
-      removed = %ModerationEvent{id: "removed", type: :image_removed}
-      quarantined = %ModerationEvent{id: "quarantined", type: :image_quarantined}
+      removed = %Event{id: "removed", type: :image_removed}
+      quarantined = %Event{id: "quarantined", type: :image_quarantined}
 
       assert Classification.decide(%{classifications: @nude, hash: 1}, %{
                @none

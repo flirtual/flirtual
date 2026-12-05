@@ -16,7 +16,7 @@ defmodule Flirtual.Moderation.Event do
   alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Media.Image
-  alias Flirtual.Moderation.Event.{Queue, Related}
+  alias Flirtual.Moderation.Event.{ForgetUser, Queue, Related, Repeated, ReviewImageFlags}
 
   @types [
     :banned,
@@ -123,7 +123,7 @@ defmodule Flirtual.Moderation.Event do
   end
 
   actions do
-    defaults [:read]
+    defaults [:read, :destroy]
 
     read :queue do
       description "The Mod Queue's events, newest or oldest first, after a cursor."
@@ -210,6 +210,27 @@ defmodule Flirtual.Moderation.Event do
     update :acknowledge do
       change set_attribute(:acknowledged_at, &Flirtual.Moderation.Standing.now/0)
     end
+
+    action :repeated, :boolean do
+      description "Whether the same flag was raised since the user last acknowledged a warning."
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :type, :atom, allow_nil?: false, constraints: [one_of: @flag_types]
+      argument :identity, :map, allow_nil?: false, default: %{}
+      run Repeated
+    end
+
+    action :review_image_flags do
+      description "Settle an image's flags once a moderator removes or quarantines it."
+      argument :image_id, AshLegacyShortUUID, allow_nil?: false
+      argument :reviewer_id, AshLegacyShortUUID
+      run ReviewImageFlags
+    end
+
+    action :forget_user do
+      description "Clear a self-deleted account's events, except quarantines."
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      run ForgetUser
+    end
   end
 
   policies do
@@ -224,7 +245,16 @@ defmodule Flirtual.Moderation.Event do
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
 
-    policy action([:record, :revoke, :acknowledge, :settle_review]) do
+    policy action([
+             :record,
+             :revoke,
+             :acknowledge,
+             :settle_review,
+             :repeated,
+             :review_image_flags,
+             :forget_user,
+             :destroy
+           ]) do
       description "only moderation itself, through its actions"
       forbid_if always()
     end

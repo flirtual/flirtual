@@ -117,7 +117,7 @@ covered by `test/flirtual/moderation/policy_test.exs`.
   row. Lifting one adds its own row *and* stamps `revoked_at`/`revoked_by` on the original, so
   `active` means "still standing". Moderators review flags and acknowledgements from the Mod
   Queue (`/mod`). Reports aren't duplicated here. A flag identical to one since the user's last
-  `warn_acknowledged` is dropped (no event, no Discord) via `ModerationEvent.repeated?/3`.
+  `warn_acknowledged` is dropped (no event, no Discord) via `Moderation.flag_repeated/3`.
 - **Hashes** (`Flirtual.Hash`): track prior usernames, display names, Discord/VRChat connections, IPv4, IPv6 /48 blocks, devices, etc. to catch duplicates/ban evasion. Dropped when a non-banned account is deleted, kept (with `user_id`, and `suspended_url` pointing at the ban message) when a banned one is — so a `user_id` here need not still resolve.
 - **Banned accounts still sign in.** A ban keeps its sessions. On `/v1`, `require_authenticated_user`
   answers `account_banned` everywhere except `/v1/session` (`allow_banned_user`); on `/api/rest`,

@@ -6,7 +6,7 @@ defmodule Flirtual.Connections.Connection.FlagDuplicate do
   use Ash.Resource.Change
 
   alias Flirtual.Connections.Providers
-  alias Flirtual.{Discord, ModerationEvent, User, Users}
+  alias Flirtual.{Discord, Moderation, User, Users}
 
   @impl true
   def change(changeset, _options, %{actor: %User{id: actor_id}}) do
@@ -27,12 +27,12 @@ defmodule Flirtual.Connections.Connection.FlagDuplicate do
       duplicate_user_ids: [previous.id]
     }
 
-    unless ModerationEvent.repeated?(
+    unless Moderation.flag_repeated!(
              actor.id,
              :flagged_duplicate,
              Map.take(details, [:type, :provider, :text])
            ) do
-      ModerationEvent.create(:flagged_duplicate, %{user: actor, details: details})
+      Moderation.record_event(:flagged_duplicate, %{user_id: actor.id, details: details})
 
       Discord.deliver_webhook(:flagged_duplicate,
         user: actor,

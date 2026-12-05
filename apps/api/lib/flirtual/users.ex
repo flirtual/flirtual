@@ -19,7 +19,7 @@ defmodule Flirtual.Users do
     Jwt,
     # Languages,
     Listmonk,
-    ModerationEvent,
+    Moderation,
     Repo,
     Talkjs,
     User
@@ -118,11 +118,11 @@ defmodule Flirtual.Users do
                 |> DateTime.new!(~T[00:00:00], "Etc/UTC")
 
               if DateTime.after?(turns_18_utc, user.created_at) and
-                   not ModerationEvent.repeated?(user.id, :flagged_registered_underage, %{
+                   not Moderation.flag_repeated!(user.id, :flagged_registered_underage, %{
                      born_at: born_at
                    }) do
-                ModerationEvent.create(:flagged_registered_underage, %{
-                  user: user,
+                Moderation.record_event(:flagged_registered_underage, %{
+                  user_id: user.id,
                   details: %{
                     previous_born_at: previous_born_at,
                     born_at: born_at
@@ -339,7 +339,7 @@ defmodule Flirtual.Users do
       fn ->
         with {:ok, attrs} <- Delete.apply(attrs, context: %{user: user}),
              :ok <- Hash.delete(user.id),
-             :ok <- ModerationEvent.delete_user_events(user.id),
+             :ok <- Moderation.forget_user_events(user.id),
              :ok <- Flirtual.Media.delete_user_files(user.id),
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
              :ok <- remove_connections(user),
@@ -351,8 +351,8 @@ defmodule Flirtual.Users do
              :ok <- Billing.RevenueCat.cancel_subscriptions(user.revenuecat_id),
              :ok <- Billing.RevenueCat.delete_customer(user.revenuecat_id),
              {:ok, _} <-
-               ModerationEvent.create(:exit_survey, %{
-                 reason: attrs.reason,
+               Moderation.record_event(:exit_survey, %{
+                 reason_id: attrs.reason_id,
                  message: attrs.comment,
                  details: exit_survey_details(user)
                }),
@@ -423,7 +423,7 @@ defmodule Flirtual.Users do
   defp delete_hashes(%User{}), do: :ok
 
   defp delete_events(%User{banned_at: nil} = user),
-    do: ModerationEvent.delete_user_events(user.id)
+    do: Moderation.forget_user_events(user.id)
 
   defp delete_events(%User{}), do: :ok
 

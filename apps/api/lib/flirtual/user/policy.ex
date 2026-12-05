@@ -4,7 +4,7 @@ defmodule Flirtual.User.Policy do
   import Flirtual.Utilities
 
   alias Flirtual.LegacyShortUUID
-  alias Flirtual.ModerationEvent
+  alias Flirtual.Moderation
   alias Flirtual.Moderation.{AgeVerification, Appeal}
   alias Flirtual.Policy
   alias Flirtual.Talkjs
@@ -345,7 +345,7 @@ defmodule Flirtual.User.Policy do
         } = user
       )
       when not is_nil(banned_at) do
-    event = ModerationEvent.active(user.id, :banned)
+    event = Moderation.active_event!(user.id, :banned, authorize?: false)
 
     %{
       at: banned_at,

@@ -8,7 +8,7 @@ defmodule Flirtual.Billing.Webhooks.RevenueCat do
 
   alias Flirtual.Billing
   alias Flirtual.Billing.{Customer, RevenueCat, WebhookReceipt, Webhooks}
-  alias Flirtual.{Discord, ModerationEvent, Users}
+  alias Flirtual.{Discord, Moderation, Users}
 
   # Deliveries of one event, after which an unclaimed anonymous purchase is reported instead of
   # retried.
@@ -100,8 +100,8 @@ defmodule Flirtual.Billing.Webhooks.RevenueCat do
     to_user = to_customer && Users.get(to_customer.id)
 
     with {:ok, _} <-
-           ModerationEvent.create(:subscription_transferred, %{
-             user: to_user,
+           Moderation.record_event(:subscription_transferred, %{
+             user_id: to_user && to_user.id,
              details: %{
                duplicate_user_ids: if(from_user, do: [from_user.id], else: []),
                from_revenuecat_id: from_id,

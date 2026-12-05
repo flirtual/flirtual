@@ -10,7 +10,7 @@ defmodule Flirtual.Media.Image.Changes.Classify do
 
   require Ash.Query
 
-  alias Flirtual.{Discord, ModerationEvent, User, Users}
+  alias Flirtual.{Discord, Moderation, User, Users}
   alias Flirtual.Media.{Classification, Errors, Image, Storage}
 
   @impl true
@@ -57,7 +57,7 @@ defmodule Flirtual.Media.Image.Changes.Classify do
       %{
         removals:
           image.profile_id
-          |> ModerationEvent.removed_images()
+          |> Moderation.removed_images!()
           |> Enum.map(&{&1, distance(query_hashes, &1.details["hash"])})
           |> Enum.filter(fn {_, distance} -> distance <= Classification.duplicate_threshold() end),
         matches: matches,
@@ -65,7 +65,7 @@ defmodule Flirtual.Media.Image.Changes.Classify do
         repeated:
           Enum.filter(
             [:flagged_image, :flagged_duplicate_image],
-            &ModerationEvent.repeated?(image.profile_id, &1, %{image_id: image.id})
+            &Moderation.flag_repeated!(image.profile_id, &1, %{image_id: image.id})
           )
       }
     end
@@ -129,8 +129,8 @@ defmodule Flirtual.Media.Image.Changes.Classify do
 
   defp perform({:flag, category}, image, owner, classification) do
     with {:ok, _} <-
-           ModerationEvent.create(:flagged_image, %{
-             user: owner,
+           Moderation.record_event(:flagged_image, %{
+             user_id: owner.id,
              details:
                with_image_url(
                  %{
@@ -154,8 +154,8 @@ defmodule Flirtual.Media.Image.Changes.Classify do
     closest = Enum.take(matches, 3)
 
     with {:ok, _} <-
-           ModerationEvent.create(:flagged_duplicate_image, %{
-             user: owner,
+           Moderation.record_event(:flagged_duplicate_image, %{
+             user_id: owner.id,
              details:
                with_image_url(
                  %{
@@ -193,8 +193,8 @@ defmodule Flirtual.Media.Image.Changes.Classify do
 
   defp record_reupload(:image_quarantined, owner, details, key) do
     with {:ok, _} <-
-           ModerationEvent.create(:image_quarantined, %{
-             user: owner,
+           Moderation.record_event(:image_quarantined, %{
+             user_id: owner.id,
              automatic: true,
              details: Map.put(details, :key, key)
            }) do
@@ -204,8 +204,8 @@ defmodule Flirtual.Media.Image.Changes.Classify do
 
   defp record_reupload(:image_removed, owner, details, image_url) do
     with {:ok, _} <-
-           ModerationEvent.create(:image_removed, %{
-             user: owner,
+           Moderation.record_event(:image_removed, %{
+             user_id: owner.id,
              automatic: true,
              details: Map.put(details, :image_url, image_url)
            }) do

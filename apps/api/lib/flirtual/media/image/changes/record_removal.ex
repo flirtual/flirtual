@@ -6,7 +6,7 @@ defmodule Flirtual.Media.Image.Changes.RecordRemoval do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Discord, ModerationEvent, User, Users}
+  alias Flirtual.{Discord, Moderation, User, Users}
   alias Flirtual.Media.Storage
 
   @impl true
@@ -32,12 +32,12 @@ defmodule Flirtual.Media.Image.Changes.RecordRemoval do
     owner = Users.get(image.profile_id)
 
     with {:ok, _} <-
-           ModerationEvent.create(:image_removed, %{
-             user: owner,
-             moderator: moderator,
+           Moderation.record_event(:image_removed, %{
+             user_id: owner.id,
+             moderator_id: moderator && moderator.id,
              details: %{image_id: image.id, image_url: image_url, hash: image.hash}
            }),
-         {_, _} <- ModerationEvent.review_removed_image(image.id, moderator),
+         :ok <- Moderation.review_image_flags(image.id, moderator && moderator.id),
          :ok <-
            Discord.deliver_webhook(:removed_image,
              user: owner,

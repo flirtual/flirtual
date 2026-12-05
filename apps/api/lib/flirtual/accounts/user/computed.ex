@@ -5,7 +5,7 @@ defmodule Flirtual.Accounts.User.Computed do
   """
   use Ash.Resource.Calculation
 
-  alias Flirtual.{LegacyShortUUID, ModerationEvent, Talkjs}
+  alias Flirtual.{LegacyShortUUID, Moderation, Talkjs}
   alias Flirtual.Moderation.{AgeVerification, Appeal}
   alias Flirtual.User.Login
 
@@ -42,7 +42,7 @@ defmodule Flirtual.Accounts.User.Computed do
   defp compute(:ban, %{exact_banned_at: nil}, _actor), do: nil
 
   defp compute(:ban, user, _actor) do
-    event = ModerationEvent.active(user.id, :banned)
+    event = Moderation.active_event!(user.id, :banned, authorize?: false)
 
     %{
       at: user.exact_banned_at,

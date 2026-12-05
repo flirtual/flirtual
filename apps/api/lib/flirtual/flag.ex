@@ -11,7 +11,7 @@ defmodule Flirtual.Flag do
     Disposable,
     Flag,
     Hash,
-    ModerationEvent,
+    Moderation,
     Repo,
     User,
     Users
@@ -73,7 +73,7 @@ defmodule Flirtual.Flag do
   def check_honeypot(_, ""), do: :ok
 
   def check_honeypot(user_id, _) do
-    ModerationEvent.create(:flagged_honeypot, %{user_id: user_id})
+    Moderation.record_event(:flagged_honeypot, %{user_id: user_id})
     Discord.deliver_webhook(:honeypot, user: Users.get(user_id))
   end
 
@@ -92,11 +92,11 @@ defmodule Flirtual.Flag do
       |> Repo.all()
       |> Enum.map(& &1.flag)
 
-    if flags != [] and not ModerationEvent.repeated?(user_id, :flagged_keyword, %{flags: flags}) do
+    if flags != [] and not Moderation.flag_repeated!(user_id, :flagged_keyword, %{flags: flags}) do
       flags_with_context = Enum.map(flags, fn flag -> extract_flag_context(text, flag) end)
 
-      ModerationEvent.create(:flagged_keyword, %{
-        user: user,
+      Moderation.record_event(:flagged_keyword, %{
+        user_id: user_id,
         details: %{flags: flags, context: flags_with_context}
       })
 
@@ -387,14 +387,14 @@ defmodule Flirtual.Flag do
 
   defp check_country(user_id, country, source) do
     if not is_nil(get(country, "country")) and
-         not ModerationEvent.repeated?(user_id, :flagged_country, %{
+         not Moderation.flag_repeated!(user_id, :flagged_country, %{
            country: country,
            source: source
          }) do
       user = Users.get(user_id)
 
-      ModerationEvent.create(:flagged_country, %{
-        user: user,
+      Moderation.record_event(:flagged_country, %{
+        user_id: user_id,
         details: %{country: country, source: source}
       })
 
@@ -407,11 +407,11 @@ defmodule Flirtual.Flag do
   def check_age_range(%Preferences{agemin: 18, agemax: 18}, _), do: :ok
 
   def check_age_range(_, %Preferences{agemin: 18, agemax: 18, profile_id: user_id}) do
-    if not ModerationEvent.repeated?(user_id, :flagged_age_range, %{}) do
+    if not Moderation.flag_repeated!(user_id, :flagged_age_range, %{}) do
       user = Users.get(user_id)
 
-      ModerationEvent.create(:flagged_age_range, %{
-        user: user,
+      Moderation.record_event(:flagged_age_range, %{
+        user_id: user_id,
         details: %{agemin: 18, agemax: 18}
       })
 
@@ -435,12 +435,12 @@ defmodule Flirtual.Flag do
 
     if Regex.match?(~r/@#{keywords}|@.*\.#{keywords}|@.*#{keywords}\./i, email) and
          not String.ends_with?(email, ".edu") and
-         not ModerationEvent.repeated?(user_id, :flagged_keyword, %{
+         not Moderation.flag_repeated!(user_id, :flagged_keyword, %{
            flags: domain_flags,
            source: "email_domain"
          }) do
-      ModerationEvent.create(:flagged_keyword, %{
-        user: user,
+      Moderation.record_event(:flagged_keyword, %{
+        user_id: user_id,
         details: %{flags: domain_flags, source: "email_domain"}
       })
 
@@ -450,12 +450,12 @@ defmodule Flirtual.Flag do
     brand = Brand.name() |> String.downcase() |> Regex.escape()
 
     if Regex.match?(~r/^(?!.*\+#{brand}).*#{brand}.*@/i, email) and
-         not ModerationEvent.repeated?(user_id, :flagged_keyword, %{
+         not Moderation.flag_repeated!(user_id, :flagged_keyword, %{
            flags: local_flags,
            source: "email_local"
          }) do
-      ModerationEvent.create(:flagged_keyword, %{
-        user: user,
+      Moderation.record_event(:flagged_keyword, %{
+        user_id: user_id,
         details: %{flags: local_flags, source: "email_local"}
       })
 
@@ -478,10 +478,10 @@ defmodule Flirtual.Flag do
       |> Repo.exists?()
 
     if not existing_domain? and
-         not ModerationEvent.repeated?(user_id, :flagged_domain, %{domain: domain}) do
+         not Moderation.flag_repeated!(user_id, :flagged_domain, %{domain: domain}) do
       user = Users.get(user_id)
 
-      ModerationEvent.create(:flagged_domain, %{user: user, details: %{domain: domain}})
+      Moderation.record_event(:flagged_domain, %{user_id: user_id, details: %{domain: domain}})
       Discord.deliver_webhook(:flagged_domain, user: user, domain: domain)
     end
 

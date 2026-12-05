@@ -4,7 +4,7 @@ defmodule Flirtual.Hash do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Flirtual.{Discord, Hash, IpAddress, ModerationEvent, Repo, User, Users}
+  alias Flirtual.{Discord, Hash, IpAddress, Moderation, Repo, User, Users}
 
   schema "hashes" do
     belongs_to(:user, User)
@@ -121,7 +121,7 @@ defmodule Flirtual.Hash do
       duplicates == [] ->
         :ok
 
-      ModerationEvent.repeated?(user_id, :flagged_duplicate, %{type: type, text: text}) ->
+      Moderation.flag_repeated!(user_id, :flagged_duplicate, %{type: type, text: text}) ->
         :ok
 
       true ->
@@ -141,7 +141,7 @@ defmodule Flirtual.Hash do
             n -> ["#{n}x Banned user (not found)"]
           end
 
-        ModerationEvent.create(:flagged_duplicate, %{user_id: user_id, details: details})
+        Moderation.record_event(:flagged_duplicate, %{user_id: user_id, details: details})
 
         Discord.deliver_webhook(:flagged_duplicate,
           user: Users.get(user_id),
