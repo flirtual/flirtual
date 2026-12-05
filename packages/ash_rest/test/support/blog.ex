@@ -205,5 +205,6 @@ defmodule AshRest.Test.Router do
     otp_app: :ash_rest,
     domains: [AshRest.Test.Blog],
     open_api: "/open_api",
-    title: "Blog"
+    title: "Blog",
+    max_body_length: 1_000
 end
