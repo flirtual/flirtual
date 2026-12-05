@@ -3,6 +3,7 @@ import { toSnakeCase } from "remeda";
 import type { WretchOptions } from "wretch";
 
 import type { AgeRangeReport } from "~/age-range";
+import type { ConnectionType } from "~/connections";
 import { development } from "~/const";
 import type { Preferences as ApiPreferences, Privacy } from "~/generated/api";
 import type { Locale } from "~/i18n";
@@ -10,8 +11,7 @@ import { isUid } from "~/utilities";
 
 import type { AgeVerificationProvider } from "../age-verification";
 import { api } from "../common";
-import type { DatedModel, Paginate, PaginateOptions, UuidModel } from "../common";
-import type { Connection } from "../connections";
+import type { DatedModel, Paginate, PaginateOptions, UpdatedAtModel, UuidModel } from "../common";
 import type { DataType } from "../data";
 import { timeout } from "../middleware";
 import type { Entitlement } from "../subscription";
@@ -111,6 +111,17 @@ export interface Preferences {
 	pushNotifications: NotificationPreferences;
 	privacy: Omit<Privacy, "preferences_id">;
 }
+
+// A connection as the session's user JSON sends it, until users move onto the
+// generated client.
+export type Connection = {
+	id: string;
+	type: ConnectionType;
+	uid: string;
+	displayName: string;
+	url?: string;
+	avatarUrl?: string;
+} & UpdatedAtModel;
 
 export type User = {
 	email?: string;

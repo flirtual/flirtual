@@ -2,7 +2,7 @@ defmodule FlirtualWeb.RestRouter do
   @moduledoc "Serves the Ash domains as plain-JSON REST, with their OpenAPI document."
   use AshRest.Router,
     otp_app: :flirtual,
-    domains: [Flirtual.Accounts, Flirtual.Profiles, Flirtual.Media],
+    domains: [Flirtual.Accounts, Flirtual.Profiles, Flirtual.Media, Flirtual.Connections],
     open_api: "/open_api",
     title: "Flirtual",
     # The image search sends an upload of up to 10 MB as base64.

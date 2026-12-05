@@ -6,12 +6,12 @@ import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
 import type { AgeVerificationProvider } from "~/api/age-verification";
-import { ConnectionMetadata } from "~/api/connections";
-import type { ConnectionType } from "~/api/connections";
 import { byId, gendersOptions, languagesOptions } from "~/api/data";
 import type { EntitlementStore } from "~/api/subscription";
 import type { UserAgeVerification } from "~/api/user";
 import { activeEntitlements, premium } from "~/api/user";
+import { ConnectionMetadata } from "~/connections";
+import type { ConnectionType } from "~/connections";
 import { useDialog } from "~/hooks/use-dialog";
 import { useMountTime } from "~/hooks/use-mount-time";
 import { usePreferences } from "~/hooks/use-preferences";

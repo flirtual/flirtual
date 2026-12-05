@@ -1,13 +1,11 @@
 defmodule Flirtual.Meta do
   use Flirtual.Logger, :meta
-  use Flirtual.Connection.Provider, :meta
-
-  alias Flirtual.Connection
+  use Flirtual.Connections.Provider, :meta
 
   @sso_url "https://auth.oculus.com/sso/"
   @graph_url "https://graph.oculus.com/"
 
-  def profile_url(%Connection{display_name: username}) when is_binary(username),
+  def profile_url(%{display_name: username}) when is_binary(username),
     do: "https://horizon.meta.com/profile/#{URI.encode(username, &URI.char_unreserved?/1)}/"
 
   def config(key) do
@@ -39,9 +37,6 @@ defmodule Flirtual.Meta do
          })
      )}
   end
-
-  # Not supported by Meta.
-  def revoke(%Connection{}), do: :ok
 
   def exchange_code(code, options \\ [])
 

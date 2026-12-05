@@ -1,4 +1,4 @@
-import type { ConnectionType } from "~/api/connections";
+import type { ConnectionType } from "~/connections";
 import { useConfig } from "~/hooks/use-config";
 import { useDevice } from "~/hooks/use-device";
 import { usePreferences } from "~/hooks/use-preferences";

@@ -6,18 +6,15 @@ import { twMerge } from "tailwind-merge";
 
 import { Authentication } from "~/api/auth";
 import { isWretchError } from "~/api/common";
-import {
-	Connection,
-	ConnectionMetadata
-
-} from "~/api/connections";
-import type { ConnectionType } from "~/api/connections";
+import type { Connection } from "~/api/user";
 import { Button } from "~/components/button";
+import { ConnectionMetadata } from "~/connections";
+import type { ConnectionType } from "~/connections";
 import { device, useDevice } from "~/hooks/use-device";
 import { useTheme } from "~/hooks/use-theme";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
-import { authorizeAndGrant } from "~/oauth";
+import { authorizeAndGrant, authorizeUrl } from "~/oauth";
 import { invalidate, mutate, sessionKey } from "~/query";
 import { nativeSocialLogin } from "~/social-login";
 import { toAbsoluteUrl, toRelativeUrl } from "~/urls";
@@ -141,7 +138,7 @@ export const LoginConnectionButton: FC<LoginConnectionButtonProps> = ({
 		if (!device.native) {
 			await attempted(type);
 
-			location.href = Connection.authorizeUrl({
+			location.href = authorizeUrl({
 				type,
 				prompt: "consent",
 				next: nextUrl,

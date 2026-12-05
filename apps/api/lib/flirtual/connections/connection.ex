@@ -1,16 +1,26 @@
 defmodule Flirtual.Connections.Connection do
   @moduledoc """
-  An account linked through OAuth. Its user and moderators see every one; a match sees the
-  providers `Flirtual.Connection.visible?/1` allows.
+  An account on another service, linked through OAuth. Its user and moderators see every one; a
+  match sees the types `Flirtual.Connections.Providers.visible_to_matches/0` lists. The OAuth
+  tokens are kept only to revoke the grant, and are stored encrypted.
   """
   use Ash.Resource,
     domain: Flirtual.Connections,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource]
+    extensions: [AshCloak, AshRest.Resource]
 
   alias Flirtual.Accounts.User
   alias Flirtual.{AshLegacyShortUUID, Checks}
+  alias Flirtual.Connections.{Providers, Signals, Type}
+
+  alias Flirtual.Connections.Connection.{
+    ClearProfileDiscord,
+    FlagDuplicate,
+    Link,
+    Revoke,
+    Validations
+  }
 
   rest do
     load [:avatar_url, :url]
@@ -26,32 +36,157 @@ defmodule Flirtual.Connections.Connection do
     end
   end
 
+  cloak do
+    vault Flirtual.Vault
+    attributes [:access_token, :refresh_token]
+    encrypt_nil? false
+  end
+
   actions do
     defaults [:read]
+
+    read :by_account do
+      description "The connection to one account on a provider, whoever it belongs to."
+      get? true
+      argument :type, Type, allow_nil?: false
+      argument :uid, :string, allow_nil?: false
+      filter expr(type == ^arg(:type) and uid == ^arg(:uid))
+    end
+
+    action :link, :atom do
+      description """
+      Links an account the provider has just vouched for to the actor: a new one is created, the
+      actor's own has its tokens and scope refreshed, and one linked to someone else moves to the
+      actor if its type allows. Never reachable over REST, since the account is trusted as given.
+      """
+
+      constraints one_of: [:linked, :already_linked]
+      argument :type, Type, allow_nil?: false
+
+      argument :account, :map,
+        allow_nil?: false,
+        sensitive?: true,
+        constraints: [
+          fields: [
+            uid: [type: :string, allow_nil?: false],
+            display_name: [type: :string],
+            avatar: [type: :string],
+            email: [type: :string],
+            access_token: [type: :string],
+            refresh_token: [type: :string],
+            scope: [type: {:array, :string}]
+          ]
+        ]
+
+      run Link
+    end
+
+    create :create do
+      description "A new connection for the actor. Run by `:link`."
+      accept [:type, :uid, :display_name, :avatar, :access_token, :refresh_token, :scope]
+      change relate_actor(:user)
+      validate {Validations.ProviderEnabled, []}
+      change {ClearProfileDiscord, []}
+    end
+
+    update :reauthorize do
+      description "Stores tokens and scope the provider granted again. Run by `:link`."
+      accept [:access_token, :refresh_token, :scope]
+    end
+
+    update :transfer do
+      description """
+      Moves a connection to the actor, who just proved they hold the account, and flags the two
+      users as possible duplicates. Run by `:link`.
+      """
+
+      require_atomic? false
+      accept [:access_token, :refresh_token, :scope]
+      validate {Validations.Transferable, []}
+      change relate_actor(:user)
+      change {FlagDuplicate, []}
+    end
+
+    destroy :unlink do
+      description "Unlinks one of the actor's own connections, and revokes its grant."
+      require_atomic? false
+      validate {Validations.KeepsEmail, []}
+
+      emit Signals, :connection_removed
+    end
+
+    destroy :remove do
+      description "Removes a connection with its user's account, and revokes its grant."
+
+      emit Signals, :connection_removed
+    end
+
+    action :revoke do
+      description "Asks the provider to revoke a removed connection's grant."
+      argument :signal, Signals.ConnectionRemoved, allow_nil?: false
+      run Revoke
+    end
   end
 
   policies do
     policy action_type(:read) do
+      description "its user and moderators see every connection; a match sees the shared types"
       authorize_if {Checks.SelfOrModerator, owner: :user_id}
-      authorize_if expr(type in ^Flirtual.Connection.visible_types() and user.matched)
+      authorize_if expr(type in ^Providers.visible_to_matches() and user.matched)
+    end
+
+    policy action(:link) do
+      description "a signed-in user links accounts to themselves"
+      authorize_if actor_present()
+    end
+
+    policy action(:create) do
+      description "a connection is created for the actor"
+      authorize_if relating_to_actor(:user)
+    end
+
+    policy action([:reauthorize, :unlink]) do
+      description "the connection's user"
+      authorize_if expr(user_id == ^actor(:id))
+    end
+
+    policy action([:transfer, :remove]) do
+      description "only `:link` and account deletion, which skip authorization, move or remove another user's connection"
+      forbid_if always()
+    end
+
+    policy action(:revoke) do
+      description "AshOban, delivering `connection_removed`"
+      authorize_if AshOban.Checks.AshObanInteraction
     end
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-    attribute :type, :atom, allow_nil?: false, public?: true
+    attribute :id, AshLegacyShortUUID,
+      primary_key?: true,
+      allow_nil?: false,
+      public?: true,
+      default: &Ecto.UUID.generate/0
+
+    attribute :type, Type, allow_nil?: false, public?: true
     attribute :uid, :string, public?: true
     attribute :display_name, :string, allow_nil?: false, public?: true
     attribute :avatar, :string
-    attribute :access_token, :string, sensitive?: true
-    attribute :refresh_token, :string, sensitive?: true
+    attribute :access_token, :string
+    attribute :refresh_token, :string
     attribute :scope, {:array, :string}
-    attribute :created_at, :utc_datetime, allow_nil?: false
-    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+    create_timestamp :created_at, type: :utc_datetime
+    update_timestamp :updated_at, type: :utc_datetime, public?: true
   end
 
   relationships do
     belongs_to :user, User, attribute_type: AshLegacyShortUUID, allow_nil?: false
+  end
+
+  signals_in do
+    from Signals do
+      on :connection_removed, :revoke, delivery: {AshOban.Signals, queue: :connections}
+    end
   end
 
   calculations do
@@ -62,7 +197,8 @@ defmodule Flirtual.Connections.Connection do
 
     calculate :url,
               :string,
-              {Flirtual.Connections.Connection.ProviderUrl, function: :profile_url}, public?: true
+              {Flirtual.Connections.Connection.ProviderUrl, function: :profile_url},
+              public?: true
   end
 
   identities do

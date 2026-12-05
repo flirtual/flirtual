@@ -6,18 +6,17 @@ import { twMerge } from "tailwind-merge";
 
 import { Authentication } from "~/api/auth";
 import { isWretchError } from "~/api/common";
-import {
-	Connection,
-	ConnectionMetadata
-} from "~/api/connections";
-import type { ConnectionType } from "~/api/connections";
+import { ConnectionMetadata } from "~/connections";
+import type { ConnectionType } from "~/connections";
 import { connectionProvider } from "~/features";
+import { deleteConnection } from "~/generated/api/sdk.gen";
+import type { Errors } from "~/generated/api/types.gen";
 import { device, useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useTheme } from "~/hooks/use-theme";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
-import { authorizeAndGrant } from "~/oauth";
+import { authorizeAndGrant, authorizeUrl } from "~/oauth";
 import { invalidate, sessionKey } from "~/query";
 import { nativeSocialLogin } from "~/social-login";
 import { toRelativeUrl } from "~/urls";
@@ -118,7 +117,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 
 		if (!native) {
 			return navigate(
-				Connection.authorizeUrl({
+				authorizeUrl({
 					type,
 					prompt: "consent",
 					next: url.href
@@ -206,11 +205,12 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 					className="z-10 mr-3 ml-auto shrink-0 cursor-pointer self-center opacity-50 hover:text-red-400 hover:opacity-100 vision:text-black-80"
 					type="button"
 					onClick={async () => {
-						await Connection.delete(type)
+						await deleteConnection({ path: { id: connection.id } })
 							.then(() => toasts.add(t("removed_connection")))
-							.catch((reason) => {
-								if (isWretchError(reason)) {
-									toasts.add({ type: "error", value: t(`errors.${reason.json?.error}` as any) });
+							.catch((reason: unknown) => {
+								const code = (reason as Partial<Errors> | undefined)?.errors?.[0]?.code;
+								if (code) {
+									toasts.add({ type: "error", value: t(`errors.${code}` as any) });
 									return;
 								}
 

@@ -4,22 +4,10 @@ defmodule FlirtualWeb.ConnectionController do
 
   import Plug.Conn
   import Phoenix.Controller
-  import Ecto.Changeset
   import Flirtual.Utilities
 
-  alias Flirtual.{
-    Connection,
-    Discord,
-    Flag,
-    Hash,
-    Jwt,
-    Meta,
-    ModerationEvent,
-    Repo,
-    User,
-    Users
-  }
-
+  alias Flirtual.{Connection, Connections, Jwt, Meta, User, Users}
+  alias Flirtual.Connections.{Providers, Refused}
   alias Flirtual.User.Login
   alias FlirtualWeb.SessionController
 
@@ -28,14 +16,9 @@ defmodule FlirtualWeb.ConnectionController do
   # We don't return user-cancellation errors.
   @oauth_cancel_errors ~w(access_denied user_cancelled_authorize)
 
-  def list_available(conn, _) do
-    conn
-    |> json(Connection.list_available(conn.assigns[:session].user))
-  end
-
-  # Meta's stateless flow bypasses Connection.provider/1, so check the flag here.
+  # Meta's stateless flow bypasses Providers.fetch/1, so check the flag here.
   def authorize(conn, %{"type" => "meta", "next" => _} = params) do
-    if Connection.enabled?(:meta),
+    if Providers.enabled?(:meta),
       do: authorize_meta(conn, params),
       else: {:error, {:not_found, :provider_not_found, %{type: :meta}}}
   end
@@ -49,7 +32,7 @@ defmodule FlirtualWeb.ConnectionController do
       when not is_nil(json) do
     type = to_atom(type)
 
-    with {:ok, provider} <- Connection.provider(type),
+    with {:ok, provider} <- Providers.fetch(type),
          {:ok, state} <-
            generate_oauth_state(
              conn,
@@ -79,7 +62,7 @@ defmodule FlirtualWeb.ConnectionController do
   def authorize(conn, %{"type" => type, "prompt" => prompt, "next" => next} = params) do
     type = to_atom(type)
 
-    with {:ok, provider} <- Connection.provider(type),
+    with {:ok, provider} <- Providers.fetch(type),
          {:ok, state} <-
            generate_oauth_state(
              conn,
@@ -195,61 +178,6 @@ defmodule FlirtualWeb.ConnectionController do
     if session_user_id in [nil, user_id], do: :ok, else: {:error, :session_mismatch}
   end
 
-  def delete(conn, %{"type" => type}) do
-    type = to_atom(type)
-    user = conn.assigns[:session].user
-
-    # Known, not enabled: a disabled provider can still be unlinked.
-    with :ok <- ensure_known_type(type),
-         :ok <- ensure_email(user, type),
-         :ok <- ensure_email_independent(user, type),
-         :ok <- Connection.delete(user.id, type) do
-      conn |> json(%{deleted: true})
-    end
-  end
-
-  defp ensure_known_type(type) do
-    if Connection.type?(type), do: :ok, else: {:error, {:bad_request, :provider_not_found}}
-  end
-
-  defp ensure_email(%User{} = user, :meta) do
-    if has_email?(user), do: :ok, else: {:error, {:bad_request, :connection_email_required}}
-  end
-
-  defp ensure_email(_user, _type), do: :ok
-
-  # Removing an Apple connection with Hide My Email makes their email
-  # undeliverable, so prevent removal if the user doesn't have a different or
-  # non-relay email.
-  defp ensure_email_independent(%User{email: email, connections: connections}, :apple)
-       when is_binary(email) do
-    connection = Enum.find(connections, &(&1.type == :apple))
-
-    if connection && same_email?(email, connection.display_name) && apple_relay?(email) do
-      {:error, {:bad_request, :connection_email_change_required}}
-    else
-      :ok
-    end
-  end
-
-  defp ensure_email_independent(_user, _type), do: :ok
-
-  defp same_email?(email, display_name) when is_binary(email) and is_binary(display_name) do
-    String.downcase(email) == String.downcase(display_name)
-  end
-
-  defp same_email?(_email, _display_name), do: false
-
-  defp apple_relay?(email) do
-    email = String.downcase(email)
-
-    # Hide My Email may be on either domain.
-    String.ends_with?(email, "@privaterelay.appleid.com") or
-      String.ends_with?(email, "@private.icloud.com")
-  end
-
-  defp has_email?(%User{email: email}), do: is_binary(email) and email != ""
-
   defp grant_next(conn, redirect_type, next) do
     next = safe_next(next) || safe_next(get_session(conn, :next))
 
@@ -334,13 +262,13 @@ defmodule FlirtualWeb.ConnectionController do
   """
 
   def meta_callback(conn, params) do
-    if Connection.enabled?(:meta),
+    if Providers.enabled?(:meta),
       do: do_meta_callback(conn, params),
       else: {:error, {:not_found, :provider_not_found}}
   end
 
   def meta_callback_app(conn, params) do
-    if Connection.enabled?(:meta),
+    if Providers.enabled?(:meta),
       do: do_meta_callback_app(conn, params),
       else: {:error, {:not_found, :provider_not_found}}
   end
@@ -423,7 +351,7 @@ defmodule FlirtualWeb.ConnectionController do
   # because the plugin embeds the redirect in the authorize URL without encoding
   # and drops extra &params.
   def grant(conn, %{"type" => "apple_android", "code" => code} = params) do
-    if Connection.enabled?(:apple) do
+    if Providers.enabled?(:apple) do
       apple_android_grant(conn, code, params["state"])
     else
       app_grant_redirect(conn, %{success: false, state: params["state"]})
@@ -470,7 +398,7 @@ defmodule FlirtualWeb.ConnectionController do
         # authorization, and the response is a 200 whose location header the
         # app reads itself (a 303 would make fetch follow it).
         with :ok <- verify_session_user(conn, state_data),
-             {:ok, provider} <- Connection.provider(type),
+             {:ok, provider} <- Providers.fetch(type),
              {:ok, authorization} <-
                provider.exchange_code(code,
                  redirect: if(redirect_type == "app", do: :app, else: true),
@@ -537,7 +465,7 @@ defmodule FlirtualWeb.ConnectionController do
   def grant(conn, %{"type" => type, "id_token" => _} = params) do
     type = to_atom(type)
 
-    with {:ok, _provider} <- Connection.provider(type),
+    with {:ok, _provider} <- Providers.fetch(type),
          {:ok, profile} <- verify_token(type, params) do
       user = conn.assigns[:session] && conn.assigns[:session].user
 
@@ -646,25 +574,13 @@ defmodule FlirtualWeb.ConnectionController do
     connection = Connection.get(uid: profile.uid, type: type)
 
     case {user, connection} do
-      # Logged-in user, no existing connection -> link it
-      {%User{} = user, nil} ->
-        link_connection(conn, user, profile, type, options)
+      # Logged in: link the account to them, refreshing or moving it as needed.
+      {%User{} = user, connection} ->
+        link_connection(conn, user, connection, profile, type, options)
 
-      # Logged-in user, connection already linked to them -> re-authorization to
-      # grant any new scopes.
-      {%User{id: user_id}, %Connection{user: %User{id: conn_user_id}} = connection}
-      when user_id == conn_user_id ->
-        maybe_refresh_tokens(connection, profile)
-        respond_success(conn, options, :already_linked)
-
-      # Logged-in user, connection linked to different user -> transfer
-      {%User{} = user, %Connection{user: %User{id: other_user_id}} = connection}
-      when user.id != other_user_id ->
-        transfer_connection(conn, user, connection, profile, type, options)
-
-      # Not logged in, connection exists -> log them in.
-      {nil, %Connection{user: %User{} = login_user} = connection} ->
-        maybe_refresh_tokens(connection, profile)
+      # Not logged in, connection exists -> refresh its tokens and log them in.
+      {nil, %Connection{user: %User{} = login_user}} ->
+        Connections.link_connection(type, account(profile), actor: login_user)
         create_session(conn, login_user, type, options)
 
       # Not logged in, no connection: register only from the sign-up flow, else reject.
@@ -677,85 +593,39 @@ defmodule FlirtualWeb.ConnectionController do
     end
   end
 
-  # Link a connection to an existing user
-  defp link_connection(conn, user, profile, type, options) do
-    %Connection{}
-    |> Connection.changeset(profile)
-    |> change(%{user_id: user.id, type: type})
-    |> Repo.insert!()
+  defp link_connection(conn, user, connection, profile, type, options) do
+    case Connections.link_connection(type, account(profile), actor: user) do
+      {:ok, :linked} ->
+        respond_success(conn, options, :linked, :created)
 
-    # Remove legacy Discord connection from profile
-    if type == :discord do
-      user.profile
-      |> change(%{discord: nil})
-      |> Repo.update()
-    end
+      {:ok, :already_linked} ->
+        respond_success(conn, options, :already_linked)
 
-    run_connection_checks(user.id, profile, type)
-    respond_success(conn, options, :linked, :created)
-  end
-
-  # Capture tokens and granted scope in case we didn't get them on initial
-  # connection (Discord connections before we implemented revocation), they have
-  # rotated, or the user just approved a new scope.
-  defp maybe_refresh_tokens(%Connection{} = connection, profile) do
-    attrs =
-      %{
-        access_token: profile[:access_token],
-        refresh_token: profile[:refresh_token],
-        scope: profile[:scope]
-      }
-      |> Enum.reject(fn {_key, value} -> is_nil(value) end)
-      |> Map.new()
-
-    if attrs != %{} do
-      connection |> change(attrs) |> Repo.update()
-    end
-
-    :ok
-  end
-
-  # Transfer a connection from one user to another. Refused for auth-only
-  # (non-visible) connections, and for Meta when the source account has no
-  # email.
-  defp transfer_connection(conn, user, connection, profile, type, options) do
-    cond do
-      not Connection.visible?(type) ->
-        respond_error(conn, :connection_in_use, type, connection, options, options[:next])
-
-      type == :meta and not has_email?(connection.user) ->
-        respond_error(conn, :connection_in_use, type, connection, options, options[:next])
-
-      true ->
-        details = %{
-          type: "connection",
-          provider: to_string(type),
-          text: "#{profile.display_name || profile.uid} (#{profile.uid})",
-          duplicate_user_ids: [connection.user.id]
-        }
-
-        if not ModerationEvent.repeated?(
-             user.id,
-             :flagged_duplicate,
-             Map.take(details, [:type, :provider, :text])
-           ) do
-          ModerationEvent.create(:flagged_duplicate, %{user: user, details: details})
-
-          Discord.deliver_webhook(:flagged_duplicate,
-            user: user,
-            duplicates: [User.url(connection.user) |> URI.to_string()],
-            type: "#{Connection.provider_name!(type)} (connection updated)",
-            text: details.text
-          )
+      {:error, error} ->
+        case refusal(error) do
+          nil -> raise error
+          reason -> respond_error(conn, reason, type, connection, options, options[:next])
         end
-
-        connection
-        |> change(%{user_id: user.id})
-        |> Repo.update!()
-
-        respond_success(conn, options, :linked)
     end
   end
+
+  # What the provider told us about the account, as `Connections.link_connection/3` takes it.
+  defp account(profile) do
+    Map.take(profile, [
+      :uid,
+      :display_name,
+      :avatar,
+      :email,
+      :access_token,
+      :refresh_token,
+      :scope
+    ])
+  end
+
+  defp refusal(%{errors: errors}),
+    do: Enum.find_value(errors, fn error -> match?(%Refused{}, error) && error.reason end)
+
+  defp refusal(_error), do: nil
 
   # Create a session for an existing user
   defp create_session(conn, user, type, options) do
@@ -788,12 +658,7 @@ defmodule FlirtualWeb.ConnectionController do
   defp do_register_user(conn, profile, type, options) do
     case Users.create_from_connection(profile.email, notifications: options[:notifications]) do
       {:ok, user} ->
-        %Connection{}
-        |> Connection.changeset(profile)
-        |> change(%{user_id: user.id, type: type})
-        |> Repo.insert!()
-
-        run_connection_checks(user.id, profile, type)
+        {:ok, :linked} = Connections.link_connection(type, account(profile), actor: user)
 
         {session, conn} =
           SessionController.create(conn, user,
@@ -846,24 +711,6 @@ defmodule FlirtualWeb.ConnectionController do
   defp registration_error(reason) do
     log(:error, [:grant, :register], reason: reason)
     {:bad_request, :registration_failed}
-  end
-
-  # Run moderation checks on connection data
-  defp run_connection_checks(user_id, profile, type) do
-    if profile.display_name && profile.display_name != profile.email,
-      do: Flag.check_flags(user_id, profile.display_name)
-
-    if profile.email, do: Flag.check_email_flags(user_id, profile.email)
-    if profile.email, do: Hash.check_hash(user_id, "email", profile.email)
-    Hash.check_hash(user_id, "#{Connection.provider_name!(type)} ID", profile.uid)
-
-    if profile.display_name do
-      Hash.check_hash(
-        user_id,
-        "#{Connection.provider_name!(type)} username",
-        profile.display_name
-      )
-    end
   end
 
   # Response helpers

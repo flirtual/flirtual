@@ -1,11 +1,10 @@
 defmodule Flirtual.Discord do
   use Flirtual.Logger, :discord
-  use Flirtual.Connection.Provider, :discord
+  use Flirtual.Connections.Provider, :discord
 
   import Flirtual.Utilities
 
   alias Flirtual.AgeVerification
-  alias Flirtual.Connection
   alias Flirtual.ObanWorkers
   alias Flirtual.Report
   alias Flirtual.RevenueCat
@@ -227,7 +226,7 @@ defmodule Flirtual.Discord do
          authorization: "#{token_type} #{access_token}",
          access_token: access_token,
          refresh_token: body["refresh_token"],
-         scope: Flirtual.Connection.Provider.granted_scope(body["scope"], @scope)
+         scope: Flirtual.Connections.Provider.granted_scope(body["scope"], @scope)
        }}
     else
       %{"error" => "invalid_grant"} ->
@@ -243,10 +242,10 @@ defmodule Flirtual.Discord do
     end
   end
 
-  def profile_avatar_url(%Connection{uid: id, avatar: avatar}),
+  def profile_avatar_url(%{uid: id, avatar: avatar}),
     do: "https://cdn.discordapp.com/avatars/#{id}/#{avatar}.png"
 
-  def profile_url(%Connection{uid: id}), do: "https://discord.com/users/#{id}"
+  def profile_url(%{uid: id}), do: "https://discord.com/users/#{id}"
 
   def tokens(%{access_token: access_token, refresh_token: refresh_token} = authorization),
     do: %{
