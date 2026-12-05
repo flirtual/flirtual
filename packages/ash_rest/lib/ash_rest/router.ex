@@ -194,7 +194,9 @@ defmodule AshRest.Router do
     end
   end
 
-  # The record a write runs on: the one the path names, if the actor may read it.
+  # The record a write runs on: the one the path names, if the actor may read it. The write
+  # gets it as stored, since the actor's read hides the fields they may not see, and an action
+  # may still check or change those; its own policies decide what the actor may do.
   defp find(%Route{resource: resource}, filter, conn) do
     resource
     |> Ash.Query.for_read(Info.primary_action!(resource, :read).name, %{}, options(conn))
@@ -202,7 +204,26 @@ defmodule AshRest.Router do
     |> Ash.read_one()
     |> case do
       {:ok, nil} -> {:error, Error.not_found()}
-      other -> other
+      {:ok, record} -> stored(record, conn)
+      error -> error
+    end
+  end
+
+  defp stored(%resource{} = record, conn) do
+    primary_key = Map.take(record, Ash.Resource.Info.primary_key(resource))
+
+    case Ash.get(resource, primary_key,
+           authorize?: false,
+           tenant: Ash.PlugHelpers.get_tenant(conn)
+         ) do
+      {:ok, record} ->
+        {:ok, record}
+
+      {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} ->
+        {:error, Error.not_found()}
+
+      error ->
+        error
     end
   end
 

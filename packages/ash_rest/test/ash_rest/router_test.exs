@@ -46,6 +46,13 @@ defmodule AshRest.RouterTest do
   end
 
   describe "writes" do
+    test "a write sees the fields its actor may not read, and still sends them hidden",
+         %{ada: ada, bea: bea} do
+      # Running the action on the record as the actor reads it, with its email forbidden.
+      assert {200, %{"nickname" => "ada@example.com", "email" => nil}} =
+               send_json(:patch, "/authors/#{ada.id}/nickname-from-email", bea, %{})
+    end
+
     # Catches: the body ignored, or a renamed field not mapped back to its attribute.
     test "a create takes its inputs from the body, by their wire names", %{ada: ada} do
       body = %{"title" => "New", "slug" => "new", "blurb" => "Short", "author_id" => ada.id}

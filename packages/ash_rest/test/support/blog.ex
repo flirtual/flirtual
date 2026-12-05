@@ -7,6 +7,7 @@ defmodule AshRest.Test.Blog do
       base_route "/authors", AshRest.Test.Author do
         get :read
         index :read
+        patch(:nickname_from_email, route: "/:id/nickname-from-email")
       end
 
       base_route "/posts", AshRest.Test.Post do
@@ -72,10 +73,22 @@ defmodule AshRest.Test.Author do
 
   actions do
     defaults [:read, create: [:name, :email, :nickname]]
+
+    update :nickname_from_email do
+      require_atomic? false
+
+      change fn changeset, _context ->
+        Ash.Changeset.change_attribute(changeset, :nickname, changeset.data.email)
+      end
+    end
   end
 
   policies do
     policy action_type(:read) do
+      authorize_if always()
+    end
+
+    policy action(:nickname_from_email) do
       authorize_if always()
     end
 
