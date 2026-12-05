@@ -47,14 +47,14 @@ defmodule Flirtual.Moderation do
       base_route "/moderation-events", Event do
         index :queue, route: "/", operation_id: "listModerationEvents"
         index :for_user, route: "/users/:user_id", operation_id: "listUserModerationEvents"
-        patch :review, route: "/:id/review", operation_id: "reviewModerationEvent"
+        patch :review, route: "/:id/review"
       end
 
       base_route "/reports", Report do
         get :read
         index :queue, route: "/", operation_id: "listReports"
-        post :create, operation_id: "createReport"
-        patch :review, route: "/:id/review", operation_id: "reviewReport"
+        post :create
+        patch :review, route: "/:id/review"
 
         post :review_all_against,
           route: "/review-all",
@@ -63,17 +63,17 @@ defmodule Flirtual.Moderation do
 
       base_route "/flags", Flag do
         index :search, route: "/", operation_id: "listFlags"
-        post :create, operation_id: "createFlag"
-        delete :destroy, operation_id: "deleteFlag"
+        post :create
+        delete :destroy
       end
 
       base_route "/appeals", Appeal do
-        post :create, operation_id: "createAppeal"
+        post :create
       end
 
       base_route "/age-verifications", AgeVerification do
         get :current, route: "/current", operation_id: "getAgeVerification"
-        post :start, operation_id: "startAgeVerification"
+        post :start
         post :record_age_range, route: "/age-range", operation_id: "recordAgeRange"
       end
     end

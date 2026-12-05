@@ -12,28 +12,22 @@ defmodule Flirtual.Profiles do
         patch :update, route: "/:user_id"
 
         patch :update_personality,
-          route: "/:user_id/personality",
-          operation_id: "updateProfilePersonality"
+          route: "/:user_id/personality"
 
         patch :update_colors,
-          route: "/:user_id/colors",
-          operation_id: "updateProfileColors"
+          route: "/:user_id/colors"
 
         patch :update_geolocation,
-          route: "/:user_id/geolocation",
-          operation_id: "updateProfileGeolocation"
+          route: "/:user_id/geolocation"
 
         patch :update_prompts,
-          route: "/:user_id/prompts",
-          operation_id: "updateProfilePrompts"
+          route: "/:user_id/prompts"
 
         patch :update_custom_weights,
-          route: "/:user_id/custom_weights",
-          operation_id: "updateProfileCustomWeights"
+          route: "/:user_id/custom_weights"
 
         patch :update_advanced_filters,
-          route: "/:user_id/advanced_filters",
-          operation_id: "updateProfileAdvancedFilters"
+          route: "/:user_id/advanced_filters"
       end
 
       base_route "/profiles", Flirtual.Profiles.ProfilePreferences do

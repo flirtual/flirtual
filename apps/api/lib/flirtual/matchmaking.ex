@@ -19,7 +19,7 @@ defmodule Flirtual.Matchmaking do
     routes do
       base_route "/queues", Queue do
         get :current, route: "/:kind", operation_id: "getQueue"
-        delete :dismiss_notice, route: "/:kind/notice", operation_id: "dismissQueueNotice"
+        delete :dismiss_notice, route: "/:kind/notice"
       end
 
       base_route "/responses", LikesAndPasses do
@@ -42,7 +42,7 @@ defmodule Flirtual.Matchmaking do
       end
 
       base_route "/prospects", Prospect do
-        delete :skip, route: "/:target_id", operation_id: "skipProspect"
+        delete :skip, route: "/:target_id"
       end
 
       base_route "/blocks", Block do

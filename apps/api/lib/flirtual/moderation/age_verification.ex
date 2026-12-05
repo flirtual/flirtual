@@ -27,7 +27,6 @@ defmodule Flirtual.Moderation.AgeVerification do
   @statuses [:pending, :in_progress, :complete, :fail, :error, :cancelled, :expired, :unknown]
 
   rest do
-    type "age_verification"
     load [:url]
   end
 
