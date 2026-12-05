@@ -27,4 +27,12 @@ defmodule AshRest.OpenApiTest do
     names = Enum.map(spec["paths"]["/posts"]["get"]["parameters"], & &1["name"])
     assert names == ["include", "limit", "offset"]
   end
+
+  # Catches: a NewType documented as an empty schema instead of as its subtype.
+  test "a NewType field is documented as its subtype, with its constraints", %{spec: spec} do
+    assert spec["components"]["schemas"]["post"]["properties"]["slug"] == %{
+             "type" => "string",
+             "pattern" => "^[a-z-]+$"
+           }
+  end
 end

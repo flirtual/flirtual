@@ -26,6 +26,31 @@ defmodule AshRest.Test.Blog do
   end
 end
 
+defmodule AshRest.Test.Patterned do
+  @moduledoc false
+  # A string type that documents its `pattern` constraint, for the OpenAPI document.
+  use Ash.Type
+
+  @impl true
+  def constraints, do: [pattern: [type: :string]]
+  @impl true
+  def storage_type(_), do: :string
+  @impl true
+  def cast_input(value, _) when is_binary(value) or is_nil(value), do: {:ok, value}
+  def cast_input(_, _), do: :error
+  @impl true
+  def cast_stored(value, _), do: {:ok, value}
+  @impl true
+  def dump_to_native(value, _), do: {:ok, value}
+
+  def json_schema(constraints), do: %{type: :string, pattern: constraints[:pattern]}
+end
+
+defmodule AshRest.Test.Slug do
+  @moduledoc false
+  use Ash.Type.NewType, subtype_of: AshRest.Test.Patterned, constraints: [pattern: "^[a-z-]+$"]
+end
+
 defmodule AshRest.Test.Author do
   @moduledoc false
   use Ash.Resource,
@@ -133,7 +158,7 @@ defmodule AshRest.Test.Post do
   attributes do
     uuid_primary_key :id, public?: true
     attribute :title, :string, allow_nil?: false, public?: true
-    attribute :slug, :string, allow_nil?: false, public?: true
+    attribute :slug, AshRest.Test.Slug, allow_nil?: false, public?: true
     attribute :published, :boolean, allow_nil?: false, default: false, public?: true
   end
 

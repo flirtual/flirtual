@@ -168,10 +168,24 @@ defmodule AshRest.OpenApi do
   defp type_schema(%Manifest.Type{module: module, constraints: constraints}, _context),
     do: custom_schema(module, constraints || [])
 
+  # A NewType documents itself as its subtype, with its constraints, as in AshJsonApi.
   defp custom_schema(module, constraints) do
-    if module && function_exported?(module, :json_schema, 1),
-      do: module.json_schema(constraints) |> plain(),
-      else: %{}
+    cond do
+      is_nil(module) or not Code.ensure_loaded?(module) ->
+        %{}
+
+      function_exported?(module, :json_schema, 1) ->
+        module.json_schema(constraints) |> plain()
+
+      Ash.Type.NewType.new_type?(module) ->
+        custom_schema(
+          Ash.Type.NewType.subtype_of(module),
+          Ash.Type.NewType.constraints(module, constraints)
+        )
+
+      true ->
+        %{}
+    end
   end
 
   defp paths(routes, prefix) do
