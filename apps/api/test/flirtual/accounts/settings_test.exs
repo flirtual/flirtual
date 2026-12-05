@@ -2,6 +2,7 @@ defmodule Flirtual.Accounts.SettingsTest do
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Flirtual.Repo
 
+  import Ash.Signals.Test
   import Ecto.Query
 
   alias Ecto.Adapters.SQL.Sandbox
@@ -30,14 +31,16 @@ defmodule Flirtual.Accounts.SettingsTest do
   describe "preferences" do
     # Bug: an accept list missing a field the settings pages send, so it silently isn't saved.
     test "saving them stores them and reindexes the user", %{owner: owner} do
-      manually(fn ->
-        Accounts.update_preferences!(
-          get!(Preferences, owner.id),
-          %{theme: :dark, nsfw: true, language: "ja"},
-          actor: owner
-        )
+      user_id = owner.id
 
-        assert_enqueued(worker: Flirtual.ObanWorkers.SearchIndex, args: %{"user_id" => owner.id})
+      assert_emits_signal(Flirtual.Accounts.Signals, :user_changed, %{user_id: ^user_id}, fn ->
+        manually(fn ->
+          Accounts.update_preferences!(
+            get!(Preferences, owner.id),
+            %{theme: :dark, nsfw: true, language: "ja"},
+            actor: owner
+          )
+        end)
       end)
 
       preferences = get!(Preferences, owner.id)
@@ -227,9 +230,10 @@ defmodule Flirtual.Accounts.SettingsTest do
     test "deactivating recomputes the user's status", %{owner: owner} do
       Repo.update!(Ecto.Changeset.change(owner, status: :visible))
 
-      manually(fn ->
-        Accounts.deactivate!(get!(User, owner.id), actor: owner)
-        assert_enqueued(worker: Flirtual.ObanWorkers.SearchIndex, args: %{"user_id" => owner.id})
+      user_id = owner.id
+
+      assert_emits_signal(Flirtual.Accounts.Signals, :user_changed, %{user_id: ^user_id}, fn ->
+        manually(fn -> Accounts.deactivate!(get!(User, owner.id), actor: owner) end)
       end)
 
       assert get!(User, owner.id).status == :registered

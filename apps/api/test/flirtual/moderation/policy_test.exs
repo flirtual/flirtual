@@ -22,7 +22,7 @@ defmodule Flirtual.Moderation.PolicyTest do
       moderator: insert(%{tags: [:moderator]}),
       admin: insert(%{tags: [:moderator, :admin]}),
       review: insert(%{tags: [:review]}),
-      banned: insert(%{tags: []}) |> ban!()
+      banned: insert(%{tags: []}) |> Flirtual.Test.Accounts.ban!()
     }
 
     actors = Map.new(users, fn {name, user} -> {name, Users.get(user.id)} end)
@@ -42,18 +42,6 @@ defmodule Flirtual.Moderation.PolicyTest do
         fields
       )
     )
-  end
-
-  # Banned as moderation leaves it: the timestamp and the status the check constraint ties to it.
-  defp ban!(user) do
-    {:ok, id} = Ecto.UUID.dump(Flirtual.LegacyShortUUID.decode!(user.id))
-
-    Repo.query!(
-      "update users set banned_at = now(), moderation_status = 'banned' where id = $1",
-      [id]
-    )
-
-    Repo.get!(User, user.id)
   end
 
   defp standing(user), do: Ash.get!(Standing, user.id, authorize?: false)
@@ -102,8 +90,7 @@ defmodule Flirtual.Moderation.PolicyTest do
       {:ban_underage, %{source: %{}}, :user, :user, true},
       {:ban_underage, %{source: %{}}, :moderator, :other, false},
       # Only moderation itself lifts an underage ban or a reports' shadowban.
-      {:unban_age_verified, %{age_verification_id: Ash.UUID.generate()}, :admin, :banned,
-       false},
+      {:unban_age_verified, %{age_verification_id: Ash.UUID.generate()}, :admin, :banned, false},
       {:auto_shadowban, %{}, :admin, :other, false},
       {:lift_auto_shadowban, %{}, :admin, :other, false}
     ]
@@ -277,7 +264,9 @@ defmodule Flirtual.Moderation.PolicyTest do
       appeal =
         Ash.Seed.seed!(Appeal, %{user_id: users.banned.id, message: String.duplicate("a", 20)})
 
-      visible? = fn viewer -> match?({:ok, _}, Ash.get(Appeal, appeal.id, actor: actors[viewer])) end
+      visible? = fn viewer ->
+        match?({:ok, _}, Ash.get(Appeal, appeal.id, actor: actors[viewer]))
+      end
 
       assert {visible?.(:banned), visible?.(:admin), visible?.(:moderator), visible?.(:user)} ==
                {true, true, false, false}
@@ -297,7 +286,7 @@ defmodule Flirtual.Moderation.PolicyTest do
 
     test "only a user banned as underage, who hasn't passed a check, starts one",
          %{actors: actors, users: users} do
-      ban!(users.other)
+      Flirtual.Test.Accounts.ban!(users.other)
 
       Ash.create!(Event, %{type: :banned, user_id: users.other.id, reason_id: "spam"},
         action: :record,

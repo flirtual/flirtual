@@ -58,7 +58,7 @@ defmodule Flirtual.Accounts.SettingsPolicyTest do
 
   # Bug: dropping the ban rule, so a banned account changes its email or password.
   test "a banned owner may not", %{owner: owner} do
-    owner = Repo.update!(Ecto.Changeset.change(owner, banned_at: ~U[2026-12-01 00:00:00Z]))
+    owner = Fixtures.ban!(owner)
     assert allowed(owner.id, owner) == all(false)
   end
 

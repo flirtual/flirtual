@@ -27,6 +27,18 @@ defmodule Flirtual.Test.Accounts do
     )
   end
 
+  @doc "Bans the user as moderation leaves them: the timestamp and the status tied to it."
+  def ban!(%User{id: id}) do
+    {:ok, uuid} = Ecto.UUID.dump(Flirtual.LegacyShortUUID.decode!(id))
+
+    Repo.query!(
+      "update users set banned_at = now(), moderation_status = 'banned' where id = $1",
+      [uuid]
+    )
+
+    Repo.get!(User, id)
+  end
+
   @doc "Inserts a signed-in session for the user."
   def session!(%User{} = user), do: Session.create(user)
 end
