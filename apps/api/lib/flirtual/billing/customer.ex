@@ -31,8 +31,8 @@ defmodule Flirtual.Billing.Customer do
         max_attempts 8
         backoff &Customer.Reconcile.backoff/1
         lock_for_update? false
-        worker_module_name Flirtual.Billing.Customer.ReconcileWorker
-        scheduler_module_name Flirtual.Billing.Customer.ReconcileScheduler
+        worker_module_name Flirtual.Billing.Customer.AshOban.Worker.Reconcile
+        scheduler_module_name Flirtual.Billing.Customer.AshOban.Scheduler.Reconcile
       end
 
       # An entitlement whose term has ended since it was last reconciled: it renewed, has a
@@ -52,8 +52,8 @@ defmodule Flirtual.Billing.Customer do
                 )
               )
 
-        worker_module_name Flirtual.Billing.Customer.ReconcileEndedTermsWorker
-        scheduler_module_name Flirtual.Billing.Customer.ReconcileEndedTermsScheduler
+        worker_module_name Flirtual.Billing.Customer.AshOban.Worker.ReconcileEndedTerms
+        scheduler_module_name Flirtual.Billing.Customer.AshOban.Scheduler.ReconcileEndedTerms
       end
 
       # What webhooks and term ends can miss: lifetime refunds, terms ending soon, pending
@@ -74,8 +74,8 @@ defmodule Flirtual.Billing.Customer do
                 )
               )
 
-        worker_module_name Flirtual.Billing.Customer.ReconcileDailyWorker
-        scheduler_module_name Flirtual.Billing.Customer.ReconcileDailyScheduler
+        worker_module_name Flirtual.Billing.Customer.AshOban.Worker.ReconcileDaily
+        scheduler_module_name Flirtual.Billing.Customer.AshOban.Scheduler.ReconcileDaily
       end
     end
   end

@@ -73,10 +73,10 @@ defmodule Flirtual.Accounts.SettingsTest do
       manually(fn ->
         push = get!(PushNotifications, owner.id)
         push = Accounts.update_push_notifications!(push, %{likes: false}, actor: owner)
-        refute_enqueued(worker: PushNotifications.SyncToTalkjs.Worker)
+        refute_enqueued(worker: PushNotifications.AshOban.Worker.SyncToTalkjs)
 
         Accounts.update_push_notifications!(push, %{messages: false}, actor: owner)
-        assert_enqueued(worker: PushNotifications.SyncToTalkjs.Worker)
+        assert_enqueued(worker: PushNotifications.AshOban.Worker.SyncToTalkjs)
       end)
     end
   end

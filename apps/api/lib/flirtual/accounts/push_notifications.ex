@@ -33,8 +33,8 @@ defmodule Flirtual.Accounts.PushNotifications do
         scheduler_cron false
         queue :default
         max_attempts 3
-        worker_module_name __MODULE__.SyncToTalkjs.Worker
-        scheduler_module_name __MODULE__.SyncToTalkjs.Scheduler
+        worker_module_name Flirtual.Accounts.PushNotifications.AshOban.Worker.SyncToTalkjs
+        scheduler_module_name Flirtual.Accounts.PushNotifications.AshOban.Scheduler.SyncToTalkjs
       end
     end
   end
