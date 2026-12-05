@@ -6,7 +6,6 @@ defmodule Flirtual.Profiles.Changes.CheckFlags do
   use Ash.Resource.Change
 
   alias Flirtual.Flag
-  alias Flirtual.User.Profile
 
   @fields [
     :display_name,
@@ -23,23 +22,12 @@ defmodule Flirtual.Profiles.Changes.CheckFlags do
   def change(changeset, _options, _context) do
     Ash.Changeset.after_transaction(changeset, fn
       changeset, {:ok, profile} ->
-        :ok = Flag.check_profile_flags(previous(changeset.data), changed(changeset, profile))
+        :ok = Flag.check_profile_flags(changeset.data, changed(changeset, profile))
         {:ok, profile}
 
       _changeset, error ->
         error
     end)
-  end
-
-  # Moderation's checks compare against the profile as `Flirtual.User.Profile` holds it.
-  defp previous(data) do
-    %Profile{
-      user_id: data.user_id,
-      display_name: data.display_name,
-      biography: data.biography,
-      discord: data.discord,
-      country: data.country && %{id: data.country}
-    }
   end
 
   defp changed(changeset, profile) do

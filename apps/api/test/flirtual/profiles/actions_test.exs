@@ -5,7 +5,11 @@ defmodule Flirtual.Profiles.ActionsTest do
   import Ash.Signals.Test
   import Flirtual.Test.Profiles
 
+  require Ash.Query
+
   alias Ecto.Adapters.SQL.Sandbox
+  alias Flirtual.Moderation
+  alias Flirtual.Moderation.Event
   alias Flirtual.Profiles
   alias Flirtual.Profiles.{AdvancedFilter, CustomWeights, ProfilePreferences}
   alias Flirtual.Repo
@@ -302,6 +306,30 @@ defmodule Flirtual.Profiles.ActionsTest do
              |> Ash.read!(authorize?: false)
              |> Enum.map(&{&1.category, &1.value})
              |> Enum.sort() == [{:game, "vrchat"}, {:gender, "woman"}]
+    end
+  end
+
+  describe "flag checks" do
+    # Catches: moderation's checks crashing on, or skipping, a profile as Ash holds it, so a
+    # flagged word, a flagged country or an 18-only age range never reaches moderators.
+    test "a flagged word, a flagged country and an 18-only age range are flagged",
+         %{user: user, profile: profile} do
+      Moderation.create_flag!(:text, "zorbleflag", authorize?: false)
+      Moderation.create_flag!(:country, "kp", authorize?: false)
+
+      Profiles.update_profile!(profile, %{display_name: "zorbleflag fan", country: "kp"},
+        actor: user
+      )
+
+      ProfilePreferences
+      |> Ash.get!(user.id, authorize?: false)
+      |> Profiles.update_preferences!(%{agemin: 18, agemax: 18}, actor: user)
+
+      assert Event
+             |> Ash.Query.filter(user_id == ^user.id)
+             |> Ash.read!(authorize?: false)
+             |> Enum.map(& &1.type)
+             |> Enum.sort() == [:flagged_age_range, :flagged_country, :flagged_keyword]
     end
   end
 

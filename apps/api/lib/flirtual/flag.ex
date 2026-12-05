@@ -19,9 +19,6 @@ defmodule Flirtual.Flag do
 
   alias Flirtual.Data.Country
 
-  alias Flirtual.User.Profile
-  alias Flirtual.User.Profile.Preferences
-
   @country_codes Country.ids()
 
   @block_elements ~w(p h1 h2 h3 h4 h5 h6 blockquote li pre)
@@ -178,7 +175,7 @@ defmodule Flirtual.Flag do
   end
 
   def check_discord_in_biography(
-        %Profile{
+        %{
           user_id: user_id,
           discord: discord
         },
@@ -246,7 +243,7 @@ defmodule Flirtual.Flag do
   end
 
   def check_discord_in_display_name(
-        %Profile{
+        %{
           user_id: user_id,
           discord: discord
         },
@@ -282,7 +279,7 @@ defmodule Flirtual.Flag do
   end
 
   def check_profile_display_name(_, nil), do: :ok
-  def check_profile_display_name(%Profile{display_name: display_name}, display_name), do: :ok
+  def check_profile_display_name(%{display_name: display_name}, display_name), do: :ok
 
   def check_profile_display_name(profile, display_name) do
     with :ok <- check_flags(profile.user_id, display_name),
@@ -323,7 +320,7 @@ defmodule Flirtual.Flag do
   end
 
   def check_profile_biography(_, nil), do: :ok
-  def check_profile_biography(%Profile{biography: biography}, biography), do: :ok
+  def check_profile_biography(%{biography: biography}, biography), do: :ok
 
   def check_profile_biography(profile, biography) do
     with :ok <- check_flags(profile.user_id, biography_text(biography)),
@@ -359,9 +356,13 @@ defmodule Flirtual.Flag do
   end
 
   def check_profile_country(_, nil), do: :ok
-  def check_profile_country(%Profile{country: %{id: id}}, id), do: :ok
+  def check_profile_country(%{country: id}, id), do: :ok
   def check_profile_country(profile, id), do: check_country(profile.user_id, id, "profile")
 
+  @doc """
+  Checks the fields a profile change set, in `attrs` (`nil` when unchanged), against `profile`
+  as it was: its `user_id`, `display_name`, `biography`, `discord` and `country` id.
+  """
   def check_profile_flags(profile, attrs) do
     with :ok <- check_profile_display_name(profile, attrs.display_name),
          :ok <- check_profile_discord(profile, attrs.discord),
@@ -404,9 +405,9 @@ defmodule Flirtual.Flag do
     :ok
   end
 
-  def check_age_range(%Preferences{agemin: 18, agemax: 18}, _), do: :ok
+  def check_age_range(%{agemin: 18, agemax: 18}, _), do: :ok
 
-  def check_age_range(_, %Preferences{agemin: 18, agemax: 18, profile_id: user_id}) do
+  def check_age_range(_, %{agemin: 18, agemax: 18, profile_id: user_id}) do
     if not Moderation.flag_repeated!(user_id, :flagged_age_range, %{}) do
       user = Users.get(user_id)
 
