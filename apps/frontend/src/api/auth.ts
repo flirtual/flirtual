@@ -237,9 +237,6 @@ export const Authentication = {
 	revokeImpersonate() {
 		return this.api.url("/sudo").delete().json<Session>();
 	},
-	sso(signer: string) {
-		return this.api.url(`/sso/${signer}`).get().json<{ token: string }>();
-	},
 	verify(options: VerifyOptions) {
 		return api
 			.url("auth/verification")

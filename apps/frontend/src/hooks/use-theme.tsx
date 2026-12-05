@@ -38,9 +38,6 @@ export async function getTheme(): Promise<Theme> {
 export function useTheme() {
 	const [localTheme, setLocalTheme] = usePreferences<PreferenceTheme>("theme", globalThis.localTheme ?? "system");
 
-	// const session = useOptionalSession();
-	// const sessionTheme = session?.user.preferences?.theme;
-
 	const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", false);
 
 	const theme = localTheme === "system"
@@ -82,7 +79,6 @@ export function useTheme() {
 		mutateAsync,
 		{
 			prefersDark,
-			// sessionTheme,
 			localTheme
 		}
 	] as const;

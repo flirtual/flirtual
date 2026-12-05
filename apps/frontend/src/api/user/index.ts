@@ -10,7 +10,6 @@ import { isUid } from "~/utilities";
 
 import { api } from "../common";
 import type { DatedModel, UpdatedAtModel, UuidModel } from "../common";
-import type { DataType } from "../data";
 import { timeout } from "../middleware";
 import type { Profile } from "./profile";
 import type { Relationship } from "./relationship";
@@ -147,7 +146,6 @@ export type User = {
 	moderatorMessage?: string;
 	moderatorNote?: string;
 	status: UserStatus;
-	// relationship?: Relationship;
 	age?: number;
 	bornAt?: string;
 	activeAt?: string;
@@ -174,15 +172,6 @@ export type User = {
 	passkeys?: Array<UserPasskey>;
 }
 & Partial<DatedModel> & UuidModel;
-
-export interface UserPreview {
-	id: string;
-	name: string;
-	age: number;
-	dark: boolean;
-	tags: Array<{ id: string; type: DataType }>;
-	avatarUrl: string;
-}
 
 export const searchSortKeys = [
 	"similarity",
@@ -256,9 +245,6 @@ export const User = {
 	async getApproximateCount(options: WretchOptions = {}) {
 		const { count } = await this.getCount(options);
 		return Math.floor(count / 50000) * 50000;
-	},
-	preview(userId: string) {
-		return this.api.url(`/${userId}/preview`).get().json<UserPreview>();
 	},
 	update(
 		userId: string,

@@ -1,3 +1,5 @@
+import type { Profile as GeneratedProfile } from "@flirtual/api-client";
+
 import type { UpdatedAtModel } from "../../common";
 import type { ProfileImage } from "./images";
 
@@ -13,13 +15,13 @@ export const ProfileRelationshipList = [
 	"vr",
 	"hookups",
 	"friends"
-] as const;
+] as const satisfies ReadonlyArray<GeneratedProfile["relationship_types"][number]>;
 export type ProfileRelationship = (typeof ProfileRelationshipList)[number];
 
-export const ProfileDomsubList = ["dominant", "submissive", "switch"] as const;
+export const ProfileDomsubList = ["dominant", "submissive", "switch"] as const satisfies ReadonlyArray<NonNullable<GeneratedProfile["domsub"]>>;
 export type ProfileDomsub = (typeof ProfileDomsubList)[number];
 
-export const ProfileMonopolyList = ["monogamous", "nonmonogamous"] as const;
+export const ProfileMonopolyList = ["monogamous", "nonmonogamous"] as const satisfies ReadonlyArray<NonNullable<GeneratedProfile["monopoly"]>>;
 
 export type ProfileMonopoly = (typeof ProfileMonopolyList)[number];
 
