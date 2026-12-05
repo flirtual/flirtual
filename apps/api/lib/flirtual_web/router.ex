@@ -124,8 +124,11 @@ defmodule FlirtualWeb.Router do
     plug(:require_debugger_user)
   end
 
-  def put_ash_actor(conn, _opts),
-    do: Ash.PlugHelpers.set_actor(conn, conn.assigns[:session].user)
+  def put_ash_actor(conn, _opts) do
+    conn
+    |> Ash.PlugHelpers.set_actor(conn.assigns[:session].user)
+    |> Ash.PlugHelpers.set_context(%{session: conn.assigns[:session]})
+  end
 
   scope "/api/rest" do
     pipe_through([
@@ -456,7 +459,6 @@ defmodule FlirtualWeb.Router do
           pipe_through([:require_authenticated_user, :require_valid_user])
 
           get("/", ConversationController, :list)
-          get("/token", ConversationController, :token)
           delete("/unread", ConversationController, :mark_read)
           post("/observe", ConversationController, :observe)
 

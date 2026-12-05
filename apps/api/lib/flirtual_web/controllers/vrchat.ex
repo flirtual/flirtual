@@ -155,12 +155,17 @@ defmodule FlirtualWeb.VRChatController do
   end
 
   defp invite_rate_limit(user) do
-    if Flirtual.Chat.enabled?(), do: Flirtual.Chat.rate_limit(:send, user.id), else: :ok
+    with true <- Flirtual.Chat.enabled?(),
+         {:error, _} <- Flirtual.Chat.Writer.remaining(:send, user.id) do
+      {:error, :rate_limited}
+    else
+      _ -> :ok
+    end
   end
 
   defp send_invite(user, conversation_id, text) do
     if Flirtual.Chat.enabled?() do
-      Flirtual.Chat.send_message(user, conversation_id, %{"text" => text})
+      Flirtual.Chat.send_message(conversation_id, %{text: text}, actor: user)
     else
       Flirtual.Talkjs.create_messages(conversation_id, [
         %{text: text, sender: LegacyShortUUID.decode!(user.id)}

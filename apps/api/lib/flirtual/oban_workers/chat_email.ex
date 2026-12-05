@@ -14,6 +14,7 @@ defmodule Flirtual.ObanWorkers.ChatEmail do
 
   alias Flirtual.Chat
   alias Flirtual.Chat.{Conversation, Participant}
+  alias Flirtual.ObanWorkers.ChatPush
   alias Flirtual.{Repo, User, Users}
 
   @delay 15
@@ -30,15 +31,18 @@ defmodule Flirtual.ObanWorkers.ChatEmail do
            |> Repo.one(),
          true <- participant.unread_count > 0,
          true <- participant.last_read_seq >= participant.emailed_seq,
-         %Conversation{last_message: %{sender_id: sender_id}} = conversation
+         {:ok, %Conversation{last_message: %{sender_id: sender_id}} = conversation}
          when is_binary(sender_id) and sender_id != recipient_id <-
-           Chat.get_conversation(conversation_id),
+           Chat.get_conversation(conversation_id,
+             authorize?: false,
+             load: [:last_message]
+           ),
          %User{banned_at: nil, deactivated_at: nil, email: email} = recipient
          when is_binary(email) <-
            Users.get(recipient_id, [:profile, preferences: [:email_notifications]]),
          true <- recipient.preferences.email_notifications.messages,
-         {:ok, _} <- Chat.access(recipient, conversation_id),
-         %User{} = sender <- Users.get(sender_id, Chat.sender_assoc()),
+         true <- match?({:ok, _}, Chat.get_conversation(conversation_id, actor: recipient)),
+         %User{} = sender <- Users.get(sender_id, ChatPush.sender_assoc()),
          {:ok, _} <-
            User.Email.deliver(recipient, :new_message,
              conversation_id: conversation_id,

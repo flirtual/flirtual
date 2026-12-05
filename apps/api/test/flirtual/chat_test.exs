@@ -1,47 +1,15 @@
 defmodule Flirtual.ChatTest do
-  use ExUnit.Case, async: false
+  use Flirtual.ChatCase, async: false
 
   import Ecto.Query
   import Phoenix.ChannelTest
 
   @endpoint FlirtualWeb.Endpoint
 
-  alias Flirtual.{Chat, LegacyShortUUID, Report, Repo, User, Users}
-  alias Flirtual.Chat.{Conversation, Participant}
-  alias Flirtual.User.Profile.{Block, LikesAndPasses}
+  alias Flirtual.{Chat, Repo, User}
+  alias Flirtual.Chat.{Broadcast, Conversation, Participant, Render}
+  alias Flirtual.User.Profile.LikesAndPasses
   alias Flirtual.User.Session
-
-  @conversation "chattest"
-
-  setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
-
-    [sender, recipient] =
-      for name <- ["sender", "recipient"] do
-        user =
-          Repo.insert!(%User{
-            email: "#{name}@chat.test",
-            slug: "chattest#{name}",
-            status: :visible,
-            password_hash: "x"
-          })
-
-        Repo.insert_all(Flirtual.User.Profile, [
-          %{user_id: user.id, updated_at: DateTime.truncate(DateTime.utc_now(), :second)}
-        ])
-
-        Users.get(user.id, [])
-      end
-
-    {:ok, _} =
-      Chat.open_conversation([sender.id, recipient.id], :love,
-        id: @conversation,
-        match_message: false
-      )
-
-    %{sender: sender, recipient: recipient}
-  end
 
   defp state do
     conversation = Repo.get(Conversation, @conversation)
@@ -55,14 +23,10 @@ defmodule Flirtual.ChatTest do
     {conversation, participants}
   end
 
-  defp send_message(sender, attrs \\ %{}) do
-    Oban.Testing.with_testing_mode(:manual, fn ->
-      Chat.send_message(
-        sender,
-        @conversation,
-        Map.merge(%{"text" => "hello", "client_id" => Ecto.UUID.generate()}, attrs)
-      )
-    end)
+  defp reason({:error, error}), do: Chat.Error.reason(error)
+
+  defp history(attributes \\ %{}) do
+    Chat.list_messages!(@conversation, attributes, authorize?: false)
   end
 
   test "a message advances the conversation and both read positions", context do
@@ -109,8 +73,8 @@ defmodule Flirtual.ChatTest do
   } do
     client_id = Ecto.UUID.generate()
 
-    assert {:ok, first} = send_message(sender, %{"client_id" => client_id})
-    assert {:ok, second} = send_message(sender, %{"client_id" => client_id})
+    assert {:ok, first} = send_message(sender, @conversation, %{client_id: client_id})
+    assert {:ok, second} = send_message(sender, @conversation, %{client_id: client_id})
     {conversation, participants} = state()
 
     assert second.id == first.id
@@ -118,14 +82,42 @@ defmodule Flirtual.ChatTest do
     assert participants[recipient.id].unread_count == 1
   end
 
+  test "a message enqueues the recipient's push and email with it", %{
+    sender: sender,
+    recipient: recipient
+  } do
+    preview = "https://static.klipy.com/ii/a/b.gif"
+
+    {:ok, message} =
+      send_message(sender, @conversation, %{
+        gif: %{"width" => 200, "height" => 100, "preview" => preview}
+      })
+
+    assert [push] =
+             Repo.all(from(job in Oban.Job, where: job.worker == "Flirtual.ObanWorkers.ChatPush"))
+
+    assert push.args == %{
+             "message_id" => message.id,
+             "recipient_id" => recipient.id,
+             "gif_preview" => preview
+           }
+
+    assert [email] =
+             Repo.all(
+               from(job in Oban.Job, where: job.worker == "Flirtual.ObanWorkers.ChatEmail")
+             )
+
+    assert email.args == %{"conversation_id" => @conversation, "recipient_id" => recipient.id}
+  end
+
   test "a reply carries the message it answers", %{sender: sender, recipient: recipient} do
-    assert {:ok, first} = send_message(sender, %{"text" => "question"})
+    assert {:ok, first} = send_message(sender, @conversation, %{text: "question"})
 
     assert {:ok, reply} =
-             send_message(recipient, %{"text" => "answer", "reply_to_id" => first.id})
+             send_message(recipient, @conversation, %{text: "answer", reply_to_id: first.id})
 
     assert reply.reply_to.id == first.id
-    assert Chat.render(reply).reply_to.text == "question"
+    assert Render.message(reply).reply_to.text == "question"
   end
 
   test "a system message is unread for everyone", %{sender: sender, recipient: recipient} do
@@ -137,32 +129,11 @@ defmodule Flirtual.ChatTest do
     assert participants[recipient.id].unread_count == 1
   end
 
-  test "a block in either direction closes the conversation", %{
-    sender: sender,
-    recipient: recipient
-  } do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
-
-    Repo.insert_all(Block, [
-      %{
-        id: LegacyShortUUID.generate(),
-        profile_id: recipient.id,
-        target_id: sender.id,
-        created_at: now
-      }
-    ])
-
-    assert Block.between?(sender.id, recipient.id)
-    assert Block.between?(recipient.id, sender.id)
-    assert send_message(sender) == {:error, :not_found}
-    assert send_message(recipient) == {:error, :not_found}
-  end
-
   test "a ranged page of history still reports older messages", %{sender: sender} do
     for _ <- 1..4, do: {:ok, _} = send_message(sender)
 
-    assert {[%{seq: 3}], true} = Chat.list_messages(@conversation, before: 4, from: 3)
-    assert {[%{seq: 1}, %{seq: 2}], false} = Chat.list_messages(@conversation, before: 3, from: 1)
+    assert %{messages: [%{seq: 3}], more: true} = history(%{before: 4, from: 3})
+    assert %{messages: [%{seq: 1}, %{seq: 2}], more: false} = history(%{before: 3, from: 1})
   end
 
   test "a conversation with someone no longer visible isn't counted as unread", %{
@@ -170,10 +141,21 @@ defmodule Flirtual.ChatTest do
     recipient: recipient
   } do
     {:ok, _} = send_message(sender)
-    assert Chat.unread_conversation_ids(recipient.id) == [@conversation]
+    unread = fn -> Chat.list_unread!(recipient.id, actor: recipient) end
+    assert [%{conversation_id: @conversation}] = unread.()
 
-    User |> where(id: ^sender.id) |> Repo.update_all(set: [status: :finished_profile])
-    assert Chat.unread_conversation_ids(recipient.id) == []
+    hide(sender)
+    assert unread.() == []
+  end
+
+  test "a block either way leaves a conversation out of the unread ones", %{
+    sender: sender,
+    recipient: recipient
+  } do
+    {:ok, _} = send_message(sender)
+    block(recipient, sender)
+
+    assert Chat.list_unread!(recipient.id, actor: recipient) == []
   end
 
   test "reading up to a position leaves later messages unread", %{
@@ -183,35 +165,50 @@ defmodule Flirtual.ChatTest do
     {:ok, %{seq: seen}} = send_message(sender)
     {:ok, _} = send_message(sender)
 
-    Chat.mark_read(recipient.id, @conversation, seen)
+    :ok = Chat.mark_read(@conversation, %{seq: seen}, actor: recipient)
     {_, participants} = state()
     assert %{last_read_seq: ^seen, unread_count: 1} = participants[recipient.id]
 
-    Chat.mark_read(recipient.id, @conversation)
+    :ok = Chat.mark_read(@conversation, actor: recipient)
     {conversation, participants} = state()
     assert participants[recipient.id].last_read_seq == conversation.seq
     assert participants[recipient.id].unread_count == 0
+  end
+
+  test "marking everything read clears every conversation", %{
+    sender: sender,
+    recipient: recipient
+  } do
+    other = insert_user("other")
+    {:ok, %{id: other_conversation}} = Chat.open_conversation([sender.id, other.id], :friend)
+    {:ok, _} = send_message(recipient)
+
+    :ok = Chat.mark_all_read(actor: sender)
+
+    assert Participant
+           |> where(user_id: ^sender.id)
+           |> select([participant], {participant.conversation_id, participant.unread_count})
+           |> Repo.all()
+           |> Enum.sort() == Enum.sort([{@conversation, 0}, {other_conversation, 0}])
   end
 
   test "opening an open conversation again doesn't repeat the match message", %{
     sender: sender,
     recipient: recipient
   } do
-    matches = fn ->
-      {messages, _} = Chat.list_messages(@conversation)
-      Enum.count(messages, & &1.system)
-    end
+    matches = fn -> history().messages |> Enum.count(& &1.system) end
+    open = fn -> Chat.open_conversation([sender.id, recipient.id], :love, %{id: @conversation}) end
 
-    {:ok, _} = Chat.open_conversation([sender.id, recipient.id], :love, id: @conversation)
+    {:ok, _} = open.()
     assert matches.() == 0
 
-    Chat.disband(@conversation)
-    {:ok, _} = Chat.open_conversation([sender.id, recipient.id], :love, id: @conversation)
-    {:ok, _} = Chat.open_conversation([sender.id, recipient.id], :love, id: @conversation)
+    :ok = Chat.disband(@conversation)
+    {:ok, _} = open.()
+    {:ok, _} = open.()
     assert matches.() == 1
 
-    {[message], _} = Chat.list_messages(@conversation)
-    assert %{kind: :match, system: true} = Chat.render(message)
+    assert %{messages: [message]} = history()
+    assert %{kind: :match, system: true} = Render.message(message)
   end
 
   test "matches are told when someone stops or starts being visible", %{
@@ -219,106 +216,92 @@ defmodule Flirtual.ChatTest do
     recipient: recipient
   } do
     {:ok, _} = send_message(sender)
-    FlirtualWeb.Endpoint.subscribe(Chat.user_topic(recipient.id))
+    FlirtualWeb.Endpoint.subscribe(Broadcast.user_topic(recipient.id))
 
-    status = fn status ->
-      User |> where(id: ^sender.id) |> Repo.update_all(set: [status: status])
-    end
-
-    status.(:finished_profile)
-    Chat.announce_visibility(sender.id)
+    hide(sender)
+    :ok = Chat.announce_visibility(sender.id)
     assert_receive %Phoenix.Socket.Broadcast{event: "conversation", payload: %{unread: false}}
 
-    status.(:visible)
-    Chat.announce_visibility(sender.id)
+    User |> where(id: ^sender.id) |> Repo.update_all(set: [status: :visible])
+    :ok = Chat.announce_visibility(sender.id)
     assert_receive %Phoenix.Socket.Broadcast{event: "conversation", payload: %{unread: true}}
   end
 
   test "a message is trimmed, and refused when empty, too long or badly identified", %{
     sender: sender
   } do
-    assert {:ok, %{text: "hi\nthere"}} = send_message(sender, %{"text" => "  hi\r\nthere \n"})
-    assert {:error, :empty_message} = send_message(sender, %{"text" => " \n "})
-    assert {:error, :empty_message} = send_message(sender, %{"text" => 5})
+    send = &send_message(sender, @conversation, &1)
 
-    assert {:error, :message_too_long} =
-             send_message(sender, %{"text" => String.duplicate("a", 10_001)})
-
-    assert {:ok, _} = send_message(sender, %{"text" => String.duplicate("😀", 10_000)})
-    assert {:error, :invalid_message} = send_message(sender, %{"text" => <<"a", 255>>})
-    assert {:error, :invalid_client_id} = send_message(sender, %{"client_id" => "nope"})
+    assert {:ok, %{text: "hi\nthere"}} = send.(%{text: "  hi\r\nthere \n"})
+    assert reason(send.(%{text: " \n "})) == :empty_message
+    assert reason(send.(%{text: 5})) == :empty_message
+    assert reason(send.(%{text: String.duplicate("a", 10_001)})) == :message_too_long
+    assert {:ok, _} = send.(%{text: String.duplicate("😀", 10_000)})
+    assert reason(send.(%{text: <<"a", 255>>})) == :invalid_message
+    assert reason(send.(%{client_id: "nope"})) == :invalid_client_id
   end
 
   test "a GIF's size is kept only when it is plausible", %{sender: sender} do
     assert {:ok, %{gif_width: 200, gif_height: 100}} =
-             send_message(sender, %{"gif" => %{"width" => 200, "height" => 100}})
+             send_message(sender, @conversation, %{gif: %{"width" => 200, "height" => 100}})
 
     assert {:ok, %{gif_width: nil, gif_height: nil}} =
-             send_message(sender, %{"gif" => %{"width" => 0, "height" => "tall"}})
+             send_message(sender, @conversation, %{gif: %{"width" => 0, "height" => "tall"}})
   end
 
   test "an edit goes through the same checks", %{sender: sender} do
     {:ok, message} = send_message(sender)
+    edit = &Chat.edit_message(@conversation, message.id, &1, actor: sender)
 
-    assert {:error, :empty_message} = Chat.edit_message(sender, @conversation, message.id, "  ")
-
-    assert {:ok, %{text: "new", edited_at: %DateTime{}}} =
-             Chat.edit_message(sender, @conversation, message.id, " new ")
-
-    assert {:ok, %{text: "new"}} = Chat.edit_message(sender, @conversation, message.id, "new")
+    assert reason(edit.("  ")) == :empty_message
+    assert {:ok, %{text: "new", edited_at: %DateTime{}, version: 2}} = edit.(" new ")
+    assert {:ok, %{text: "new", version: 2}} = edit.("new")
   end
 
-  defp insert_admin(slug) do
-    Repo.insert!(%User{
-      email: "#{slug}@chat.test",
-      slug: "chattest#{slug}",
-      status: :visible,
-      tags: [:moderator, :admin],
-      password_hash: "x"
-    })
+  test "only its sender edits or deletes a message", %{sender: sender, recipient: recipient} do
+    {:ok, message} = send_message(sender)
+
+    assert reason(Chat.edit_message(@conversation, message.id, "mine", actor: recipient)) ==
+             :message_not_found
+
+    assert reason(Chat.delete_message(@conversation, message.id, actor: recipient)) ==
+             :message_not_found
   end
 
-  defp report(user, target) do
-    Repo.insert!(%Report{user_id: user.id, target_id: target.id, reason_id: "spam"})
-  end
-
-  test "an admin may read, not write, while a report between the two is unreviewed", %{
+  test "a deleted message leaves a tombstone and stops counting as unread", %{
     sender: sender,
     recipient: recipient
   } do
-    moderator = %User{id: LegacyShortUUID.generate(), tags: [:moderator]}
-    admin = insert_admin("admin")
-    participants = [sender.id, recipient.id]
+    {:ok, first} = send_message(sender)
+    {:ok, second} = send_message(sender)
 
-    assert :error = Chat.authorize(admin, participants, :read)
+    assert {:ok, deleted} = Chat.delete_message(@conversation, second.id, actor: sender)
+    {conversation, participants} = state()
 
-    report = report(recipient, sender)
-    assert :error = Chat.authorize(moderator, participants, :read)
-    assert {:ok, :observer, _} = Chat.authorize(admin, participants, :read)
-    assert :error = Chat.authorize(admin, participants, :write)
-    assert {:ok, :participant, [_]} = Chat.authorize(sender, participants, :write)
+    assert Render.message(deleted) == %{id: second.id, seq: 2, version: 3, deleted: true}
+    assert conversation.last_message_id == first.id
+    assert participants[recipient.id].unread_count == 1
 
-    Repo.update!(
-      Ecto.Changeset.change(report, reviewed_at: DateTime.truncate(DateTime.utc_now(), :second))
-    )
+    assert %{reset: false, messages: [%{id: id, deleted_at: %DateTime{}}]} =
+             Chat.message_changes!(@conversation, 2, authorize?: false)
 
-    assert :error = Chat.authorize(admin, participants, :read)
+    assert id == second.id
   end
 
   test "a live message is masked for a participant and readable for an observing admin", %{
     sender: sender,
     recipient: recipient
   } do
-    admin = insert_admin("watcher")
+    admin = insert_user("watcher", tags: [:moderator, :admin])
 
     join = fn user ->
       FlirtualWeb.ChatSocket
-      |> socket(Chat.socket_id(user.id), %{user_id: user.id})
+      |> socket(Broadcast.socket_id(user.id), %{user_id: user.id})
       |> subscribe_and_join("conversation:" <> @conversation, %{})
     end
 
     {:ok, %{read_only: false}, participant} = join.(recipient)
-    {:ok, _} = send_message(sender, %{"text" => "go to evil.com"})
+    {:ok, _} = send_message(sender, @conversation, %{text: "go to evil.com"})
     assert_push "message", %{message: %{text: "go to (Unknown link blocked)"}}
     Process.unlink(participant.channel_pid)
     assert_reply leave(participant), :ok
@@ -326,30 +309,69 @@ defmodule Flirtual.ChatTest do
     assert {:error, %{reason: "not_found"}} = join.(admin)
 
     report(sender, recipient)
-    {:ok, %{read_only: true}, _} = join.(admin)
-    {:ok, _} = send_message(sender, %{"text" => "go to evil.com"})
+    {:ok, %{read_only: true}, observer} = join.(admin)
+    {:ok, _} = send_message(sender, @conversation, %{text: "go to evil.com"})
     assert_push "message", %{message: %{text: "go to evil.com", links: []}}
+
+    ref = push(observer, "send", %{"text" => "hi"})
+    assert_reply ref, :error, %{reason: "read_only"}
   end
 
-  test "someone outside the conversation can't send to it", %{sender: sender} do
-    outsider =
-      Repo.insert!(%User{
-        email: "outsider@chat.test",
-        slug: "chattestoutsider",
-        status: :visible,
-        password_hash: "x"
-      })
+  test "two people exchange messages over the channel", %{sender: sender, recipient: recipient} do
+    join = fn user ->
+      FlirtualWeb.ChatSocket
+      |> socket(Broadcast.socket_id(user.id), %{user_id: user.id})
+      |> subscribe_and_join("conversation:" <> @conversation, %{})
+    end
 
-    assert Chat.send_message(Users.get(outsider.id, []), @conversation, %{"text" => "hi"}) ==
-             {:error, :not_found}
+    {:ok, _, sender_socket} = join.(sender)
+    {:ok, _, recipient_socket} = join.(recipient)
 
-    assert {:ok, _} = send_message(sender)
+    ref = push(sender_socket, "send", %{"text" => "hi", "client_id" => Ecto.UUID.generate()})
+    assert_reply ref, :ok, %{message: %{seq: 1, text: "hi"}}
+    assert_push "message", %{message: %{seq: 1, text: "hi"}}
+
+    ref = push(recipient_socket, "react", %{"id" => message_id(), "emoji" => "👋"})
+    assert_reply ref, :ok, %{message: %{version: 2, reactions: [%{emoji: "👋"}]}}
+
+    ref = push(recipient_socket, "read", %{"seq" => 1})
+    assert_reply ref, :ok
+
+    {_, participants} = state()
+    assert participants[recipient.id].unread_count == 0
+  end
+
+  defp message_id, do: hd(history().messages).id
+
+  test "a message to someone viewing the conversation isn't pushed to them", %{
+    sender: sender,
+    recipient: recipient
+  } do
+    FlirtualWeb.ChatSocket
+    |> socket(Broadcast.socket_id(recipient.id), %{user_id: recipient.id})
+    |> subscribe_and_join("conversation:" <> @conversation, %{})
+
+    # Presence tracks after the join returns.
+    assert_eventually(fn -> Broadcast.viewing?(@conversation, recipient.id) end)
+
+    {:ok, _} = send_message(sender)
+
+    assert Repo.all(from(job in Oban.Job, where: job.worker == "Flirtual.ObanWorkers.ChatPush")) ==
+             []
+  end
+
+  defp assert_eventually(check, attempts \\ 50) do
+    cond do
+      check.() -> :ok
+      attempts == 0 -> flunk("never became true")
+      true -> Process.sleep(10) && assert_eventually(check, attempts - 1)
+    end
   end
 
   test "leaving closes the conversation for both people", %{sender: sender, recipient: recipient} do
     {:ok, _} = send_message(sender)
-    FlirtualWeb.Endpoint.subscribe(Chat.conversation_topic(@conversation))
-    FlirtualWeb.Endpoint.subscribe(Chat.user_topic(sender.id))
+    FlirtualWeb.Endpoint.subscribe(Broadcast.conversation_topic(@conversation))
+    FlirtualWeb.Endpoint.subscribe(Broadcast.user_topic(sender.id))
 
     for {profile, target} <- [{sender, recipient}, {recipient, sender}] do
       Repo.insert!(%LikesAndPasses{
@@ -360,42 +382,26 @@ defmodule Flirtual.ChatTest do
       })
     end
 
-    conn =
-      Plug.Test.conn(:delete, "/v1/conversations/" <> @conversation)
-      |> Plug.Conn.assign(:session, %{user: recipient, user_id: recipient.id})
-
-    assert %Plug.Conn{status: 200} =
-             FlirtualWeb.ConversationController.leave(conn, %{"conversation_id" => @conversation})
+    assert :ok = Chat.leave_conversation(@conversation, actor: recipient)
 
     assert [%LikesAndPasses{profile_id: profile_id}] = Repo.all(LikesAndPasses)
     assert profile_id == sender.id
 
     {_, participants} = state()
     assert Enum.all?(Map.values(participants), &(&1.left_at && &1.unread_count == 0))
-    assert Chat.unread_conversation_ids(recipient.id) == []
-    assert Chat.send_message(sender, @conversation, %{"text" => "hi"}) == {:error, :not_found}
+    assert Chat.list_unread!(recipient.id, actor: recipient) == []
+    assert reason(send_message(sender)) == :not_found
 
     assert_receive %Phoenix.Socket.Broadcast{event: "closed"}
     assert_receive %Phoenix.Socket.Broadcast{event: "conversation", payload: %{unread: false}}
   end
 
   test "someone outside the conversation can't make it leave", %{sender: sender} do
-    outsider =
-      Repo.insert!(%User{
-        email: "outsider@chat.test",
-        slug: "chattestoutsider",
-        status: :visible,
-        password_hash: "x"
-      })
+    outsider = insert_user("outsider")
+    FlirtualWeb.Endpoint.subscribe(Broadcast.conversation_topic(@conversation))
 
-    FlirtualWeb.Endpoint.subscribe(Chat.conversation_topic(@conversation))
-
-    conn =
-      Plug.Test.conn(:delete, "/v1/conversations/" <> @conversation)
-      |> Plug.Conn.assign(:session, %{user: outsider, user_id: outsider.id})
-
-    assert FlirtualWeb.ConversationController.leave(conn, %{"conversation_id" => @conversation}) ==
-             {:error, {:not_found, :conversation_not_found}}
+    assert {:error, %Ash.Error.Forbidden{}} =
+             Chat.leave_conversation(@conversation, actor: outsider)
 
     refute_receive %Phoenix.Socket.Broadcast{event: "closed"}
     assert {:ok, _} = send_message(sender)
@@ -411,25 +417,27 @@ defmodule Flirtual.ChatTest do
         })
       end
 
-    token = FlirtualWeb.ChatSocket.token(session)
+    token = fn session ->
+      {:ok, %{token: token}} = Chat.socket_token(actor: sender, context: %{session: session})
+      token
+    end
 
-    assert {:ok, _} = connect(FlirtualWeb.ChatSocket, %{"token" => token})
+    first = token.(session)
+    assert {:ok, _} = connect(FlirtualWeb.ChatSocket, %{"token" => first})
 
     Session.delete(id: session.id)
 
-    assert :error = connect(FlirtualWeb.ChatSocket, %{"token" => token})
-
-    assert {:ok, _} =
-             connect(FlirtualWeb.ChatSocket, %{"token" => FlirtualWeb.ChatSocket.token(other)})
+    assert :error = connect(FlirtualWeb.ChatSocket, %{"token" => first})
+    assert {:ok, _} = connect(FlirtualWeb.ChatSocket, %{"token" => token.(other)})
   end
 
   test "an emoji ending in a newline is refused", %{sender: sender} do
     {:ok, message} = send_message(sender)
 
-    assert {:ok, _} = Chat.react(sender, @conversation, message.id, ":wave:", true)
+    assert {:ok, _} = Chat.react(@conversation, message.id, ":wave:", true, actor: sender)
 
-    assert Chat.react(sender, @conversation, message.id, ":wave:\n", true) ==
-             {:error, :invalid_emoji}
+    assert reason(Chat.react(@conversation, message.id, ":wave:\n", true, actor: sender)) ==
+             :invalid_emoji
   end
 
   test "conversations active at the same moment aren't skipped between pages", %{
@@ -437,46 +445,35 @@ defmodule Flirtual.ChatTest do
   } do
     ids =
       for name <- ["a", "b", "c"] do
-        other =
-          Repo.insert!(%User{
-            email: "#{name}@chat.test",
-            slug: "chattest#{name}",
-            status: :visible,
-            password_hash: "x"
-          })
+        other = insert_user(name)
 
         {:ok, conversation} =
-          Chat.open_conversation([sender.id, other.id], :love, match_message: false)
+          Chat.open_conversation([sender.id, other.id], :love, %{match_message: false})
 
         conversation.id
       end
 
-    active_at = DateTime.utc_now()
-
     Participant
     |> where([participant], participant.user_id == ^sender.id)
-    |> Repo.update_all(set: [active_at: active_at])
+    |> Repo.update_all(set: [active_at: DateTime.utc_now()])
 
-    {:ok, {first, %{next: next}}} =
-      Flirtual.Conversation.list(sender.id, page_cursor(2))
+    page = &Chat.list_conversations!(actor: sender, page: [limit: 2, offset: &1])
+    first = page.(0)
+    second = page.(2)
 
-    {:ok, {second, _}} = Flirtual.Conversation.list(sender.id, next)
+    assert first.more?
+    refute second.more?
 
-    assert Enum.sort(Enum.map(first ++ second, & &1.id)) == Enum.sort([@conversation | ids])
+    assert Enum.sort(Enum.map(first.results ++ second.results, & &1.id)) ==
+             Enum.sort([@conversation | ids])
   end
 
-  test "a page size outside 1 to 100 is clamped, and kept on the next page", %{sender: sender} do
-    alias Flirtual.Conversation.Cursor
+  test "the latest active conversation lists first", %{sender: sender, recipient: recipient} do
+    other = insert_user("other")
+    {:ok, %{id: other_id}} = Chat.open_conversation([sender.id, other.id], :love)
+    {:ok, _} = send_message(recipient)
 
-    assert %Cursor{limit: 1} = Cursor.decode(page_cursor(0))
-    assert %Cursor{limit: 1} = Cursor.decode(page_cursor(-5))
-    assert %Cursor{limit: 100} = Cursor.decode(page_cursor(1_000_000))
-
-    {:ok, {[_], %{next: next}}} = Flirtual.Conversation.list(sender.id, page_cursor(0))
-    assert %Cursor{limit: 1, page: 1} = Cursor.decode(next)
-  end
-
-  defp page_cursor(limit) do
-    {nil, nil, 0, limit} |> :erlang.term_to_binary() |> Base.url_encode64()
+    assert [@conversation, ^other_id] =
+             Enum.map(Chat.list_conversations!(actor: sender), & &1.id)
   end
 end

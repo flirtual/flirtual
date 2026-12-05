@@ -22,11 +22,16 @@ defmodule Flirtual.ObanWorkers.ChatPush do
            Users.get(recipient_id, preferences: [:push_notifications]),
          true <- recipient.preferences.push_notifications.messages,
          true <- recipient.apns_tokens != [] or recipient.fcm_tokens != [],
-         {:ok, _} <- Chat.access(recipient, message.conversation_id),
-         %User{} = sender <- Users.get(sender_id, Chat.sender_assoc()) do
+         true <-
+           match?({:ok, _}, Chat.get_conversation(message.conversation_id, actor: recipient)),
+         %User{} = sender <- Users.get(sender_id, sender_assoc()) do
       PushNotification.send_message(recipient, sender, message, args["gif_preview"])
     else
       _ -> :ok
     end
   end
+
+  @doc "What a notification shows of its sender: their profile and its images, in order."
+  def sender_assoc,
+    do: [profile: [images: from(image in User.Profile.Image, order_by: image.order)]]
 end

@@ -1,17 +1,63 @@
 defmodule Flirtual.Chat.Reaction do
-  use Flirtual.Schema, primary_key: false
+  @moduledoc "One person's emoji on a message; changed through `Flirtual.Chat.Message`'s `react`."
+  use Ash.Resource,
+    domain: Flirtual.Chat,
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
-  alias Flirtual.Chat.Message
-  alias Flirtual.User
+  alias Flirtual.Accounts.User
+  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.Chat.{Checks, Message}
 
-  @timestamps_opts [type: :utc_datetime_usec, inserted_at: :created_at]
+  postgres do
+    table "message_reactions"
+    repo Flirtual.Repo
 
-  schema "message_reactions" do
-    belongs_to(:message, Message, primary_key: true)
-    belongs_to(:user, User, primary_key: true)
+    references do
+      reference :message, on_delete: :delete
+      reference :user, on_delete: :delete
+    end
 
-    field(:emoji, :string, primary_key: true)
+    custom_indexes do
+      index [:user_id]
+    end
+  end
 
-    timestamps(updated_at: false)
+  actions do
+    defaults [:read, :destroy, create: [:message_id, :user_id, :emoji]]
+  end
+
+  policies do
+    policy action_type(:read) do
+      authorize_if {Checks.Reachable, via: :message_conversation}
+    end
+
+    policy action_type([:create, :destroy]) do
+      description "Only `Flirtual.Chat.Message`'s `react` changes reactions."
+      forbid_if always()
+    end
+  end
+
+  attributes do
+    attribute :emoji, :string,
+      primary_key?: true,
+      allow_nil?: false,
+      public?: true,
+      constraints: [trim?: false]
+
+    create_timestamp :created_at, type: :utc_datetime_usec
+  end
+
+  relationships do
+    belongs_to :message, Message,
+      attribute_type: AshLegacyShortUUID,
+      primary_key?: true,
+      allow_nil?: false
+
+    belongs_to :user, User,
+      attribute_type: AshLegacyShortUUID,
+      primary_key?: true,
+      allow_nil?: false,
+      public?: true
   end
 end
