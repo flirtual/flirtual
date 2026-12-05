@@ -22,6 +22,7 @@ defmodule AshRest.Test.Blog do
           cache_control: {AshRest.Test.Blog, :cache_control, []}
 
         get :broken, route: "/broken"
+        index :mine, route: "/mine"
         post(:create)
         patch(:update)
         delete(:destroy)
@@ -240,6 +241,10 @@ defmodule AshRest.Test.Post do
     read :by_slugs do
       argument :slugs, {:array, :string}, allow_nil?: false
       filter expr(slug in ^arg(:slugs))
+    end
+
+    read :mine do
+      filter expr(author_id == ^actor(:id))
     end
 
     read :broken do

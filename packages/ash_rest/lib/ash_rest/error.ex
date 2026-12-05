@@ -22,6 +22,11 @@ defmodule AshRest.Error do
           fields: [atom() | String.t()]
         }
 
+  @doc "Refused for want of an actor: someone has to sign in first."
+  @spec unauthenticated() :: t()
+  def unauthenticated,
+    do: %__MODULE__{status: 401, code: "unauthenticated", message: "Sign in first"}
+
   @doc "No record the actor may read is there."
   @spec not_found() :: t()
   def not_found, do: %__MODULE__{status: 404, code: "not_found", message: "Not found"}

@@ -89,3 +89,8 @@ defimpl AshRest.ToRestError,
     %AshRest.Error{status: 403, code: "forbidden", message: "Forbidden"}
   end
 end
+
+defimpl AshRest.ToRestError, for: Ash.Error.Query.ReadActionRequiresActor do
+  # Raised before any policy runs, by a read whose filter needs the actor.
+  def to_rest_error(_error), do: AshRest.Error.unauthenticated()
+end

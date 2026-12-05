@@ -84,13 +84,17 @@ defmodule AshRest.RouterTest do
     end
 
     # Catches: an update that skips its policy, or runs on a record the actor can't see,
-    # which would also reveal that the record exists.
+    # which would also reveal that the record exists; or a refusal without an actor answered
+    # 403, when signing in might allow it.
     test "an update runs only for an actor allowed it, on a record they can read",
          %{ada: ada, bea: bea, published: published, draft: draft} do
       assert {403, %{"errors" => [%{"code" => "forbidden"}]}} =
                send_json(:patch, "/posts/#{published.id}", bea, %{"title" => "Mine"})
 
       assert {404, _} = send_json(:patch, "/posts/#{draft.id}", bea, %{"title" => "Mine"})
+
+      assert {401, %{"errors" => [%{"code" => "unauthenticated"}]}} =
+               send_json(:patch, "/posts/#{published.id}", nil, %{"title" => "Mine"})
 
       assert {200, %{"title" => "Renamed"}} =
                send_json(:patch, "/posts/#{published.id}", ada, %{"title" => "Renamed"})
@@ -201,6 +205,13 @@ defmodule AshRest.RouterTest do
       assert results |> Enum.map(& &1["slug"]) |> Enum.sort() == ["draft", "out"]
       # Passing one value as a bare string, which the array argument refuses.
       assert {200, [%{"slug" => "out"}], _} = get("/posts/by-slugs?slugs=out", ada)
+    end
+
+    # Catches: a read whose filter needs the actor, asked without one, answered as an opaque
+    # error rather than telling the client to sign in.
+    test "a read whose filter needs an actor tells a visitor to sign in", %{ada: ada} do
+      assert {401, %{"errors" => [%{"code" => "unauthenticated"}]}, _} = get("/posts/mine", nil)
+      assert {200, [%{"title" => _} | _], _} = get("/posts/mine", ada)
     end
 
     test "an index holds only what the actor may read", %{ada: ada, bea: bea} do

@@ -447,7 +447,15 @@ defmodule AshRest.Router do
 
   defp send_error(conn, error) do
     {status, body} = Error.response(error)
-    send_json(conn, status, body)
+
+    # Policies refuse a request without an actor as any other; it wants someone signed in.
+    if status == 403 and is_nil(Ash.PlugHelpers.get_actor(conn)) and
+         Enum.all?(body.errors, &(&1.code == "forbidden")) do
+      {status, body} = Error.response(Error.unauthenticated())
+      send_json(conn, status, body)
+    else
+      send_json(conn, status, body)
+    end
   end
 
   defp send_json(conn, status, data), do: send_body(conn, status, Jason.encode_to_iodata!(data))

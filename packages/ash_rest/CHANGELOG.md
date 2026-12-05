@@ -11,6 +11,8 @@
   nullable where it may be nil, as the router always sends them.
 - `multipart/form-data` bodies for writes that take `Ash.Type.File` inputs, documented as such,
   with `AshRest.Multipart` to read an array sent as repeated parts.
+- A request refused by policy without an actor answers 401 `unauthenticated`, not 403, as
+  does a read whose filter needs an actor (`Ash.Error.Query.ReadActionRequiresActor`).
 - The OpenAPI document is built from the routed actions alone, so a generic action's result type
   is documented even on a resource reached through another's relationship first.
 
