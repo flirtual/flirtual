@@ -4,11 +4,7 @@ defmodule Flirtual.Accounts.Passkey do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshRest.Resource]
-
-  graphql do
-    type :passkey
-  end
+    extensions: [AshRest.Resource]
 
   postgres do
     table "user_passkeys"

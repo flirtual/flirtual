@@ -4,20 +4,7 @@ defmodule Flirtual.Accounts.Prompt do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshJsonApi.Resource, AshRest.Resource]
-
-  graphql do
-    type :prompt
-  end
-
-  json_api do
-    type "prompt"
-
-    primary_key do
-      keys [:profile_id, :prompt]
-      delimiter "~"
-    end
-  end
+    extensions: [AshRest.Resource]
 
   postgres do
     table "profile_prompts"

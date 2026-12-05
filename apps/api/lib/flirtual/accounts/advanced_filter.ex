@@ -4,11 +4,7 @@ defmodule Flirtual.Accounts.AdvancedFilter do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshRest.Resource]
-
-  graphql do
-    type :advanced_filter
-  end
+    extensions: [AshRest.Resource]
 
   postgres do
     table "profile_advanced_filters"

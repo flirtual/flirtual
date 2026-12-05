@@ -20,13 +20,11 @@ defmodule Flirtual.Accounts.Entry do
   @impl true
   def dump_to_native(entry, constraints), do: Flirtual.Entry.dump(entry, nil, constraints[:of])
 
-  # AshJsonApi asks without constraints for filter inputs.
+  # AshRest asks without constraints where it knows only the type.
   def json_schema(constraints) do
     case constraints[:of] do
       nil -> %OpenApiSpex.Schema{type: :string}
       module -> %OpenApiSpex.Schema{type: :string, enum: module.ids()}
     end
   end
-
-  def graphql_type(_), do: :data_entry
 end

@@ -4,11 +4,7 @@ defmodule Flirtual.Accounts.CustomWeights do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshRest.Resource]
-
-  graphql do
-    type :custom_weights
-  end
+    extensions: [AshRest.Resource]
 
   rest do
     field_names relationship_types: :relationships

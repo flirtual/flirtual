@@ -14,10 +14,6 @@ defmodule FlirtualWeb.Router do
     plug(:accepts, ["json"])
   end
 
-  pipeline :graphql do
-    plug(AshGraphql.Plug)
-  end
-
   def require_authenticated_user(conn, _opts) do
     case conn.assigns[:session] do
       nil ->
@@ -131,25 +127,6 @@ defmodule FlirtualWeb.Router do
   def put_ash_actor(conn, _opts),
     do: Ash.PlugHelpers.set_actor(conn, conn.assigns[:session].user)
 
-  scope "/gql" do
-    # No `accepts`: GraphiQL is a page, and Absinthe answers in JSON either way.
-    pipe_through([
-      :fetch_session,
-      :fetch_current_session,
-      :require_authenticated_user,
-      :put_ash_actor,
-      :graphql
-    ])
-
-    if Mix.env() == :dev do
-      forward "/playground", Absinthe.Plug.GraphiQL,
-        schema: Module.concat(["FlirtualWeb.GraphqlSchema"]),
-        interface: :playground
-    end
-
-    forward "/", Absinthe.Plug, schema: Module.concat(["FlirtualWeb.GraphqlSchema"])
-  end
-
   scope "/api/rest" do
     pipe_through([
       :api,
@@ -164,24 +141,6 @@ defmodule FlirtualWeb.Router do
       default_model_expand_depth: 4
 
     forward "/", FlirtualWeb.RestRouter
-  end
-
-  scope "/api/json" do
-    pipe_through([
-      :api,
-      :fetch_session,
-      :fetch_current_session,
-      :require_authenticated_user,
-      :put_ash_actor
-    ])
-
-    get "/open_api", FlirtualWeb.OpenApi, []
-
-    forward "/swaggerui", OpenApiSpex.Plug.SwaggerUI,
-      path: "/api/json/open_api",
-      default_model_expand_depth: 4
-
-    forward "/", FlirtualWeb.AshJsonApiRouter
   end
 
   scope "/" do

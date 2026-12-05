@@ -84,9 +84,7 @@ defmodule FlirtualWeb.Endpoint do
     parsers: [
       :urlencoded,
       {:multipart, length: 20_000_000},
-      :json,
-      AshJsonApi.Plug.Parser,
-      Absinthe.Plug.Parser
+      :json
     ],
     pass: ["*/*"],
     body_reader: {FlirtualWeb.CacheBodyReader, :read_body, []},

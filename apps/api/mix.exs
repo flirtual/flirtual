@@ -26,7 +26,7 @@ defmodule Flirtual.MixProject do
         build: [
           "ash-framework": [
             description:
-              "Load before writing or changing any module that uses Ash.Resource, Ash.Domain, AshPostgres, AshJsonApi or AshPhoenix, or when debugging Ash.Error.Forbidden or a policy breakdown.",
+              "Load before writing or changing any module that uses Ash.Resource, Ash.Domain, AshPostgres, AshRest or AshPhoenix, or when debugging Ash.Error.Forbidden or a policy breakdown.",
             usage_rules: [:ash, ~r/^ash_/, :spark, :reactor]
           ]
         ]
@@ -52,10 +52,8 @@ defmodule Flirtual.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:ash_graphql, "~> 1.0"},
       {:sourceror, "~> 1.8", only: [:dev, :test]},
       {:open_api_spex, "~> 3.0"},
-      {:ash_json_api, "~> 1.0"},
       {:ash_phoenix, "~> 2.0"},
       {:ash_postgres, "~> 2.0"},
       {:ash, "~> 3.0"},

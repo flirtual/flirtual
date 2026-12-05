@@ -1,8 +1,5 @@
 [
   import_deps: [
-    :ash_graphql,
-    :absinthe,
-    :ash_json_api,
     :ash_rest,
     :ash_phoenix,
     :ash_postgres,
@@ -19,5 +16,5 @@
     "../../packages/data/lib/**/*.ex"
   ],
   subdirectories: ["priv/*/migrations"],
-  plugins: [Absinthe.Formatter, Spark.Formatter]
+  plugins: [Spark.Formatter]
 ]

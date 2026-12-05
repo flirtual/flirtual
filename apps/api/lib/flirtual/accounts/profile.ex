@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.Profile do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshJsonApi.Resource, AshRest.Resource]
+    extensions: [AshRest.Resource]
 
   alias Flirtual.Accounts.{
     AdvancedFilter,
@@ -27,15 +27,17 @@ defmodule Flirtual.Accounts.Profile do
 
   alias Flirtual.Data
 
-  graphql do
-    type :profile
-    # Absinthe can't camel-case a name with a digit after an underscore.
-    field_names color_1: :color1, color_2: :color2
+  rest do
+    load [:openness, :conscientiousness, :agreeableness, :timezone]
+    includes [:images, :prompts, :preferences, :custom_weights, :advanced_filters]
+    field_names relationship_types: :relationships
   end
 
-  json_api do
-    type "profile"
-    includes [:images, :prompts, :preferences]
+  postgres do
+    table "profiles"
+    repo Flirtual.Repo
+    # Ecto migrations own the table.
+    migrate? false
   end
 
   field_policies do
@@ -99,19 +101,6 @@ defmodule Flirtual.Accounts.Profile do
       authorize_if expr(matched)
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
-  end
-
-  rest do
-    load [:openness, :conscientiousness, :agreeableness, :timezone]
-    includes [:images, :prompts, :preferences, :custom_weights, :advanced_filters]
-    field_names relationship_types: :relationships
-  end
-
-  postgres do
-    table "profiles"
-    repo Flirtual.Repo
-    # Ecto migrations own the table.
-    migrate? false
   end
 
   actions do

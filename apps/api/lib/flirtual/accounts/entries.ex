@@ -28,9 +28,4 @@ defmodule Flirtual.Accounts.Entries do
 
   def json_schema(constraints),
     do: %OpenApiSpex.Schema{type: :array, items: Entry.json_schema(constraints)}
-
-  def graphql_type(_),
-    do: %Absinthe.Blueprint.TypeReference.List{
-      of_type: %Absinthe.Blueprint.TypeReference.NonNull{of_type: :data_entry}
-    }
 end
