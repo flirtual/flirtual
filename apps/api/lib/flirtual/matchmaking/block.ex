@@ -2,10 +2,17 @@ defmodule Flirtual.Matchmaking.Block do
   @moduledoc "One profile blocking another; not exposed on its own."
   use Ash.Resource, domain: Flirtual.Matchmaking, data_layer: AshPostgres.DataLayer
 
+  alias Flirtual.Accounts.User
+  alias Flirtual.AshLegacyShortUUID
+
   postgres do
     table "blocks"
     repo Flirtual.Repo
-    migrate? false
+
+    references do
+      reference :profile, on_delete: :delete, match_type: :full, index?: true
+      reference :target, on_delete: :delete, match_type: :full, index?: true
+    end
   end
 
   actions do
@@ -13,8 +20,16 @@ defmodule Flirtual.Matchmaking.Block do
   end
 
   attributes do
-    attribute :id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-    attribute :profile_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
-    attribute :target_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :created_at, :utc_datetime, allow_nil?: false
+  end
+
+  relationships do
+    belongs_to :profile, User, attribute_type: AshLegacyShortUUID, allow_nil?: false
+    belongs_to :target, User, attribute_type: AshLegacyShortUUID, allow_nil?: false
+  end
+
+  identities do
+    identity :profile_id_target_id, [:profile_id, :target_id]
   end
 end

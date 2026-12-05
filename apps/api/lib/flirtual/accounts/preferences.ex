@@ -6,14 +6,24 @@ defmodule Flirtual.Accounts.Preferences do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.{EmailNotifications, Privacy, PushNotifications}
+  alias Flirtual.Accounts.{EmailNotifications, Privacy, PushNotifications, User}
+  alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Types.Entry
 
   postgres do
     table "preferences"
     repo Flirtual.Repo
-    migrate? false
+
+    migration_types theme: :citext,
+                    language: {:varchar, 255},
+                    dismissed: {:array, {:varchar, 255}}
+
+    migration_defaults theme: ~S("system"), dismissed: "[]"
+
+    references do
+      reference :user, on_delete: :delete, match_type: :full
+    end
   end
 
   actions do
@@ -27,8 +37,7 @@ defmodule Flirtual.Accounts.Preferences do
   end
 
   attributes do
-    attribute :user_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-    attribute :nsfw, :boolean, allow_nil?: false, public?: true
+    attribute :nsfw, :boolean, public?: true
 
     attribute :theme, :atom,
       constraints: [one_of: [:light, :dark, :system]],
@@ -40,6 +49,11 @@ defmodule Flirtual.Accounts.Preferences do
   end
 
   relationships do
+    belongs_to :user, User,
+      attribute_type: AshLegacyShortUUID,
+      primary_key?: true,
+      allow_nil?: false
+
     has_one :email_notifications, EmailNotifications do
       source_attribute :user_id
       destination_attribute :preferences_id

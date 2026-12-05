@@ -29,8 +29,33 @@ defmodule Flirtual.Profiles.Profile do
   postgres do
     table "profiles"
     repo Flirtual.Repo
-    # Ecto migrations own the table.
-    migrate? false
+
+    migration_types domsub: :citext,
+                    monopoly: :citext,
+                    country: :citext,
+                    relationship_types: {:array, :citext},
+                    languages: {:array, :citext},
+                    custom_interests: {:array, :citext},
+                    openness_score: :integer,
+                    conscientiousness_score: :integer,
+                    agreeableness_score: :integer,
+                    stored_timezone: {:varchar, 255},
+                    color_1: {:varchar, 255},
+                    color_2: {:varchar, 255}
+
+    migration_defaults relationship_types: "[]",
+                       languages: "[]",
+                       custom_interests: "[]",
+                       genders: "[]",
+                       sexualities: "[]",
+                       interests: "[]",
+                       games: "[]",
+                       platforms: "[]",
+                       kinks: "[]"
+
+    references do
+      reference :user, on_delete: :delete
+    end
   end
 
   field_policies do
@@ -132,16 +157,35 @@ defmodule Flirtual.Profiles.Profile do
     attribute :relationship_types, Entries,
       constraints: [of: Data.Relationship],
       source: :relationships,
+      allow_nil?: false,
       public?: true
 
-    attribute :languages, Entries, constraints: [of: Data.Language], public?: true
-    attribute :custom_interests, {:array, :string}, public?: true
-    attribute :genders, Entries, constraints: [of: Data.Gender], public?: true
-    attribute :sexualities, Entries, constraints: [of: Data.Sexuality], public?: true
-    attribute :interests, Entries, constraints: [of: Data.Interest], public?: true
-    attribute :games, Entries, constraints: [of: Data.Game], public?: true
-    attribute :platforms, Entries, constraints: [of: Data.Platform], public?: true
-    attribute :kinks, Entries, constraints: [of: Data.Kink], public?: true
+    attribute :languages, Entries,
+      constraints: [of: Data.Language],
+      allow_nil?: false,
+      public?: true
+
+    attribute :custom_interests, {:array, :string}, allow_nil?: false, public?: true
+    attribute :genders, Entries, constraints: [of: Data.Gender], allow_nil?: false, public?: true
+
+    attribute :sexualities, Entries,
+      constraints: [of: Data.Sexuality],
+      allow_nil?: false,
+      public?: true
+
+    attribute :interests, Entries,
+      constraints: [of: Data.Interest],
+      allow_nil?: false,
+      public?: true
+
+    attribute :games, Entries, constraints: [of: Data.Game], allow_nil?: false, public?: true
+
+    attribute :platforms, Entries,
+      constraints: [of: Data.Platform],
+      allow_nil?: false,
+      public?: true
+
+    attribute :kinks, Entries, constraints: [of: Data.Kink], allow_nil?: false, public?: true
 
     attribute :openness_score, :integer, source: :openness
     attribute :conscientiousness_score, :integer, source: :conscientiousness
@@ -155,7 +199,12 @@ defmodule Flirtual.Profiles.Profile do
       attribute field, :string, public?: true
     end
 
-    attribute :updated_at, :utc_datetime, public?: true
+    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+
+    # Answers to the personality questions, which the scores above are computed from.
+    for index <- 0..8 do
+      attribute :"question#{index}", :boolean
+    end
   end
 
   relationships do

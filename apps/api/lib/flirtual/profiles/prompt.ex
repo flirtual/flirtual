@@ -9,7 +9,11 @@ defmodule Flirtual.Profiles.Prompt do
   postgres do
     table "profile_prompts"
     repo Flirtual.Repo
-    migrate? false
+    migration_types order: :integer
+
+    references do
+      reference :profile, on_delete: :delete
+    end
   end
 
   actions do
@@ -34,6 +38,17 @@ defmodule Flirtual.Profiles.Prompt do
       public?: true
 
     attribute :response, :string, allow_nil?: false, public?: true
-    attribute :order, :integer
+    attribute :order, :integer, allow_nil?: false
+  end
+
+  relationships do
+    belongs_to :profile, Flirtual.Profiles.Profile do
+      destination_attribute :user_id
+      define_attribute? false
+    end
+  end
+
+  identities do
+    identity :profile_id_prompt_id, [:profile_id, :prompt]
   end
 end

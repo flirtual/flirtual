@@ -16,7 +16,24 @@ defmodule Flirtual.Media.Image do
   postgres do
     table "profile_images"
     repo Flirtual.Repo
-    migrate? false
+
+    migration_types order: :integer,
+                    blur_hash: {:varchar, 255},
+                    spatial_id: {:varchar, 255},
+                    author_id: {:varchar, 255},
+                    author_name: {:varchar, 255},
+                    world_id: {:varchar, 255},
+                    world_name: {:varchar, 255},
+                    suspended_url: {:varchar, 255}
+
+    references do
+      reference :profile, on_delete: :delete, match_type: :full
+    end
+
+    custom_indexes do
+      index [:profile_id, :order]
+      index [:world_id]
+    end
   end
 
   field_policies do
@@ -57,8 +74,7 @@ defmodule Flirtual.Media.Image do
 
   attributes do
     attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
-    attribute :profile_id, AshLegacyShortUUID, allow_nil?: false
-    attribute :original_file, :string, public?: true
+    attribute :original_file, :string, allow_nil?: false, public?: true
 
     for field <- [
           :external_id,
@@ -72,8 +88,22 @@ defmodule Flirtual.Media.Image do
       attribute field, :string, public?: true
     end
 
+    attribute :blur_id, :string
+    attribute :suspended_url, :string
+    attribute :hash, :integer
     attribute :order, :integer
     attribute :created_at, :utc_datetime, allow_nil?: false, public?: true
     attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+  end
+
+  relationships do
+    belongs_to :profile, Flirtual.Profiles.Profile do
+      attribute_type AshLegacyShortUUID
+      destination_attribute :user_id
+    end
+  end
+
+  identities do
+    identity :original_file, [:original_file]
   end
 end

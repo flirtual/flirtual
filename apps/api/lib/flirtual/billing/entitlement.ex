@@ -15,7 +15,21 @@ defmodule Flirtual.Billing.Entitlement do
   postgres do
     table "entitlements"
     repo Flirtual.Repo
-    migrate? false
+
+    migration_types kind: {:varchar, 255},
+                    store: {:varchar, 255},
+                    store_id: {:varchar, 255},
+                    quantity: :integer
+
+    references do
+      # The table was once `subscriptions`.
+      reference :user, on_delete: :delete, match_type: :full, name: "subscriptions_user_id_fkey"
+    end
+
+    custom_indexes do
+      index [:entitled_until]
+      index [:store_id]
+    end
   end
 
   actions do
@@ -30,23 +44,32 @@ defmodule Flirtual.Billing.Entitlement do
 
   attributes do
     attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
-    attribute :user_id, AshLegacyShortUUID, allow_nil?: false
-    attribute :plan_id, :string
+    attribute :plan_id, :string, allow_nil?: false
 
     attribute :kind, :atom,
       constraints: [one_of: [:subscription, :one_time, :consumable]],
+      allow_nil?: false,
       public?: true
 
     attribute :store, :atom,
       constraints: [one_of: [:app_store, :play_store, :chargebee, :stripe, :promotional]],
+      allow_nil?: false,
       public?: true
 
     attribute :entitled_until, :utc_datetime, public?: true
     attribute :renews, :boolean, public?: true
     attribute :renewal_pending, :boolean, public?: true
     attribute :quantity, :integer, public?: true
-    attribute :created_at, :utc_datetime, public?: true
-    attribute :updated_at, :utc_datetime, public?: true
+    attribute :store_id, :string
+    attribute :reconciled_at, :utc_datetime
+    attribute :created_at, :utc_datetime, allow_nil?: false, public?: true
+    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+  end
+
+  relationships do
+    belongs_to :user, Flirtual.Accounts.User,
+      attribute_type: AshLegacyShortUUID,
+      allow_nil?: false
   end
 
   calculations do
@@ -63,5 +86,9 @@ defmodule Flirtual.Billing.Entitlement do
               public?: true
 
     calculate :plan, :map, Flirtual.Billing.Entitlement.Plan, public?: true
+  end
+
+  identities do
+    identity :user_id_store_kind, [:user_id, :store, :kind]
   end
 end

@@ -19,7 +19,11 @@ defmodule Flirtual.Connections.Connection do
   postgres do
     table "connections"
     repo Flirtual.Repo
-    migrate? false
+    migration_types type: :citext
+
+    references do
+      reference :user, on_delete: :delete, match_type: :full
+    end
   end
 
   actions do
@@ -36,10 +40,14 @@ defmodule Flirtual.Connections.Connection do
   attributes do
     attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
     attribute :type, :atom, allow_nil?: false, public?: true
-    attribute :uid, :string, allow_nil?: false, public?: true
-    attribute :display_name, :string, public?: true
+    attribute :uid, :string, public?: true
+    attribute :display_name, :string, allow_nil?: false, public?: true
     attribute :avatar, :string
-    attribute :updated_at, :utc_datetime, public?: true
+    attribute :access_token, :string, sensitive?: true
+    attribute :refresh_token, :string, sensitive?: true
+    attribute :scope, {:array, :string}
+    attribute :created_at, :utc_datetime, allow_nil?: false
+    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
   end
 
   relationships do
@@ -55,5 +63,9 @@ defmodule Flirtual.Connections.Connection do
     calculate :url,
               :string,
               {Flirtual.Connections.Connection.ProviderUrl, function: :profile_url}, public?: true
+  end
+
+  identities do
+    identity :user_id_type, [:user_id, :type]
   end
 end

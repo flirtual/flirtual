@@ -11,7 +11,12 @@ defmodule Flirtual.Profiles.ProfilePreferences do
   postgres do
     table "profile_preferences"
     repo Flirtual.Repo
-    migrate? false
+    migration_types agemin: :integer, agemax: :integer
+    migration_defaults genders: "[]", kinks: "[]"
+
+    references do
+      reference :profile, on_delete: :delete, match_type: :full
+    end
   end
 
   actions do
@@ -25,10 +30,26 @@ defmodule Flirtual.Profiles.ProfilePreferences do
   end
 
   attributes do
-    attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
     attribute :agemin, :integer, public?: true
     attribute :agemax, :integer, public?: true
-    attribute :genders, Entries, constraints: [of: Flirtual.Data.Gender], public?: true
-    attribute :kinks, Entries, constraints: [of: Flirtual.Data.Kink], public?: true
+
+    attribute :genders, Entries,
+      constraints: [of: Flirtual.Data.Gender],
+      allow_nil?: false,
+      public?: true
+
+    attribute :kinks, Entries,
+      constraints: [of: Flirtual.Data.Kink],
+      allow_nil?: false,
+      public?: true
+  end
+
+  relationships do
+    belongs_to :profile, Flirtual.Profiles.Profile do
+      attribute_type Flirtual.AshLegacyShortUUID
+      destination_attribute :user_id
+      primary_key? true
+      allow_nil? false
+    end
   end
 end

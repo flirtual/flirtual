@@ -13,7 +13,22 @@ defmodule Flirtual.Profiles.CustomWeights do
   postgres do
     table "profile_custom_weights"
     repo Flirtual.Repo
-    migrate? false
+
+    migration_defaults location: "1.0",
+                       monopoly: "1.0",
+                       games: "1.0",
+                       default_interests: "1.0",
+                       custom_interests: "1.0",
+                       personality: "1.0",
+                       languages: "1.0",
+                       domsub: "1.0",
+                       kinks: "1.0",
+                       likes: "1.0",
+                       relationship_types: "1.0"
+
+    references do
+      reference :profile, on_delete: :delete, match_type: :full
+    end
   end
 
   actions do
@@ -27,8 +42,6 @@ defmodule Flirtual.Profiles.CustomWeights do
   end
 
   attributes do
-    attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-
     for field <- [
           :location,
           :monopoly,
@@ -49,5 +62,14 @@ defmodule Flirtual.Profiles.CustomWeights do
       source: :relationships,
       allow_nil?: false,
       public?: true
+  end
+
+  relationships do
+    belongs_to :profile, Flirtual.Profiles.Profile do
+      attribute_type Flirtual.AshLegacyShortUUID
+      destination_attribute :user_id
+      primary_key? true
+      allow_nil? false
+    end
   end
 end

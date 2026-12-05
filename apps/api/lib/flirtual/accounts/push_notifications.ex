@@ -9,7 +9,16 @@ defmodule Flirtual.Accounts.PushNotifications do
   postgres do
     table "preferences_push_notifications"
     repo Flirtual.Repo
-    migrate? false
+
+    migration_defaults matches: "true",
+                       messages: "true",
+                       likes: "true",
+                       reminders: "true",
+                       newsletter: "true"
+
+    references do
+      reference :preferences, on_delete: :delete, match_type: :full
+    end
   end
 
   actions do
@@ -23,10 +32,17 @@ defmodule Flirtual.Accounts.PushNotifications do
   end
 
   attributes do
-    attribute :preferences_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-
     for field <- [:matches, :messages, :likes, :reminders, :newsletter] do
       attribute field, :boolean, allow_nil?: false, public?: true
+    end
+  end
+
+  relationships do
+    belongs_to :preferences, Flirtual.Accounts.Preferences do
+      attribute_type Flirtual.AshLegacyShortUUID
+      destination_attribute :user_id
+      primary_key? true
+      allow_nil? false
     end
   end
 end

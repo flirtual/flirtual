@@ -9,7 +9,11 @@ defmodule Flirtual.Profiles.AdvancedFilter do
   postgres do
     table "profile_advanced_filters"
     repo Flirtual.Repo
-    migrate? false
+    migration_types kind: :citext, category: :citext
+
+    references do
+      reference :profile, on_delete: :delete, match_type: :full, index?: true
+    end
   end
 
   actions do
@@ -23,7 +27,6 @@ defmodule Flirtual.Profiles.AdvancedFilter do
   end
 
   attributes do
-    # The table has no primary key; a filter is unique by all of its columns.
     attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
     attribute :kind, :atom,
@@ -35,6 +38,13 @@ defmodule Flirtual.Profiles.AdvancedFilter do
     # `Flirtual.User.Profile.AdvancedFilter` owns the categories; it never shrinks them.
     attribute :category, :atom, primary_key?: true, allow_nil?: false, public?: true
     attribute :value, :string, primary_key?: true, allow_nil?: false, public?: true
-    attribute :created_at, :utc_datetime
+    attribute :created_at, :utc_datetime, allow_nil?: false
+  end
+
+  relationships do
+    belongs_to :profile, Flirtual.Profiles.Profile do
+      destination_attribute :user_id
+      define_attribute? false
+    end
   end
 end
