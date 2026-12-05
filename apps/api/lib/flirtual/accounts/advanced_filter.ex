@@ -28,7 +28,7 @@ defmodule Flirtual.Accounts.AdvancedFilter do
 
   attributes do
     # The table has no primary key; a filter is unique by all of its columns.
-    attribute :profile_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
     attribute :kind, :atom,
       constraints: [one_of: [:include, :exclude]],

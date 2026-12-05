@@ -27,12 +27,12 @@ defmodule Flirtual.Accounts.Passkey do
   end
 
   attributes do
-    attribute :id, Flirtual.Accounts.ShortUUID,
+    attribute :id, Flirtual.AshLegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true
 
-    attribute :user_id, Flirtual.Accounts.ShortUUID, allow_nil?: false
+    attribute :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
     attribute :aaguid, :uuid, public?: true
     attribute :created_at, :utc_datetime, public?: true
   end

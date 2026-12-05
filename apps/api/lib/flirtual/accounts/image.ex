@@ -9,7 +9,8 @@ defmodule Flirtual.Accounts.Image do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshGraphql.Resource, AshJsonApi.Resource, AshRest.Resource]
 
-  alias Flirtual.Accounts.{Checks, ShortUUID}
+  alias Flirtual.Accounts.Checks
+  alias Flirtual.AshLegacyShortUUID
 
   @unprocessed_visible? Mix.env() == :dev
 
@@ -64,8 +65,8 @@ defmodule Flirtual.Accounts.Image do
   end
 
   attributes do
-    attribute :id, ShortUUID, primary_key?: true, allow_nil?: false, public?: true
-    attribute :profile_id, ShortUUID, allow_nil?: false
+    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
+    attribute :profile_id, AshLegacyShortUUID, allow_nil?: false
     attribute :original_file, :string, public?: true
 
     for field <- [

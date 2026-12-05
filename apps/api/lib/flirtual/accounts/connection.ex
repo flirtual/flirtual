@@ -9,7 +9,8 @@ defmodule Flirtual.Accounts.Connection do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshGraphql.Resource, AshRest.Resource]
 
-  alias Flirtual.Accounts.{Checks, ShortUUID, User}
+  alias Flirtual.Accounts.{Checks, User}
+  alias Flirtual.AshLegacyShortUUID
 
   graphql do
     type :connection
@@ -37,7 +38,7 @@ defmodule Flirtual.Accounts.Connection do
   end
 
   attributes do
-    attribute :id, ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
     attribute :type, :atom, allow_nil?: false, public?: true
     attribute :uid, :string, allow_nil?: false, public?: true
     attribute :display_name, :string, public?: true
@@ -46,7 +47,7 @@ defmodule Flirtual.Accounts.Connection do
   end
 
   relationships do
-    belongs_to :user, User, attribute_type: ShortUUID, allow_nil?: false
+    belongs_to :user, User, attribute_type: AshLegacyShortUUID, allow_nil?: false
   end
 
   calculations do

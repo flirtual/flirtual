@@ -13,8 +13,8 @@ defmodule Flirtual.Accounts.Block do
   end
 
   attributes do
-    attribute :id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
-    attribute :profile_id, Flirtual.Accounts.ShortUUID, allow_nil?: false
-    attribute :target_id, Flirtual.Accounts.ShortUUID, allow_nil?: false
+    attribute :id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :profile_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+    attribute :target_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
   end
 end

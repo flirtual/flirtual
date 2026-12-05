@@ -33,7 +33,7 @@ defmodule Flirtual.Accounts.Preferences do
   end
 
   attributes do
-    attribute :user_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :user_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
     attribute :nsfw, :boolean, allow_nil?: false, public?: true
 
     attribute :theme, :atom,

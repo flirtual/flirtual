@@ -31,7 +31,7 @@ defmodule Flirtual.Accounts.CustomWeights do
   end
 
   attributes do
-    attribute :profile_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
     for field <- [
           :location,

@@ -13,8 +13,8 @@ defmodule Flirtual.Accounts.LikesAndPasses do
   end
 
   attributes do
-    attribute :profile_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
-    attribute :target_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :target_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
     attribute :kind, :atom,
       primary_key?: true,

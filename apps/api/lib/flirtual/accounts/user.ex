@@ -17,9 +17,10 @@ defmodule Flirtual.Accounts.User do
     LikesAndPasses,
     Passkey,
     Preferences,
-    Profile,
-    ShortUUID
+    Profile
   }
+
+  alias Flirtual.AshLegacyShortUUID
 
   alias Flirtual.Accounts.User.Computed
 
@@ -146,7 +147,7 @@ defmodule Flirtual.Accounts.User do
   end
 
   attributes do
-    attribute :id, ShortUUID, primary_key?: true, allow_nil?: false, public?: true
+    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
 
     attribute :status, :atom,
       constraints: [one_of: [:visible, :finished_profile, :onboarded, :registered]],
@@ -175,7 +176,7 @@ defmodule Flirtual.Accounts.User do
 
     attribute :push_count, :integer, public?: true
     attribute :rating_prompts, :integer, public?: true
-    attribute :revenuecat_id, ShortUUID, public?: true
+    attribute :revenuecat_id, AshLegacyShortUUID, public?: true
     attribute :born_at, :date, public?: true
 
     for field <- [

@@ -33,7 +33,7 @@ defmodule Flirtual.Accounts.ProfilePreferences do
   end
 
   attributes do
-    attribute :profile_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
     attribute :agemin, :integer, public?: true
     attribute :agemax, :integer, public?: true
     attribute :genders, Entries, constraints: [of: Flirtual.Data.Gender], public?: true

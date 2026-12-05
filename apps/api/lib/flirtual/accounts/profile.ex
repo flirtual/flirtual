@@ -20,9 +20,10 @@ defmodule Flirtual.Accounts.Profile do
     Privacy,
     ProfilePreferences,
     Prompt,
-    ShortUUID,
     User
   }
+
+  alias Flirtual.AshLegacyShortUUID
 
   alias Flirtual.Data
 
@@ -117,7 +118,7 @@ defmodule Flirtual.Accounts.Profile do
     defaults [:read]
 
     read :by_user do
-      argument :user_id, ShortUUID, allow_nil?: false
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
       get? true
       filter expr(user_id == ^arg(:user_id))
     end
@@ -177,7 +178,7 @@ defmodule Flirtual.Accounts.Profile do
 
   relationships do
     belongs_to :user, User do
-      attribute_type ShortUUID
+      attribute_type AshLegacyShortUUID
       primary_key? true
       allow_nil? false
       attribute_public? false

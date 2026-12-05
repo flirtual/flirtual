@@ -30,7 +30,7 @@ defmodule Flirtual.Accounts.Privacy do
   end
 
   attributes do
-    attribute :preferences_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :preferences_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
     attribute :analytics, :boolean, allow_nil?: false, public?: true
 
     for field <- [:personality, :connections, :sexuality, :country, :kinks] do

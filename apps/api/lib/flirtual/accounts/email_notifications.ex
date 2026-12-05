@@ -27,7 +27,7 @@ defmodule Flirtual.Accounts.EmailNotifications do
   end
 
   attributes do
-    attribute :preferences_id, Flirtual.Accounts.ShortUUID, primary_key?: true, allow_nil?: false
+    attribute :preferences_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
     for field <- [:matches, :messages, :likes, :reminders, :newsletter] do
       attribute field, :boolean, allow_nil?: false, public?: true

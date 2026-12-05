@@ -6,7 +6,7 @@ defmodule Flirtual.Accounts.Entitlement do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshGraphql.Resource, AshRest.Resource]
 
-  alias Flirtual.Accounts.ShortUUID
+  alias Flirtual.AshLegacyShortUUID
 
   graphql do
     type :entitlement
@@ -33,8 +33,8 @@ defmodule Flirtual.Accounts.Entitlement do
   end
 
   attributes do
-    attribute :id, ShortUUID, primary_key?: true, allow_nil?: false, public?: true
-    attribute :user_id, ShortUUID, allow_nil?: false
+    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
+    attribute :user_id, AshLegacyShortUUID, allow_nil?: false
     attribute :plan_id, :string
 
     attribute :kind, :atom,
