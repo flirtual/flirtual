@@ -1,11 +1,13 @@
 defmodule AshRest.Domain.Verifiers.VerifyRoutes do
   @moduledoc """
   Checks each route: its resource uses `AshRest.Resource`, its action is public and of a type
-  the route can run, each path param is something the action can take, no two routes answer
+  the route can run, each path param is something the action can take, its `include` lies
+  inside the resource's `includes` on a route that answers with records, no two routes answer
   the same method and path, and no two share an `operationId`.
   """
   use Spark.Dsl.Verifier
 
+  alias AshRest.Resource.Info
   alias AshRest.Route
   alias Spark.Dsl.{Entity, Verifier}
   alias Spark.Error.DslError
@@ -52,10 +54,44 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
         [{route, "#{inspect(route.action)} must return something to be behind `get`"}]
 
       true ->
-        for param <- Route.params(route),
-            not param?(resource, route, action, param),
-            do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
+        for(
+          param <- Route.params(route),
+          not param?(resource, route, action, param),
+          do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
+        ) ++ include_problems(route, action)
     end
+  end
+
+  defp include_problems(%Route{include: []}, _action), do: []
+
+  defp include_problems(%Route{resource: resource} = route, action) do
+    cond do
+      not answers_with_records?(resource, action) ->
+        [{route, "#{route.path} answers with no #{inspect(resource)} to include anything in"}]
+
+      path = outside(Info.tree(route.include), Info.includes(resource), []) ->
+        [{route, "#{path} is not in the `includes` of #{inspect(resource)}"}]
+
+      true ->
+        []
+    end
+  end
+
+  defp answers_with_records?(resource, %{type: :action, returns: returns}),
+    do: returns in [resource, {:array, resource}]
+
+  defp answers_with_records?(_resource, action), do: action.type != :destroy
+
+  # The first dotted path in `tree` that `allowed` doesn't hold, or nil.
+  defp outside(tree, allowed, prefix) do
+    Enum.find_value(tree, fn {name, children} ->
+      path = prefix ++ [name]
+
+      case Keyword.fetch(allowed, name) do
+        {:ok, allowed_children} -> outside(children, allowed_children, path)
+        :error -> Enum.join(path, ".")
+      end
+    end)
   end
 
   # A route that runs on a record finds it by path params that aren't arguments; one that
