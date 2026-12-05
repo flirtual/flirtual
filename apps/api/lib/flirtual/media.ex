@@ -16,14 +16,14 @@ defmodule Flirtual.Media do
     routes do
       base_route "/images", Image do
         get :read
-        post(:create_upload, route: "/uploads", operation_id: "createImageUpload")
-        post(:set_profile_images, route: "/profile", operation_id: "setProfileImages")
-        post(:record_variants, route: "/variants", operation_id: "recordImageVariants")
-        post(:search, route: "/search", operation_id: "searchImages")
+        post :create_upload, route: "/uploads", operation_id: "createImageUpload"
+        post :set_profile_images, route: "/profile", operation_id: "setProfileImages"
+        post :record_variants, route: "/variants", operation_id: "recordImageVariants"
+        post :search, route: "/search", operation_id: "searchImages"
         index :similar, route: "/:image_id/similar", operation_id: "listSimilarImages"
         index :in_world, route: "/worlds/:world_id", operation_id: "listWorldImages"
-        delete(:destroy, operation_id: "deleteImage")
-        delete(:quarantine, route: "/:id/illegal", operation_id: "quarantineImage")
+        delete :destroy, operation_id: "deleteImage"
+        delete :quarantine, route: "/:id/illegal", operation_id: "quarantineImage"
       end
     end
   end

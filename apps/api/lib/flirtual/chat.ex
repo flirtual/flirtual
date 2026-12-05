@@ -17,14 +17,14 @@ defmodule Flirtual.Chat do
       base_route "/conversations", Conversation do
         index :list, operation_id: "listConversations", include: [:last_message]
         get :read, include: [:last_message]
-        post(:socket_token, route: "/token", operation_id: "getChatToken")
-        post(:observe, route: "/observe", operation_id: "observeConversation")
-        delete(:leave, operation_id: "leaveConversation")
+        post :socket_token, route: "/token", operation_id: "getChatToken"
+        post :observe, route: "/observe", operation_id: "observeConversation"
+        delete :leave, operation_id: "leaveConversation"
       end
 
       base_route "/conversations", Participant do
-        post(:mark_all_read, route: "/read", operation_id: "markConversationsRead")
-        post(:mark_read, route: "/:conversation_id/read", operation_id: "markConversationRead")
+        post :mark_all_read, route: "/read", operation_id: "markConversationsRead"
+        post :mark_read, route: "/:conversation_id/read", operation_id: "markConversationRead"
       end
     end
   end

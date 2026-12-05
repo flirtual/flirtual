@@ -14,10 +14,10 @@ defmodule Flirtual.Accounts do
     routes do
       base_route "/users", User do
         get :read
-        patch(:update_email, route: "/:id/email", operation_id: "updateUserEmail")
-        patch(:update_password, route: "/:id/password", operation_id: "updateUserPassword")
-        patch(:deactivate, route: "/:id/deactivate")
-        patch(:reactivate, route: "/:id/reactivate")
+        patch :update_email, route: "/:id/email", operation_id: "updateUserEmail"
+        patch :update_password, route: "/:id/password", operation_id: "updateUserPassword"
+        patch :deactivate, route: "/:id/deactivate"
+        patch :reactivate, route: "/:id/reactivate"
       end
 
       base_route "/preferences", Preferences do
@@ -25,23 +25,23 @@ defmodule Flirtual.Accounts do
           route: "/:user_id",
           include: [:email_notifications, :push_notifications, :privacy]
 
-        patch(:update, route: "/:user_id")
-        patch(:dismiss, route: "/:user_id/dismiss")
+        patch :update, route: "/:user_id"
+        patch :dismiss, route: "/:user_id/dismiss"
       end
 
       base_route "/preferences", Privacy do
         get :read, route: "/:preferences_id/privacy"
-        patch(:update, route: "/:preferences_id/privacy")
+        patch :update, route: "/:preferences_id/privacy"
       end
 
       base_route "/preferences", EmailNotifications do
         get :read, route: "/:preferences_id/email_notifications"
-        patch(:update, route: "/:preferences_id/email_notifications")
+        patch :update, route: "/:preferences_id/email_notifications"
       end
 
       base_route "/preferences", PushNotifications do
         get :read, route: "/:preferences_id/push_notifications"
-        patch(:update, route: "/:preferences_id/push_notifications")
+        patch :update, route: "/:preferences_id/push_notifications"
       end
     end
   end
