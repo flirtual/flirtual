@@ -1,6 +1,5 @@
 defmodule Flirtual.ObanWorkers do
   alias Flirtual.ObanWorkers.{
-    Chargebee,
     Listmonk,
     SearchIndex,
     Talkjs
@@ -14,7 +13,7 @@ defmodule Flirtual.ObanWorkers do
 
   def update_user(
         user_ids,
-        workers \\ [:chargebee, :compute_queue, :listmonk, :search_index, :talkjs]
+        workers \\ [:compute_queue, :listmonk, :search_index, :talkjs, :user_changed]
       )
 
   def update_user(%User{id: user_id}, workers) do
@@ -34,11 +33,16 @@ defmodule Flirtual.ObanWorkers do
 
     results =
       workers
-      |> Enum.filter(&(&1 in enabled_workers))
+      |> Enum.filter(&(&1 == :user_changed or &1 in enabled_workers))
       |> Enum.flat_map(fn worker ->
         case worker do
-          :chargebee ->
-            [Oban.insert(Chargebee.new(args, unique: @sync_unique))]
+          :user_changed ->
+            user_ids
+            |> List.wrap()
+            |> Enum.map(fn user_id ->
+              with :ok <- Flirtual.Accounts.announce_user_changed(user_id, authorize?: false),
+                   do: {:ok, user_id}
+            end)
 
           :compute_queue ->
             insert_compute_queue(user_ids)

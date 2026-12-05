@@ -158,6 +158,18 @@ defmodule FlirtualWeb.Router do
     )
   end
 
+  scope "/v1", alias: false do
+    pipe_through(:api)
+
+    for source <- [:chargebee, :revenuecat] do
+      post("/#{source}", AshHooks.Plug,
+        resource: Flirtual.Billing.WebhookReceipt,
+        source: source,
+        signature_header: "authorization"
+      )
+    end
+  end
+
   scope "/", FlirtualWeb do
     pipe_through(:api)
 
@@ -223,18 +235,6 @@ defmodule FlirtualWeb.Router do
         scope "/instances" do
           post("/random", VRChatController, :create_random_instance)
         end
-      end
-
-      scope "/chargebee" do
-        pipe_through(:fetch_authorization_token)
-
-        post("/", ChargebeeController, :webhook)
-      end
-
-      scope "/revenuecat" do
-        pipe_through(:fetch_authorization_token)
-
-        post("/", RevenueCatController, :webhook)
       end
 
       scope "/unsubscribe" do
@@ -375,10 +375,6 @@ defmodule FlirtualWeb.Router do
           end
         end
 
-        scope "/plans" do
-          get("/", SubscriptionController, :list_plans)
-        end
-
         scope "/images" do
           pipe_through(:require_authenticated_user)
 
@@ -400,14 +396,6 @@ defmodule FlirtualWeb.Router do
           scope "/:world_id" do
             get("/profiles", ProfileController, :list_by_world)
           end
-        end
-
-        scope "/subscriptions" do
-          pipe_through(:require_authenticated_user)
-
-          get("/checkout", SubscriptionController, :checkout)
-          get("/manage", SubscriptionController, :manage)
-          post("/reconcile", SubscriptionController, :reconcile)
         end
 
         scope "/reports" do
@@ -553,9 +541,6 @@ defmodule FlirtualWeb.Router do
 
             post("/payments-ban", UsersController, :payments_ban)
             delete("/payments-ban", UsersController, :payments_unban)
-
-            post("/promotional-premium", UsersController, :grant_promotional)
-            delete("/promotional-premium", UsersController, :revoke_promotional)
 
             scope "/warn" do
               post("/", UsersController, :warn)

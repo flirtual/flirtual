@@ -158,6 +158,13 @@ defmodule Flirtual.Accounts.User do
 
   actions do
     defaults [:read]
+
+    action :announce_changed do
+      description "Tells other areas that something about the user changed."
+      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      emit Flirtual.Accounts.Signals, :user_changed
+      run fn _input, _context -> :ok end
+    end
   end
 
   policies do

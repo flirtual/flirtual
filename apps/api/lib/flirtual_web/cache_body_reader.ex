@@ -1,8 +1,9 @@
 defmodule FlirtualWeb.CacheBodyReader do
   @cached_paths ["/v1/age-verification/notification"]
+  @webhook_paths ["/v1/chargebee", "/v1/revenuecat"]
 
   def read_body(%Plug.Conn{} = conn, options) do
-    {:ok, body, conn} = Plug.Conn.read_body(conn, options)
+    {:ok, body, conn} = AshHooks.BodyReader.read_body(conn, options, only: @webhook_paths)
 
     conn =
       if conn.request_path in @cached_paths,

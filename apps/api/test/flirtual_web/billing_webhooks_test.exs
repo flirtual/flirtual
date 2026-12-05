@@ -40,7 +40,7 @@ defmodule FlirtualWeb.BillingWebhooksTest do
 
     Application.put_env(:chargebeex, :namespace, "flirtual-test")
     Application.put_env(:chargebeex, :api_key, "chargebee-test-key")
-    Application.put_env(:chargebeex, :http_client, Flirtual.Chargebee.ReqClient)
+    Application.put_env(:chargebeex, :http_client, Flirtual.Billing.Chargebee.ReqClient)
 
     %{user: Flirtual.Test.Billing.user!(chargebee_id: @customer)}
   end

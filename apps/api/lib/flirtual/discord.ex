@@ -8,7 +8,7 @@ defmodule Flirtual.Discord do
   alias Flirtual.Connection
   alias Flirtual.ObanWorkers
   alias Flirtual.Report
-  alias Flirtual.RevenueCat
+  alias Flirtual.Billing.RevenueCat
   alias Flirtual.Entitlement
   alias Flirtual.User
   alias Flirtual.User.Profile.Image

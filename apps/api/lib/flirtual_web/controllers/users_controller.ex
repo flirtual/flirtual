@@ -16,7 +16,6 @@ defmodule FlirtualWeb.UsersController do
     Accounts,
     AgeVerification,
     Discord,
-    Entitlement,
     Features,
     IpAddress,
     ModerationEvent,
@@ -477,34 +476,6 @@ defmodule FlirtualWeb.UsersController do
     else
       with {:ok, user} <- User.payments_unban(user, conn.assigns[:session].user) do
         conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def grant_promotional(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :manage_subscription, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      case Entitlement.grant_promotional(user) do
-        {:ok, _} -> conn |> json(Policy.transform(conn, Users.get(user_id)))
-        {:error, :existing_subscription} -> {:error, {:conflict, :existing_subscription}}
-        {:error, reason} -> {:error, {:bad_request, reason}}
-      end
-    end
-  end
-
-  def revoke_promotional(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :manage_subscription, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      case Entitlement.revoke_promotional(user) do
-        {:ok, _} -> conn |> json(Policy.transform(conn, Users.get(user_id)))
-        {:error, :not_promotional} -> {:error, {:conflict, :not_promotional}}
-        {:error, reason} -> {:error, {:bad_request, reason}}
       end
     end
   end

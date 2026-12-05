@@ -3,17 +3,17 @@ defmodule Flirtual.Test.Billing do
 
   alias Flirtual.{Repo, User, Users}
 
-  @configs [FlirtualWeb.ChargebeeController, FlirtualWeb.RevenueCatController]
+  @configs [Flirtual.Billing.Chargebee, Flirtual.Billing.RevenueCat]
 
   @doc "Sets the webhook secrets, returning what `restore!/1` puts back."
   def configure!(chargebee_secret, revenuecat_secret) do
     saved = Map.new(@configs, &{&1, Application.get_env(:flirtual, &1)})
 
-    Application.put_env(:flirtual, FlirtualWeb.ChargebeeController,
+    Application.put_env(:flirtual, Flirtual.Billing.Chargebee,
       signing_secret: chargebee_secret
     )
 
-    Application.put_env(:flirtual, FlirtualWeb.RevenueCatController,
+    Application.put_env(:flirtual, Flirtual.Billing.RevenueCat,
       api_key: "revenuecat-test-key",
       signing_secret: revenuecat_secret,
       project_id: "revenuecat-test-project"

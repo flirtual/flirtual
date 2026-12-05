@@ -1,4 +1,4 @@
-defmodule Flirtual.Chargebee.ReqClient do
+defmodule Flirtual.Billing.Chargebee.ReqClient do
   @behaviour Chargebeex.ClientBehaviour
 
   @impl true
