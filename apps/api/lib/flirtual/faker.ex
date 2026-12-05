@@ -204,7 +204,9 @@ defmodule Flirtual.Faker do
                      else: random_n_of(1..8, platforms |> Enum.map(& &1.id))
                    ),
                  interests: random_n_of(2..7, interests |> Enum.map(& &1.id))
-               }, authorize?: false),
+               },
+               authorize?: false
+             ),
            {:ok, profile} <-
              if(Enum.random(1..5) === 1,
                do: {:ok, profile},
@@ -221,7 +223,9 @@ defmodule Flirtual.Faker do
                      question6: Enum.random([true, false, nil]),
                      question7: Enum.random([true, false, nil]),
                      question8: Enum.random([true, false, nil])
-                   }, authorize?: false)
+                   },
+                   authorize?: false
+                 )
              ),
            agemin <-
              if(Enum.random(1..2) == 1,

@@ -23,6 +23,21 @@ defmodule Flirtual.Profiles.Profile do
 
   @questions Enum.map(0..8, &:"question#{&1}")
 
+  @requirable [
+    :display_name,
+    :biography,
+    :new,
+    :domsub,
+    :monopoly,
+    :country,
+    :relationship_types,
+    :languages,
+    :discord,
+    :facetime,
+    :playlist,
+    :vrchat
+  ]
+
   rest do
     load [:openness, :conscientiousness, :agreeableness, :timezone]
     includes [:images, :prompts, :preferences, :custom_weights, :advanced_filters]
@@ -163,6 +178,13 @@ defmodule Flirtual.Profiles.Profile do
 
       argument :vrchat, :string do
         description "A VRChat profile link, user id or name; empty clears it."
+        constraints allow_empty?: true
+      end
+
+      argument :required, {:array, :atom} do
+        description "Fields the form requires, which must have a value afterwards."
+        default []
+        constraints items: [one_of: @requirable]
       end
 
       validate string_length(:display_name, min: 1, max: 32)
@@ -182,6 +204,7 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.Timezone
       change Changes.ResolveVRChat
       change Changes.IgnoreDisabled
+      validate Validations.Required
       change Changes.UpdateStatus
       change Changes.CheckFlags
 

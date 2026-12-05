@@ -2503,6 +2503,21 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "required": {
+                    "description": "Fields the form requires, which must have a value afterwards.",
+                    "items": {
+                      "enum": [
+                        "agemin",
+                        "agemax",
+                        "genders"
+                      ],
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
                   }
                 },
                 "type": "object"
@@ -3700,6 +3715,30 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "required": {
+                    "description": "Fields the form requires, which must have a value afterwards.",
+                    "items": {
+                      "enum": [
+                        "display_name",
+                        "biography",
+                        "new",
+                        "domsub",
+                        "monopoly",
+                        "country",
+                        "relationship_types",
+                        "languages",
+                        "discord",
+                        "facetime",
+                        "playlist",
+                        "vrchat"
+                      ],
+                      "type": "string"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
                   },
                   "sexualities": {
                     "items": {

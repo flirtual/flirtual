@@ -84,6 +84,16 @@ defmodule Flirtual.Profiles.ActionsTest do
       assert invalid_fields(result) == [:biography, :country, :genders]
     end
 
+    # Catches a form step saved without a field it requires, as an empty display name.
+    test "refuses to leave a required field blank", %{user: user, profile: profile} do
+      result =
+        Profiles.update_profile(profile, %{display_name: " ", required: [:display_name, :new]},
+          actor: user
+        )
+
+      assert invalid_fields(result) == [:display_name, :new]
+    end
+
     # Catches interests and custom interests counted apart, which let a profile pass 10.
     test "counts custom interests with interests", %{user: user, profile: profile} do
       custom = Enum.map(1..8, &"custom #{&1}")

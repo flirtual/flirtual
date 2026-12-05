@@ -28,9 +28,16 @@ defmodule Flirtual.Profiles.ProfilePreferences do
       require_atomic? false
       accept [:agemin, :agemax, :genders]
 
+      argument :required, {:array, :atom} do
+        description "Fields the form requires, which must have a value afterwards."
+        default []
+        constraints items: [one_of: [:agemin, :agemax, :genders]]
+      end
+
       validate compare(:agemin, greater_than_or_equal_to: 18, less_than_or_equal_to: 128)
       validate compare(:agemax, greater_than_or_equal_to: 18, less_than_or_equal_to: 128)
       validate {Validations.Count, field: :genders, min: 1, max: 3}
+      validate Validations.Required
 
       change {Changes.UpdateStatus, owner: :profile_id}
       change Changes.CheckAgeRange
