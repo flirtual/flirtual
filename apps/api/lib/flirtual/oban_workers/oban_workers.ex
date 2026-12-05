@@ -1,19 +1,17 @@
 defmodule Flirtual.ObanWorkers do
   alias Flirtual.ObanWorkers.{
     Listmonk,
-    SearchIndex,
     Talkjs
   }
 
   alias Flirtual.Matchmaking
   alias Flirtual.User
-  alias Flirtual.User.Profile.Queue
 
   @sync_unique [period: :infinity, states: [:available, :scheduled]]
 
   def update_user(
         user_ids,
-        workers \\ [:compute_queue, :listmonk, :search_index, :talkjs, :user_changed]
+        workers \\ [:compute_queue, :listmonk, :search_index, :talkjs]
       )
 
   def update_user(%User{id: user_id}, workers) do
@@ -33,17 +31,9 @@ defmodule Flirtual.ObanWorkers do
 
     results =
       workers
-      |> Enum.filter(&(&1 == :user_changed or &1 in enabled_workers))
+      |> Enum.filter(&(&1 in enabled_workers))
       |> Enum.flat_map(fn worker ->
         case worker do
-          :user_changed ->
-            user_ids
-            |> List.wrap()
-            |> Enum.map(fn user_id ->
-              with :ok <- Flirtual.Accounts.announce_user_changed(user_id, authorize?: false),
-                   do: {:ok, user_id}
-            end)
-
           :compute_queue ->
             insert_compute_queue(user_ids)
 
@@ -51,7 +41,7 @@ defmodule Flirtual.ObanWorkers do
             [Oban.insert(Listmonk.new(args, unique: @sync_unique))]
 
           :search_index ->
-            [Oban.insert(SearchIndex.new(args, unique: @sync_unique))]
+            Enum.map(List.wrap(user_ids), &announce_change/1)
 
           :talkjs ->
             [Oban.insert(Talkjs.new(args, unique: @sync_unique))]
@@ -69,11 +59,16 @@ defmodule Flirtual.ObanWorkers do
     end
   end
 
+  # The search index and queues listen for `user_changed`.
+  defp announce_change(user_id) do
+    with :ok <- Flirtual.Accounts.user_changed(user_id, authorize?: false), do: {:ok, user_id}
+  end
+
   defp insert_compute_queue(user_ids) do
     user_ids
     |> List.wrap()
     |> Enum.flat_map(fn user_id ->
-      Enum.map(Queue.kinds(), fn kind ->
+      Enum.map(Matchmaking.kinds(), fn kind ->
         :ok = Matchmaking.enqueue_compute(user_id, kind)
         {:ok, user_id}
       end)

@@ -10,7 +10,6 @@ defmodule Flirtual.Chat.Actions.Leave do
   alias Flirtual.Chat.Actions.Disband
   alias Flirtual.Chat.Participant
   alias Flirtual.Repo
-  alias Flirtual.User.Profile.LikesAndPasses
 
   @impl true
   def run(%{arguments: %{id: conversation_id}}, _options, %{actor: actor}) do
@@ -23,7 +22,7 @@ defmodule Flirtual.Chat.Actions.Leave do
 
     Repo.transaction(fn ->
       Enum.each(target_ids, fn target_id ->
-        {:ok, _} = LikesAndPasses.delete_all(profile_id: actor.id, target_id: target_id)
+        :ok = Flirtual.Matchmaking.forget_answers(actor.id, target_id)
       end)
 
       Disband.disband(conversation_id)

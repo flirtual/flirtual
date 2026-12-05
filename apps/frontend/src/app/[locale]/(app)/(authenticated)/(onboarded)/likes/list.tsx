@@ -3,8 +3,8 @@ import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useInView } from "react-intersection-observer";
 
-import type { LikesYouFilters } from "~/api/matchmaking";
 import { useLikesYou, useLikesYouPreview } from "~/hooks/use-likes-you";
+import type { LikesYouFilters } from "~/matchmaking";
 
 import { LikeListItem } from "./list-item";
 
@@ -15,9 +15,9 @@ export interface LikesListProps {
 export const LikesList: FC<LikesListProps> = ({ filters }) => {
 	const { t } = useTranslation();
 	const { data, loadMore } = useLikesYou(filters);
-	const { count } = useLikesYouPreview();
-	const items = data.flatMap((page) => page.data);
-	const total = (count.love ?? 0) + (count.friend ?? 0);
+	const { love, friend } = useLikesYouPreview();
+	const items = data.flatMap((page) => page.results);
+	const total = love + friend;
 
 	const [loadMoreReference, loadMoreInView] = useInView();
 
@@ -52,7 +52,7 @@ export const LikesList: FC<LikesListProps> = ({ filters }) => {
 
 	return (
 		<div className="flex flex-col gap-2 desktop:gap-4">
-			{items.map((item) => <LikeListItem {...item} key={item.profileId} filters={filters} />)}
+			{items.map((item) => <LikeListItem {...item} key={item.profile_id} filters={filters} />)}
 			{total > items.length && (
 				<div className="h-4" ref={loadMoreReference} />
 			)}

@@ -398,10 +398,10 @@ config :flirtual, Flirtual.ObanWorkers,
   enabled_workers:
     if(prod?,
       do:
-        [:compute_queue, :search_index, :search_state] ++
+        [:compute_queue, :search_index] ++
           if(listmonk_url, do: [:listmonk], else: []) ++
           if(talkjs_app_id, do: [:talkjs], else: []),
-      else: [:compute_queue, :search_index, :search_state]
+      else: [:compute_queue, :search_index]
     ),
   enabled_cron_tasks:
     if(prod?,

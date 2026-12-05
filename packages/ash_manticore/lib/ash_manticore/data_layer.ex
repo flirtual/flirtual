@@ -75,7 +75,9 @@ defmodule AshManticore.DataLayer do
     Ash.Query.Function.If,
     Ash.Query.Function.Intersects,
     Ash.Query.Function.Type,
+    AshManticore.Functions.Abs,
     AshManticore.Functions.Exp,
+    AshManticore.Functions.Geodist,
     AshManticore.Functions.Rand
   ]
 
@@ -102,7 +104,13 @@ defmodule AshManticore.DataLayer do
   def can?(_, _), do: false
 
   @impl true
-  def functions(_resource), do: [AshManticore.Functions.Exp, AshManticore.Functions.Rand]
+  def functions(_resource),
+    do: [
+      AshManticore.Functions.Abs,
+      AshManticore.Functions.Exp,
+      AshManticore.Functions.Geodist,
+      AshManticore.Functions.Rand
+    ]
 
   @impl true
   def source(resource), do: Info.table(resource)
@@ -232,12 +240,8 @@ defmodule AshManticore.DataLayer do
       fields in [nil, :replace_all] or is_tuple(fields) ->
         :ok
 
-      Enum.sort(fields) ==
-          Enum.sort(
-            Ash.Resource.Info.attribute_names(resource)
-            |> Enum.to_list()
-            |> List.delete(:id)
-          ) ->
+      Enum.sort(List.delete(fields, :id)) ==
+          Enum.sort(List.delete(Enum.to_list(Ash.Resource.Info.attribute_names(resource)), :id)) ->
         :ok
 
       true ->

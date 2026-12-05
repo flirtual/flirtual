@@ -48,6 +48,9 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
            "#{inspect(route.action)} is not a public #{Enum.join(types, " or ")} action on #{inspect(resource)}"}
         ]
 
+      route.type == :get and action.type == :action and is_nil(action.returns) ->
+        [{route, "#{inspect(route.action)} must return something to be behind `get`"}]
+
       true ->
         for param <- Route.params(route),
             not param?(resource, route, action, param),

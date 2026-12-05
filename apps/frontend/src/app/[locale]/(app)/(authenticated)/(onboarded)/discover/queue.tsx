@@ -6,18 +6,19 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import { Matchmaking, prospectKinds } from "~/api/matchmaking";
-import type { ProspectKind, Queue as QueueData, QueueResponse } from "~/api/matchmaking";
 import { ButtonLink } from "~/components/button";
 import { Profile } from "~/components/profile";
 import { ProfileSkeleton } from "~/components/profile/skeleton";
 import { advancedFilters } from "~/features";
+import { dismissQueueNotice, skipProspect } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useDismissed } from "~/hooks/use-dismissed";
 import { useInterruption } from "~/hooks/use-interruption";
 import { useQueue } from "~/hooks/use-queue";
 import { useDefaultTour } from "~/hooks/use-tour";
 import { useUser } from "~/hooks/use-user";
+import { prospectKinds } from "~/matchmaking";
+import type { ProspectKind, Queue as QueueData, QueueResponse } from "~/matchmaking";
 import { invalidate, mutate, queryClient, queueKey, useMutation, userKey } from "~/query";
 import { urls } from "~/urls";
 
@@ -37,7 +38,7 @@ function DefaultTour() {
 const SkipStaleProspect: FC<{ userId: string }> = ({ userId }) => {
 	const mutation = useMutation({
 		mutationKey: ["skip-prospect", userId],
-		mutationFn: () => Matchmaking.skipProspect(userId),
+		mutationFn: () => skipProspect({ path: { target_id: userId }, throwOnError: true }),
 		onError: () => invalidate({ queryKey: userKey(userId) }),
 		onSettled: () => {
 			prospectKinds.forEach((mode) => {
@@ -73,7 +74,7 @@ function limitsReached(mode: ProspectKind) {
 	const queue = queryClient.getQueryData<QueueResponse>(queueKey(mode));
 	if (!queue || !("limits" in queue) || !queue.limits) return false;
 
-	const { likes, browses, resetAt } = queue.limits;
+	const { likes, browses, reset_at: resetAt } = queue.limits;
 	if (resetAt && new Date(resetAt).getTime() <= Date.now()) return false;
 
 	return likes.used >= likes.max || browses.used >= browses.max;
@@ -103,7 +104,7 @@ const FallbackNotice: FC<{ mode: ProspectKind }> = ({ mode }) => {
 		mutationKey: ["dismiss-notice", mode],
 		mutationFn: async () => {
 			await mutate<QueueData>(queueKey(mode), (queue) => queue && { ...queue, notice: null });
-			await Matchmaking.dismissNotice(mode);
+			await dismissQueueNotice({ path: { kind: mode }, throwOnError: true });
 		}
 	});
 

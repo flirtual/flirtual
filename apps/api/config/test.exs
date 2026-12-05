@@ -28,6 +28,10 @@ config :flirtual, FlirtualWeb.Endpoint,
   secret_key_base: "qSuvZaUX+Ee+Kz2HLGE8XMsQikWf2uYBENL06Dtb93pis6eTRJBogpw3Ebr7s6l3",
   server: false
 
+# Tests empty and rebuild the search table, so never the one a dev server on the same Manticore
+# uses.
+config :flirtual, Flirtual.Search, table: "profiles_test#{System.get_env("MIX_TEST_PARTITION")}"
+
 # In tests we don't run Oban jobs
 config :flirtual, Oban, testing: :inline
 

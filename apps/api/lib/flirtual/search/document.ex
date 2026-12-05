@@ -1,38 +1,185 @@
 defmodule Flirtual.Search.Document do
-  # Intermediate representation of a user's profile for search;
-  # `Search.to_row/1` maps it into the Manticore row.
+  @moduledoc """
+  A user's `Flirtual.Search.Profile` document: built from their profile, written when they
+  change, removed once they're no longer visible.
+  """
 
+  import Bitwise
+  import Ecto.Query
   import Flirtual.Utilities
 
+  require Ash.Query
+
   alias Flirtual.Data.{Kink, Sexuality}
-  alias Flirtual.Features
-  alias Flirtual.Search.Tokens
-  alias Flirtual.User
-  alias Flirtual.User.Profile
+  alias Flirtual.{Features, Matchmaking, Repo, User}
+  alias Flirtual.Search.{Profile, Tokens}
+  alias Flirtual.User.Profile, as: UserProfile
 
   # Far-away sentinel so candidates without a value never receive closeness
   # boosts (a missing trait would otherwise score as a perfect match).
   @personality_missing 99
 
-  def personality_missing, do: @personality_missing
+  # Timezone sentinel: the tz factor is zeroed at or above this, so a missing
+  # timezone never earns a proximity boost.
+  @tz_missing 999
 
+  @reindex_batch_size 250
+
+  @doc "Indexes each visible user and removes the rest."
+  def sync(user_ids) when is_list(user_ids) do
+    users =
+      User
+      |> where([user], user.id in ^user_ids)
+      |> preload(^User.default_assoc())
+      |> Repo.all()
+
+    {visible, hidden} = Enum.split_with(users, &(&1.status == :visible))
+    gone = user_ids -- Enum.map(users, & &1.id)
+
+    with :ok <- index(visible), do: remove(Enum.map(hidden, & &1.id) ++ gone)
+  end
+
+  defp index([]), do: :ok
+
+  defp index(users) do
+    users
+    |> Enum.map(&row/1)
+    |> Ash.bulk_create(Profile, :index, return_errors?: true, stop_on_error?: true)
+    |> case do
+      %Ash.BulkResult{status: :success} -> :ok
+      %Ash.BulkResult{errors: errors} -> {:error, errors}
+    end
+  end
+
+  @doc "Removes users' documents, if they have one."
+  def remove([]), do: :ok
+
+  def remove(user_ids) do
+    Profile
+    |> Ash.Query.filter(id in ^Enum.map(user_ids, &hash/1))
+    |> Ash.bulk_destroy(:destroy, %{}, strategy: :stream, return_errors?: true)
+    |> case do
+      %Ash.BulkResult{status: :success} -> :ok
+      %Ash.BulkResult{errors: errors} -> {:error, errors}
+    end
+  end
+
+  @doc "Creates the index if it's missing, then reindexes every user if it holds nobody."
+  def reindex_if_empty do
+    :ok = AshManticore.DataLayer.create_table(Profile)
+
+    case Profile |> Ash.Query.limit(1) |> Ash.read() do
+      {:ok, []} -> reindex_all()
+      {:ok, _} -> :ok
+      {:error, error} -> {:error, error}
+    end
+  end
+
+  defp reindex_all do
+    User
+    |> select([user], user.id)
+    |> Repo.all()
+    |> Enum.chunk_every(@reindex_batch_size)
+    |> Enum.reduce_while(:ok, fn user_ids, :ok ->
+      case sync(user_ids) do
+        :ok -> {:cont, :ok}
+        error -> {:halt, error}
+      end
+    end)
+  end
+
+  @doc "Reweighs a user's likes in their document, if they have one."
+  def refresh_like_multiplier(user_id) do
+    case Ash.get(Profile, hash(user_id), error?: false) do
+      {:ok, nil} ->
+        :ok
+
+      {:ok, document} ->
+        with {:ok, _} <-
+               Ash.update(document, %{like_multiplier: Matchmaking.like_multiplier(user_id)},
+                 action: :reweigh
+               ),
+             do: :ok
+
+      {:error, error} ->
+        {:error, error}
+    end
+  end
+
+  @doc """
+  A 63-bit hash of a string, as ids, tags and tokens are stored. Never 0, Manticore's missing
+  document id; mapping a rare zero to one keeps every field collision-equivalent.
+  """
+  def hash(term) do
+    <<n::unsigned-integer-size(64), _::binary>> = :crypto.hash(:sha256, to_string(term))
+    max(n &&& 0x7FFFFFFFFFFFFFFF, 1)
+  end
+
+  def unix(nil), do: 0
+  def unix(%DateTime{} = datetime), do: DateTime.to_unix(datetime)
+
+  def unix(%Date{} = date),
+    do: date |> DateTime.new!(~T[00:00:00], "Etc/UTC") |> DateTime.to_unix()
+
+  def unix(%NaiveDateTime{} = naive),
+    do: naive |> DateTime.from_naive!("Etc/UTC") |> DateTime.to_unix()
+
+  def personality_missing, do: @personality_missing
+  def tz_missing, do: @tz_missing
+
+  @doc "The document of a visible user, as `Flirtual.Search.Profile` stores it."
+  def row(%User{} = user) do
+    document = encode(user)
+
+    {has_geo, lat, lon} =
+      case document.geolocation do
+        {lat, lon} -> {true, lat, lon}
+        nil -> {false, 0.0, 0.0}
+      end
+
+    %{
+      id: hash(user.id),
+      uid: user.id,
+      dob: unix(document.dob),
+      active_at: unix(document.active_at),
+      agemin: document.agemin,
+      agemax: document.agemax,
+      openness: document.openness,
+      conscientiousness: document.conscientiousness,
+      agreeableness: document.agreeableness,
+      tags: Enum.map(document.tags, &hash/1),
+      tags_lf: Enum.map(document.tags_lf, &hash/1),
+      country: (document.country && hash(document.country)) || 0,
+      languages: Enum.map(document.languages, &hash/1),
+      boosts: Enum.map(document.boosts, &hash/1),
+      nsfw: document.nsfw,
+      hidden_from_nonvisible: document.hidden_from_nonvisible,
+      tz_norm: document.tz_norm || @tz_missing,
+      has_geo: has_geo,
+      lat: lat * 1.0,
+      lon: lon * 1.0,
+      like_multiplier: Matchmaking.like_multiplier(user.id)
+    }
+  end
+
+  @doc "The document's fields before hashing, readable, for debugging."
   def encode(%User{} = user) do
     profile = user.profile
     nsfw = user.preferences.nsfw
     privacy = user.preferences.privacy
 
-    profile_tags = Profile.tags(profile)
+    profile_tags = UserProfile.tags(profile)
 
     tags =
-      (profile_tags ++ Profile.normalize_aliases(profile_tags))
+      (profile_tags ++ UserProfile.normalize_aliases(profile_tags))
       |> Enum.uniq()
       |> then(&if(nsfw, do: &1, else: reject_kinks(&1)))
 
     tags_lf =
-      Profile.Preferences.tags(profile.preferences)
+      UserProfile.Preferences.tags(profile.preferences)
       |> then(
         &if(nsfw,
-          do: &1 ++ Profile.normalize_pairs(profile.kinks),
+          do: &1 ++ UserProfile.normalize_pairs(profile.kinks),
           else: reject_kinks(&1)
         )
       )

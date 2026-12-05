@@ -22,6 +22,7 @@ defmodule AshRest.Test.Blog do
         patch(:update)
         delete(:destroy)
         post(:word_count, route: "/word-count")
+        get :word_count, route: "/word-count", operation_id: "countWords"
         post(:touch, route: "/:id/touch")
       end
     end

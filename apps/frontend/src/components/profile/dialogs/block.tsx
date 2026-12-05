@@ -1,9 +1,10 @@
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import { DialogFooter } from "~/components/dialog/dialog";
+import { block } from "~/generated/api";
 import { invalidateMatch, invalidateQueues } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 
@@ -46,7 +47,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 						<Button
 							size="sm"
 							onClick={async () => {
-								await User.block(user.id)
+								await block({ body: { target_id: user.id }, throwOnError: true })
 									.then(() => toasts.add(t("blocked_name", { name: user.profile.displayName || t("unnamed_user") })))
 									.catch(toasts.addError);
 

@@ -96,6 +96,19 @@ defmodule AshManticoreTest do
     assert [%{id: 1, uid: "second", tags: [], country: 6}] = Ash.read!(Profile)
   end
 
+  # Bug: a bulk upsert refused because Ash lists the primary key among the fields it replaces.
+  test "a bulk upsert replacing every field replaces the stored documents" do
+    create!(%{id: 1, uid: "first", tags: [1]})
+
+    %Ash.BulkResult{status: :success} =
+      Ash.bulk_create([%{id: 1, uid: "second"}, %{id: 2, uid: "new"}], Profile, :replace,
+        return_errors?: true
+      )
+
+    assert [%{id: 1, uid: "second", tags: []}, %{id: 2, uid: "new"}] =
+             Profile |> Ash.Query.sort(:id) |> Ash.read!()
+  end
+
   # Bug: REPLACE would reset every attribute the upsert was meant to keep.
   test "an upsert that keeps some stored fields is refused" do
     create!(%{id: 1, uid: "first", tags: [1]})
@@ -172,6 +185,7 @@ defmodule AshManticoreTest do
             {Ash.Query.filter(by_id(), intersects(languages, [10, 30])), [1, 2]},
             {Ash.Query.filter(by_id(), not intersects(languages, [10])), [2, 3]},
             {Ash.Query.filter(by_id(), exp(type(openness, :float)) > 1.0), [3]},
+            {Ash.Query.filter(by_id(), abs(openness) >= 2), [1, 3]},
             {Ash.Query.filter(by_id(), if(has(tags, 3), do: 1, else: 0) == 1 or country == 2),
              [2, 3]}
           ] do
@@ -217,6 +231,17 @@ defmodule AshManticoreTest do
       assert Enum.all?(scores, &(&1 >= 0.0 and &1 < 1.0))
       assert length(Enum.uniq(scores)) == 3
     end
+  end
+
+  # Bug: the points' coordinates swapped, read as radians, or the distance given in metres.
+  test "geodist measures kilometres between points in degrees" do
+    create!(%{id: 1, lat: 43.6532, lon: -79.3832})
+    create!(%{id: 2, lat: 45.5019, lon: -73.5674})
+    create!(%{id: 3, lat: 49.2827, lon: -123.1207})
+
+    near_montreal = Ash.Query.filter(by_id(), geodist(lat, lon, 45.5019, -73.5674) < 600.0)
+
+    assert ids(near_montreal) == [1, 2]
   end
 
   describe "limits" do

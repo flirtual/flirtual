@@ -267,6 +267,51 @@
         ],
         "type": "object"
       },
+      "block": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/user"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "profile_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/user"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "target_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "profile_id",
+          "target_id"
+        ],
+        "type": "object"
+      },
       "connection": {
         "additionalProperties": false,
         "properties": {
@@ -752,6 +797,40 @@
           "updated_at",
           "world_id",
           "world_name"
+        ],
+        "type": "object"
+      },
+      "likes_and_passes": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "love",
+              "friend"
+            ],
+            "type": "string"
+          },
+          "passed": {
+            "description": "Whether the actor passed on them in Discover before they liked.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "profile_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "kind",
+          "passed",
+          "profile_id"
         ],
         "type": "object"
       },
@@ -2846,6 +2925,12 @@
         ],
         "type": "object"
       },
+      "prospect": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
       "push_notifications": {
         "additionalProperties": false,
         "properties": {
@@ -2877,6 +2962,12 @@
           "preferences_id",
           "reminders"
         ],
+        "type": "object"
+      },
+      "queue": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
         "type": "object"
       },
       "report": {
@@ -2971,6 +3062,110 @@
           "target_id",
           "updated_at",
           "user_id"
+        ],
+        "type": "object"
+      },
+      "search_profile": {
+        "additionalProperties": false,
+        "properties": {
+          "active_at": {
+            "type": "integer"
+          },
+          "agemax": {
+            "type": "integer"
+          },
+          "agemin": {
+            "type": "integer"
+          },
+          "agreeableness": {
+            "type": "integer"
+          },
+          "boosts": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "conscientiousness": {
+            "type": "integer"
+          },
+          "country": {
+            "type": "integer"
+          },
+          "dob": {
+            "type": "integer"
+          },
+          "has_geo": {
+            "type": "boolean"
+          },
+          "hidden_from_nonvisible": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "languages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "like_multiplier": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "nsfw": {
+            "type": "boolean"
+          },
+          "openness": {
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "tags_lf": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "tz_norm": {
+            "type": "integer"
+          },
+          "uid": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "active_at",
+          "agemax",
+          "agemin",
+          "agreeableness",
+          "boosts",
+          "conscientiousness",
+          "country",
+          "dob",
+          "has_geo",
+          "hidden_from_nonvisible",
+          "id",
+          "languages",
+          "lat",
+          "like_multiplier",
+          "lon",
+          "nsfw",
+          "openness",
+          "tags",
+          "tags_lf",
+          "tz_norm",
+          "uid"
         ],
         "type": "object"
       },
@@ -3965,6 +4160,111 @@
         "summary": "Reconciles the actor's entitlements now, after a purchase the stores may not have told us\nabout yet. Queued for later when a store doesn't answer.\n",
         "tags": [
           "customer"
+        ]
+      }
+    },
+    "/api/rest/blocks": {
+      "post": {
+        "operationId": "block",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/block"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Blocks someone the actor can see.",
+        "tags": [
+          "block"
+        ]
+      }
+    },
+    "/api/rest/blocks/{target_id}": {
+      "delete": {
+        "operationId": "unblock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Lifts the actor's block on someone.",
+        "tags": [
+          "block"
         ]
       }
     },
@@ -5264,6 +5564,237 @@
         ]
       }
     },
+    "/api/rest/likes": {
+      "delete": {
+        "operationId": "resetLikes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Forgets the actor's likes nobody returned, so those people come up again.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      },
+      "get": {
+        "operationId": "listLikes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only people of this gender, or of one counted under it.",
+            "in": "query",
+            "name": "gender",
+            "required": false,
+            "schema": {
+              "enum": [
+                "man",
+                "woman",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/likes_and_passes"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "results",
+                    "has_more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "People who liked the actor and are waiting on an answer, those the actor hasn't passed on\nfirst, newest first.\n",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/api/rest/likes/preview": {
+      "get": {
+        "operationId": "getLikesPreview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "friend": {
+                      "type": "integer"
+                    },
+                    "love": {
+                      "type": "integer"
+                    },
+                    "thumbnails": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "love",
+                    "friend",
+                    "thumbnails"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "How many people are waiting on an answer from the actor, with a few avatars.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/api/rest/matches/{target_id}": {
+      "delete": {
+        "operationId": "unmatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Takes back the actor's answers to someone, ending a match.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
     "/api/rest/moderation-events": {
       "get": {
         "operationId": "listModerationEvents",
@@ -5544,6 +6075,48 @@
         "summary": "Mark a flag or an acknowledgement as seen.",
         "tags": [
           "moderation_event"
+        ]
+      }
+    },
+    "/api/rest/passes": {
+      "delete": {
+        "operationId": "resetPasses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Forgets the actor's passes, so those people come up again.",
+        "tags": [
+          "likes_and_passes"
         ]
       }
     },
@@ -8415,6 +8988,234 @@
         ]
       }
     },
+    "/api/rest/prospects/{target_id}": {
+      "delete": {
+        "operationId": "skipProspect",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Drops someone from the actor's queues once they can no longer be seen.",
+        "tags": [
+          "prospect"
+        ]
+      }
+    },
+    "/api/rest/queues/{kind}": {
+      "get": {
+        "operationId": "getQueue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "can_undo": {
+                      "type": "boolean"
+                    },
+                    "fallback": {
+                      "type": "boolean"
+                    },
+                    "limits": {
+                      "properties": {
+                        "browses": {
+                          "properties": {
+                            "max": {
+                              "type": "integer"
+                            },
+                            "used": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "max"
+                          ],
+                          "type": "object"
+                        },
+                        "likes": {
+                          "properties": {
+                            "max": {
+                              "type": "integer"
+                            },
+                            "used": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "max"
+                          ],
+                          "type": "object"
+                        },
+                        "reset_at": {
+                          "format": "date-time",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "likes",
+                        "browses"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "next": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "notice": {
+                      "enum": [
+                        "fallback",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean"
+                    },
+                    "previous": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "next",
+                    "fallback",
+                    "can_undo",
+                    "pending"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "What the actor sees next in a mode, and how many likes and passes are left.",
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/api/rest/queues/{kind}/notice": {
+      "delete": {
+        "operationId": "dismissQueueNotice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Hides the notice that the queue has run out of people who fit every filter.",
+        "tags": [
+          "queue"
+        ]
+      }
+    },
     "/api/rest/reports": {
       "get": {
         "operationId": "listReports",
@@ -8808,6 +9609,287 @@
         "summary": "Mark the report reviewed; the last of them lifts an automatic shadowban.",
         "tags": [
           "report"
+        ]
+      }
+    },
+    "/api/rest/responses": {
+      "post": {
+        "operationId": "respondToProspect",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "love",
+                      "friend"
+                    ],
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "love",
+                      "friend",
+                      "direct",
+                      "likes",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "target_id": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "like",
+                      "pass"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "target_id",
+                  "type"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "match": {
+                      "type": "boolean"
+                    },
+                    "match_kind": {
+                      "enum": [
+                        "love",
+                        "friend",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "user_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "user_id",
+                    "match"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Likes or passes on someone, from Discover, a profile or the likes list.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/api/rest/responses/{kind}/last": {
+      "delete": {
+        "operationId": "undoResponse",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "unmatched": {
+                      "type": "boolean"
+                    },
+                    "user_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "user_id",
+                    "unmatched"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Takes back the actor's last answer in a mode, putting that person back first.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/api/rest/search/documents/{user_id}": {
+      "get": {
+        "operationId": "getSearchDocument",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "For debugging: a user's document before hashing, as it would be indexed.",
+        "tags": [
+          "search_profile"
+        ]
+      }
+    },
+    "/api/rest/search/explain/{kind}": {
+      "get": {
+        "operationId": "explainProspects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fallback",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "For debugging: the plan for the actor's next queue refill, and whom it finds.",
+        "tags": [
+          "search_profile"
         ]
       }
     },

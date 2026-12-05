@@ -1,13 +1,13 @@
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import { ButtonLink } from "~/components/button";
 import { DialogBody, DialogDescription, DialogHeader, DialogTitle } from "~/components/dialog/dialog";
 import { DrawerOrDialog } from "~/components/drawer-or-dialog";
 import { InlineLink } from "~/components/inline-link";
 import { homieMode } from "~/features";
 import { useLocationChanged } from "~/hooks/use-location-changed";
+import type { ProspectKind } from "~/matchmaking";
 import { urls } from "~/urls";
 
 import { Countdown } from "./countdown";

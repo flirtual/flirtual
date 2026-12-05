@@ -32,6 +32,10 @@ metadata:
 
 - [ash_credo](references/ash_credo/ash_credo.md)
 
+### ash_hooks
+
+- [ash_hooks](references/ash_hooks/ash_hooks.md)
+
 ### ash_oban
 
 - [ash_oban](references/ash_oban/ash_oban.md)
@@ -74,7 +78,7 @@ metadata:
 ## Searching Documentation
 
 ```sh
-mix usage_rules.search_docs "search term" -p ash -p ash_cloak -p ash_credo -p ash_oban -p ash_phoenix -p ash_postgres -p ash_rest -p ash_shortuuid
+mix usage_rules.search_docs "search term" -p ash -p ash_cloak -p ash_credo -p ash_hooks -p ash_manticore -p ash_oban -p ash_phoenix -p ash_postgres -p ash_rest -p ash_shortuuid -p ash_state_machine
 ```
 
 ## Available Mix Tasks
@@ -107,6 +111,7 @@ mix usage_rules.search_docs "search term" -p ash -p ash_cloak -p ash_credo -p as
 - `mix ash.tear_down` - Runs all tear_down tasks for any extension on any resource/domain in your application.
 - `mix compile.ash_signals`
 - `mix ash_credo.install` - Installs AshCredo and configures .credo.exs
+- `mix ash_hooks.install` - Installs ash_hooks: formatter import_deps + endpoint body_reader
 - `mix ash_oban.install` - Installs AshOban and Oban
 - `mix ash_oban.set_default_module_names` - Set module names to their default values for triggers and scheduled actions
 - `mix ash_phoenix.gen.html` - Generates a controller and HTML views for an existing Ash resource.
@@ -122,4 +127,6 @@ mix usage_rules.search_docs "search term" -p ash -p ash_cloak -p ash_credo -p as
 - `mix ash_postgres.setup_vector` - Sets up pgvector for AshPostgres
 - `mix ash_postgres.squash_snapshots` - Cleans snapshots folder, leaving only one snapshot per resource
 - `mix ash_rest.open_api` - Writes a router's OpenAPI document to a file, or checks that it's current
+- `mix ash_state_machine.generate_flow_charts` - Generates Mermaid Flow Charts for each resource using `AshStateMachine`
+- `mix ash_state_machine.install` - Installs AshStateMachine
 <!-- usage-rules-skill-end -->

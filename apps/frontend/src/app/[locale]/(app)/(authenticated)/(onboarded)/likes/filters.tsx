@@ -3,11 +3,11 @@ import type { FC, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 
 import { byId, gendersOptions } from "~/api/data";
-import type { LikesYouGenderFilter, ProspectKind } from "~/api/matchmaking";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { homieMode } from "~/features";
 import { useLocale } from "~/i18n";
+import type { LikesYouGenderFilter, ProspectKind } from "~/matchmaking";
 
 interface FilterButtonProps {
 	active: boolean;

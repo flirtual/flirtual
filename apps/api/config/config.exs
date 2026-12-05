@@ -72,6 +72,7 @@ config :flirtual,
     Flirtual.Media,
     Flirtual.Connections,
     Flirtual.Matchmaking,
+    Flirtual.Search,
     Flirtual.Billing,
     Flirtual.Chat,
     Flirtual.Moderation

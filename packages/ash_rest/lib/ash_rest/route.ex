@@ -42,7 +42,8 @@ defmodule AshRest.Route do
 
   @doc "The action types a route of this type may run."
   @spec action_types(type()) :: [Ash.Resource.Actions.action_type()]
-  def action_types(type) when type in [:get, :index], do: [:read]
+  def action_types(:get), do: [:read, :action]
+  def action_types(:index), do: [:read]
   def action_types(:post), do: [:create, :action]
   def action_types(:patch), do: [:update, :action]
   def action_types(:delete), do: [:destroy, :action]

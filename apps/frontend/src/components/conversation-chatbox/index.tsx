@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
 import { customEmojis } from "~/components/chat/custom-emojis";
 import { useDevice } from "~/hooks/use-device";
@@ -15,6 +14,7 @@ import { useOptionalSession } from "~/hooks/use-session";
 import { useTalkjs } from "~/hooks/use-talkjs";
 import { useTheme } from "~/hooks/use-theme";
 import { lazy } from "~/lazy";
+import type { ProspectKind } from "~/matchmaking";
 
 import { customEmojiPickerEntries, pickedCustomEmoji } from "../chat/custom-emoji";
 import { reactionEmojiVersion } from "../chat/emoji-favorites";

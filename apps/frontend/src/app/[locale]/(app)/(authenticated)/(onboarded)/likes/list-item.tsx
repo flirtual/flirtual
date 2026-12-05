@@ -2,7 +2,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import type { LikeAndPassItem, LikesYouFilters } from "~/api/matchmaking";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Link } from "~/components/link";
@@ -10,15 +9,17 @@ import { CountryPill } from "~/components/profile/pill/country";
 import { GenderPills } from "~/components/profile/pill/genders";
 import { Pill } from "~/components/profile/pill/pill";
 import { UserAvatar } from "~/components/user-avatar";
+import type { LikesAndPasses } from "~/generated/api";
 import { useUser } from "~/hooks/use-user";
 import { useLocale } from "~/i18n";
+import type { LikesYouFilters } from "~/matchmaking";
 import { hrefWithQuery } from "~/urls";
 
-export interface LikeListItemProps extends LikeAndPassItem {
+export interface LikeListItemProps extends LikesAndPasses {
 	filters?: LikesYouFilters;
 }
 
-export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profileId: userId, filters }) => {
+export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profile_id: userId, filters }) => {
 	const user = useUser(userId);
 	const { t } = useTranslation();
 	const [locale] = useLocale();

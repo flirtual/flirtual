@@ -26,7 +26,6 @@ defmodule FlirtualWeb.UsersController do
   alias FlirtualWeb.AshJSON
 
   alias Flirtual.User.Session
-  alias Flirtual.User.Profile.Block
   alias FlirtualWeb.SessionController
 
   @one_hour 3_600_000
@@ -105,24 +104,6 @@ defmodule FlirtualWeb.UsersController do
     end
   end
 
-  def inspect(conn, %{"user_id" => user_id, "type" => "search"}) do
-    user =
-      if(conn.assigns[:session].user.id === user_id,
-        do: conn.assigns[:session].user,
-        else: Users.get(user_id)
-      )
-
-    if is_nil(user) or Policy.cannot?(conn, :inspect, user) do
-      {:error, {:not_found, :user_not_found, %{user_id: user_id}}}
-    else
-      conn |> json_with_etag(Flirtual.Search.Document.encode(user))
-    end
-  end
-
-  def inspect(_, _) do
-    {:error, {:bad_request, :unknown_inspect_type}}
-  end
-
   def update(conn, %{"user_id" => user_id} = params) do
     user =
       if(conn.assigns[:session].user.id === user_id,
@@ -174,49 +155,6 @@ defmodule FlirtualWeb.UsersController do
   def resend_confirm_email(conn, _) do
     with {:ok, _} <- Users.deliver_email_confirmation(conn.assigns[:session].user) do
       conn |> put_status(:accepted) |> json(%{})
-    end
-  end
-
-  def block(%{assigns: %{session: %{user_id: user_id}}}, %{"user_id" => user_id}),
-    do: {:error, {:bad_request, :missing_permission, %{user_id: user_id}}}
-
-  def block(conn, %{"user_id" => user_id}) do
-    target = Users.get(user_id)
-
-    if is_nil(target) or Policy.cannot?(conn, :read, target) do
-      {:error, {:forbidden, :cannot_block_user, %{user_id: user_id}}}
-    else
-      options = [user: conn.assigns[:session].user, target: target]
-
-      case Block.get(options) do
-        nil ->
-          with {:ok, item} <- Block.create(options) do
-            conn |> json(item)
-          end
-
-        %Block{} ->
-          {:error, {:bad_request, :profile_already_blocked, %{user_id: user_id}}}
-      end
-    end
-  end
-
-  def unblock(conn, %{"user_id" => user_id}) do
-    target = Users.get(user_id)
-
-    if is_nil(target) or Policy.cannot?(conn, :read, target) do
-      {:error, {:forbidden, :cannot_unblock_user, %{user_id: user_id}}}
-    else
-      options = [user: conn.assigns[:session].user, target: target]
-
-      case Block.get(options) do
-        %Block{} = item ->
-          with {:ok, item} <- Block.delete(item) do
-            conn |> json(item)
-          end
-
-        nil ->
-          {:error, {:bad_request, :profile_not_blocked, %{user_id: user_id}}}
-      end
     end
   end
 

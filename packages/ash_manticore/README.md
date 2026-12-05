@@ -100,9 +100,9 @@ MyApp.Search.Profile
 - Every attribute holds a value; Manticore has no `NULL`. Give each attribute a default.
 - `{:array, :integer}` attributes are `multi64` multi-value attributes. Filter them with
   `has/2` and `intersects/2`.
-- `if/2`, `exp/1` and `rand/0` work in filters, sorts and calculations. Arithmetic is typed
-  as Ash types it, so wrap an integer column in `type(..., :float)` before mixing it with
-  floats.
+- `if/2`, `abs/1`, `exp/1`, `geodist/4` and `rand/0` work in filters, sorts and calculations.
+  Arithmetic is typed as Ash types it, so wrap an integer column in `type(..., :float)` before
+  mixing it with floats.
 - An upsert replaces the whole document, so `upsert_fields` that keep stored values are
   refused.
 - Update and destroy work one record at a time and aren't atomic: give update actions

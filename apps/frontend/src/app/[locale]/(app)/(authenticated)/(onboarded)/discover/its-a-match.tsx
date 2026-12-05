@@ -1,7 +1,6 @@
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import { Button, ButtonLink } from "~/components/button";
 import { DialogBody, DialogDescription, DialogHeader, DialogTitle } from "~/components/dialog/dialog";
 import { DrawerOrDialog } from "~/components/drawer-or-dialog";
@@ -11,6 +10,7 @@ import { InlineLink } from "~/components/inline-link";
 import { UserAvatar } from "~/components/user-avatar";
 import { useSession } from "~/hooks/use-session";
 import { useUser } from "~/hooks/use-user";
+import type { ProspectKind } from "~/matchmaking";
 import { urls } from "~/urls";
 
 export interface ItsAMatchProps {

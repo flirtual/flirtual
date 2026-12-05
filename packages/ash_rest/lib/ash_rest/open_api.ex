@@ -290,6 +290,16 @@ defmodule AshRest.OpenApi do
     }
   end
 
+  defp responses(%Route{type: :get} = route, %{type: :action} = action, context) do
+    returns = Map.fetch!(context.actions, {route.resource, action.name}).returns
+
+    %{
+      "200" =>
+        json_response("OK", returns |> type_schema(context) |> nullable(returns.allow_nil?)),
+      "304" => %{description: "Not modified since the `ETag` sent in `If-None-Match`."}
+    }
+  end
+
   defp responses(%Route{type: type} = route, action, _context) when type in [:get, :index] do
     %{
       "200" => json_response("OK", response_schema(route, action)),

@@ -52,6 +52,7 @@ defmodule AshRest.OpenApiTest do
              "get /posts/by-slug/{slug}" => "getPostBySlug",
              "get /posts/by-slugs" => "listPostBySlugs",
              "get /posts/featured" => "getPostFeatured",
+             "get /posts/word-count" => "countWords",
              "post /posts/word-count" => "wordCountPost",
              "get /posts/{id}" => "getPost",
              "patch /posts/{id}" => "updatePost",
@@ -74,6 +75,18 @@ defmodule AshRest.OpenApiTest do
     assert [%{"name" => "id", "in" => "path"}] = touch["parameters"]
     refute Map.has_key?(touch, "requestBody")
     assert Map.keys(touch["responses"]) |> Enum.sort() == ["204", "400", "403"]
+  end
+
+  # Catches: a generic action behind `get` documented with a body, or without its result.
+  test "a generic action behind get takes query params and answers its result", %{spec: spec} do
+    count = spec["paths"]["/posts/word-count"]["get"]
+
+    assert [%{"name" => "text", "in" => "query", "required" => true}] = count["parameters"]
+    refute Map.has_key?(count, "requestBody")
+
+    assert count["responses"]["200"]["content"]["application/json"]["schema"] == %{
+             "type" => "integer"
+           }
   end
 
   test "a to-one relationship may be null, as OpenAPI 3.1 says it", %{spec: spec} do

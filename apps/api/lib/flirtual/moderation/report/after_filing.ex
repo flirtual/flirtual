@@ -27,8 +27,9 @@ defmodule Flirtual.Moderation.Report.AfterFiling do
     if Block.exists?(user_id: user_id, target_id: target_id) do
       :ok
     else
-      with {:ok, _} <- Block.create(user: Repo.get!(User, user_id), target: %User{id: target_id}),
-           do: :ok
+      reporter = Repo.get!(User, user_id)
+
+      with {:ok, _} <- Flirtual.Matchmaking.block_reported(target_id, actor: reporter), do: :ok
     end
   end
 

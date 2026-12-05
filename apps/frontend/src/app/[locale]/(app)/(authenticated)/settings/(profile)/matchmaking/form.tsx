@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
 import { gendersOptions } from "~/api/data";
-import { Matchmaking } from "~/api/matchmaking";
 import { activeEntitlements } from "~/api/user";
 import { CustomWeightSteps, ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
 import { PremiumBadge } from "~/components/badge";
@@ -28,6 +27,7 @@ import { InputLabel, InputLabelHint, InputSelect } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { Slider } from "~/components/inputs/slider";
 import { advancedFilters, customInterests, personality, vrTags } from "~/features";
+import { resetPasses } from "~/generated/api";
 import {
 	updateProfileAdvancedFiltersMutation,
 	updateProfileCustomWeightsMutation,
@@ -310,7 +310,7 @@ export const MatchmakingForm: FC = () => {
 										size="sm"
 										onClick={async () => {
 											setPassesPending(true);
-											await Matchmaking.resetPasses()
+											await resetPasses({ throwOnError: true })
 												.then(async () => {
 													setPassesPending(false);
 													toasts.add(t("passes_reset"));

@@ -89,7 +89,7 @@ get action
 ```
 
 
-Answers with one record, or 404 when there is none the actor may read. The default route is `/:id`.
+Answers with one record, or 404 when there is none the actor may read; or with what a generic action returns, given its inputs as query and path params. The default route is `/:id`.
 
 
 

@@ -1,57 +1,57 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { useDeferredValue } from "react";
 
-import type { LikesYouFilters } from "~/api/matchmaking";
-import { Matchmaking } from "~/api/matchmaking";
+import { listLikes } from "~/generated/api";
+import type { ListLikesResponse } from "~/generated/api";
+import { getLikesPreviewOptions } from "~/generated/api/@tanstack/react-query.gen";
+import type { LikesYouFilters } from "~/matchmaking";
 import {
 	invalidate,
 	likesYouKey,
-	likesYouPreviewKey,
 	queryClient,
 	useQuery
 } from "~/query";
 
 export function preloadLikesYouPreview() {
-	const queryKey = likesYouPreviewKey();
+	const options = getLikesPreviewOptions();
 
-	if (queryClient.getQueryState(queryKey)) return;
-
-	return queryClient.prefetchQuery({
-		queryKey,
-		queryFn: ({ signal }) => Matchmaking.likesYouPreview({ signal })
-	});
+	if (queryClient.getQueryState(options.queryKey)) return;
+	return queryClient.prefetchQuery(options);
 }
 
 export function useLikesYouPreview() {
-	return useQuery({
-		queryKey: likesYouPreviewKey(),
-		queryFn: ({ signal }) => Matchmaking.likesYouPreview({ signal })
-	});
+	const { queryKey, queryFn } = getLikesPreviewOptions();
+	return useQuery({ queryKey, queryFn });
 }
 
-function likesYouOptions(filters?: LikesYouFilters) {
+export type LikesYouPage = ListLikesResponse;
+
+function likesYouOptions(filters: LikesYouFilters = {}) {
 	return {
-		queryFn: ({ pageParam, signal }: { pageParam: string; signal: AbortSignal }) => Matchmaking.likesYou(pageParam, filters, { signal }),
-		initialPageParam: undefined as unknown as string,
-		getNextPageParam: ({ metadata: { next } }: Awaited<ReturnType<typeof Matchmaking.likesYou>>) => next,
-		getPreviousPageParam: ({ metadata: { previous } }: Awaited<ReturnType<typeof Matchmaking.likesYou>>) => previous
+		queryKey: likesYouKey(filters),
+		queryFn: async ({ pageParam, signal }: { pageParam: number; signal: AbortSignal }) =>
+			(await listLikes({ query: { ...filters, offset: pageParam }, signal, throwOnError: true })).data,
+		initialPageParam: 0,
+		// Answered likes leave the list on both sides, so the next page starts after the ones
+		// still held, not after the ones fetched.
+		getNextPageParam: (last: LikesYouPage, pages: Array<LikesYouPage>) =>
+			last.has_more ? pages.reduce((count, page) => count + page.results.length, 0) : undefined
 	};
 }
 
 export function preloadLikesYou(filters?: LikesYouFilters) {
-	const queryKey = likesYouKey(filters);
+	const options = likesYouOptions(filters);
 
-	if (queryClient.getQueryState(queryKey)) return;
-
-	return queryClient.prefetchInfiniteQuery({ ...likesYouOptions(filters), queryKey });
+	if (queryClient.getQueryState(options.queryKey)) return;
+	return queryClient.prefetchInfiniteQuery(options);
 }
 
 export function useLikesYou(filters?: LikesYouFilters) {
-	const queryKey = likesYouKey(filters);
-	const deferredQueryKey = useDeferredValue(queryKey);
+	const options = likesYouOptions(filters);
+	const deferredQueryKey = useDeferredValue(options.queryKey);
 
 	const { data, fetchNextPage, hasNextPage } = useSuspenseInfiniteQuery({
-		...likesYouOptions(filters),
+		...options,
 		queryKey: deferredQueryKey
 	});
 

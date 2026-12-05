@@ -1,5 +1,11 @@
 defmodule Flirtual.Matchmaking.Query do
+  @moduledoc """
+  Who a user may meet, and how well each suits them, as data: hard filters on the search
+  document and weighted factors of its score, for `Flirtual.Search.Profile`'s `:prospects`.
+  """
   import Ecto.Query
+
+  require Ash.Query
   import Flirtual.Utilities
   alias Flirtual.Data.{Gender, Platform}
 
@@ -10,8 +16,7 @@ defmodule Flirtual.Matchmaking.Query do
   alias Flirtual.User
   alias Flirtual.User.Profile
   alias Flirtual.User.Profile.AdvancedFilter
-  alias Flirtual.User.Profile.Block
-  alias Flirtual.User.Profile.LikesAndPasses
+  alias Flirtual.Matchmaking.{Block, LikesAndPasses}
   alias Flirtual.User.Profile.Preferences
 
   @everyone Gender.all()
@@ -47,7 +52,8 @@ defmodule Flirtual.Matchmaking.Query do
         else: enabled_categories -- @nsfw_categories
 
     advanced_filters =
-      AdvancedFilter.list(profile_id: user.id)
+      user
+      |> advanced_filters()
       |> Enum.filter(&(&1.category in enabled_categories))
 
     %Query{
@@ -63,32 +69,36 @@ defmodule Flirtual.Matchmaking.Query do
     }
   end
 
+  # People already answered, and blocks either way.
   defp excluded_ids(%User{} = user) do
-    own_actions =
+    answered =
       LikesAndPasses
-      |> where(profile_id: ^user.id)
-      |> select([lp], lp.target_id)
+      |> Ash.Query.filter(profile_id == ^user.id)
+      |> Ash.Query.select([:target_id])
+      |> Ash.read!(authorize?: false)
+      |> Enum.map(& &1.target_id)
 
-    own_blocks =
+    blocks =
       Block
-      |> where(profile_id: ^user.id)
-      |> select([block], block.target_id)
+      |> Ash.Query.filter(profile_id == ^user.id or target_id == ^user.id)
+      |> Ash.Query.select([:profile_id, :target_id])
+      |> Ash.read!(authorize?: false)
+      |> Enum.flat_map(&[&1.profile_id, &1.target_id])
 
-    blocked_by =
-      Block
-      |> where(target_id: ^user.id)
-      |> select([block], block.profile_id)
-
-    own_actions
-    |> union(^own_blocks)
-    |> union(^blocked_by)
-    |> Repo.all()
+    answered ++ blocks
   end
 
   defp liked_me_ids(%User{} = user) do
     LikesAndPasses
-    |> where(target_id: ^user.id, type: :like)
-    |> select([lp], lp.profile_id)
+    |> Ash.Query.filter(target_id == ^user.id and type == :like)
+    |> Ash.Query.select([:profile_id])
+    |> Ash.read!(authorize?: false)
+    |> Enum.map(& &1.profile_id)
+  end
+
+  defp advanced_filters(%User{} = user) do
+    AdvancedFilter
+    |> where(profile_id: ^user.id)
     |> Repo.all()
   end
 

@@ -3,6 +3,8 @@
 ## Unreleased
 
 - `max_body_length` router option, for writes whose JSON body may pass Plug's 8 MB default.
+- `get` routes over generic actions that return something, taking their inputs from the query
+  and path and answering with an `ETag`.
 
 ## v0.1.0
 

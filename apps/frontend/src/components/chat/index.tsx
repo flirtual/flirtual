@@ -1,10 +1,10 @@
 import type { FC } from "react";
 import { twMerge } from "tailwind-merge";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
 import { useOptionalSession } from "~/hooks/use-session";
 import { lazy } from "~/lazy";
+import type { ProspectKind } from "~/matchmaking";
 
 import { frame } from "./frame";
 import { hideKeyboardOnScroll } from "./keyboard";

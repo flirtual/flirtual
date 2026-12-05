@@ -1,12 +1,12 @@
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { TimeRelative } from "~/components/time-relative";
 import { UserAvatar } from "~/components/user-avatar";
+import type { ProspectKind } from "~/matchmaking";
 
 export interface Match {
 	kind: ProspectKind;

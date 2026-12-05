@@ -55,8 +55,9 @@ final class Browse {
         do {
             let response = try await api.respond(type, to: user.id, mode: mode)
             if response.match { match = Match(user: user, kind: response.matchKind ?? mode) }
-            show(response.queue)
-            await (response.queue.pending ? load() : resolve())
+            let queue = try await api.queue(mode)
+            show(queue)
+            await (queue.pending ? load() : resolve())
         } catch let issue as Issue where issue.error == "already_responded" {
             await load()
         } catch {

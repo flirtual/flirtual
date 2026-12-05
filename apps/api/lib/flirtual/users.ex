@@ -263,7 +263,7 @@ defmodule Flirtual.Users do
              |> Repo.update(),
            {:ok, user} <- User.update_status(user),
            {:ok, _} <-
-             ObanWorkers.update_user(user.id, [:user_changed, :search_index, :listmonk, :talkjs]),
+             ObanWorkers.update_user(user.id, [:search_index, :listmonk, :talkjs]),
            {:ok, _} <- User.Email.deliver(user, :email_changed),
            :ok <- Flag.check_new_email_domain(user.id, user.email) do
         user
@@ -347,7 +347,7 @@ defmodule Flirtual.Users do
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
              :ok <- remove_connections(user),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
-             :ok <- Flirtual.Search.delete_users([user.id]),
+             :ok <- Flirtual.Search.remove_users([user.id], authorize?: false),
              {:ok, _} <- Talkjs.delete_user(user),
              {:ok, _} <- Listmonk.delete_subscriber(user),
              :ok <- Billing.Chargebee.delete_customer(user.chargebee_id),
@@ -398,7 +398,7 @@ defmodule Flirtual.Users do
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
              :ok <- remove_connections(user),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
-             :ok <- Flirtual.Search.delete_users([user.id]),
+             :ok <- Flirtual.Search.remove_users([user.id], authorize?: false),
              {:ok, _} <- Talkjs.delete_user(user),
              {:ok, _} <- Listmonk.delete_subscriber(user),
              :ok <- Billing.Chargebee.delete_customer(user.chargebee_id),
@@ -449,7 +449,7 @@ defmodule Flirtual.Users do
     Repo.transaction(fn ->
       with :ok <- if(is_nil(user.banned_at), do: Hash.delete(user.id), else: :ok),
            {:ok, user} <- Repo.delete(user),
-           :ok <- Flirtual.Search.delete_users([user.id]) do
+           :ok <- Flirtual.Search.remove_users([user.id], authorize?: false) do
         {:ok, user}
       else
         {:error, reason} -> Repo.rollback(reason)
