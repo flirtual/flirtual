@@ -10,7 +10,6 @@ import {
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { ConnectionType } from "~/api/connections";
 import type { User } from "~/api/user";
 import {
 	DropdownMenuItem,
@@ -20,6 +19,7 @@ import {
 	DropdownMenuSubContent,
 	DropdownMenuSubTrigger
 } from "~/components/dropdown";
+import type { ConnectionType } from "~/connections";
 import { useOptionalSession } from "~/hooks/use-session";
 import { toShortUrl, urls } from "~/urls";
 

@@ -1,7 +1,8 @@
 import type { WretchOptions } from "wretch";
 
+import type { ConnectionType } from "~/connections";
+
 import { api } from "./common";
-import type { ConnectionType } from "./connections";
 
 export interface Config {
 	country: string | null;
