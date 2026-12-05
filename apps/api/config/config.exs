@@ -72,7 +72,8 @@ config :flirtual,
     Flirtual.Media,
     Flirtual.Connections,
     Flirtual.Matchmaking,
-    Flirtual.Billing
+    Flirtual.Billing,
+    Flirtual.Chat
   ]
 
 config :ash_oban, actor_persister: Flirtual.AshObanActorPersister

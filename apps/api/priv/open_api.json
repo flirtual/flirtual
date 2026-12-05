@@ -98,6 +98,86 @@
         ],
         "type": "object"
       },
+      "conversation": {
+        "additionalProperties": false,
+        "properties": {
+          "active_at": {
+            "description": "When it last changed, for the actor.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "love",
+              "friend"
+            ],
+            "type": "string"
+          },
+          "last_message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/message"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "last_message_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "participant_ids": {
+            "description": "Who is still in it; someone else than the actor reads it only as an observer.",
+            "items": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "unread": {
+            "description": "Whether it has messages the actor hasn't read.",
+            "type": "boolean"
+          },
+          "user_id": {
+            "description": "The other person in it, for the actor.",
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "active_at",
+          "created_at",
+          "id",
+          "kind",
+          "last_message_id",
+          "participant_ids",
+          "seq",
+          "unread",
+          "user_id"
+        ],
+        "type": "object"
+      },
       "custom_weights": {
         "additionalProperties": false,
         "properties": {
@@ -411,6 +491,217 @@
           "updated_at",
           "world_id",
           "world_name"
+        ],
+        "type": "object"
+      },
+      "message": {
+        "additionalProperties": false,
+        "properties": {
+          "client_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conversation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/conversation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deleted_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edited_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gif_height": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "gif_width": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "match",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "links": {
+            "description": "Where the allowed links are in `masked_text`, in UTF-16 positions.",
+            "items": {
+              "type": "object"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "masked_text": {
+            "description": "The text as shown, with links the chat doesn't allow masked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reply_to": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/message"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "reply_to_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/user"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "sender_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "system": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "client_id",
+          "conversation_id",
+          "created_at",
+          "deleted_at",
+          "edited_at",
+          "gif_height",
+          "gif_width",
+          "id",
+          "kind",
+          "links",
+          "masked_text",
+          "reply_to_id",
+          "sender_id",
+          "seq",
+          "system",
+          "version"
+        ],
+        "type": "object"
+      },
+      "participant": {
+        "additionalProperties": false,
+        "properties": {
+          "active_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "conversation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/conversation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "last_read_seq": {
+            "type": "integer"
+          },
+          "left_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unread_count": {
+            "type": "integer"
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/user"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "user_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          }
+        },
+        "required": [
+          "active_at",
+          "conversation_id",
+          "last_read_seq",
+          "left_at",
+          "unread_count",
+          "user_id"
         ],
         "type": "object"
       },
@@ -2550,6 +2841,396 @@
         "summary": "Unlinks one of the actor's own connections, and revokes its grant.",
         "tags": [
           "connection"
+        ]
+      }
+    },
+    "/api/rest/conversations": {
+      "get": {
+        "operationId": "listConversations",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: last_message.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/conversation"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "results",
+                    "has_more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "The actor's open conversations, the latest active first.",
+        "tags": [
+          "conversation"
+        ]
+      }
+    },
+    "/api/rest/conversations/observe": {
+      "post": {
+        "operationId": "observeConversation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target_id",
+                  "user_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Succeeds when the actor, an admin, may read the conversation between two people while a\nreport between them is unreviewed.\n",
+        "tags": [
+          "conversation"
+        ]
+      }
+    },
+    "/api/rest/conversations/read": {
+      "post": {
+        "operationId": "markConversationsRead",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Marks every conversation of the actor's read.",
+        "tags": [
+          "participant"
+        ]
+      }
+    },
+    "/api/rest/conversations/token": {
+      "post": {
+        "operationId": "getChatToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "expires_in": {
+                      "type": "integer"
+                    },
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "expires_in"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "A token for `/chat`, bound to the session that asked for it.",
+        "tags": [
+          "conversation"
+        ]
+      }
+    },
+    "/api/rest/conversations/{conversation_id}/read": {
+      "post": {
+        "operationId": "markConversationRead",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "seq": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Marks the actor's messages read up to `seq`, or all of them, counting what is still\nunread after it.\n",
+        "tags": [
+          "participant"
+        ]
+      }
+    },
+    "/api/rest/conversations/{id}": {
+      "delete": {
+        "operationId": "leaveConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Leaves a conversation: unmatches, so it closes for both people.",
+        "tags": [
+          "conversation"
+        ]
+      },
+      "get": {
+        "operationId": "getConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: last_message.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conversation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "conversation"
         ]
       }
     },

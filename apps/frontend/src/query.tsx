@@ -12,7 +12,6 @@ import { Authentication } from "./api/auth";
 import { isWretchError } from "./api/common";
 import type { Issue } from "./api/common";
 import { Config } from "./api/config";
-import { Conversation } from "./api/conversations";
 import type { ProspectKind, QueueIssue } from "./api/matchmaking";
 import { Matchmaking } from "./api/matchmaking";
 import { Plan } from "./api/plan";
@@ -86,7 +85,6 @@ export const likesYouPreviewKey = () => ["likes-you-preview"] as const;
 export const conversationsKey = () => ["conversations"] as const;
 
 export const conversationKey = (conversationId: string) => ["conversation", conversationId] as const;
-export const conversationFetcher = async ({ queryKey: [, conversationId], signal }: QueryFunctionContext<ReturnType<typeof conversationKey>>) => Conversation.get(conversationId, { signal });
 
 export const plansKey = (locale: string = i18n.language) => ["plans", locale] as const;
 export const plansFetcher = ({ queryKey: [, locale], signal }: QueryFunctionContext<ReturnType<typeof plansKey>>) => Plan.list(locale, { signal });
@@ -219,11 +217,11 @@ export function useQueryState<T>(queryKey: QueryKey): Partial<QueryState<T>> {
 	) || emptyQueryState;
 }
 
-export function useMutation<T = unknown, Variables = void, Context = unknown>({
+export function useMutation<T = unknown, Variables = void, Context = unknown, TError = Error>({
 	mutationKey,
 	onSuccess,
 	...options
-}: UseMutationOptions<T, Error, Variables, Context>) {
+}: UseMutationOptions<T, TError, Variables, Context>) {
 	useDebugValue(mutationKey);
 
 	return _useMutation({

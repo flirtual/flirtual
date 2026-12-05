@@ -92,7 +92,7 @@ defmodule Flirtual.Accounts.SettingsTest do
           @new_password,
           %{current_password: "the old password"},
           actor: owner,
-          context: %{session_id: current.id}
+          context: %{session: current}
         )
 
         assert_enqueued(

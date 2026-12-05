@@ -77,7 +77,7 @@ defmodule Flirtual.PushNotification do
     {:ok, user} = User.increment_push_count(user)
 
     language = user.preferences.language || "en"
-    text = Chat.text(message)
+    text = Chat.Links.mask(message.text)
     gif? = String.match?(text, @klipy_media)
     gif = if gif?, do: gif_preview || text
 

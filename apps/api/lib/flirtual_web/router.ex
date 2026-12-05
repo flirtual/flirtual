@@ -142,13 +142,11 @@ defmodule FlirtualWeb.Router do
     end
   end
 
-  # Actions read the session they came from as `session_id` in their context.
-  defp put_session_actor(conn) do
-    %{id: session_id, user: user} = conn.assigns[:session]
-
+  # Actions read the session they came from as `session` in their context.
+  defp put_session_actor(%{assigns: %{session: session}} = conn) do
     conn
-    |> Ash.PlugHelpers.set_actor(user)
-    |> Ash.PlugHelpers.set_context(%{session_id: session_id})
+    |> Ash.PlugHelpers.set_actor(session.user)
+    |> Ash.PlugHelpers.set_context(%{session: session})
   end
 
   scope "/api/rest" do
@@ -438,7 +436,6 @@ defmodule FlirtualWeb.Router do
           pipe_through([:require_authenticated_user, :require_valid_user])
 
           get("/", ConversationController, :list)
-          get("/token", ConversationController, :token)
           delete("/unread", ConversationController, :mark_read)
           post("/observe", ConversationController, :observe)
 

@@ -54,20 +54,24 @@ TalkJS-free helpers.
 
 - **Storage**: `conversations` (id is `Talkjs.new_conversation_id/2`, so links and a later history
   import line up), `conversation_participants` (unread count, read position, `left_at`), `messages`,
-  `message_reactions`. A conversation only ever closes for both people (`Chat.disband/1`), so removing one
-  (`DELETE /v1/conversations/:id`) unmatches too. A match
+  `message_reactions`, as Ash resources in the `Flirtual.Chat` domain, served under
+  `/api/rest/conversations`. A conversation only ever closes for both people (`Chat.disband/1`), so
+  leaving one (`DELETE /api/rest/conversations/:id`) unmatches too. A match
   lists once it has a conversation row: new matches and the faker create one, nothing backfills
   older ones.
 - **Ordering**: every change takes the next `conversations.seq` under its row lock: a message's `seq`
   orders it, its `version` is the seq of its last change, and a deleted message stays as an empty
   tombstone so clients can catch up by version.
 - **Realtime**: socket `/chat` (`FlirtualWeb.ChatSocket`), signed in with a token from
-  `GET /v1/conversations/token`, which is bound to the session and refused once that session is gone. `user:<id>` carries unread state; `conversation:<id>` is joined only
+  `POST /api/rest/conversations/token`, which is bound to the session and refused once that session is gone. `user:<id>` carries unread state; `conversation:<id>` is joined only
   while that chat is on screen. Who is viewing is tracked on a `viewing:<id>` topic no client can
   join, so a push is skipped for someone already reading without their match seeing it.
-- **Access**: `Flirtual.Chat` is the only write path and `Chat.authorize/3` the only access rule, for
-  channels and REST alike (`Conversation.Policy` delegates to it). Only participants, and admins
-  while a report between them is unreviewed (read-only), can read a conversation.
+- **Access**: `Flirtual.Chat`'s actions are the only write path and `Chat.Checks.Reachable` the only
+  access rule, for channels and REST alike; channels call the same actions with the socket's user as
+  actor. Only participants, and admins while a report between them is unreviewed (read-only), can
+  read a conversation. The watch's four `/v1/conversations` routes (list, messages, send, unread)
+  are thin adapters over these actions, kept out of the OpenAPI spec until the watch moves onto the
+  generated client.
 - **Links**: text is stored as sent and masked when rendered (`Flirtual.Chat.Links`); observers read
   it unmasked. The API alone decides what a link is: each message carries the UTF-16 positions of its
   allowed links in the masked text, and the app links only those. `Flirtual.Chat.Tlds` fetches the
