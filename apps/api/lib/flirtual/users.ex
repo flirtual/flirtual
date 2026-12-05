@@ -30,7 +30,6 @@ defmodule Flirtual.Users do
 
   alias Flirtual.AgeVerification
   alias Flirtual.User.{Login, Preferences}
-  alias Flirtual.User.Profile.Image
 
   def get(id, preload \\ User.default_assoc())
       when is_binary(id) do
@@ -556,7 +555,7 @@ defmodule Flirtual.Users do
         with {:ok, attrs} <- Delete.apply(attrs, context: %{user: user}),
              :ok <- Hash.delete(user.id),
              :ok <- ModerationEvent.delete_user_events(user.id),
-             :ok <- Image.delete_user_objects(user.id),
+             :ok <- Flirtual.Media.delete_user_files(user.id),
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
              :ok <- Flirtual.Search.delete_users([user.id]),
@@ -606,7 +605,7 @@ defmodule Flirtual.Users do
       fn ->
         with :ok <- delete_hashes(user),
              :ok <- delete_events(user),
-             :ok <- Image.delete_user_objects(user.id),
+             :ok <- Flirtual.Media.delete_user_files(user.id),
              :ok <- retain_image_hashes(user),
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
@@ -646,7 +645,7 @@ defmodule Flirtual.Users do
   defp retain_image_hashes(%User{banned_at: nil}), do: :ok
 
   defp retain_image_hashes(%User{} = user),
-    do: Image.retain_user_hashes(user.id, Hash.get_suspended_url(user.id))
+    do: Flirtual.Media.retain_user_hashes(user.id, Hash.get_suspended_url(user.id))
 
   defp enqueue_revocations(%User{connections: connections}) when is_list(connections) do
     Enum.each(connections, &Connection.enqueue_revocation/1)

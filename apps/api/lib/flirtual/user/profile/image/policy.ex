@@ -7,47 +7,6 @@ defmodule Flirtual.User.Profile.Image.Policy do
   def authorize(:read, _, _), do: true
   def authorize(:view, _, _), do: true
 
-  @own_actions [
-    :create,
-    :update,
-    :delete
-  ]
-
-  def authorize(
-        key,
-        %Plug.Conn{
-          assigns: %{
-            session: %{
-              user_id: user_id
-            }
-          }
-        },
-        %Image{
-          profile_id: user_id
-        }
-      )
-      when key in @own_actions,
-      do: true
-
-  @moderator_actions [
-    :delete,
-    :delete_illegal
-  ]
-
-  def authorize(
-        action,
-        %Plug.Conn{
-          assigns: %{
-            session: %Session{
-              user: user
-            }
-          }
-        },
-        _
-      )
-      when action in @moderator_actions,
-      do: :moderator in user.tags
-
   # Any other action, or credentials are disallowed.
   def authorize(_, _, _), do: false
 
