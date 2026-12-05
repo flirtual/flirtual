@@ -3905,7 +3905,7 @@
         ]
       }
     },
-    "/api/rest/billing/portal_session": {
+    "/api/rest/billing/portal-session": {
       "post": {
         "operationId": "createPortalSession",
         "parameters": [],
@@ -6032,7 +6032,7 @@
         ]
       }
     },
-    "/api/rest/preferences/{preferences_id}/email_notifications": {
+    "/api/rest/preferences/{preferences_id}/email-notifications": {
       "get": {
         "operationId": "getEmailNotifications",
         "parameters": [
@@ -6342,7 +6342,7 @@
         ]
       }
     },
-    "/api/rest/preferences/{preferences_id}/push_notifications": {
+    "/api/rest/preferences/{preferences_id}/push-notifications": {
       "get": {
         "operationId": "getPushNotifications",
         "parameters": [
@@ -8137,7 +8137,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/advanced_filters": {
+    "/api/rest/profiles/{user_id}/advanced-filters": {
       "patch": {
         "operationId": "updateProfileAdvancedFilters",
         "parameters": [
@@ -8358,7 +8358,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/custom_weights": {
+    "/api/rest/profiles/{user_id}/custom-weights": {
       "patch": {
         "operationId": "updateProfileCustomWeights",
         "parameters": [
@@ -11234,7 +11234,7 @@
         ]
       }
     },
-    "/api/rest/users/{user_id}/promotional_premium": {
+    "/api/rest/users/{user_id}/promotional-premium": {
       "delete": {
         "operationId": "revokePromotionalPremium",
         "parameters": [

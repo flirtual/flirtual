@@ -24,13 +24,13 @@ defmodule Flirtual.Billing do
         post :checkout, route: "/checkout", operation_id: "createCheckout"
 
         post :create_portal_session,
-          route: "/portal_session",
+          route: "/portal-session",
           operation_id: "createPortalSession"
 
         post :reconcile_now, route: "/reconcile", operation_id: "reconcileEntitlements"
       end
 
-      base_route "/users/:user_id/promotional_premium", Customer do
+      base_route "/users/:user_id/promotional-premium", Customer do
         post :grant_promotional_premium, route: "/", operation_id: "grantPromotionalPremium"
 
         delete :revoke_promotional_premium,

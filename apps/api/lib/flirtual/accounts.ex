@@ -35,13 +35,13 @@ defmodule Flirtual.Accounts do
       end
 
       base_route "/preferences", EmailNotifications do
-        get :read, route: "/:preferences_id/email_notifications"
-        patch :update, route: "/:preferences_id/email_notifications"
+        get :read, route: "/:preferences_id/email-notifications"
+        patch :update, route: "/:preferences_id/email-notifications"
       end
 
       base_route "/preferences", PushNotifications do
-        get :read, route: "/:preferences_id/push_notifications"
-        patch :update, route: "/:preferences_id/push_notifications"
+        get :read, route: "/:preferences_id/push-notifications"
+        patch :update, route: "/:preferences_id/push-notifications"
       end
     end
   end

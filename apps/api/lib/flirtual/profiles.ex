@@ -24,10 +24,10 @@ defmodule Flirtual.Profiles do
           route: "/:user_id/prompts"
 
         patch :update_custom_weights,
-          route: "/:user_id/custom_weights"
+          route: "/:user_id/custom-weights"
 
         patch :update_advanced_filters,
-          route: "/:user_id/advanced_filters"
+          route: "/:user_id/advanced-filters"
       end
 
       base_route "/profiles", Flirtual.Profiles.ProfilePreferences do
