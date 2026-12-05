@@ -635,6 +635,7 @@ defmodule FlirtualWeb.Router do
       pipe_through(:browser)
 
       forward("/mailbox", Plug.Swoosh.MailboxPreview)
+      get("/login/:user_id", FlirtualWeb.SessionController, :dev_login)
     end
   end
 end
