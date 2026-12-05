@@ -168,17 +168,6 @@
               "null"
             ]
           },
-          "user": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/standing"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "user_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": "string"
@@ -240,17 +229,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "user": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/standing"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "user_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": "string"
@@ -274,31 +252,9 @@
             "format": "date-time",
             "type": "string"
           },
-          "profile": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/user"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "profile_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": "string"
-          },
-          "target": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/user"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
           },
           "target_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
@@ -637,6 +593,10 @@
                   },
                   "type": "array"
                 },
+                "id": {
+                  "description": "Sent with an error the server logged instead of describing it.",
+                  "type": "string"
+                },
                 "message": {
                   "type": "string"
                 }
@@ -738,17 +698,6 @@
           "original_file": {
             "type": "string"
           },
-          "profile": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/profile"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "profile_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": [
@@ -844,17 +793,6 @@
               "null"
             ]
           },
-          "conversation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/conversation"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "conversation_id": {
             "type": "string"
           },
@@ -919,34 +857,12 @@
               "null"
             ]
           },
-          "reply_to": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/message"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "reply_to_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": [
               "string",
               "null"
             ]
-          },
-          "sender": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/user"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
           },
           "sender_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
@@ -1187,17 +1103,6 @@
             "format": "date-time",
             "type": "string"
           },
-          "conversation": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/conversation"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "conversation_id": {
             "type": "string"
           },
@@ -1213,17 +1118,6 @@
           },
           "unread_count": {
             "type": "integer"
-          },
-          "user": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/user"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
           },
           "user_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
@@ -2727,17 +2621,6 @@
               "null"
             ]
           },
-          "user": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/user"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "user_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": "string"
@@ -3010,17 +2893,6 @@
             ],
             "type": "string"
           },
-          "target": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/standing"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
-          },
           "target_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": [
@@ -3031,17 +2903,6 @@
           "updated_at": {
             "format": "date-time",
             "type": "string"
-          },
-          "user": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/standing"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Only sent when included."
           },
           "user_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
