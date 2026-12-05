@@ -10,6 +10,7 @@ import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputImageSet } from "~/components/forms/input-image-set";
 import type { ImageSetValue } from "~/components/forms/input-image-set";
+import { saveProfileImages } from "~/components/forms/input-image-set/profile-images";
 import { InputPrompts } from "~/components/forms/prompts";
 import {
 	InputEditor,
@@ -72,24 +73,7 @@ export const Finish1Form: FC = () => {
 						displayName: values.displayName,
 						required: ["biography", "displayName"]
 					}),
-					Profile.Image.create(
-						user.id,
-						values.images.map((image) => ({
-							id: image.id,
-							stereo: image.stereo,
-							authorId: image.authorId,
-							authorName: image.authorName,
-							worldId: image.worldId,
-							worldName: image.worldName
-						})).filter((file) => file.id)
-					).then((images) =>
-						images.length === 0
-							? null
-							: Profile.Image.update(
-									user.id,
-									images.map((image) => image.id)
-								)
-					),
+					saveProfileImages(values.images),
 					Profile.updatePrompts(user.id, values.prompts)
 				]);
 

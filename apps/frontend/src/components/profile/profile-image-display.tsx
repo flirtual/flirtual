@@ -7,7 +7,7 @@ import { twMerge } from "tailwind-merge";
 
 import { premium } from "~/api/user";
 import type { User } from "~/api/user";
-import { ProfileImage } from "~/api/user/profile/images";
+import type { ProfileImage } from "~/api/user/profile/images";
 import { Button } from "~/components/button";
 import {
 	AlertDialog,
@@ -21,6 +21,7 @@ import {
 } from "~/components/dialog/alert";
 import { DialogFooter } from "~/components/dialog/dialog";
 import { vrchat } from "~/features";
+import { deleteImage, quarantineImage } from "~/generated/api";
 import { useBreakpoint } from "~/hooks/use-breakpoint";
 import { useDialog } from "~/hooks/use-dialog";
 import { useGlobalEventListener } from "~/hooks/use-event-listener";
@@ -230,7 +231,7 @@ export const ImageToolbar: React.FC<{
 										<Button
 											size="sm"
 											onClick={async () => {
-												await ProfileImage.deleteIllegal(image.id)
+												await quarantineImage({ path: { id: image.id } })
 													.then(() => toasts.add(t("image_deleted")))
 													.catch(toasts.addError);
 
@@ -248,7 +249,7 @@ export const ImageToolbar: React.FC<{
 								<button
 									type="button"
 									onClick={async () => {
-										await ProfileImage.delete(image.id)
+										await deleteImage({ path: { id: image.id } })
 											.then(() => toasts.add(t("image_deleted")))
 											.catch(toasts.addError);
 

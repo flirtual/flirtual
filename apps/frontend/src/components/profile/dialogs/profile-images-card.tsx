@@ -4,20 +4,33 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import type { ProfileImage } from "~/api/user/profile/images";
 import { Link } from "~/components/link";
 import { UserImage } from "~/components/user-avatar";
+import type { Image } from "~/generated/api";
 import { useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
 
 import { CountryPill } from "../pill/country";
 import { GenderPills } from "../pill/genders";
 
+// Images grouped by the profile they're on, in the order each profile first appears.
+
+export function byProfile(images: Array<Image>): Array<{ userId: string; images: Array<Image> }> {
+	const groups = new Map<string, Array<Image>>();
+
+	for (const image of images) {
+		if (!image.profile_id) continue;
+		groups.set(image.profile_id, [...(groups.get(image.profile_id) ?? []), image]);
+	}
+
+	return [...groups].map(([userId, images]) => ({ userId, images }));
+}
+
 // Profile card with the given images, used by the world and image search
 // dialogs.
 export const ProfileImagesCard = withSuspense<{
 	userId: string;
-	images: Array<ProfileImage>;
+	images: Array<Image>;
 	onNavigate: () => void;
 }>(({ userId, images, onNavigate }) => {
 	const user = useUser(userId);
@@ -46,9 +59,9 @@ export const ProfileImagesCard = withSuspense<{
 						imageIndex === index ? "opacity-100" : "opacity-0"
 					)}
 					alt=""
-					blurHash={image.blurHash}
+					blurHash={image.blur_hash ?? undefined}
 					height={512}
-					src={urls.image(image, "profile")}
+					src={urls.image({ externalId: image.external_id ?? undefined, originalFile: image.original_file }, "profile")}
 					width={512}
 				/>
 			))}

@@ -2,7 +2,7 @@ import { toSnakeCase } from "remeda";
 
 import { api } from "../../common";
 import type { UpdatedAtModel } from "../../common";
-import { ProfileImage } from "./images";
+import type { ProfileImage } from "./images";
 import { Personality } from "./personality";
 
 export type ProfilePreferences = {
@@ -181,7 +181,6 @@ export type UpdateProfilePromptOptions = Array<{
 
 export const Profile = {
 	Personality,
-	Image: ProfileImage,
 	update(
 		userId: string,
 		{
