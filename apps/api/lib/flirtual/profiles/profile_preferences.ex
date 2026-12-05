@@ -1,12 +1,12 @@
-defmodule Flirtual.Accounts.ProfilePreferences do
+defmodule Flirtual.Profiles.ProfilePreferences do
   @moduledoc "Who a profile is looking for, readable by its owner and by moderators."
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Profiles,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.Entries
+  alias Flirtual.Types.Entries
 
   postgres do
     table "profile_preferences"
@@ -20,7 +20,7 @@ defmodule Flirtual.Accounts.ProfilePreferences do
 
   policies do
     policy action_type(:read) do
-      authorize_if {Flirtual.Accounts.Checks.SelfOrModerator, owner: :profile_id}
+      authorize_if {Flirtual.Checks.SelfOrModerator, owner: :profile_id}
     end
   end
 

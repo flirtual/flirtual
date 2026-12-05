@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Profile.ResolvedTimezone do
+defmodule Flirtual.Profiles.Profile.ResolvedTimezone do
   @moduledoc "The stored timezone, with a retired alias resolved to the zone it now names."
   use Ash.Resource.Calculation
 

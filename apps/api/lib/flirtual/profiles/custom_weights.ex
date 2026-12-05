@@ -1,7 +1,7 @@
-defmodule Flirtual.Accounts.CustomWeights do
+defmodule Flirtual.Profiles.CustomWeights do
   @moduledoc "How much each matchmaking factor counts for a profile, readable by its owner."
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Profiles,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]

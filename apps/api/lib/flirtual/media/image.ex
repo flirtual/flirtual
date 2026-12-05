@@ -1,16 +1,15 @@
-defmodule Flirtual.Accounts.Image do
+defmodule Flirtual.Media.Image do
   @moduledoc """
   A profile picture. Others only see it once processing gives it an `external_id`; locally,
   where nothing processes uploads, everyone sees every image and its original file.
   """
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Media,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.Checks
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.{AshLegacyShortUUID, Checks}
 
   @unprocessed_visible? Mix.env() == :dev
 

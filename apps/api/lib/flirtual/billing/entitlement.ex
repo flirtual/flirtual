@@ -1,7 +1,7 @@
-defmodule Flirtual.Accounts.Entitlement do
+defmodule Flirtual.Billing.Entitlement do
   @moduledoc "A purchase or subscription, readable by its user and by moderators."
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Billing,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
@@ -24,7 +24,7 @@ defmodule Flirtual.Accounts.Entitlement do
 
   policies do
     policy action_type(:read) do
-      authorize_if {Flirtual.Accounts.Checks.SelfOrModerator, owner: :user_id}
+      authorize_if {Flirtual.Checks.SelfOrModerator, owner: :user_id}
     end
   end
 
@@ -62,6 +62,6 @@ defmodule Flirtual.Accounts.Entitlement do
               ),
               public?: true
 
-    calculate :plan, :map, Flirtual.Accounts.Entitlement.Plan, public?: true
+    calculate :plan, :map, Flirtual.Billing.Entitlement.Plan, public?: true
   end
 end

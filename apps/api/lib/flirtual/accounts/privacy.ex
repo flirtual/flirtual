@@ -1,7 +1,7 @@
 defmodule Flirtual.Accounts.Privacy do
   @moduledoc """
   Who may see each private part of a user's profile. Readable by them and by moderators; the
-  profile's own field policies read it through `Flirtual.Accounts.Profile`'s calculations.
+  profile's own field policies read it through `Flirtual.Profiles.Profile`'s calculations.
   """
   use Ash.Resource,
     domain: Flirtual.Accounts,
@@ -21,7 +21,7 @@ defmodule Flirtual.Accounts.Privacy do
 
   policies do
     policy action_type(:read) do
-      authorize_if {Flirtual.Accounts.Checks.SelfOrModerator, owner: :preferences_id}
+      authorize_if {Flirtual.Checks.SelfOrModerator, owner: :preferences_id}
     end
   end
 

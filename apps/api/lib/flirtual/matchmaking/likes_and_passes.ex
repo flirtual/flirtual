@@ -1,6 +1,6 @@
-defmodule Flirtual.Accounts.LikesAndPasses do
+defmodule Flirtual.Matchmaking.LikesAndPasses do
   @moduledoc "One profile's like or pass on another; not exposed on its own."
-  use Ash.Resource, domain: Flirtual.Accounts, data_layer: AshPostgres.DataLayer
+  use Ash.Resource, domain: Flirtual.Matchmaking, data_layer: AshPostgres.DataLayer
 
   postgres do
     table "likes_and_passes"

@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Checks.SelfOrModerator do
+defmodule Flirtual.Checks.SelfOrModerator do
   @moduledoc """
   Passes for rows owned by the actor, through `owner` (an attribute holding a user id), or for
   any row when the actor is a moderator.

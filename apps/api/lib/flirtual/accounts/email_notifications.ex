@@ -18,7 +18,7 @@ defmodule Flirtual.Accounts.EmailNotifications do
 
   policies do
     policy action_type(:read) do
-      authorize_if {Flirtual.Accounts.Checks.SelfOrModerator, owner: :preferences_id}
+      authorize_if {Flirtual.Checks.SelfOrModerator, owner: :preferences_id}
     end
   end
 

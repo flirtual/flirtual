@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Connection.ProviderUrl do
+defmodule Flirtual.Connections.Connection.ProviderUrl do
   @moduledoc "A link the connection's provider builds: its avatar, or the profile on that site."
   use Ash.Resource.Calculation
 

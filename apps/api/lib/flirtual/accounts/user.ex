@@ -9,16 +9,12 @@ defmodule Flirtual.Accounts.User do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.{
-    Block,
-    Checks,
-    Connection,
-    Entitlement,
-    LikesAndPasses,
-    Passkey,
-    Preferences,
-    Profile
-  }
+  alias Flirtual.Accounts.{Passkey, Preferences}
+  alias Flirtual.Billing.Entitlement
+  alias Flirtual.Checks
+  alias Flirtual.Connections.Connection
+  alias Flirtual.Matchmaking.{Block, LikesAndPasses}
+  alias Flirtual.Profiles.Profile
 
   alias Flirtual.AshLegacyShortUUID
 

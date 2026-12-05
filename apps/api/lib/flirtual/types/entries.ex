@@ -1,11 +1,11 @@
-defmodule Flirtual.Accounts.Entries do
+defmodule Flirtual.Types.Entries do
   @moduledoc """
   A list of `packages/data` entries stored as their ids, loaded the way `Flirtual.Entries` loads
   them for the Ecto schemas: in display order, without ids the data no longer has.
   """
   use Ash.Type
 
-  alias Flirtual.Accounts.Entry
+  alias Flirtual.Types.Entry
 
   @impl true
   def constraints, do: [of: [type: :atom, required: true, doc: "The `Flirtual.Data` module."]]

@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Entry do
+defmodule Flirtual.Types.Entry do
   @moduledoc """
   One `packages/data` entry stored as its id, loaded the way `Flirtual.Entry` loads it: an id the
   data no longer has loads as nothing.

@@ -1,16 +1,16 @@
-defmodule Flirtual.Accounts.Connection do
+defmodule Flirtual.Connections.Connection do
   @moduledoc """
   An account linked through OAuth. Its user and moderators see every one; a match sees the
   providers `Flirtual.Connection.visible?/1` allows.
   """
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Connections,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.{Checks, User}
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.Accounts.User
+  alias Flirtual.{AshLegacyShortUUID, Checks}
 
   rest do
     load [:avatar_url, :url]
@@ -49,10 +49,11 @@ defmodule Flirtual.Accounts.Connection do
   calculations do
     calculate :avatar_url,
               :string,
-              {Flirtual.Accounts.Connection.ProviderUrl, function: :profile_avatar_url},
+              {Flirtual.Connections.Connection.ProviderUrl, function: :profile_avatar_url},
               public?: true
 
-    calculate :url, :string, {Flirtual.Accounts.Connection.ProviderUrl, function: :profile_url},
-      public?: true
+    calculate :url,
+              :string,
+              {Flirtual.Connections.Connection.ProviderUrl, function: :profile_url}, public?: true
   end
 end

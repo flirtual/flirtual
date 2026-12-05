@@ -1,27 +1,20 @@
-defmodule Flirtual.Accounts.Profile do
+defmodule Flirtual.Profiles.Profile do
   @moduledoc """
   A user's profile. Readable wherever its user is; its private fields follow the user's privacy
   settings and whether the viewer is a match.
   """
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Profiles,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.{
-    AdvancedFilter,
-    Checks,
-    CustomWeights,
-    Entries,
-    Image,
-    LikesAndPasses,
-    Preferences,
-    Privacy,
-    ProfilePreferences,
-    Prompt,
-    User
-  }
+  alias Flirtual.Accounts.{Preferences, Privacy, User}
+  alias Flirtual.Checks
+  alias Flirtual.Matchmaking.LikesAndPasses
+  alias Flirtual.Media.Image
+  alias Flirtual.Profiles.{AdvancedFilter, CustomWeights, ProfilePreferences, Prompt}
+  alias Flirtual.Types.Entries
 
   alias Flirtual.AshLegacyShortUUID
 
@@ -279,6 +272,6 @@ defmodule Flirtual.Accounts.Profile do
               ),
               public?: true
 
-    calculate :timezone, :string, Flirtual.Accounts.Profile.ResolvedTimezone, public?: true
+    calculate :timezone, :string, Flirtual.Profiles.Profile.ResolvedTimezone, public?: true
   end
 end

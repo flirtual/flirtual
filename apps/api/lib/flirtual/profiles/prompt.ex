@@ -1,7 +1,7 @@
-defmodule Flirtual.Accounts.Prompt do
+defmodule Flirtual.Profiles.Prompt do
   @moduledoc "A profile's answer to one of the `packages/data` prompts."
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Profiles,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
@@ -26,7 +26,7 @@ defmodule Flirtual.Accounts.Prompt do
   attributes do
     attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
 
-    attribute :prompt, Flirtual.Accounts.Entry,
+    attribute :prompt, Flirtual.Types.Entry,
       constraints: [of: Flirtual.Data.Prompt],
       source: :prompt_id,
       primary_key?: true,

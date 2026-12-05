@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Checks.ActorHasTag do
+defmodule Flirtual.Checks.ActorHasTag do
   @moduledoc "Passes when the actor, a signed-in `Flirtual.User`, carries the given tag."
   use Ash.Policy.SimpleCheck
 

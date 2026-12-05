@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Entitlement.Plan do
+defmodule Flirtual.Billing.Entitlement.Plan do
   @moduledoc "The entitlement's plan from `packages/data`, as `GET /v1/plans` sends it."
   use Ash.Resource.Calculation
 

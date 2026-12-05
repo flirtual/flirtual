@@ -1,6 +1,6 @@
-defmodule Flirtual.Accounts.Block do
+defmodule Flirtual.Matchmaking.Block do
   @moduledoc "One profile blocking another; not exposed on its own."
-  use Ash.Resource, domain: Flirtual.Accounts, data_layer: AshPostgres.DataLayer
+  use Ash.Resource, domain: Flirtual.Matchmaking, data_layer: AshPostgres.DataLayer
 
   postgres do
     table "blocks"

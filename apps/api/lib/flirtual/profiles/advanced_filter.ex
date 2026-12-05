@@ -1,7 +1,7 @@
-defmodule Flirtual.Accounts.AdvancedFilter do
+defmodule Flirtual.Profiles.AdvancedFilter do
   @moduledoc "One include or exclude filter on a profile's matches, readable by its owner."
   use Ash.Resource,
-    domain: Flirtual.Accounts,
+    domain: Flirtual.Profiles,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]

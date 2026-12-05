@@ -66,7 +66,14 @@ config :spark,
 
 config :flirtual,
   ecto_repos: [Flirtual.Repo],
-  ash_domains: [Flirtual.Accounts]
+  ash_domains: [
+    Flirtual.Accounts,
+    Flirtual.Profiles,
+    Flirtual.Media,
+    Flirtual.Connections,
+    Flirtual.Matchmaking,
+    Flirtual.Billing
+  ]
 
 config :tesla, VRChat.Connection, adapter: {Tesla.Adapter.Finch, name: Flirtual.Finch}
 

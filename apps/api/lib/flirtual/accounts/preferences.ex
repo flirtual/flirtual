@@ -6,7 +6,9 @@ defmodule Flirtual.Accounts.Preferences do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.{Checks, EmailNotifications, Entry, Privacy, PushNotifications}
+  alias Flirtual.Accounts.{EmailNotifications, Privacy, PushNotifications}
+  alias Flirtual.Checks
+  alias Flirtual.Types.Entry
 
   postgres do
     table "preferences"
