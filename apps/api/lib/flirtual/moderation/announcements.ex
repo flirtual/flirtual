@@ -63,7 +63,7 @@ defmodule Flirtual.Moderation.Announcements do
     end
   end
 
-  @visible [:search_index, :listmonk, :compute_queue, :talkjs]
+  @visible [:user_changed, :listmonk, :compute_queue, :talkjs]
 
   defp announce_standing(%{user_id: user_id, event_id: event_id}) do
     event = Ash.get!(Event, event_id, authorize?: false)
@@ -74,7 +74,7 @@ defmodule Flirtual.Moderation.Announcements do
       :banned ->
         reason = BanReason.get(event.reason_id)
 
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :listmonk, :talkjs]),
+        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :listmonk, :talkjs]),
              {:ok, _} <- User.Email.deliver(user, :suspended, reason, event.message) do
           Discord.deliver_webhook(:suspended,
             user: user,
@@ -99,7 +99,7 @@ defmodule Flirtual.Moderation.Announcements do
              do: Discord.deliver_webhook(type, user: user, moderator: moderator)
 
       :warned ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :talkjs]) do
+        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :talkjs]) do
           Discord.deliver_webhook(:warned,
             user: user,
             moderator: moderator,
@@ -111,7 +111,7 @@ defmodule Flirtual.Moderation.Announcements do
         end
 
       :warn_revoked ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :talkjs]),
+        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :talkjs]),
              do:
                Discord.deliver_webhook(:warn_revoked,
                  user: user,
@@ -120,7 +120,7 @@ defmodule Flirtual.Moderation.Announcements do
                )
 
       :warn_acknowledged ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :talkjs]),
+        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :talkjs]),
              do:
                Discord.deliver_webhook(:warn_acknowledged,
                  user: user,
@@ -145,7 +145,7 @@ defmodule Flirtual.Moderation.Announcements do
   end
 
   defp deliver_report(report) do
-    with {:ok, _} <- ObanWorkers.update_user(report.target_id, [:search_index, :talkjs]) do
+    with {:ok, _} <- ObanWorkers.update_user(report.target_id, [:user_changed, :talkjs]) do
       Discord.deliver_webhook(
         :report,
         report
@@ -168,7 +168,7 @@ defmodule Flirtual.Moderation.Announcements do
   defp deliver_review(report, lifted?, actor) do
     with {:ok, _} <-
            if(lifted?,
-             do: ObanWorkers.update_user(report.target_id, [:search_index, :talkjs]),
+             do: ObanWorkers.update_user(report.target_id, [:user_changed, :talkjs]),
              else: {:ok, nil}
            ) do
       Discord.deliver_webhook(:review_report,

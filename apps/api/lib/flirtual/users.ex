@@ -109,7 +109,7 @@ defmodule Flirtual.Users do
                {:ok, user} <- User.update_status(user),
                {:ok, _} <-
                  ObanWorkers.update_user(user.id, [
-                   :search_index,
+                   :user_changed,
                    :listmonk,
                    :compute_queue,
                    :talkjs
@@ -263,7 +263,7 @@ defmodule Flirtual.Users do
              |> Repo.update(),
            {:ok, user} <- User.update_status(user),
            {:ok, _} <-
-             ObanWorkers.update_user(user.id, [:search_index, :listmonk, :talkjs]),
+             ObanWorkers.update_user(user.id, [:user_changed, :listmonk, :talkjs]),
            {:ok, _} <- User.Email.deliver(user, :email_changed),
            :ok <- Flag.check_new_email_domain(user.id, user.email) do
         user

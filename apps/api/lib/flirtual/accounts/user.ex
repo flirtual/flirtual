@@ -181,7 +181,7 @@ defmodule Flirtual.Accounts.User do
       change set_attribute(:email_confirmed_at, nil)
       change Changes.CheckEmailHash
       change Changes.RefreshStatus
-      change {Changes.SyncUser, user_id: :id, to: [:search_index, :listmonk, :talkjs]}
+      change {Changes.SyncUser, user_id: :id, to: [:user_changed, :listmonk, :talkjs]}
       change {Changes.SendEmail, email: :confirm_email}
     end
 
@@ -213,7 +213,7 @@ defmodule Flirtual.Accounts.User do
       end
 
       change Changes.RefreshStatus
-      change {Changes.SyncUser, user_id: :id, to: [:search_index, :listmonk, :talkjs]}
+      change {Changes.SyncUser, user_id: :id, to: [:user_changed, :listmonk, :talkjs]}
     end
 
     update :reactivate do
@@ -224,7 +224,7 @@ defmodule Flirtual.Accounts.User do
       change Changes.RefreshStatus
 
       change {Changes.SyncUser,
-              user_id: :id, to: [:search_index, :listmonk, :compute_queue, :talkjs]}
+              user_id: :id, to: [:user_changed, :listmonk, :compute_queue, :talkjs]}
     end
 
     action :changed do

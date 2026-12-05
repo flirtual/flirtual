@@ -11,7 +11,7 @@ defmodule Flirtual.ObanWorkers do
 
   def update_user(
         user_ids,
-        workers \\ [:compute_queue, :listmonk, :search_index, :talkjs]
+        workers \\ [:compute_queue, :listmonk, :user_changed, :talkjs]
       )
 
   def update_user(%User{id: user_id}, workers) do
@@ -31,7 +31,8 @@ defmodule Flirtual.ObanWorkers do
 
     results =
       workers
-      |> Enum.filter(&(&1 in enabled_workers))
+      # The signal is ours; only the integrations it sits beside can be turned off.
+      |> Enum.filter(&(&1 == :user_changed or &1 in enabled_workers))
       |> Enum.flat_map(fn worker ->
         case worker do
           :compute_queue ->
@@ -40,7 +41,7 @@ defmodule Flirtual.ObanWorkers do
           :listmonk ->
             [Oban.insert(Listmonk.new(args, unique: @sync_unique))]
 
-          :search_index ->
+          :user_changed ->
             Enum.map(List.wrap(user_ids), &announce_change/1)
 
           :talkjs ->
@@ -59,7 +60,7 @@ defmodule Flirtual.ObanWorkers do
     end
   end
 
-  # The search index and queues listen for `user_changed`.
+  # Search, matchmaking queues and the Chargebee sync listen for `user_changed`.
   defp announce_change(user_id) do
     with :ok <- Flirtual.Accounts.user_changed(user_id, authorize?: false), do: {:ok, user_id}
   end
