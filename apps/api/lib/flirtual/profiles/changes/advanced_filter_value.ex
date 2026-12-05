@@ -5,7 +5,7 @@ defmodule Flirtual.Profiles.Changes.AdvancedFilterValue do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.User.Profile.AdvancedFilter, as: Categories
+  alias Flirtual.Profiles.AdvancedFilter, as: Categories
 
   @impl true
   def change(changeset, _options, _context) do

@@ -8,7 +8,7 @@ defmodule Flirtual.Profiles.Validations.AdvancedFilter do
   alias Ash.Error.Changes.InvalidAttribute
   alias Flirtual.Data.{Country, Interest, Language, Platform, Relationship}
   alias Flirtual.Entitlement
-  alias Flirtual.User.Profile.AdvancedFilter, as: Categories
+  alias Flirtual.Profiles.AdvancedFilter, as: Categories
 
   @values %{
     monopoly: ~w(monogamous nonmonogamous),

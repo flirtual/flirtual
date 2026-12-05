@@ -9,7 +9,7 @@ defmodule Flirtual.Profiles.Changes.AdvancedFilters do
   require Ash.Query
 
   alias Flirtual.Profiles.AdvancedFilter
-  alias Flirtual.User.Profile.AdvancedFilter, as: Categories
+  alias Flirtual.Profiles.AdvancedFilter, as: Categories
 
   @impl true
   def change(changeset, _options, context) do

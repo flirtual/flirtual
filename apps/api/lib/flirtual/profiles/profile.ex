@@ -327,7 +327,7 @@ defmodule Flirtual.Profiles.Profile do
                         category: [
                           type: :atom,
                           allow_nil?: false,
-                          constraints: [one_of: Flirtual.User.Profile.AdvancedFilter.categories()]
+                          constraints: [one_of: Flirtual.Profiles.AdvancedFilter.categories()]
                         ],
                         value: [type: :string, allow_nil?: false]
                       ]

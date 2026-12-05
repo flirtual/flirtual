@@ -15,7 +15,7 @@ defmodule Flirtual.Matchmaking.Query do
   alias Flirtual.Search
   alias Flirtual.User
   alias Flirtual.User.Profile
-  alias Flirtual.User.Profile.AdvancedFilter
+  alias Flirtual.Profiles.AdvancedFilter
   alias Flirtual.Matchmaking.{Block, LikesAndPasses}
   alias Flirtual.User.Profile.Preferences
 
@@ -98,8 +98,8 @@ defmodule Flirtual.Matchmaking.Query do
 
   defp advanced_filters(%User{} = user) do
     AdvancedFilter
-    |> where(profile_id: ^user.id)
-    |> Repo.all()
+    |> Ash.Query.filter(profile_id == ^user.id)
+    |> Ash.read!(authorize?: false)
   end
 
   # No filters in Homie Mode.
