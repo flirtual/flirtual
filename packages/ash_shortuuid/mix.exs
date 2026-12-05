@@ -13,7 +13,7 @@ defmodule AshShortUUID.MixProject do
       start_permanent: Mix.env() == :prod,
       hex: [cooldown: "3d"],
       deps: deps(),
-      description: "An Ash type for UUIDs exposed as ShortUUID strings, wrapping ecto_shortuuid.",
+      description: "An Ash type for UUIDs exposed as ShortUUID strings.",
       package: package(),
       docs: docs(),
       source_url: @source_url
@@ -29,7 +29,7 @@ defmodule AshShortUUID.MixProject do
     [
       {:ash, "~> 3.0"},
       {:ecto, "~> 3.10"},
-      {:ecto_shortuuid, "~> 1.0"},
+      {:shortuuid, "~> 4.1"},
       {:ex_doc, "~> 0.40", only: :dev, runtime: false}
     ]
   end

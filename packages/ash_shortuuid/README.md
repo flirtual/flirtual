@@ -5,9 +5,6 @@ An [Ash](https://hexdocs.pm/ash) type for IDs that are stored as UUIDs and expos
 resources, actions and APIs see `H9cNmGXLEc8NWcZzSThA9S` instead of
 `550e8400-e29b-41d4-a716-446655440000`.
 
-It wraps an [`ecto_shortuuid`](https://hexdocs.pm/ecto_shortuuid) type, the way `Ash.Type.UUID`
-wraps `Ecto.UUID`, so Ash and your Ecto schemas share one definition of your IDs.
-
 ## Installation
 
 ```elixir
@@ -29,8 +26,8 @@ attributes do
 end
 ```
 
-Input may be the ShortUUID or the UUID it encodes, in hyphenated form; either way the value is
-the ShortUUID. Anything else fails to cast with an "is not a valid ShortUUID or UUID" error.
+Input may be the ShortUUID or the UUID it encodes; either way the value is the ShortUUID.
+Anything else fails to cast with an "is not a valid ShortUUID or UUID" error.
 In filters, pass the ShortUUID: Ash doesn't cast equality filter values, so a UUID only matches
 where the data layer converts it (`Ash.DataLayer.Ets`, for one, doesn't).
 
@@ -40,25 +37,28 @@ give `belongs_to` the type with `attribute_type: AshShortUUID`.
 
 ### Encodings
 
-The `ecto_type` constraint takes the `ecto_shortuuid` type that encodes the IDs. It defaults to
-`Ecto.ShortUUID`; for another encoder, such as another alphabet or a prefix, define a type with
-`Ecto.ShortUUID.Builder` and name the pair with an `Ash.Type.NewType`:
+`AshShortUUID` encodes with `ShortUUID`. For another encoder, such as another alphabet or a
+prefix, define a type with `use AshShortUUID` and any module implementing
+`ShortUUID.Behaviour`, such as one built with `ShortUUID.Builder`:
 
 ```elixir
-defmodule MyApp.EctoShortUUID do
-  use Ecto.ShortUUID.Builder, encoder: MyApp.Base58UUID
+defmodule MyApp.Base58UUID do
+  use ShortUUID.Builder, alphabet: :base58
 end
 
 defmodule MyApp.ShortUUID do
-  use Ash.Type.NewType, subtype_of: AshShortUUID, constraints: [ecto_type: MyApp.EctoShortUUID]
+  use AshShortUUID, encoder: MyApp.Base58UUID
 end
 ```
 
+The encoder is part of the type rather than a constraint, so the type encodes the same way
+wherever it is used, including calls that pass no constraints. A module can be its own
+encoder: implement `ShortUUID.Behaviour` in it and pass `encoder: __MODULE__`.
+
 IDs encoded with shortuuid before 3.0 are the reverse of the ones it gives today, and most of
 them decode to a different, valid UUID under the current encoding rather than failing. If your
-IDs came from shortuuid 2.x (directly, or through `ecto_shortuuid` before 1.0), give
-`Ecto.ShortUUID.Builder` an encoder that reverses the string around `ShortUUID` in both
-directions.
+IDs came from shortuuid 2.x, give the type an encoder that reverses the string around
+`ShortUUID` in both directions.
 
 ### Other extensions
 

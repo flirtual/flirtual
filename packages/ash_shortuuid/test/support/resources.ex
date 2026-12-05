@@ -20,9 +20,7 @@ defmodule AshShortUUID.Test.Post do
   attributes do
     uuid_primary_key :id, type: AshShortUUID
 
-    attribute :user_id, AshShortUUID,
-      constraints: [ecto_type: AshShortUUID.Test.PrefixedID],
-      public?: true
+    attribute :user_id, AshShortUUID.Test.PrefixedID, public?: true
   end
 
   actions do

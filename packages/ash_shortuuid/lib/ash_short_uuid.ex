@@ -1,13 +1,4 @@
 defmodule AshShortUUID do
-  @constraints [
-    ecto_type: [
-      type: :atom,
-      default: Ecto.ShortUUID,
-      doc:
-        "The `ecto_shortuuid` type that encodes and decodes the IDs: `Ecto.ShortUUID`, or one defined with `Ecto.ShortUUID.Builder` for another encoder."
-    ]
-  ]
-
   @moduledoc """
   An `Ash.Type` for UUIDs that are stored as UUIDs and exposed as ShortUUID strings.
 
@@ -15,25 +6,27 @@ defmodule AshShortUUID do
 
       attribute :friend_id, AshShortUUID
 
-  It wraps an [`ecto_shortuuid`](https://hexdocs.pm/ecto_shortuuid) type, as `Ash.Type.UUID`
-  wraps `Ecto.UUID`: casting, loading and dumping are that type's, so an app that already
-  uses one for its Ecto schemas gets the same IDs in Ash.
+  ## Encoders
 
-  ## Constraints
-
-  #{Spark.Options.docs(@constraints)}
-
-  To give a set of constraints a name, define an `Ash.Type.NewType`:
+  `AshShortUUID` encodes with `ShortUUID`. For another encoder, such as another alphabet or a
+  prefix, `use AshShortUUID` with any module implementing `ShortUUID.Behaviour`:
 
       defmodule MyApp.ShortUUID do
-        use Ash.Type.NewType, subtype_of: AshShortUUID, constraints: [ecto_type: MyApp.EctoShortUUID]
+        use AshShortUUID, encoder: MyApp.Base58UUID
       end
+
+  The encoder is part of the type, not a constraint, so every use of the type encodes the
+  same way, including calls that pass no constraints. A module can be its own encoder
+  (`encoder: __MODULE__`) by also implementing `ShortUUID.Behaviour`.
+
+  The type relies on the behaviour's contract: `decode/1` accepts exactly the strings
+  `encode/1` produces, and neither raises.
 
   ## Input
 
-  Input may be the ShortUUID or the UUID it encodes, in hyphenated form; either way the value
-  is the ShortUUID, so values compare with `==`. Anything else is an error, never an
-  exception.
+  Input may be the ShortUUID or the UUID it encodes, in any form the encoder's `encode/1`
+  accepts; either way the value is the ShortUUID, so values compare with `==`. Anything else is
+  an error, never an exception.
 
   ## Storage
 
@@ -46,86 +39,19 @@ defmodule AshShortUUID do
   and `graphql_input_type/1` by AshGraphql, which then uses its `ID` scalar.
   """
 
-  use Ash.Type
+  defmacro __using__(options) do
+    options = Keyword.validate!(options, [:encoder])
 
-  @impl true
-  def constraints, do: @constraints
+    encoder =
+      Keyword.get(options, :encoder) ||
+        raise ArgumentError, "use AshShortUUID requires an :encoder, e.g. encoder: ShortUUID"
 
-  @impl true
-  def init(constraints) do
-    ecto_type = ecto_type(constraints)
-
-    if Ecto.Type in behaviours(ecto_type) and ecto_type.type() == :uuid do
-      {:ok, constraints}
-    else
-      {:error, "ecto_type must be an Ecto type stored as :uuid, got: #{inspect(ecto_type)}"}
+    quote do
+      require AshShortUUID.Implementation
+      AshShortUUID.Implementation.define(unquote(encoder))
     end
   end
 
-  @impl true
-  def storage_type(_constraints), do: :uuid
-
-  @impl true
-  def cast_input(nil, _constraints), do: {:ok, nil}
-
-  def cast_input(value, constraints) do
-    case ecto_type(constraints).cast(value) do
-      {:ok, short_uuid} -> {:ok, short_uuid}
-      _ -> {:error, message: "is not a valid ShortUUID or UUID"}
-    end
-  end
-
-  @impl true
-  def cast_stored(nil, _constraints), do: {:ok, nil}
-  def cast_stored(value, constraints), do: ecto_type(constraints).load(value)
-
-  @impl true
-  def dump_to_native(nil, _constraints), do: {:ok, nil}
-  def dump_to_native(value, constraints), do: ecto_type(constraints).dump(value)
-
-  @impl true
-  def dump_to_embedded(nil, _constraints), do: {:ok, nil}
-
-  def dump_to_embedded(value, constraints) do
-    with {:ok, binary_uuid} <- dump_to_native(value, constraints), do: Ecto.UUID.load(binary_uuid)
-  end
-
-  @impl true
-  def cast_from_embedded(value, constraints), do: cast_input(value, constraints)
-
-  @impl true
-  def matches_type?(value, constraints),
-    do: is_binary(value) and ecto_type(constraints).cast(value) == {:ok, value}
-
-  @impl true
-  def generator(constraints) do
-    ecto_type = ecto_type(constraints)
-    StreamData.repeatedly(fn -> ecto_type.generate() end)
-  end
-
-  @doc """
-  The JSON Schema of the IDs: a string, with a generated ID as its example.
-
-  Used by AshJsonApi and other OpenAPI generators. Returns a plain map with OpenAPI's keys.
-  """
-  @spec json_schema(Keyword.t()) :: map()
-  def json_schema(constraints),
-    do: %{type: :string, example: ecto_type(constraints).generate()}
-
-  @doc "AshGraphql's type for the IDs: its `ID` scalar."
-  @spec graphql_type(Keyword.t()) :: :id
-  def graphql_type(_constraints), do: :id
-
-  @doc "AshGraphql's input type for the IDs: its `ID` scalar."
-  @spec graphql_input_type(Keyword.t()) :: :id
-  def graphql_input_type(_constraints), do: :id
-
-  defp ecto_type(constraints), do: Keyword.get(constraints, :ecto_type, Ecto.ShortUUID)
-
-  # `init/1` runs while resources compile, so wait for the Ecto type to compile.
-  defp behaviours(module) do
-    if match?({:module, _}, Code.ensure_compiled(module)),
-      do: module.module_info(:attributes) |> Keyword.get_values(:behaviour) |> List.flatten(),
-      else: []
-  end
+  require AshShortUUID.Implementation
+  AshShortUUID.Implementation.define(ShortUUID)
 end
