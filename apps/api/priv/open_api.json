@@ -35,23 +35,20 @@
             ]
           },
           "display_name": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "type": {
             "type": "string"
           },
           "uid": {
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
             "type": [
               "string",
               "null"
             ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
           },
           "url": {
             "type": [
@@ -161,10 +158,7 @@
           },
           "created_at": {
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "entitled_until": {
             "format": "date-time",
@@ -181,13 +175,9 @@
             "enum": [
               "subscription",
               "one_time",
-              "consumable",
-              null
+              "consumable"
             ],
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "plan": {
             "type": [
@@ -219,20 +209,13 @@
               "play_store",
               "chargebee",
               "stripe",
-              "promotional",
-              null
+              "promotional"
             ],
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "updated_at": {
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           }
         },
         "required": [
@@ -325,10 +308,7 @@
             "type": "string"
           },
           "original_file": {
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "spatial_id": {
             "type": [
@@ -377,17 +357,11 @@
         "properties": {
           "aaguid": {
             "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "created_at": {
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
@@ -442,7 +416,10 @@
             ]
           },
           "nsfw": {
-            "type": "boolean"
+            "type": [
+              "boolean",
+              "null"
+            ]
           },
           "privacy": {
             "anyOf": [
@@ -593,10 +570,7 @@
             "items": {
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "custom_weights": {
             "anyOf": [
@@ -1001,10 +975,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "genders": {
             "items": {
@@ -1036,10 +1007,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "images": {
             "description": "Only sent when included.",
@@ -1348,10 +1316,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "kinks": {
             "description": "Only sent to the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows; null otherwise.",
@@ -1610,10 +1575,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "latitude": {
             "description": "Only sent to the profile's owner; null otherwise.",
@@ -1672,10 +1634,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "playlist": {
             "type": [
@@ -1711,10 +1670,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "sexualities": {
             "description": "Only sent to the owner, and others as their sexuality privacy setting allows; null otherwise.",
@@ -1858,10 +1814,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "kinks": {
             "items": {
@@ -1888,10 +1841,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           }
         },
         "required": [
