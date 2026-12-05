@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { apiErrorCode, respondToProspect, unmatch } from "@flirtual/api-client";
 import type { LikesAndPasses } from "@flirtual/api-client";
+import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { preloadProfile } from "~/components/profile";
 import { useNavigate } from "~/i18n";
@@ -12,7 +13,6 @@ import {
 	conversationsKey,
 	invalidate,
 	likesYouKey,
-	likesYouPreviewKey,
 	mutate,
 	relationshipKey,
 	useMutation,
@@ -32,7 +32,7 @@ function invalidateMatch(userId: string) {
 		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
 		invalidate({ queryKey: likesYouKey() }),
-		invalidate({ queryKey: likesYouPreviewKey() }),
+		invalidate({ queryKey: getLikesPreviewQueryKey() }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }

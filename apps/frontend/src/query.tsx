@@ -1,12 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { QueryFunctionContext, QueryKey, QueryState, UseMutationOptions, UseQueryOptions } from "@tanstack/react-query";
-import { useMutation as _useMutation, useQuery as _useQuery, hashKey, MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useMutation as _useMutation, useQuery as _useQuery, hashKey, MutationCache, QueryCache, QueryClient, QueryClientProvider, queryOptions } from "@tanstack/react-query";
 import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
 import { apiErrorCode, getQueue } from "@flirtual/api-client";
-import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
 
 import { getAgeRange } from "./age-range";
 import { Authentication } from "./api/auth";
@@ -40,9 +39,13 @@ export function sessionFetcher({ signal }: QueryFunctionContext<ReturnType<typeo
 export const ageRangeKey = () => ["age-range"] as const;
 export const ageRangeFetcher = () => getAgeRange();
 
-export const timezonesKey = () => ["timezones"] as const;
-export function timezonesFetcher({ signal }: QueryFunctionContext<ReturnType<typeof timezonesKey>>) {
-	return listTimezones({ signal });
+// Timezones change with tzdb releases, so a day is fresh enough.
+export function timezonesOptions() {
+	return queryOptions({
+		queryKey: ["timezones"],
+		queryFn: ({ signal }) => listTimezones({ signal }),
+		staleTime: ms("1d")
+	});
 }
 
 export const userKey = (userId?: string | null) => ["user", userId || null] as const;
@@ -79,7 +82,6 @@ export function fetchQueue(kind: ProspectKind, signal?: AbortSignal): Promise<Qu
 }
 
 export const likesYouKey = (filters?: { kind?: string; gender?: string }) => ["likes-you", filters ?? {}] as const;
-export const likesYouPreviewKey = () => getLikesPreviewQueryKey();
 
 export const conversationsKey = () => ["conversations"] as const;
 

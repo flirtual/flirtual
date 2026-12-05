@@ -7,7 +7,7 @@ import { timezones } from "~/features";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import { queryClient, timezonesFetcher, timezonesKey } from "~/query";
+import { queryClient, timezonesOptions } from "~/query";
 
 import type { Route } from "./+types/page";
 import { InfoForm } from "./form";
@@ -33,7 +33,7 @@ export const handle = {
 			queryClient.prefetchQuery(gendersOptions({ locale })),
 			queryClient.prefetchQuery(countriesOptions({ locale })),
 			queryClient.prefetchQuery(languagesOptions({ locale, order: ["name"] })),
-			...(timezones ? [queryClient.prefetchQuery({ queryKey: timezonesKey(), queryFn: timezonesFetcher })] : [])
+			...(timezones ? [queryClient.prefetchQuery(timezonesOptions())] : [])
 		]);
 	}
 };

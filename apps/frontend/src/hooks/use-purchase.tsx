@@ -13,7 +13,7 @@ import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
 import { reconcileEntitlements } from "@flirtual/api-client";
-import { createCheckoutMutation, createPortalSessionMutation, reconcileEntitlementsMutation } from "@flirtual/api-client/react-query";
+import { createCheckoutMutation, createPortalSessionMutation, listEntitlementsQueryKey, reconcileEntitlementsMutation } from "@flirtual/api-client/react-query";
 import { apiErrorText } from "~/api-client";
 import { getChargebee } from "~/api/chargebee";
 import { premium } from "~/api/user";
@@ -23,7 +23,6 @@ import { invalidate, queryClient, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 import { useDevice } from "./use-device";
-import { entitlementsKey } from "./use-entitlements";
 import { plansOptions } from "./use-plans";
 import { useSession } from "./use-session";
 import { useToast } from "./use-toast";
@@ -75,7 +74,7 @@ async function ensureIdentified(appUserID: string) {
 async function invalidatePurchases() {
 	await Promise.all([
 		invalidate({ queryKey: sessionKey() }),
-		invalidate({ queryKey: entitlementsKey() })
+		invalidate({ queryKey: listEntitlementsQueryKey() })
 	]);
 }
 

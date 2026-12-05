@@ -7,7 +7,7 @@ import { timezones } from "~/features";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import { queryClient, timezonesFetcher, timezonesKey } from "~/query";
+import { queryClient, timezonesOptions } from "~/query";
 
 import type { Route } from "./+types/page";
 import { Onboarding1Form } from "./form";
@@ -26,7 +26,7 @@ export const handle = {
 	preload: () => Promise.all([
 		queryClient.prefetchQuery(gendersOptions({ locale: i18n.language })),
 		queryClient.prefetchQuery(countriesOptions({ locale: i18n.language })),
-		...(timezones ? [queryClient.prefetchQuery({ queryKey: timezonesKey(), queryFn: timezonesFetcher })] : [])
+		...(timezones ? [queryClient.prefetchQuery(timezonesOptions())] : [])
 	])
 };
 

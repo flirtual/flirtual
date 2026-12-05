@@ -1,9 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
 import type { Entitlement } from "@flirtual/api-client";
-import { listEntitlementsOptions, listEntitlementsQueryKey } from "@flirtual/api-client/react-query";
-
-export const entitlementsKey = () => listEntitlementsQueryKey();
+import { listEntitlementsOptions } from "@flirtual/api-client/react-query";
 
 // The signed-in user's entitlements, newest first.
 export function useEntitlements() {

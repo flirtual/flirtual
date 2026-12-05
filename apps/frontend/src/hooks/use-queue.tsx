@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { apiErrorCode, respondToProspect, undoResponse } from "@flirtual/api-client";
+import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
@@ -12,7 +13,6 @@ import {
 	fetchQueue,
 	invalidate,
 	likesYouKey,
-	likesYouPreviewKey,
 	mutate,
 	queryClient,
 	queueFetcher,
@@ -61,7 +61,7 @@ export function invalidateMatch(userId: string) {
 	return Promise.all([
 		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
-		invalidate({ queryKey: likesYouPreviewKey() }),
+		invalidate({ queryKey: getLikesPreviewQueryKey() }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }
