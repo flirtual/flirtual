@@ -74,6 +74,26 @@ defmodule AshRest.RouterTest do
     end
 
     # Catches: the body ignored.
+    # Catches: the hook skipped, given the rendered body instead of what the action returned,
+    # or run for a write that failed, which would sign someone in on a refused request.
+    test "a write's on_success sees what it returned, only when it succeeds", %{
+      published: published
+    } do
+      for {path, body, expected} <- [
+            {"/posts", %{title: "New", slug: "new"}, {201, ["new"], []}},
+            {"/posts", %{title: ["not", "a", "title"]}, {400, [], []}},
+            {"/posts/#{published.id}/touch", %{}, {204, [], ["nothing"]}}
+          ] do
+        conn =
+          conn(:post, path, Jason.encode!(body))
+          |> Plug.Conn.put_req_header("content-type", "application/json")
+          |> Router.call([])
+
+        assert {conn.status, Plug.Conn.get_resp_header(conn, "x-created"),
+                Plug.Conn.get_resp_header(conn, "x-touched")} == expected
+      end
+    end
+
     test "a create takes its inputs from the body", %{ada: ada} do
       body = %{"title" => "New", "slug" => "new", "summary" => "Short", "author_id" => ada.id}
 

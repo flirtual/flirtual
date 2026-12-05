@@ -25,6 +25,9 @@ from the same resources.
   is what a generated client names its function, and can be set with `operation_id`.
 - **Reads carry an `ETag`**, and a matching `If-None-Match` gets a 304. A route's
   `cache_control` sets its `Cache-Control`, as a value or worked out from the request.
+- **A write can answer with more than its body.** A write route's `on_success` gets the conn
+  and what the action returned before the answer is sent, to set what a body can't carry, such
+  as the session cookie a sign-in starts.
 
 Routes are `get` and `index` over read actions, `post` over create and generic actions, `patch`
 over update actions and `delete` over destroy actions; `get`, `patch`, `delete` and `post` also

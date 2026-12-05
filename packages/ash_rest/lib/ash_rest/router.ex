@@ -58,7 +58,11 @@ defmodule AshRest.Router do
 
       match = match(options[:domains], conn.method, conn.path_info) ->
         {route, path_params} = match
-        respond(conn, run(route, path_params, conn, options))
+
+        case run(route, path_params, conn, options) do
+          {:written, result, answer} -> conn |> on_success(route, result) |> respond(answer)
+          answer -> respond(conn, answer)
+        end
 
       true ->
         send_error(conn, Error.not_found())
@@ -74,6 +78,11 @@ defmodule AshRest.Router do
   defp respond(conn, {:ok, status, data}), do: send_json(conn, status, data)
   defp respond(conn, :no_content), do: conn |> Plug.Conn.send_resp(204, "") |> Plug.Conn.halt()
   defp respond(conn, {:error, error}), do: send_error(conn, error)
+
+  defp on_success(conn, %Route{on_success: nil}, _result), do: conn
+
+  defp on_success(conn, %Route{on_success: {module, function, args}}, result),
+    do: apply(module, function, [conn, result | args])
 
   # Each domain matches its own routes, compiled by `AshRest.Domain.Persisters.DefineRouter`.
   defp match(domains, method, path_info) do
@@ -177,10 +186,17 @@ defmodule AshRest.Router do
     |> Ash.ActionInput.for_action(action.name, Map.merge(body, path_params), options(conn))
     |> Ash.run_action()
     |> case do
-      :ok -> :no_content
-      {:ok, nil} -> :no_content
-      {:ok, result} -> {:ok, 200, rendered_result(action, result, include, conn)}
-      {:error, error} -> {:error, error}
+      :ok ->
+        {:written, nil, :no_content}
+
+      {:ok, nil} ->
+        {:written, nil, :no_content}
+
+      {:ok, result} ->
+        {:written, result, {:ok, 200, rendered_result(action, result, include, conn)}}
+
+      {:error, error} ->
+        {:error, error}
     end
   end
 
@@ -196,7 +212,7 @@ defmodule AshRest.Router do
     |> Ash.Changeset.for_create(action.name, Map.merge(body, path_params), options(conn))
     |> Ash.create(load: Includes.load(resource, include))
     |> case do
-      {:ok, record} -> {:ok, 201, Serializer.render(record, include)}
+      {:ok, record} -> {:written, record, {:ok, 201, Serializer.render(record, include)}}
       {:error, error} -> {:error, error}
     end
   end
@@ -211,14 +227,14 @@ defmodule AshRest.Router do
        ) do
     with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
          {:ok, record} <- Ash.update(changeset, load: Includes.load(resource, include)) do
-      {:ok, 200, Serializer.render(record, include)}
+      {:written, record, {:ok, 200, Serializer.render(record, include)}}
     end
   end
 
   defp write(route, %{type: :destroy} = action, body, path_params, _include, conn) do
     with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
          :ok <- Ash.destroy(changeset) do
-      :no_content
+      {:written, nil, :no_content}
     end
   end
 

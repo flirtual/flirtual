@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `on_success` on `post`, `patch` and `delete` routes: a function given the conn and what the
+  action returned once it succeeds, returning the conn to answer on, as for a session cookie.
 - `max_body_length` router option, for writes whose JSON body may pass Plug's 8 MB default.
 - `get` routes over generic actions that return something, taking their inputs from the query
   and path and answering with an `ETag`.

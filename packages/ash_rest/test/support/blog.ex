@@ -23,7 +23,7 @@ defmodule AshRest.Test.Blog do
 
         get :broken, route: "/broken"
         index :mine, route: "/mine"
-        post(:create)
+        post(:create, on_success: {AshRest.Test.Blog, :stamp, ["x-created"]})
         patch(:update)
         delete(:destroy)
         post(:word_count, route: "/word-count")
@@ -35,7 +35,7 @@ defmodule AshRest.Test.Blog do
           cache_control: {AshRest.Test.Blog, :cache_control, ["immutable"]}
 
         get :word_stats, route: "/word-stats"
-        post(:touch, route: "/:id/touch")
+        post(:touch, route: "/:id/touch", on_success: {AshRest.Test.Blog, :stamp, ["x-touched"]})
         patch(:pin, route: "/:id/pin")
         delete(:purge, route: "/:id/purge")
       end
@@ -49,6 +49,10 @@ defmodule AshRest.Test.Blog do
   def cache_control(%Ash.ActionInput{} = input, directive),
     do:
       "public, max-age=#{input |> Ash.ActionInput.get_argument(:text) |> String.split() |> length()}, #{directive}"
+
+  # Answers with what the write returned in a header: its slug, or `nothing`.
+  def stamp(conn, result, header),
+    do: Plug.Conn.put_resp_header(conn, header, (result && result.slug) || "nothing")
 
   resources do
     resource AshRest.Test.Author

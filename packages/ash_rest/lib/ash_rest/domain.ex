@@ -37,6 +37,16 @@ defmodule AshRest.Domain do
                          ]
                        ]
 
+  # A write may answer with more than its body, such as the session a sign-in starts.
+  @write_route_schema @route_schema ++
+                        [
+                          on_success: [
+                            type: :mfa,
+                            doc:
+                              "`{module, function, args}` called with the `Plug.Conn`, what the action returned (`nil` for nothing), then `args`, once it succeeds and before the answer is sent. Returns the conn to answer on, so it can set what a body can't carry, such as a session cookie."
+                          ]
+                        ]
+
   @get %Spark.Dsl.Entity{
     name: :get,
     target: AshRest.Route,
@@ -67,7 +77,7 @@ defmodule AshRest.Domain do
       "Runs a create action, answering 201 with the record, or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; path params are arguments. The default route is `/`.",
     examples: ["post :create", ~s(post :respond, route: "/:id/respond")],
     args: [:action],
-    schema: @route_schema
+    schema: @write_route_schema
   }
 
   @patch %Spark.Dsl.Entity{
@@ -78,7 +88,7 @@ defmodule AshRest.Domain do
       "Runs an update action on the record the path names, answering with it updated, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; a generic action takes its path params as arguments. The default route is `/:id`.",
     examples: ["patch :update", ~s(patch :dismiss, route: "/:kind/notice")],
     args: [:action],
-    schema: @route_schema
+    schema: @write_route_schema
   }
 
   @delete %Spark.Dsl.Entity{
@@ -89,7 +99,7 @@ defmodule AshRest.Domain do
       "Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.",
     examples: ["delete :destroy", ~s(delete :unblock, route: "/:target_id")],
     args: [:action],
-    schema: @route_schema
+    schema: @write_route_schema
   }
 
   @base_route %Spark.Dsl.Entity{
