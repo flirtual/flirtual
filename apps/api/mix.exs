@@ -162,11 +162,17 @@ defmodule Flirtual.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "ecto.setup"],
+      "deps.get": ["deps.get", &sync_agent_skills/1],
       "ecto.setup": ["ecto.create", "ecto.migrate"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ash.setup --quiet", "test"],
       open_api:
         "ash_rest.open_api FlirtualWeb.RestRouter --output priv/open_api.json --prefix /api/rest"
     ]
+  end
+
+  # The skills usage_rules builds are kept out of git, so each dev install builds them afresh.
+  defp sync_agent_skills(_args) do
+    if Mix.env() == :dev, do: Mix.Task.run("usage_rules.sync", ["--yes"])
   end
 end

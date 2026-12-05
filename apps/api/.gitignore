@@ -31,3 +31,6 @@ priv/cert
 priv/uploads
 
 fly-staging.json
+
+# Agent skills built by `mix usage_rules.sync`, which `mix deps.get` runs in dev.
+/.claude/skills/
