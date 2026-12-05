@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Entitlement } from "@flirtual/api-client";
 import { premium } from "~/api/user";
 import { Button } from "~/components/button";
-import type { Entitlement } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { managedElsewhere } from "~/hooks/use-entitlements";
 import { usePlans } from "~/hooks/use-plans";

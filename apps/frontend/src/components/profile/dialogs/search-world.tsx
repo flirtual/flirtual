@@ -4,6 +4,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
+import { listWorldImagesOptions } from "@flirtual/api-client/react-query";
 import { Badge } from "~/components/badge";
 import {
 	Dialog,
@@ -12,7 +13,6 @@ import {
 	DialogHeader,
 	DialogTitle
 } from "~/components/dialog/dialog";
-import { listWorldImagesOptions } from "~/generated/api/@tanstack/react-query.gen";
 
 import { byProfile, ProfileImagesCard } from "./profile-images-card";
 

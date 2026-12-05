@@ -5,8 +5,8 @@ import type { PropsWithChildren } from "react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { recordAgeRange } from "@flirtual/api-client";
 import type { AgeRange } from "~/age-range";
-import { recordAgeRange } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { getPreferences, setPreferences } from "~/preferences";

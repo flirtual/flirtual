@@ -2,8 +2,8 @@ import ms from "ms" with { type: "macro" };
 import { useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
+import { listEntitlementsOptions } from "@flirtual/api-client/react-query";
 import { ModelCard, ModelCardBack } from "~/components/model-card";
-import { listEntitlementsOptions } from "~/generated/api/@tanstack/react-query.gen";
 import { entitlementsKey } from "~/hooks/use-entitlements";
 import { plansOptions } from "~/hooks/use-plans";
 import { getSession } from "~/hooks/use-session";

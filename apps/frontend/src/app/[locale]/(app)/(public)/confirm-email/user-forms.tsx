@@ -2,11 +2,11 @@ import { useMutation } from "@tanstack/react-query";
 import ms from "ms" with { type: "macro" };
 import { Trans, useTranslation } from "react-i18next";
 
+import { updateUserEmailMutation } from "@flirtual/api-client/react-query";
 import { User } from "~/api/user";
 import { CopyClick } from "~/components/copy-click";
 import { Form, FormButton } from "~/components/forms";
 import { InputLabel, InputText } from "~/components/inputs";
-import { updateUserEmailMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useInterval } from "~/hooks/use-interval";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

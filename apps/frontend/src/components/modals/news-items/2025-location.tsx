@@ -2,6 +2,10 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import {
+	updateProfileCustomWeightsMutation,
+	updateProfileMutation
+} from "@flirtual/api-client/react-query";
 import { CustomWeightSteps } from "~/api/user/profile";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
@@ -9,10 +13,6 @@ import { Slider } from "~/components/inputs/slider";
 import { InputTimezoneSelect } from "~/components/inputs/specialized";
 import { useApplyGeolocation, useGeolocationError } from "~/components/inputs/specialized/geolocation-input";
 import { timezones } from "~/features";
-import {
-	updateProfileCustomWeightsMutation,
-	updateProfileMutation
-} from "~/generated/api/@tanstack/react-query.gen";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useBrowserTimezone } from "~/hooks/use-timezone";

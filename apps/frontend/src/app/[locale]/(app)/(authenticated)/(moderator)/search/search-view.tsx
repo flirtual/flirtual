@@ -12,6 +12,8 @@ import { useSearchParams } from "react-router";
 import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
+import { searchUsers } from "@flirtual/api-client";
+import type { SearchUsersData } from "@flirtual/api-client";
 import {
 	searchSortKeys,
 	searchTags,
@@ -40,8 +42,6 @@ import {
 	TooltipTrigger
 } from "~/components/tooltip";
 import { UserThumbnail } from "~/components/user-avatar";
-import { searchUsers } from "~/generated/api";
-import type { SearchUsersData } from "~/generated/api";
 import { useDialog } from "~/hooks/use-dialog";
 import { useSession } from "~/hooks/use-session";
 import { useUser } from "~/hooks/use-user";

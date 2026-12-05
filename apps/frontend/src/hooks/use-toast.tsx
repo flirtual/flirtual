@@ -13,7 +13,7 @@ import type { PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { apiErrorMessage } from "~/api-client";
+import { apiErrorMessage } from "@flirtual/api-client";
 import { isPluginUnsupported, reportAppOutdated } from "~/capacitor";
 import type { IconComponent } from "~/components/icons";
 import { NativeNavigationPlugin } from "~/native-navigation";

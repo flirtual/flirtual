@@ -1,0 +1,29 @@
+{
+	"name": "@flirtual/api-client",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./client": "./src/generated/client/index.ts",
+		"./react-query": "./src/generated/@tanstack/react-query.gen.ts"
+	},
+	"scripts": {
+		"generate:api": "openapi-ts",
+		"postinstall": "pnpm generate:api",
+		"build": "tsc",
+		"lint": "oxlint && oxfmt --check",
+		"fmt": "oxfmt"
+	},
+	"devDependencies": {
+		"@flirtual/config": "workspace:*",
+		"@hey-api/openapi-ts": "0.99.0",
+		"@tanstack/react-query": "^5.101.2",
+		"@typescript/native": "catalog:",
+		"oxfmt": "catalog:",
+		"oxlint": "catalog:",
+		"typescript": "catalog:"
+	},
+	"peerDependencies": {
+		"@tanstack/react-query": "^5.101.2"
+	}
+}

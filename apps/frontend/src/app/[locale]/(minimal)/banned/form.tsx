@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { createAppeal } from "@flirtual/api-client";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabelHint, InputTextArea } from "~/components/inputs";
-import { createAppeal } from "~/generated/api";
 import { invalidate, sessionKey } from "~/query";
 
 export const AppealForm: React.FC<{ appealed: boolean }> = ({ appealed }) => {

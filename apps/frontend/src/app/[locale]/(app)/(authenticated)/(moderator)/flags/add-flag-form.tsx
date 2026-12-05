@@ -1,11 +1,11 @@
 import { Plus } from "lucide-react";
 
+import { createFlag } from "@flirtual/api-client";
+import type { Flag } from "@flirtual/api-client";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputText } from "~/components/inputs";
 import { InputCountrySelect } from "~/components/inputs/specialized";
-import { createFlag } from "~/generated/api";
-import type { Flag } from "~/generated/api";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate } from "~/query";
 

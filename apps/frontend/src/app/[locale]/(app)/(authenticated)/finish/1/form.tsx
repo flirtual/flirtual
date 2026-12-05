@@ -3,6 +3,7 @@ import { MoveLeft } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { updateProfileMutation, updateProfilePromptsMutation } from "@flirtual/api-client/react-query";
 import { byId, gamesOptions } from "~/api/data";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
@@ -17,7 +18,6 @@ import {
 	InputLabelHint,
 	InputText
 } from "~/components/inputs";
-import { updateProfileMutation, updateProfilePromptsMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
 import { invalidateQueues } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";

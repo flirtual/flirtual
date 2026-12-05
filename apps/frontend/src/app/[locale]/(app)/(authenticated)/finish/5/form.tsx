@@ -1,6 +1,7 @@
 import { MoveLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { ButtonLink } from "~/components/button";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";
@@ -8,7 +9,6 @@ import { AddConnectionButton } from "~/components/forms/add-connection-button";
 import { FaceTimeIcon, VRChatIcon } from "~/components/icons";
 import { InputText } from "~/components/inputs";
 import { connectionProvider } from "~/features";
-import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useDevice } from "~/hooks/use-device";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";

@@ -1,13 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { deactivateUserMutation } from "@flirtual/api-client/react-query";
 import {
 	Form,
 	FormAlternativeActionLink,
 	FormButton
 } from "~/components/forms";
 import { ModelCard } from "~/components/model-card";
-import { deactivateUserMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, sessionKey } from "~/query";

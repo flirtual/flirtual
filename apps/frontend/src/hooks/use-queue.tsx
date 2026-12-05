@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
+import { getQueue, respondToProspect, undoResponse } from "@flirtual/api-client";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
-import { getQueue, respondToProspect, undoResponse } from "~/generated/api";
 import { log } from "~/log";
 import type { ProspectKind, Queue, QueueResponse, ResponseSource } from "~/matchmaking";
 import { prospectKinds, refusal } from "~/matchmaking";

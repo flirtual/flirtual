@@ -2,9 +2,9 @@ import { Sparkles } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Entitlement } from "@flirtual/api-client";
 import { InlineLink } from "~/components/inline-link";
 import { advancedFilters } from "~/features";
-import type { Entitlement } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useEntitlements } from "~/hooks/use-entitlements";
 import { useMountTime } from "~/hooks/use-mount-time";

@@ -2,6 +2,7 @@ import { Search, ShieldCheck } from "lucide-react";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
+import { reviewReportsAgainst } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import {
 	DropdownMenuItem,
@@ -11,7 +12,6 @@ import {
 	DropdownMenuSubContent
 } from "~/components/dropdown";
 import { Link } from "~/components/link";
-import { reviewReportsAgainst } from "~/generated/api";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate } from "~/query";

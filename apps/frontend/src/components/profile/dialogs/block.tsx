@@ -1,10 +1,10 @@
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
+import { block } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import { DialogFooter } from "~/components/dialog/dialog";
-import { block } from "~/generated/api";
 import { invalidateMatch, invalidateQueues } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 

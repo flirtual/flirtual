@@ -2,13 +2,13 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { HelpCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { getPrivacyOptions, getPrivacyQueryKey, updatePrivacyMutation } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
 import { InputPrivacySelect } from "~/components/inputs/specialized";
 import { personality } from "~/features";
-import { getPrivacyOptions, getPrivacyQueryKey, updatePrivacyMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, mutate, sessionKey } from "~/query";

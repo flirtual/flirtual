@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
+import { listSimilarImages, searchImages } from "@flirtual/api-client";
 import {
 	Dialog,
 	DialogBody,
@@ -10,7 +11,6 @@ import {
 	DialogHeader,
 	DialogTitle
 } from "~/components/dialog/dialog";
-import { listSimilarImages, searchImages } from "~/generated/api";
 import { useToast } from "~/hooks/use-toast";
 import { useQuery } from "~/query";
 

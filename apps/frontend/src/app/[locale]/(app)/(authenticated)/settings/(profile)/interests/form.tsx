@@ -18,6 +18,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { groupBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { interestCategoriesOptions, interestsOptions } from "~/api/data";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -29,7 +30,6 @@ import {
 } from "~/components/inputs";
 import { Pill } from "~/components/profile/pill/pill";
 import { customInterests as customInterestsEnabled } from "~/features";
-import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useDevice } from "~/hooks/use-device";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";

@@ -6,7 +6,6 @@ dist
 build
 .sonda
 .react-router
-src/generated
 .cloudflare
 # Sentry Auth Token
 .sentryclirc

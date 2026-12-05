@@ -5,11 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useInView } from "react-intersection-observer";
 import { twMerge } from "tailwind-merge";
 
+import { markConversationsReadMutation } from "@flirtual/api-client/react-query";
 import { Conversation } from "~/api/conversations";
 import { Button } from "~/components/button";
 import { preloadChat } from "~/components/chat";
 import { talkjsAppId } from "~/const";
-import { markConversationsReadMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useConversations } from "~/hooks/use-conversations";
 import { useToast } from "~/hooks/use-toast";
 import { useUnreadConversations } from "~/hooks/use-unread-conversations";

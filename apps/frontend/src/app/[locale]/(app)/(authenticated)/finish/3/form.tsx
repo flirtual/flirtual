@@ -2,12 +2,12 @@ import { MoveLeft, Search } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputText } from "~/components/inputs";
 import { customInterests as customInterestsEnabled } from "~/features";
-import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

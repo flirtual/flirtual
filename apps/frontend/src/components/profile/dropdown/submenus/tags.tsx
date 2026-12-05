@@ -1,5 +1,6 @@
 import type { FC, PropsWithChildren } from "react";
 
+import { addTag, removeTag } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { userTagNames, userTags } from "~/api/user";
 import {
@@ -9,7 +10,6 @@ import {
 	DropdownMenuSub,
 	DropdownMenuSubContent
 } from "~/components/dropdown";
-import { addTag, removeTag } from "~/generated/api";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, sessionKey, userKey } from "~/query";

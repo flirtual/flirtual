@@ -5,6 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useSwipeable } from "react-swipeable";
 import { twMerge } from "tailwind-merge";
 
+import { deleteImage, quarantineImage } from "@flirtual/api-client";
 import { premium } from "~/api/user";
 import type { User } from "~/api/user";
 import type { ProfileImage } from "~/api/user/profile/images";
@@ -21,7 +22,6 @@ import {
 } from "~/components/dialog/alert";
 import { DialogFooter } from "~/components/dialog/dialog";
 import { vrchat } from "~/features";
-import { deleteImage, quarantineImage } from "~/generated/api";
 import { useBreakpoint } from "~/hooks/use-breakpoint";
 import { useDialog } from "~/hooks/use-dialog";
 import { useGlobalEventListener } from "~/hooks/use-event-listener";

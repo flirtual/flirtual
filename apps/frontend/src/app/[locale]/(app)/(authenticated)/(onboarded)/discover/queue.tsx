@@ -6,11 +6,11 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
+import { dismissQueueNotice, skipProspect } from "@flirtual/api-client";
 import { ButtonLink } from "~/components/button";
 import { Profile } from "~/components/profile";
 import { ProfileSkeleton } from "~/components/profile/skeleton";
 import { advancedFilters } from "~/features";
-import { dismissQueueNotice, skipProspect } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useDismissed } from "~/hooks/use-dismissed";
 import { useInterruption } from "~/hooks/use-interruption";

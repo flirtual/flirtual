@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 
-import type { Entitlement } from "~/generated/api";
-import { listEntitlementsOptions, listEntitlementsQueryKey } from "~/generated/api/@tanstack/react-query.gen";
+import type { Entitlement } from "@flirtual/api-client";
+import { listEntitlementsOptions, listEntitlementsQueryKey } from "@flirtual/api-client/react-query";
 
 export const entitlementsKey = () => listEntitlementsQueryKey();
 

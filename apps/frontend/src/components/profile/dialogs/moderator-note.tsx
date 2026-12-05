@@ -2,6 +2,7 @@ import { useRef } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { updateNote } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -15,7 +16,6 @@ import {
 import { Form, FormButton } from "~/components/forms";
 import { InputLabel, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
-import { updateNote } from "~/generated/api";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, userKey } from "~/query";

@@ -20,10 +20,9 @@ import { useTranslation } from "react-i18next";
 import { groupBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import { apiErrorCode } from "~/api-client";
+import { apiErrorCode, createImageUpload } from "@flirtual/api-client";
 import type { ProfileImageMetadata } from "~/api/user/profile/images";
 import { vrchat } from "~/features";
-import { createImageUpload } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useTheme } from "~/hooks/use-theme";

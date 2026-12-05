@@ -3,6 +3,7 @@ import { CheckCircle2, MoveLeft } from "lucide-react";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { sexualitiesOptions } from "~/api/data";
 import { ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
@@ -15,7 +16,6 @@ import {
 } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { InputLanguageAutocomplete } from "~/components/inputs/specialized";
-import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useLocale, useNavigate } from "~/i18n";

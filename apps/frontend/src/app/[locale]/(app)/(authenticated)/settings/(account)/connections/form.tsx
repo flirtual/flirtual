@@ -2,6 +2,7 @@ import type { FC } from "react";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";
 import { AddConnectionButton } from "~/components/forms/add-connection-button";
@@ -10,7 +11,6 @@ import { InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
 import { ProfilePlaylist } from "~/components/profile/playlist";
 import { connectionProvider, playlists } from "~/features";
-import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useDevice } from "~/hooks/use-device";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";

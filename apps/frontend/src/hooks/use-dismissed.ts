@@ -1,5 +1,5 @@
+import { dismissPreferences } from "@flirtual/api-client";
 import type { Session } from "~/api/auth";
-import { dismissPreferences } from "~/generated/api";
 import { mutate, sessionKey } from "~/query";
 
 import { useSession } from "./use-session";

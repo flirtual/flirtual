@@ -2,10 +2,10 @@ import { useMutation } from "@tanstack/react-query";
 import { Gift } from "lucide-react";
 import type { FC } from "react";
 
+import { grantPromotionalPremiumMutation, revokePromotionalPremiumMutation } from "@flirtual/api-client/react-query";
 import { activeEntitlements } from "~/api/user";
 import type { User } from "~/api/user";
 import { DropdownMenuItem } from "~/components/dropdown";
-import { grantPromotionalPremiumMutation, revokePromotionalPremiumMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, sessionKey, userKey } from "~/query";

@@ -1,8 +1,8 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import type { UseMutationOptions } from "@tanstack/react-query";
 
-import { getProfileOptions } from "~/generated/api/@tanstack/react-query.gen";
-import type { Profile } from "~/generated/api/types.gen";
+import type { Profile } from "@flirtual/api-client";
+import { getProfileOptions } from "@flirtual/api-client/react-query";
 import { invalidate, sessionKey, userKey } from "~/query";
 
 // The API types each data id as its file's enum, but the inputs take ids from `@flirtual/data`,

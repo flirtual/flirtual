@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { FC } from "react";
 
+import { listReports, listUserModerationEvents } from "@flirtual/api-client";
+import type { ListReportsData } from "@flirtual/api-client";
 import type { User } from "~/api/user";
-import { listReports, listUserModerationEvents } from "~/generated/api";
-import type { ListReportsData } from "~/generated/api";
 import { useQuery } from "~/query";
 
 import { ModerationEntryRow, toModerationEntries } from "../moderation-entry";

@@ -12,12 +12,11 @@ import {
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { apiError } from "~/api-client";
+import { apiError, reconcileEntitlements } from "@flirtual/api-client";
+import { createCheckoutMutation, createPortalSessionMutation, reconcileEntitlementsMutation } from "@flirtual/api-client/react-query";
 import { getChargebee } from "~/api/chargebee";
 import { premium } from "~/api/user";
 import { rcAppleKey, rcGoogleKey } from "~/const";
-import { reconcileEntitlements } from "~/generated/api";
-import { createCheckoutMutation, createPortalSessionMutation, reconcileEntitlementsMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useLocale, useNavigate } from "~/i18n";
 import { invalidate, queryClient, sessionKey } from "~/query";
 import { urls } from "~/urls";

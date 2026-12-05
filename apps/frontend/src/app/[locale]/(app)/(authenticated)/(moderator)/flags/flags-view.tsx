@@ -8,6 +8,8 @@ import { Search, Trash2 } from "lucide-react";
 import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import type { FC } from "react";
 
+import { deleteFlag, listFlags } from "@flirtual/api-client";
+import type { Flag as FlagModel, ListFlagsData } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import { InputSelect, InputSwitch, InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
@@ -23,8 +25,6 @@ import {
 import { Tabs } from "~/components/tabs";
 import { TimeRelative } from "~/components/time-relative";
 import { MinimalTooltip } from "~/components/tooltip";
-import { deleteFlag, listFlags } from "~/generated/api";
-import type { Flag as FlagModel, ListFlagsData } from "~/generated/api";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
 import { invalidate, useMutation, useQuery } from "~/query";

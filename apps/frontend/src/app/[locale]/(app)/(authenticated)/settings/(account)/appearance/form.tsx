@@ -6,6 +6,7 @@ import { HexColorInput, HexColorPicker } from "react-colorful";
 import { Trans, useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import { updateProfileColors } from "@flirtual/api-client";
 import type { Session } from "~/api/auth";
 import { byId, languagesOptions } from "~/api/data";
 import { premium } from "~/api/user";
@@ -19,7 +20,6 @@ import { Slider } from "~/components/inputs/slider";
 import { InputLanguageSelect } from "~/components/inputs/specialized/language-select";
 import { useSnowfall } from "~/components/snowfall";
 import { fun } from "~/features";
-import { updateProfileColors } from "~/generated/api/sdk.gen";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useSession } from "~/hooks/use-session";
 import { themes, useTheme } from "~/hooks/use-theme";

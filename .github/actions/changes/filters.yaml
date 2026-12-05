@@ -27,6 +27,7 @@ frontend:
   - apps/frontend/messages/**
   - apps/frontend/*.{ts,js,mjs,cjs,json,yaml,yml}
   - apps/api/priv/open_api.json
+  - packages/api-client/**
   - packages/data/**
   - .github/workflows/frontend.yaml
   - *workspace
@@ -34,6 +35,7 @@ frontend:
 
 packages:
   - packages/**
+  - apps/api/priv/open_api.json
   - .github/workflows/packages.yaml
   - *workspace
   - *self

@@ -4,9 +4,8 @@ import { useCallback } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isApiError } from "~/api-client";
+import { isApiError, updateProfileGeolocation } from "@flirtual/api-client";
 import { Button } from "~/components/button";
-import { updateProfileGeolocation } from "~/generated/api/sdk.gen";
 import { useDevice } from "~/hooks/use-device";
 import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";

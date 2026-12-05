@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
+import { getAgeVerification, startAgeVerification } from "@flirtual/api-client";
+import type { StartAgeVerificationData } from "@flirtual/api-client";
 import { Button, ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
-import { getAgeVerification, startAgeVerification } from "~/generated/api";
-import type { StartAgeVerificationData } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

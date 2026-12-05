@@ -2,6 +2,7 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { isWretchError } from "~/api/common";
 import { platformsOptions, sexualitiesOptions } from "~/api/data";
 import { User } from "~/api/user";
@@ -24,7 +25,6 @@ import {
 } from "~/components/inputs/specialized";
 import { endOfYear, toLocalDateString } from "~/date";
 import { timezones, vrTags } from "~/features";
-import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

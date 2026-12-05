@@ -1,6 +1,7 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { updatePreferencesMutation, updatePrivacyMutation, updateProfileMutation } from "@flirtual/api-client/react-query";
 import { kinksOptions } from "~/api/data";
 import { ProfileDomsubList } from "~/api/user/profile";
 import { Form } from "~/components/forms";
@@ -12,7 +13,6 @@ import {
 	InputSwitch
 } from "~/components/inputs";
 import { InputPrivacySelect } from "~/components/inputs/specialized";
-import { updatePreferencesMutation, updatePrivacyMutation, updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

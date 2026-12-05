@@ -5,6 +5,9 @@ import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
+import { getQueue } from "@flirtual/api-client";
+import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
+
 import { getAgeRange } from "./age-range";
 import { Authentication } from "./api/auth";
 import { isWretchError } from "./api/common";
@@ -13,8 +16,6 @@ import { listTimezones } from "./api/timezones";
 import { User } from "./api/user";
 import { reportAppOutdated } from "./capacitor";
 import { development, server } from "./const";
-import { getQueue } from "./generated/api";
-import { getLikesPreviewQueryKey } from "./generated/api/@tanstack/react-query.gen";
 import { log as _log } from "./log";
 import type { ProspectKind, QueueIssue, QueueResponse } from "./matchmaking";
 import { refusal } from "./matchmaking";

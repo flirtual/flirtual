@@ -2,9 +2,9 @@ import ms from "ms" with { type: "macro" };
 import { toSnakeCase } from "remeda";
 import type { WretchOptions } from "wretch";
 
+import type { AgeVerification, Preferences as ApiPreferences, Entitlement, Privacy } from "@flirtual/api-client";
 import type { ConnectionType } from "~/connections";
 import { development } from "~/const";
-import type { AgeVerification, Preferences as ApiPreferences, Entitlement, Privacy } from "~/generated/api";
 import type { Locale } from "~/i18n";
 import { isUid } from "~/utilities";
 

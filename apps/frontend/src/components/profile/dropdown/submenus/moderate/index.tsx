@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
+import { banPayments, shadowbanUser, unbanPayments, unbanUser, unshadowbanUser } from "@flirtual/api-client";
 import { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -24,7 +25,6 @@ import {
 	DropdownMenuSubContent
 } from "~/components/dropdown";
 import { InlineLink } from "~/components/inline-link";
-import { banPayments, shadowbanUser, unbanPayments, unbanUser, unshadowbanUser } from "~/generated/api";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, userKey } from "~/query";

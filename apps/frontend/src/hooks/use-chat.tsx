@@ -4,8 +4,8 @@ import type { Channel } from "phoenix";
 import { useEffect, useMemo, useState } from "react";
 import type { FC, PropsWithChildren } from "react";
 
+import { getChatToken } from "@flirtual/api-client";
 import { apiOrigin } from "~/const";
-import { getChatToken } from "~/generated/api/sdk.gen";
 import { conversationsKey, invalidate } from "~/query";
 
 import { chatConversationKey } from "./use-conversations";

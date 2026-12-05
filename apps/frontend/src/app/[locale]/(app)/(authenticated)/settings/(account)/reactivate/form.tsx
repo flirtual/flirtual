@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { reactivateUserMutation } from "@flirtual/api-client/react-query";
 import { premium } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -9,7 +10,6 @@ import {
 	FormButton
 } from "~/components/forms";
 import { ModelCard } from "~/components/model-card";
-import { reactivateUserMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { usePurchase } from "~/hooks/use-purchase";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

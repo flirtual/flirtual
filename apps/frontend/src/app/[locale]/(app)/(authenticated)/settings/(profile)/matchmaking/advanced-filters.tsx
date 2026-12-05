@@ -2,10 +2,10 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { AdvancedFilter, Profile, UpdateProfileAdvancedFiltersData } from "@flirtual/api-client";
 import { countriesOptions, gamesOptions, gendersOptions, interestsOptions, kinksOptions, languagesOptions, platformsOptions, sexualitiesOptions } from "~/api/data";
 import { getCountryName } from "~/components/profile/pill/country";
 import { personality, vrTags } from "~/features";
-import type { AdvancedFilter, Profile, UpdateProfileAdvancedFiltersData } from "~/generated/api/types.gen";
 import type { LooseIds } from "~/hooks/use-profile";
 import { useDisplayLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";

@@ -1,3 +1,4 @@
+import type { Connection } from "@flirtual/api-client";
 import {
 	AppleIcon,
 	DiscordIcon,
@@ -6,7 +7,6 @@ import {
 	VRChatIcon
 } from "~/components/icons";
 import type { IconComponent } from "~/components/icons";
-import type { Connection } from "~/generated/api/types.gen";
 
 export type ConnectionType = Connection["type"];
 

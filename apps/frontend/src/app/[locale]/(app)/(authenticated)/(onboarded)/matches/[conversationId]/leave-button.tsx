@@ -2,9 +2,9 @@ import { Trash2 } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { leaveConversationMutation } from "@flirtual/api-client/react-query";
 import { Conversation } from "~/api/conversations";
 import { talkjsAppId } from "~/const";
-import { leaveConversationMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { invalidateMatch } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";

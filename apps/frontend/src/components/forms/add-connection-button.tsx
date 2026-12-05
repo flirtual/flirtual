@@ -4,13 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
+import { deleteConnection } from "@flirtual/api-client";
+import type { Errors } from "@flirtual/api-client";
 import { Authentication } from "~/api/auth";
 import { isWretchError } from "~/api/common";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
 import { connectionProvider } from "~/features";
-import { deleteConnection } from "~/generated/api/sdk.gen";
-import type { Errors } from "~/generated/api/types.gen";
 import { device, useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useTheme } from "~/hooks/use-theme";

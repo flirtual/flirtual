@@ -1,10 +1,10 @@
 import type { InfiniteData } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { respondToProspect, unmatch } from "@flirtual/api-client";
+import type { LikesAndPasses } from "@flirtual/api-client";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { preloadProfile } from "~/components/profile";
-import { respondToProspect, unmatch } from "~/generated/api";
-import type { LikesAndPasses } from "~/generated/api";
 import { useNavigate } from "~/i18n";
 import { log } from "~/log";
 import type { LikesYouFilters, ProspectKind } from "~/matchmaking";

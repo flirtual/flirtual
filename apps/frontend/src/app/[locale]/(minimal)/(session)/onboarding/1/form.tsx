@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { isWretchError } from "~/api/common";
 import { User } from "~/api/user";
 import { Form } from "~/components/forms";
@@ -16,7 +17,6 @@ import { useApplyGeolocation, useGeolocationError } from "~/components/inputs/sp
 import { InputTimezoneSelect } from "~/components/inputs/specialized/timezone-select";
 import { endOfYear, toLocalDateString } from "~/date";
 import { timezones } from "~/features";
-import { updateProfileMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useConfig } from "~/hooks/use-config";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";

@@ -1,12 +1,12 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import type { UseQueryOptions } from "@tanstack/react-query";
 
+import { getConversation, listConversations } from "@flirtual/api-client";
+import type { Conversation as ChatConversation } from "@flirtual/api-client";
+import { getConversationQueryKey } from "@flirtual/api-client/react-query";
 import { Conversation } from "~/api/conversations";
 import type { ConversationList } from "~/api/conversations";
 import { talkjsAppId } from "~/const";
-import { getConversationQueryKey } from "~/generated/api/@tanstack/react-query.gen";
-import { getConversation, listConversations } from "~/generated/api/sdk.gen";
-import type { Conversation as ChatConversation } from "~/generated/api/types.gen";
 import { conversationKey, conversationsKey, invalidate, queryClient, useInfiniteQuery, useQuery } from "~/query";
 
 const pageSize = 10;

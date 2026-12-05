@@ -3,11 +3,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keys, shuffle } from "remeda";
 
+import { updateProfilePersonalityMutation } from "@flirtual/api-client/react-query";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputSwitch } from "~/components/inputs";
-import { updateProfilePersonalityMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useNavigate } from "~/i18n";

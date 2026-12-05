@@ -4,13 +4,13 @@ import type { Dispatch, FC, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
+import { acknowledgeWarning } from "@flirtual/api-client";
 import LogoDark from "@flirtual/assets/logo-dark.svg";
 import LogoLight from "@flirtual/assets/logo-light.svg";
 import type { Session } from "~/api/auth";
 import { User } from "~/api/user";
 import * as brand from "~/brand";
 import { Image } from "~/components/image";
-import { acknowledgeWarning } from "~/generated/api";
 import { useInterruption } from "~/hooks/use-interruption";
 import { useModeratorMessageRefresh } from "~/hooks/use-moderator-message-refresh";
 import { useOptionalSession, useSession } from "~/hooks/use-session";

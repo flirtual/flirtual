@@ -1,8 +1,8 @@
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Entitlement } from "@flirtual/api-client";
 import { premium } from "~/api/user";
-import type { Entitlement } from "~/generated/api";
 import { useDevice } from "~/hooks/use-device";
 import { managedElsewhere, matchesPlatform, useEntitlements } from "~/hooks/use-entitlements";
 import { useOptionalSession } from "~/hooks/use-session";

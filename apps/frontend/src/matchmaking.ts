@@ -1,5 +1,5 @@
+import type { Errors, GetQueueResponse, ListLikesData, RespondToProspectData } from "@flirtual/api-client";
 import { homieMode } from "~/features";
-import type { Errors, GetQueueResponse, ListLikesData, RespondToProspectData } from "~/generated/api";
 
 // Never narrow: older matches, likes and conversations still carry "friend".
 export const ProspectKind = ["love", "friend"] as const satisfies ReadonlyArray<RespondToProspectData["body"]["kind"]>;

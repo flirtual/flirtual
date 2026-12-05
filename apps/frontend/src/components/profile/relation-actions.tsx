@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
+import { unmatch } from "@flirtual/api-client";
 import { premium } from "~/api/user";
-import { unmatch } from "~/generated/api";
 import { invalidateMatch, invalidateQueues } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

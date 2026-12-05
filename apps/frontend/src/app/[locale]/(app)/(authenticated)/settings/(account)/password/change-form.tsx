@@ -2,10 +2,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { updateUserPasswordMutation } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputText } from "~/components/inputs";
-import { updateUserPasswordMutation } from "~/generated/api/@tanstack/react-query.gen";
 import { useLeakedPassword } from "~/hooks/use-leaked-password";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

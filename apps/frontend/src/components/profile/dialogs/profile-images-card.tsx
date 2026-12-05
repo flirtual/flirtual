@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
+import type { Image } from "@flirtual/api-client";
 import { Link } from "~/components/link";
 import { UserImage } from "~/components/user-avatar";
-import type { Image } from "~/generated/api";
 import { useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
 

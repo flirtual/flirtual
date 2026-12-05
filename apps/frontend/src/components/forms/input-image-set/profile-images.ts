@@ -1,4 +1,4 @@
-import { setProfileImages } from "~/generated/api";
+import { setProfileImages } from "@flirtual/api-client";
 
 import type { ImageSetValue } from "./component";
 

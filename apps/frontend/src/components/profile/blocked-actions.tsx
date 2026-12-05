@@ -1,8 +1,8 @@
 import { Flag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { unblock } from "@flirtual/api-client";
 import type { User } from "~/api/user";
-import { unblock } from "~/generated/api";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, relationshipKey } from "~/query";
 

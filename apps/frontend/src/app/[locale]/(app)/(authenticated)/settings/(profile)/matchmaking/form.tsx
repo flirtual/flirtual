@@ -5,6 +5,14 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import { resetPasses } from "@flirtual/api-client";
+import type { CustomWeights } from "@flirtual/api-client";
+import {
+	updateProfileAdvancedFiltersMutation,
+	updateProfileCustomWeightsMutation,
+	updateProfileMutation,
+	updateProfilePreferencesMutation
+} from "@flirtual/api-client/react-query";
 import { gendersOptions } from "~/api/data";
 import { activeEntitlements } from "~/api/user";
 import { CustomWeightSteps, ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
@@ -27,14 +35,6 @@ import { InputLabel, InputLabelHint, InputSelect } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
 import { Slider } from "~/components/inputs/slider";
 import { advancedFilters, customInterests, personality, vrTags } from "~/features";
-import { resetPasses } from "~/generated/api";
-import {
-	updateProfileAdvancedFiltersMutation,
-	updateProfileCustomWeightsMutation,
-	updateProfileMutation,
-	updateProfilePreferencesMutation
-} from "~/generated/api/@tanstack/react-query.gen";
-import type { CustomWeights } from "~/generated/api/types.gen";
 import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";

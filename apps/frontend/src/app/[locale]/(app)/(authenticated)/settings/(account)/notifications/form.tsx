@@ -4,12 +4,6 @@ import { Mail, Smartphone } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { fromEntries } from "remeda";
 
-import { Form } from "~/components/forms";
-import { FormButton } from "~/components/forms/button";
-import { InlineButton } from "~/components/inline-button";
-import { InputLabelHint } from "~/components/inputs";
-import { InputCheckboxList } from "~/components/inputs/checkbox-list";
-import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import {
 	getEmailNotificationsOptions,
 	getEmailNotificationsQueryKey,
@@ -17,7 +11,13 @@ import {
 	getPushNotificationsQueryKey,
 	updateEmailNotificationsMutation,
 	updatePushNotificationsMutation
-} from "~/generated/api/@tanstack/react-query.gen";
+} from "@flirtual/api-client/react-query";
+import { Form } from "~/components/forms";
+import { FormButton } from "~/components/forms/button";
+import { InlineButton } from "~/components/inline-button";
+import { InputLabelHint } from "~/components/inputs";
+import { InputCheckboxList } from "~/components/inputs/checkbox-list";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { useDevice } from "~/hooks/use-device";
 import { requestNotificationPermission, useNotifications } from "~/hooks/use-notifications";
 import { useSession } from "~/hooks/use-session";

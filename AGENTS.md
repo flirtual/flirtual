@@ -101,6 +101,16 @@ without them `/v1/config`'s `support` is false and every support link hides.
   a Turnstile check for visitors who aren't signed in. `group` names a configured group
   (`moderation`: `FRESHDESK_MODERATION_GROUP_ID`).
 
+## API client
+
+`packages/api-client` (`@flirtual/api-client`) is the generated client for the REST API: Hey API
+SDK functions and types, with TanStack Query options under `@flirtual/api-client/react-query`.
+It is generated from `apps/api/priv/open_api.json` on install and not committed. The package holds
+no configuration: an app sets its own with `client.setConfig()` at startup (the frontend's
+`src/api-client.ts`), and code that calls as someone else passes its own `client`, as the upload
+worker does with the media pipeline's token. `apiError`, `apiErrorCode` and `apiErrorMessage`
+read the errors AshRest answers with.
+
 ## Data flow
 
 Frontend → `/v1/*` (wretch) → Phoenix router (`lib/flirtual_web/router.ex`, auth pipelines) →
@@ -294,4 +304,6 @@ vars, read separately by each app:
 - **Database**: change an Ash resource and run `mix ash.codegen <name>` for its table, or
   `mix ecto.gen.migration` → edit for a table no resource models yet; then `mix ecto.migrate`
   (no rollbacks).
-- **API contract**: update the controller and frontend client together, plus `Watch/API.swift` if watchOS uses the endpoint.
+- **API contract**: update the API and its callers together, plus `Watch/API.swift` if watchOS uses the endpoint.
+  `mix open_api` in `apps/api` rewrites `priv/open_api.json`, and `pnpm generate:api` in
+  `packages/api-client` regenerates the client from it (`pnpm install` does too).
