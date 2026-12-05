@@ -47,6 +47,17 @@ defmodule Flirtual.Turnstile do
   defp format_error_code("internal-error"), do: "internal_server_error"
   defp format_error_code(value), do: value
 
+  @doc "`:ok` when `token` passes, or why it doesn't, as the code the frontend translates."
+  def check(token) when token in [nil, ""], do: {:error, "turnstile_required"}
+
+  def check(token) do
+    case validate(token) do
+      %{"success" => true} -> :ok
+      %{"error-codes" => [code | _]} -> {:error, format_error_code(code)}
+      _ -> {:error, "turnstile_invalid"}
+    end
+  end
+
   def validate_captcha(changeset, field \\ :captcha) do
     changeset
     |> validate_required(field, message: "turnstile_required")

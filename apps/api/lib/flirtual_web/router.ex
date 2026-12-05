@@ -131,21 +131,28 @@ defmodule FlirtualWeb.Router do
         end
 
       _ ->
-        conn |> fetch_session() |> fetch_current_session([]) |> put_session_actor_unless_public()
+        conn |> fetch_session() |> fetch_current_session([]) |> put_session_actor_if_allowed()
     end
   end
 
-  defp put_session_actor_unless_public(conn) do
-    if is_nil(conn.assigns[:session]) and public_route?(conn) do
-      conn
-    else
-      conn = require_rest_user(conn, [])
-      if conn.halted, do: conn, else: put_session_actor(conn)
+  # A public route takes anyone, banned or not, as themselves; any other needs a user in good
+  # standing.
+  defp put_session_actor_if_allowed(conn) do
+    cond do
+      not public_route?(conn) ->
+        conn = require_rest_user(conn, [])
+        if conn.halted, do: conn, else: put_session_actor(conn)
+
+      conn.assigns[:session] ->
+        put_session_actor(conn)
+
+      true ->
+        conn
     end
   end
 
   # Domains whose every route is open to anyone, signed in or not.
-  @public_domains [Flirtual.Catalog]
+  @public_domains [Flirtual.Catalog, Flirtual.Support]
 
   defp public_route?(%{path_info: ["api", "rest" | path]} = conn),
     do: Enum.any?(@public_domains, &match?({:ok, _, _}, &1.rest_match_route(conn.method, path)))
@@ -195,10 +202,11 @@ defmodule FlirtualWeb.Router do
   def put_ash_context(conn, _opts) do
     region = FlirtualWeb.Utilities.get_conn_region(conn)
     country = FlirtualWeb.Utilities.get_conn_country(conn)
+    ip = FlirtualWeb.Utilities.get_conn_ip(conn)
 
     Ash.PlugHelpers.update_context(
       conn,
-      &Map.merge(&1 || %{}, %{region: region, country: country})
+      &Map.merge(&1 || %{}, %{region: region, country: country, ip: ip})
     )
   end
 
@@ -252,11 +260,6 @@ defmodule FlirtualWeb.Router do
     pipe_through(:api)
 
     scope "/v1" do
-      scope "/support/articles" do
-        get("/", SupportController, :list_articles)
-        get("/:article_id", SupportController, :get_article)
-      end
-
       scope "/users" do
         scope "/:user_id" do
           get("/preview", UsersController, :preview)
@@ -332,8 +335,6 @@ defmodule FlirtualWeb.Router do
             delete("/", SessionController, :delete)
           end
         end
-
-        post("/support/tickets", SupportController, :create_ticket)
 
         scope "/auth" do
           post("/magic", SessionController, :magic_login)

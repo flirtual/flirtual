@@ -3,11 +3,17 @@ import type { FC } from "react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { maxSupportAttachments, maxSupportAttachmentsSize, Support } from "~/api/support";
-import type { SupportGroup } from "~/api/support";
+import { createSupportTicket } from "@flirtual/api-client";
+import type { CreateSupportTicketData } from "@flirtual/api-client";
 import { Form, FormButton } from "~/components/forms";
 import { InputLabel, InputLabelHint, InputText, InputTextArea } from "~/components/inputs";
 import { useOptionalSession } from "~/hooks/use-session";
+
+export type SupportGroup = NonNullable<CreateSupportTicketData["body"]["group"]>;
+
+// What the API takes: five files, 15 MB in all.
+const maxSupportAttachments = 5;
+const maxSupportAttachmentsSize = 15_000_000;
 
 const AttachmentsInput: FC<{
 	id: string;
@@ -106,7 +112,7 @@ export const SupportContactForm: FC<SupportContactFormProps> = ({ subject = "", 
 					return;
 				}
 
-				await Support.createTicket({ ...values, group, captcha: captcha || undefined });
+				await createSupportTicket({ body: { ...values, group, captcha: captcha || undefined } });
 				onSent(values.email);
 			}}
 		>

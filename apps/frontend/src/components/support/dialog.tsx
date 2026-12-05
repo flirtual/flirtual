@@ -3,7 +3,6 @@ import type { FC } from "react";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { SupportGroup } from "~/api/support";
 import { knowledgeBase as knowledgeBaseEnabled } from "~/brand";
 import { useBackButton } from "~/hooks/use-back-button";
 import { useNavigate } from "~/i18n";
@@ -13,6 +12,7 @@ import { DialogBody, DialogHeader, DialogTitle } from "../dialog/dialog";
 import { DrawerOrDialog } from "../drawer-or-dialog";
 import { SupportArticles, SupportArticleView } from "./articles";
 import { SupportContactForm } from "./contact-form";
+import type { SupportGroup } from "./contact-form";
 
 export interface SupportOptions {
 	title?: string;

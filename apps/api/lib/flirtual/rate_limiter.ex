@@ -18,6 +18,14 @@ defmodule Flirtual.RateLimiter do
     end
   end
 
+  @doc "One bucket per action and network: the request's IP address, its IPv6 ones by /48."
+  def per_ip(subject, context) do
+    AshRateLimiter.key_for_action(subject, context,
+      include_actor_attributes: [],
+      include_pk?: false
+    ) <> "?ip=" <> Flirtual.IpAddress.normalize(context.ip)
+  end
+
   @doc "One bucket per action and actor."
   def per_actor(subject, context),
     do:

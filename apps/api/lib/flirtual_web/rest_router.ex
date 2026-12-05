@@ -12,7 +12,8 @@ defmodule FlirtualWeb.RestRouter do
       Flirtual.Billing,
       Flirtual.Matchmaking,
       Flirtual.Search,
-      Flirtual.Catalog
+      Flirtual.Catalog,
+      Flirtual.Support
     ],
     open_api: "/open_api",
     title: "Flirtual",

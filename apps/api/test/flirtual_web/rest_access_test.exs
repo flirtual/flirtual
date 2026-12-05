@@ -25,6 +25,15 @@ defmodule FlirtualWeb.RestAccessTest do
     assert build_conn() |> get("/api/rest/config/user-count") |> json_response(200) == 2
   end
 
+  # Catches: the banned check applied to public routes, so a banned user's app can't read the
+  # config its banned page needs.
+  test "a banned user reads the config" do
+    user = user!()
+    ban!(user)
+
+    assert request(session!(user), :get, "/api/rest/config") == 200
+  end
+
   # Catches: translation open to every signed-in user, each call spending on the LLM.
   test "only a moderator may translate" do
     session = session!(user!())

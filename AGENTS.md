@@ -92,14 +92,16 @@ talks to Freshdesk only through the API, which needs `FRESHDESK_DOMAIN` and `FRE
 without them `getConfig`'s `support` is false and every support link hides.
 
 - **Knowledge base**: `Flirtual.Support.Articles` holds every published article in a folder visible
-  to all users in ETS, reloaded daily, and answers `GET /v1/support/articles?q=` from it.
+  to all users in ETS, reloaded daily, and answers `searchSupportArticles` from it.
   Article links to the app navigate in place, and links to the portal's ticket form or another
   article stay in the widget. Until articles load, or with none published, `getConfig`'s
   `knowledge_base` is false; it and `VITE_BRAND_KNOWLEDGE_BASE=0` both open every widget on the
   contact form.
-- **Tickets**: `POST /v1/support/tickets` (multipart, up to 5 attachments) files one directly, with
-  a Turnstile check for visitors who aren't signed in. `group` names a configured group
-  (`moderation`: `FRESHDESK_MODERATION_GROUP_ID`).
+- **Tickets**: `createSupportTicket` (multipart, up to 5 attachments) files one directly, with
+  a Turnstile check for visitors who aren't signed in, ten an hour per address and per user.
+  `group` names a configured group (`moderation`: `FRESHDESK_MODERATION_GROUP_ID`). The
+  `Flirtual.Support` domain is public, like `Flirtual.Catalog`: banned users and visitors reach
+  it too.
 
 ## API client
 

@@ -4,7 +4,7 @@ import type { FC } from "react";
 import { Suspense, useDeferredValue, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Support } from "~/api/support";
+import { apiErrorCode, getSupportArticle, searchSupportArticles } from "@flirtual/api-client";
 import { InputText } from "~/components/inputs";
 import { articleHtml } from "~/html";
 import { useQuery } from "~/query";
@@ -36,7 +36,7 @@ const ArticleList: FC<{ query: string; onArticle: (id: number) => void }> = ({ q
 
 	const articles = useQuery({
 		queryKey: ["support", "articles", query],
-		queryFn: () => Support.articles(query),
+		queryFn: async ({ signal }) => (await searchSupportArticles({ query: query ? { query } : undefined, signal })).data,
 		staleTime: ms("15m")
 	});
 
@@ -111,7 +111,15 @@ export interface SupportArticleViewProps {
 const ArticleBody: FC<SupportArticleViewProps> = ({ id, onArticle, onContact, onNavigate, onMissing }) => {
 	const article = useQuery({
 		queryKey: ["support", "article", id],
-		queryFn: () => Support.article(id),
+		queryFn: async ({ signal }) => {
+			try {
+				return (await getSupportArticle({ path: { id }, signal })).data;
+			}
+			catch (reason) {
+				if (apiErrorCode(reason) === "not_found") return null;
+				throw reason;
+			}
+		},
 		staleTime: ms("15m")
 	});
 

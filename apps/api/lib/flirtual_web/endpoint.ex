@@ -83,7 +83,7 @@ defmodule FlirtualWeb.Endpoint do
   plug(Plug.Parsers,
     parsers: [
       :urlencoded,
-      {:multipart, length: 20_000_000},
+      {:multipart, length: 20_000_000, multipart_to_params: {AshRest.Multipart, :to_params, []}},
       :json
     ],
     pass: ["*/*"],
