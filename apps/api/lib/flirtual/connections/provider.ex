@@ -1,4 +1,9 @@
-defmodule Flirtual.Connection.Provider do
+defmodule Flirtual.Connections.Provider do
+  @moduledoc """
+  What every provider module (`use Flirtual.Connections.Provider, :discord`) answers, with
+  defaults for what a provider doesn't support.
+  """
+
   # Prefer the scopes reported by the provider as granted, falling back to the
   # requested scopes (e.g. Apple does not report granted scopes).
   def granted_scope(scope, _requested) when is_binary(scope),
@@ -9,7 +14,7 @@ defmodule Flirtual.Connection.Provider do
   defmacro __using__(name) when is_atom(name) do
     quote do
       @provider_name unquote(name)
-      @before_compile Flirtual.Connection.Provider
+      @before_compile Flirtual.Connections.Provider
     end
   end
 
@@ -17,8 +22,10 @@ defmodule Flirtual.Connection.Provider do
     raise "Provider name must be an atom"
   end
 
-  defmacro __before_compile__(_) do
+  defmacro __before_compile__(env) do
     quote generated: true do
+      unquote(default_configured(env.module))
+
       def profile_avatar_url(_), do: nil
       def profile_url(_), do: nil
 
@@ -53,9 +60,18 @@ defmodule Flirtual.Connection.Provider do
         {:error, :not_supported}
       end
 
+      def get_profile(_), do: {:error, :not_supported}
+
       def tokens(_), do: %{access_token: nil, refresh_token: nil}
 
       def revoke(_), do: :ok
+    end
+  end
+
+  # A provider without credentials of its own, like VRChat, is never configured for login.
+  defp default_configured(module) do
+    unless Module.defines?(module, {:configured?, 0}) do
+      quote do: def(configured?, do: false)
     end
   end
 end

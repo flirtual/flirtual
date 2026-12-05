@@ -1,0 +1,45 @@
+defmodule Flirtual.Connections.Connection.FlagDuplicate do
+  @moduledoc """
+  On `:transfer`, flags the actor as a possible duplicate of the account's previous holder, once
+  per account, and tells moderators.
+  """
+  use Ash.Resource.Change
+
+  alias Flirtual.Connections.Providers
+  alias Flirtual.{Discord, ModerationEvent, User, Users}
+
+  @impl true
+  def change(changeset, _options, %{actor: %User{id: actor_id}}) do
+    previous_id = changeset.data.user_id
+
+    Ash.Changeset.after_action(changeset, fn _changeset, connection ->
+      # Loaded here, with what moderators' messages show of each user.
+      flag(Users.get(actor_id), Users.get(previous_id), connection)
+      {:ok, connection}
+    end)
+  end
+
+  defp flag(actor, previous, connection) do
+    details = %{
+      type: "connection",
+      provider: to_string(connection.type),
+      text: "#{connection.display_name || connection.uid} (#{connection.uid})",
+      duplicate_user_ids: [previous.id]
+    }
+
+    unless ModerationEvent.repeated?(
+             actor.id,
+             :flagged_duplicate,
+             Map.take(details, [:type, :provider, :text])
+           ) do
+      ModerationEvent.create(:flagged_duplicate, %{user: actor, details: details})
+
+      Discord.deliver_webhook(:flagged_duplicate,
+        user: actor,
+        duplicates: [previous |> User.url() |> URI.to_string()],
+        type: "#{Providers.name!(connection.type)} (connection updated)",
+        text: details.text
+      )
+    end
+  end
+end

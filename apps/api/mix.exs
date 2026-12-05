@@ -55,6 +55,8 @@ defmodule Flirtual.MixProject do
     [
       {:sourceror, "~> 1.8", only: [:dev, :test]},
       {:open_api_spex, "~> 3.0"},
+      {:ash_cloak, "~> 0.5.0"},
+      {:cloak, "~> 1.1"},
       {:ash_oban, "~> 0.10.3"},
       {:ash_phoenix, "~> 2.0"},
       {:ash_postgres, "~> 2.0"},

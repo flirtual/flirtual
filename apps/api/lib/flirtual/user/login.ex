@@ -5,7 +5,8 @@ defmodule Flirtual.User.Login do
   import Ecto.Query
   import FlirtualWeb.Utilities
 
-  alias Flirtual.{Connection, Features, Flag, Hash, Notify, Repo, User}
+  alias Flirtual.Connections.Providers
+  alias Flirtual.{Features, Flag, Hash, Notify, Repo, User}
   alias Flirtual.User.{Login, Session}
 
   @methods [:email, :phone, :apple, :discord, :google]
@@ -16,7 +17,7 @@ defmodule Flirtual.User.Login do
   defp configured?(:phone), do: Notify.configured?()
 
   defp configured?(type),
-    do: Connection.enabled?(type) and Connection.provider!(type).configured?()
+    do: Providers.enabled?(type) and Providers.module!(type).configured?()
 
   schema "logins" do
     belongs_to(:user, User)

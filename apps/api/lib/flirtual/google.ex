@@ -1,6 +1,6 @@
 defmodule Flirtual.Google do
   use Flirtual.Logger, :google
-  use Flirtual.Connection.Provider, :google
+  use Flirtual.Connections.Provider, :google
 
   alias Flirtual.Jwks
 
@@ -69,7 +69,7 @@ defmodule Flirtual.Google do
          id_token: id_token,
          access_token: response["access_token"],
          refresh_token: response["refresh_token"],
-         scope: Flirtual.Connection.Provider.granted_scope(response["scope"], @scope)
+         scope: Flirtual.Connections.Provider.granted_scope(response["scope"], @scope)
        }}
     else
       {:ok, %Req.Response{body: body}} ->

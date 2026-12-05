@@ -37,7 +37,18 @@
           "display_name": {
             "type": "string"
           },
+          "id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          },
           "type": {
+            "enum": [
+              "google",
+              "apple",
+              "meta",
+              "discord",
+              "vrchat"
+            ],
             "type": "string"
           },
           "uid": {
@@ -60,6 +71,7 @@
         "required": [
           "avatar_url",
           "display_name",
+          "id",
           "type",
           "uid",
           "updated_at",
@@ -2339,6 +2351,61 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/rest/connections/{id}": {
+      "delete": {
+        "operationId": "deleteConnection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Destroyed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Unlinks one of the actor's own connections, and revokes its grant.",
+        "tags": [
+          "connection"
+        ]
+      }
+    },
     "/api/rest/profiles/{user_id}": {
       "get": {
         "operationId": "getProfileByUser",

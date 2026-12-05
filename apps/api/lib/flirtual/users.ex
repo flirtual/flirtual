@@ -7,11 +7,12 @@ defmodule Flirtual.Users do
 
   import Flirtual.Turnstile, only: [validate_captcha: 1]
 
+  require Ash.Query
+
   alias Ecto.UUID
 
   alias Flirtual.{
     Chargebee,
-    Connection,
     Discord,
     Flag,
     Hash,
@@ -558,6 +559,7 @@ defmodule Flirtual.Users do
              :ok <- ModerationEvent.delete_user_events(user.id),
              :ok <- Image.delete_user_objects(user.id),
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
+             :ok <- remove_connections(user),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
              :ok <- Flirtual.Search.delete_users([user.id]),
              {:ok, _} <- Talkjs.delete_user(user),
@@ -565,7 +567,6 @@ defmodule Flirtual.Users do
              {:ok, _} <- Chargebee.delete_customer(user),
              :ok <- RevenueCat.cancel_subscriptions(user),
              :ok <- RevenueCat.delete_customer(user),
-             :ok <- enqueue_revocations(user),
              {:ok, _} <-
                ModerationEvent.create(:exit_survey, %{
                  reason: attrs.reason,
@@ -609,14 +610,14 @@ defmodule Flirtual.Users do
              :ok <- Image.delete_user_objects(user.id),
              :ok <- retain_image_hashes(user),
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
+             :ok <- remove_connections(user),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
              :ok <- Flirtual.Search.delete_users([user.id]),
              {:ok, _} <- Talkjs.delete_user(user),
              {:ok, _} <- Listmonk.delete_subscriber(user),
              {:ok, _} <- Chargebee.delete_customer(user),
              :ok <- RevenueCat.cancel_subscriptions(user),
-             :ok <- RevenueCat.delete_customer(user),
-             :ok <- enqueue_revocations(user) do
+             :ok <- RevenueCat.delete_customer(user) do
           {{:ok, user}, conversations}
         else
           {:error, %Ecto.Changeset{} = changeset} -> Repo.rollback(changeset)
@@ -648,12 +649,15 @@ defmodule Flirtual.Users do
   defp retain_image_hashes(%User{} = user),
     do: Image.retain_user_hashes(user.id, Hash.get_suspended_url(user.id))
 
-  defp enqueue_revocations(%User{connections: connections}) when is_list(connections) do
-    Enum.each(connections, &Connection.enqueue_revocation/1)
+  # Before the user's row, whose deletion would take the connections without revoking them.
+  defp remove_connections(%User{id: user_id}) do
+    %Ash.BulkResult{status: :success} =
+      Flirtual.Connections.Connection
+      |> Ash.Query.filter(user_id == ^user_id)
+      |> Ash.bulk_destroy!(:remove, %{}, authorize?: false, strategy: [:atomic, :stream])
+
     :ok
   end
-
-  defp enqueue_revocations(_), do: :ok
 
   def dev_delete(%User{} = user) do
     Repo.transaction(fn ->

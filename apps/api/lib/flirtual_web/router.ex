@@ -366,13 +366,6 @@ defmodule FlirtualWeb.Router do
           post("/grant", ConnectionController, :grant)
           get("/meta/callback", ConnectionController, :meta_callback)
           get("/meta/callback/app", ConnectionController, :meta_callback_app)
-
-          scope "/" do
-            pipe_through(:require_authenticated_user)
-
-            get("/available", ConnectionController, :list_available)
-            delete("/", ConnectionController, :delete)
-          end
         end
 
         scope "/plans" do
