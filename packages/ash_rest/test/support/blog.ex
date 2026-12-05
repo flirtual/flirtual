@@ -292,6 +292,14 @@ for name <- [AshRest.Test.ClashA, AshRest.Test.ClashB] do
   end
 end
 
+defmodule AshRest.Test.SlotTaken do
+  @moduledoc false
+  @derive {AshRest.ToRestError, status: 409, code: "slot_taken", fields: [:starts_at]}
+  use Splode.Error, class: :invalid
+
+  def message(_), do: "That slot is taken"
+end
+
 defmodule AshRest.Test.SecretError do
   @moduledoc false
   use Splode.Error, class: :invalid

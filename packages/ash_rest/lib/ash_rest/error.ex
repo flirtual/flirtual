@@ -26,6 +26,14 @@ defmodule AshRest.Error do
   @spec not_found() :: t()
   def not_found, do: %__MODULE__{status: 404, code: "not_found", message: "Not found"}
 
+  @doc """
+  An exception's message as a client may read it: without the bread crumbs Splode puts in
+  front of it, which name the resources and actions the error passed through.
+  """
+  @spec message(Exception.t()) :: String.t()
+  def message(%{bread_crumbs: [_ | _]} = error), do: message(%{error | bread_crumbs: []})
+  def message(error), do: Exception.message(error)
+
   @doc "The status and body for an error, or errors, a route ran into."
   @spec response(term()) :: {Plug.Conn.status(), %{errors: [map()]}}
   def response(error) do

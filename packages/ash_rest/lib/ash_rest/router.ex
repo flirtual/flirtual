@@ -237,14 +237,8 @@ defmodule AshRest.Router do
            authorize?: false,
            tenant: Ash.PlugHelpers.get_tenant(conn)
          ) do
-      {:ok, record} ->
-        {:ok, record}
-
-      {:error, %Ash.Error.Invalid{errors: [%Ash.Error.Query.NotFound{}]}} ->
-        {:error, Error.not_found()}
-
-      error ->
-        error
+      {:ok, record} -> {:ok, record}
+      error -> error
     end
   end
 
