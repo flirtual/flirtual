@@ -203,6 +203,26 @@ defmodule FlirtualWeb.BillingWebhooksTest do
              ]
     end
 
+    # Chargebee redelivers an event it didn't see acknowledged; handling it again would
+    # reconcile, or cancel a subscription, twice.
+    test "an event delivered twice is handled once" do
+      chargebee_api(%{
+        {"GET", "/api/v2/subscriptions"} =>
+          {200, %{"list" => [chargebee_subscription("active", "3mo")]}}
+      })
+
+      event =
+        chargebee_event("ev_twice", "subscription_renewed", %{
+          "customer" => %{"id" => @customer}
+        })
+
+      assert chargebee(event).status == 200
+      assert_received {:chargebee, "GET", "/api/v2/subscriptions"}
+
+      assert chargebee(event).status == 200
+      refute_received {:chargebee, _, _}
+    end
+
     test "a non-renewing subscription stays entitled to its term end, without renewing",
          %{user: user} do
       chargebee_api(%{

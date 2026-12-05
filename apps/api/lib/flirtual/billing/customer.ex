@@ -88,6 +88,7 @@ defmodule Flirtual.Billing.Customer do
 
     read :with_chargebee_customer do
       filter expr(not is_nil(chargebee_id))
+      pagination keyset?: true, required?: false
     end
 
     read :by_chargebee_id do

@@ -29,7 +29,10 @@ defmodule Flirtual.Test.Billing do
     end)
   end
 
-  @doc "A user with a profile, a Chargebee customer, and optionally a RevenueCat customer."
+  @doc """
+  A user with a profile and, as `options` ask, a Chargebee customer, a RevenueCat customer,
+  tags, and a payments ban.
+  """
   def user!(options) do
     unique = System.unique_integer([:positive])
 
@@ -38,7 +41,9 @@ defmodule Flirtual.Test.Billing do
         email: "billing#{unique}@billing.test",
         slug: "billing#{unique}",
         chargebee_id: options[:chargebee_id],
-        revenuecat_id: if(options[:revenuecat], do: Ecto.UUID.generate() |> encode())
+        revenuecat_id: if(options[:revenuecat], do: Ecto.UUID.generate() |> encode()),
+        tags: options[:tags] || [],
+        payments_banned_at: options[:payments_banned_at]
       })
 
     Repo.insert_all(Flirtual.User.Profile, [
