@@ -29,7 +29,6 @@ defmodule AshRest.Router do
 
   alias Ash.Resource.Info
   alias AshRest.{Error, Includes, Route, Serializer}
-  alias AshRest.Resource.Info, as: RestInfo
 
   defmacro __using__(options) do
     quote do
@@ -114,7 +113,7 @@ defmodule AshRest.Router do
   defp run(%Route{resource: resource} = route, path_params, conn, options) do
     action = Info.action(resource, route.action)
 
-    with {:ok, body} <- body(conn, resource, options[:max_body_length]),
+    with {:ok, body} <- body(conn, options[:max_body_length]),
          {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
       write(route, action, body, path_params, include, conn)
     end
@@ -294,8 +293,8 @@ defmodule AshRest.Router do
   defp split_arguments(action, params),
     do: Map.split(params, Enum.map(action.arguments, &to_string(&1.name)))
 
-  # The JSON object a write was sent, with wire names turned back into the fields they name.
-  defp body(conn, resource, max_length) do
+  # The JSON object a write was sent.
+  defp body(conn, max_length) do
     conn =
       case conn.body_params do
         %Plug.Conn.Unfetched{} ->
@@ -319,7 +318,7 @@ defmodule AshRest.Router do
          %Error{status: 400, code: "invalid_body", message: "The body must be a JSON object"}}
 
       params ->
-        {:ok, Map.new(params, fn {key, value} -> {RestInfo.field_name(resource, key), value} end)}
+        {:ok, params}
     end
   end
 

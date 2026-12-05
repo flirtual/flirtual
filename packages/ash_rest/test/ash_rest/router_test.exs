@@ -53,11 +53,11 @@ defmodule AshRest.RouterTest do
                send_json(:patch, "/authors/#{ada.id}/nickname-from-email", bea, %{})
     end
 
-    # Catches: the body ignored, or a renamed field not mapped back to its attribute.
-    test "a create takes its inputs from the body, by their wire names", %{ada: ada} do
-      body = %{"title" => "New", "slug" => "new", "blurb" => "Short", "author_id" => ada.id}
+    # Catches: the body ignored.
+    test "a create takes its inputs from the body", %{ada: ada} do
+      body = %{"title" => "New", "slug" => "new", "summary" => "Short", "author_id" => ada.id}
 
-      assert {201, %{"id" => id, "title" => "New", "blurb" => "Short"}} =
+      assert {201, %{"id" => id, "title" => "New", "summary" => "Short"}} =
                send_json(:post, "/posts", ada, body)
 
       assert %Post{title: "New", summary: "Short"} = Ash.get!(Post, id, authorize?: false)

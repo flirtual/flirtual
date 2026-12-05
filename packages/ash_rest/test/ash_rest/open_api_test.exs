@@ -95,13 +95,13 @@ defmodule AshRest.OpenApiTest do
            }
   end
 
-  # Catches: inputs under their Ash names instead of their wire names, a defaulted or
-  # optional input marked required, or a path param repeated in the body.
-  test "a write's body lists the action's inputs by wire name", %{spec: spec} do
+  # Catches: a defaulted or optional input marked required, or a path param repeated in the
+  # body.
+  test "a write's body lists the action's inputs", %{spec: spec} do
     create = spec["paths"]["/posts"]["post"]["requestBody"]["content"]["application/json"]
 
     assert Enum.sort(Map.keys(create["schema"]["properties"])) ==
-             ["author_id", "blurb", "published", "slug", "title"]
+             ["author_id", "published", "slug", "summary", "title"]
 
     assert Enum.sort(create["schema"]["required"]) == ["slug", "title"]
 

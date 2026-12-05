@@ -1,7 +1,7 @@
 defmodule AshRest.Resource.Verifiers.VerifyFields do
   @moduledoc """
   Checks that everything `rest` names exists and is public: `load` names calculations or
-  aggregates, `includes` names relationships, all the way down, and `field_names` names fields.
+  aggregates, and `includes` names relationships.
   """
   use Spark.Dsl.Verifier
 
@@ -13,10 +13,7 @@ defmodule AshRest.Resource.Verifiers.VerifyFields do
   def verify(dsl_state) do
     module = Verifier.get_persisted(dsl_state, :module)
 
-    with :ok <- verify_load(dsl_state, module),
-         :ok <- verify_includes(dsl_state, module) do
-      verify_field_names(dsl_state, module)
-    end
+    with :ok <- verify_load(dsl_state, module), do: verify_includes(dsl_state, module)
   end
 
   defp verify_load(dsl_state, module) do
@@ -66,29 +63,6 @@ defmodule AshRest.Resource.Verifiers.VerifyFields do
           module,
           :includes,
           "`includes` names #{inspect(unknown)}, which are not public relationships"
-        )
-    end
-  end
-
-  defp verify_field_names(dsl_state, module) do
-    names =
-      dsl_state
-      |> Info.public_fields()
-      |> MapSet.new(& &1.name)
-
-    dsl_state
-    |> Verifier.get_option([:rest], :field_names, [])
-    |> Keyword.keys()
-    |> Enum.reject(&MapSet.member?(names, &1))
-    |> case do
-      [] ->
-        :ok
-
-      unknown ->
-        error(
-          module,
-          :field_names,
-          "`field_names` renames #{inspect(unknown)}, which are not public fields"
         )
     end
   end

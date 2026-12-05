@@ -151,7 +151,6 @@ defmodule AshRest.Test.Post do
 
   rest do
     includes [:author]
-    field_names summary: :blurb
   end
 
   actions do

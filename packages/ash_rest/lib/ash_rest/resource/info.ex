@@ -21,22 +21,6 @@ defmodule AshRest.Resource.Info do
   @doc "The relationships a request may include, as a tree of keyword lists."
   def includes(resource), do: resource |> Extension.get_opt([:rest], :includes, []) |> tree()
 
-  @doc "The name a field is sent under."
-  def wire_name(resource, field) do
-    resource
-    |> Extension.get_opt([:rest], :field_names, [])
-    |> Keyword.get(field, field)
-  end
-
-  @doc "The field a wire name stands for, or the name itself when it renames nothing."
-  def field_name(resource, wire_name) do
-    resource
-    |> Extension.get_opt([:rest], :field_names, [])
-    |> Enum.find_value(wire_name, fn {field, name} ->
-      if to_string(name) == wire_name, do: to_string(field)
-    end)
-  end
-
   @doc "A tree in either form, `[profile: [:images]]` or `[:preferences]`, as a keyword list."
   def tree(tree) do
     Enum.map(tree, fn

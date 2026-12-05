@@ -18,7 +18,6 @@ rest do
   type "user"
   load [:age, :active_at]
   includes profile: [:images, :prompts], preferences: []
-  field_names relationship_types: :relationships
 end
 
 ```
@@ -33,7 +32,6 @@ end
 | [`type`](#rest-type){: #rest-type } | `String.t` |  | The resource's schema name in the OpenAPI document. Defaults to the last segment of the module name, underscored. |
 | [`load`](#rest-load){: #rest-load } | `list(atom)` | `[]` | Public calculations and aggregates sent whenever this resource is rendered, at the top level or included. Attributes are always sent. |
 | [`includes`](#rest-includes){: #rest-includes } | `list(atom \| {atom, any})` | `[]` | The relationships a request may include, as a tree: `profile: [:images]` allows `?include=profile` and `?include=profile.images`. Each included resource brings its own `load`. |
-| [`field_names`](#rest-field_names){: #rest-field_names } | `keyword` | `[]` | Wire names for fields whose Ash name can't be their public one, such as a name Ash reserves. |
 
 
 

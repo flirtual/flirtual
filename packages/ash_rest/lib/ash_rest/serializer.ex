@@ -21,9 +21,9 @@ defmodule AshRest.Serializer do
     |> Enum.flat_map(fn {name, children} ->
       case Map.get(record, name) do
         %Ash.NotLoaded{} -> []
-        %Ash.ForbiddenField{} -> [{Info.wire_name(resource, name), nil}]
-        value when is_nil(children) -> [{Info.wire_name(resource, name), value(value)}]
-        value -> [{Info.wire_name(resource, name), render(value, children)}]
+        %Ash.ForbiddenField{} -> [{name, nil}]
+        value when is_nil(children) -> [{name, value(value)}]
+        value -> [{name, render(value, children)}]
       end
     end)
     |> Map.new()

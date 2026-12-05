@@ -11,7 +11,6 @@ defmodule AshRest.Resource do
         type "user"
         load [:age, :active_at]
         includes profile: [:images, :prompts], preferences: []
-        field_names relationship_types: :relationships
       end
       """
     ],
@@ -32,12 +31,6 @@ defmodule AshRest.Resource do
         default: [],
         doc:
           "The relationships a request may include, as a tree: `profile: [:images]` allows `?include=profile` and `?include=profile.images`. Each included resource brings its own `load`."
-      ],
-      field_names: [
-        type: :keyword_list,
-        default: [],
-        doc:
-          "Wire names for fields whose Ash name can't be their public one, such as a name Ash reserves."
       ]
     ]
   }

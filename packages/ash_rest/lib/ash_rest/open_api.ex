@@ -103,15 +103,14 @@ defmodule AshRest.OpenApi do
       description: Ash.Resource.Info.description(resource),
       properties:
         Map.new(fields, fn {name, field} ->
-          {Info.wire_name(resource, name), field_schema(field, restricted[name], context)}
+          {name, field_schema(field, restricted[name], context)}
         end)
         |> Map.merge(
           Map.new(relationships, fn {name, relationship} ->
-            {Info.wire_name(resource, name), relationship_schema(relationship)}
+            {name, relationship_schema(relationship)}
           end)
         ),
-      required:
-        fields |> Enum.map(fn {name, _} -> Info.wire_name(resource, name) end) |> Enum.sort(),
+      required: fields |> Enum.map(fn {name, _} -> name end) |> Enum.sort(),
       additionalProperties: false
     }
     |> compact()
@@ -233,7 +232,7 @@ defmodule AshRest.OpenApi do
         path_parameters(resource, path_params, path_inputs, context) ++
           query_parameters(route, other_inputs, context) ++
           include_parameter(route, action, context) ++ page_parameters(route, action),
-      requestBody: request_body(route, resource, other_inputs, context),
+      requestBody: request_body(route, other_inputs, context),
       responses: Map.merge(responses(route, action, context), error_responses(route, action))
     }
     |> compact()
@@ -271,13 +270,13 @@ defmodule AshRest.OpenApi do
 
   defp query_parameters(_route, _inputs, _context), do: []
 
-  defp request_body(%Route{type: type}, _resource, _inputs, _context)
+  defp request_body(%Route{type: type}, _inputs, _context)
        when type in [:get, :index],
        do: nil
 
-  defp request_body(_route, _resource, [], _context), do: nil
+  defp request_body(_route, [], _context), do: nil
 
-  defp request_body(_route, resource, inputs, context) do
+  defp request_body(_route, inputs, context) do
     %{
       required: Enum.any?(inputs, & &1.required?),
       content: %{
@@ -287,7 +286,7 @@ defmodule AshRest.OpenApi do
               type: :object,
               properties:
                 Map.new(inputs, fn input ->
-                  {Info.wire_name(resource, input.name),
+                  {input.name,
                    input.type
                    |> type_schema(context)
                    |> nullable(input.allow_nil?)
@@ -297,7 +296,7 @@ defmodule AshRest.OpenApi do
                 case for(
                        input <- inputs,
                        input.required?,
-                       do: Info.wire_name(resource, input.name)
+                       do: input.name
                      ) do
                   [] -> nil
                   required -> Enum.sort(required)
