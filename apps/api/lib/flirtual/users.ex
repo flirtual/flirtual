@@ -20,7 +20,6 @@ defmodule Flirtual.Users do
     # Languages,
     Listmonk,
     ModerationEvent,
-    ObanWorkers,
     Repo,
     Talkjs,
     User
@@ -107,13 +106,8 @@ defmodule Flirtual.Users do
         Repo.transaction(fn ->
           with {:ok, user} <- Repo.update(changeset),
                {:ok, user} <- User.update_status(user),
-               {:ok, _} <-
-                 ObanWorkers.update_user(user.id, [
-                   :user_changed,
-                   :listmonk,
-                   :compute_queue,
-                   :talkjs
-                 ]) do
+               :ok <- Flirtual.Accounts.user_changed(user.id, authorize?: false),
+               :ok <- Flirtual.Profiles.matching_changed(user.id, authorize?: false) do
             if not is_nil(born_at) do
               turns_18_utc =
                 skip_invalid_leap_day(born_at.year + 18, born_at.month, born_at.day)
@@ -262,8 +256,7 @@ defmodule Flirtual.Users do
              User.confirm_email_changeset(attrs.user)
              |> Repo.update(),
            {:ok, user} <- User.update_status(user),
-           {:ok, _} <-
-             ObanWorkers.update_user(user.id, [:user_changed, :listmonk, :talkjs]),
+           :ok <- Flirtual.Accounts.user_changed(user.id, authorize?: false),
            {:ok, _} <- User.Email.deliver(user, :email_changed),
            :ok <- Flag.check_new_email_domain(user.id, user.email) do
         user

@@ -53,6 +53,7 @@ defmodule Flirtual.Profiles do
       define :update_prompts, args: [:prompts]
       define :update_custom_weights, args: [:custom_weights]
       define :update_advanced_filters, args: [:advanced_filters]
+      define :matching_changed, args: [:user_id]
     end
 
     resource Flirtual.Profiles.Prompt

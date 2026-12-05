@@ -8,7 +8,7 @@ defmodule Flirtual.Moderation.Announcements do
     domain: Flirtual.Moderation,
     authorizers: [Ash.Policy.Authorizer]
 
-  alias Flirtual.{Discord, Freshdesk, ObanWorkers, Repo, User}
+  alias Flirtual.{Accounts, Discord, Freshdesk, ObanWorkers, Profiles, Repo, User}
   alias Flirtual.Data.{BanReason, WarnReason}
   alias Flirtual.Moderation.{Appeal, Event, Report, Signals}
 
@@ -63,8 +63,6 @@ defmodule Flirtual.Moderation.Announcements do
     end
   end
 
-  @visible [:user_changed, :listmonk, :compute_queue, :talkjs]
-
   defp announce_standing(%{user_id: user_id, event_id: event_id}) do
     event = Ash.get!(Event, event_id, authorize?: false)
     user = user(user_id)
@@ -74,7 +72,7 @@ defmodule Flirtual.Moderation.Announcements do
       :banned ->
         reason = BanReason.get(event.reason_id)
 
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :listmonk, :talkjs]),
+        with :ok <- changed(user.id),
              {:ok, _} <- User.Email.deliver(user, :suspended, reason, event.message) do
           Discord.deliver_webhook(:suspended,
             user: user,
@@ -86,7 +84,7 @@ defmodule Flirtual.Moderation.Announcements do
         end
 
       :unbanned ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, @visible) do
+        with :ok <- changed(user.id, matching: true) do
           Discord.deliver_webhook(:unsuspended,
             user: user,
             moderator: moderator,
@@ -95,11 +93,11 @@ defmodule Flirtual.Moderation.Announcements do
         end
 
       type when type in [:indef_shadowbanned, :unindef_shadowbanned] ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, @visible),
+        with :ok <- changed(user.id, matching: true),
              do: Discord.deliver_webhook(type, user: user, moderator: moderator)
 
       :warned ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :talkjs]) do
+        with :ok <- changed(user.id) do
           Discord.deliver_webhook(:warned,
             user: user,
             moderator: moderator,
@@ -111,7 +109,7 @@ defmodule Flirtual.Moderation.Announcements do
         end
 
       :warn_revoked ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :talkjs]),
+        with :ok <- changed(user.id),
              do:
                Discord.deliver_webhook(:warn_revoked,
                  user: user,
@@ -120,7 +118,7 @@ defmodule Flirtual.Moderation.Announcements do
                )
 
       :warn_acknowledged ->
-        with {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :talkjs]),
+        with :ok <- changed(user.id),
              do:
                Discord.deliver_webhook(:warn_acknowledged,
                  user: user,
@@ -145,7 +143,7 @@ defmodule Flirtual.Moderation.Announcements do
   end
 
   defp deliver_report(report) do
-    with {:ok, _} <- ObanWorkers.update_user(report.target_id, [:user_changed, :talkjs]) do
+    with :ok <- changed(report.target_id) do
       Discord.deliver_webhook(
         :report,
         report
@@ -166,11 +164,7 @@ defmodule Flirtual.Moderation.Announcements do
   end
 
   defp deliver_review(report, lifted?, actor) do
-    with {:ok, _} <-
-           if(lifted?,
-             do: ObanWorkers.update_user(report.target_id, [:user_changed, :talkjs]),
-             else: {:ok, nil}
-           ) do
+    with :ok <- if(lifted?, do: changed(report.target_id), else: :ok) do
       Discord.deliver_webhook(:review_report,
         report: report |> Map.from_struct() |> Map.put(:target, user(report.target_id)),
         moderator: user(actor.id),
@@ -228,4 +222,13 @@ defmodule Flirtual.Moderation.Announcements do
   end
 
   defp user(id), do: User |> Repo.get!(id) |> Repo.preload(User.default_assoc())
+
+  # Showing someone again also changes who their own queues may hold.
+  defp changed(user_id, opts \\ []) do
+    with :ok <- Accounts.user_changed(user_id, authorize?: false) do
+      if opts[:matching],
+        do: Profiles.matching_changed(user_id, authorize?: false),
+        else: :ok
+    end
+  end
 end

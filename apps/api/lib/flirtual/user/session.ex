@@ -6,7 +6,7 @@ defmodule Flirtual.User.Session do
   import Ecto.Changeset
   import Flirtual.Utilities.Changeset
 
-  alias Flirtual.{ObanWorkers, Repo, User}
+  alias Flirtual.{Repo, User}
   alias Flirtual.User.Session
 
   schema "sessions" do
@@ -186,7 +186,7 @@ defmodule Flirtual.User.Session do
              session
              |> change(%{expire_at: new_expire_at()})
              |> Repo.update(),
-           {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed]) do
+           :ok <- Flirtual.Accounts.user_active(user.id, authorize?: false) do
         {:ok, Map.put(session, :user, user)}
       end
     end

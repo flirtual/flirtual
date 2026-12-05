@@ -16,7 +16,6 @@ defmodule FlirtualWeb.UsersController do
     Features,
     IpAddress,
     ModerationEvent,
-    ObanWorkers,
     Policy,
     Repo,
     User,
@@ -142,8 +141,7 @@ defmodule FlirtualWeb.UsersController do
   end
 
   def confirm_email(conn, params) do
-    with {:ok, user} <- Users.confirm_update_email(params),
-         {:ok, _} <- ObanWorkers.update_user(user.id, [:user_changed, :listmonk, :talkjs]) do
+    with {:ok, user} <- Users.confirm_update_email(params) do
       conn
       |> json(%{
         user_id: user.id,

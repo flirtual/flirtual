@@ -235,7 +235,7 @@ defmodule Flirtual.BillingTest do
 
       Oban.Testing.with_testing_mode(:manual, fn ->
         for user <- [known, unknown] do
-          :ok = Flirtual.ObanWorkers.update_user(user.id, [:user_changed]) |> elem(0)
+          :ok = Flirtual.Accounts.user_changed(user.id, authorize?: false)
         end
 
         assert %{success: 2, failure: 0} = Oban.drain_queue(queue: :billing)

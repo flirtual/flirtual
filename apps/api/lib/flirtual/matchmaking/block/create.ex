@@ -9,7 +9,7 @@ defmodule Flirtual.Matchmaking.Block.Create do
   require Ash.Query
   require Ecto.Query
 
-  alias Flirtual.{Matchmaking, ObanWorkers, Repo, User}
+  alias Flirtual.{Accounts, Matchmaking, Repo, User}
   alias Flirtual.Matchmaking.{Block, Prospect, Refused}
 
   @impl true
@@ -71,7 +71,11 @@ defmodule Flirtual.Matchmaking.Block.Create do
     |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
 
     count_passes(actor, pass_kinds)
-    {:ok, _} = ObanWorkers.update_user([actor.id, target_id], [:talkjs])
+
+    for user_id <- [actor.id, target_id],
+        do: :ok = Accounts.user_changed(user_id, authorize?: false)
+
+    :ok
   end
 
   defp count_passes(_actor, []), do: :ok

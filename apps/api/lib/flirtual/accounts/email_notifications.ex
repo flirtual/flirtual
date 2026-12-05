@@ -27,8 +27,7 @@ defmodule Flirtual.Accounts.EmailNotifications do
     update :update do
       accept [:matches, :messages, :likes, :reminders, :newsletter]
 
-      change {Flirtual.Accounts.Changes.SyncUser,
-              user_id: :preferences_id, to: [:listmonk, :talkjs]}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :preferences_id]
     end
   end
 

@@ -4,7 +4,6 @@ defmodule Flirtual.Matchmaking.Block.Unblock do
 
   require Ash.Query
 
-  alias Flirtual.ObanWorkers
   alias Flirtual.Matchmaking.{Block, Refused}
 
   @impl true
@@ -19,7 +18,10 @@ defmodule Flirtual.Matchmaking.Block.Unblock do
 
       block ->
         Ash.destroy!(block, action: :destroy_internal, authorize?: false)
-        {:ok, _} = ObanWorkers.update_user([actor.id, target_id], [:talkjs])
+
+        for user_id <- [actor.id, target_id],
+            do: :ok = Flirtual.Accounts.user_changed(user_id, authorize?: false)
+
         :ok
     end
   end

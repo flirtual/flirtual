@@ -181,8 +181,8 @@ defmodule Flirtual.Accounts.User do
       change set_attribute(:email_confirmed_at, nil)
       change Changes.CheckEmailHash
       change Changes.RefreshStatus
-      change {Changes.SyncUser, user_id: :id, to: [:user_changed, :listmonk, :talkjs]}
       change {Changes.SendEmail, email: :confirm_email}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
     update :update_password do
@@ -213,7 +213,7 @@ defmodule Flirtual.Accounts.User do
       end
 
       change Changes.RefreshStatus
-      change {Changes.SyncUser, user_id: :id, to: [:user_changed, :listmonk, :talkjs]}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
     update :reactivate do
@@ -222,9 +222,8 @@ defmodule Flirtual.Accounts.User do
 
       change set_attribute(:deactivated_at, nil)
       change Changes.RefreshStatus
-
-      change {Changes.SyncUser,
-              user_id: :id, to: [:user_changed, :listmonk, :compute_queue, :talkjs]}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :id]
     end
 
     action :changed do
@@ -240,6 +239,22 @@ defmodule Flirtual.Accounts.User do
 
       prepare {Flirtual.Preparations.EmitAfter,
                signals: Flirtual.Accounts.Signals, signal: :user_changed, payload: [:user_id]}
+
+      run fn _input, _context -> :ok end
+    end
+
+    action :active do
+      description """
+      Tells listeners the user came back after an hour or more away. Only their last-active time
+      moved, so only what reads it listens. Called by session upkeep, without authorization.
+      """
+
+      argument :user_id, :string, allow_nil?: false
+
+      emit Flirtual.Accounts.Signals, :user_active, dynamic?: true
+
+      prepare {Flirtual.Preparations.EmitAfter,
+               signals: Flirtual.Accounts.Signals, signal: :user_active, payload: [:user_id]}
 
       run fn _input, _context -> :ok end
     end

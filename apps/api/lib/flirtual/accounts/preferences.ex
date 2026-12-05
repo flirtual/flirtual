@@ -7,7 +7,6 @@ defmodule Flirtual.Accounts.Preferences do
     extensions: [AshRest.Resource]
 
   alias Flirtual.Accounts.{EmailNotifications, Privacy, PushNotifications, User}
-  alias Flirtual.Accounts.Changes.SyncUser
   alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Types.Entry
@@ -36,7 +35,8 @@ defmodule Flirtual.Accounts.Preferences do
 
     update :update do
       accept [:nsfw, :theme, :language]
-      change {SyncUser, user_id: :user_id}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
     update :dismiss do

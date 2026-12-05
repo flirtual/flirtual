@@ -41,7 +41,7 @@ defmodule Flirtual.Media do
   def refresh_owner(user_id) do
     with %Flirtual.User{} = user <- Flirtual.Users.get(user_id),
          {:ok, _} <- Flirtual.User.update_status(user),
-         {:ok, _} <- Flirtual.ObanWorkers.update_user(user_id, [:user_changed, :talkjs]) do
+         :ok <- Flirtual.Accounts.user_changed(user_id, authorize?: false) do
       :ok
     else
       nil -> :ok

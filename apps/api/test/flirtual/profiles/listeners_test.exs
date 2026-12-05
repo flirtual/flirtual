@@ -73,4 +73,15 @@ defmodule Flirtual.Profiles.ListenersTest do
       assert Enum.sort(compute_jobs(user.id)) == ["friend", "love"]
     end)
   end
+
+  # Catches: someone coming back calling Listmonk and TalkJS every hour they're active, when
+  # only search reads their last-active time.
+  test "coming back reindexes for search and nothing else", %{user: user} do
+    session = user |> Flirtual.Test.Accounts.session!() |> Repo.preload(:user)
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      Flirtual.User.Session.maybe_update_activity(session)
+      assert listeners() == ["sync_activity"]
+    end)
+  end
 end

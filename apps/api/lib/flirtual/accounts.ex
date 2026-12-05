@@ -54,6 +54,7 @@ defmodule Flirtual.Accounts do
       define :deactivate
       define :reactivate
       define :user_changed, action: :changed, args: [:user_id]
+      define :user_active, action: :active, args: [:user_id]
     end
 
     resource Preferences do

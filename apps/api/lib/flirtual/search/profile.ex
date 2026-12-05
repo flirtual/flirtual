@@ -13,7 +13,6 @@ defmodule Flirtual.Search.Profile do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshOban, AshRest.Resource]
 
-  alias Flirtual.Accounts.Signals.UserChanged
   alias Flirtual.Search.{Document, Score}
 
   # A new name whenever the columns change, so each deploy creates and fills its own table.
@@ -74,7 +73,8 @@ defmodule Flirtual.Search.Profile do
 
     action :sync do
       description "Reindexes each changed user, or removes them once they're no longer visible."
-      argument :signals, {:array, :struct}, constraints: [items: [instance_of: UserChanged]]
+      # `user_changed` and `user_active` signals, both carrying `user_id`.
+      argument :signals, {:array, :struct}
 
       run fn input, _context ->
         input.arguments.signals |> Enum.map(& &1.user_id) |> Enum.uniq() |> Document.sync()
@@ -173,6 +173,11 @@ defmodule Flirtual.Search.Profile do
   signals_in do
     from Flirtual.Accounts.Signals do
       on :user_changed, :sync,
+        batch?: true,
+        delivery: {AshOban.Signals, queue: :default}
+
+      on :user_active, :sync_activity,
+        action: :sync,
         batch?: true,
         delivery: {AshOban.Signals, queue: :default}
     end

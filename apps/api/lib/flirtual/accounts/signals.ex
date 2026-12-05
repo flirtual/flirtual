@@ -7,6 +7,12 @@ defmodule Flirtual.Accounts.Signals do
 
   signals do
     signal :user_changed do
+      description "Something another area keeps a copy of changed: profile, settings, standing."
+      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+    end
+
+    signal :user_active do
+      description "The user came back after an hour or more away; only their last-active time moved."
       argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
     end
   end

@@ -25,7 +25,8 @@ defmodule Flirtual.MatchmakingTest do
     Ecto.Adapters.SQL.query!(Search.Repo, "TRUNCATE RTINDEX #{table}", [], query_type: :text)
   end
 
-  defp index_all, do: :ok = Search.Document.reindex_if_empty()
+  # Indexes everyone, including whoever a signal already indexed on its own.
+  defp index_all, do: :ok = User |> Repo.all() |> Enum.map(& &1.id) |> Search.Document.sync()
 
   defp compute(%User{} = viewer, kind) do
     viewer.id

@@ -327,6 +327,23 @@ defmodule Flirtual.Profiles.Profile do
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :filters_changed, fields: [user_id: :user_id]
     end
+
+    action :matching_changed do
+      description """
+      Tells matchmaking that something it scores by changed outside a profile write: a birthday,
+      or a moderator showing someone again. Called by whoever made the change, without
+      authorization.
+      """
+
+      argument :user_id, :string, allow_nil?: false
+
+      emit Flirtual.Profiles.Signals, :matching_changed, dynamic?: true
+
+      prepare {Flirtual.Preparations.EmitAfter,
+               signals: Flirtual.Profiles.Signals, signal: :matching_changed, payload: [:user_id]}
+
+      run fn _input, _context -> :ok end
+    end
   end
 
   policies do
