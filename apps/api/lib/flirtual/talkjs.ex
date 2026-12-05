@@ -8,12 +8,23 @@ defmodule Flirtual.Talkjs do
   alias Flirtual.ObanWorkers
   alias Flirtual.User
 
+  require Ecto.Query
+
   defp config(key) do
     Application.get_env(:flirtual, Flirtual.Talkjs)[key]
   end
 
   def configured? do
     config(:access_token) not in [nil, ""] and config(:app_id) not in [nil, ""]
+  end
+
+  @doc "Brings each user's TalkJS user in line with their account."
+  def sync_users(user_ids) do
+    Flirtual.User
+    |> Ecto.Query.where([user], user.id in ^user_ids)
+    |> Ecto.Query.preload(^Flirtual.User.default_assoc())
+    |> Flirtual.Repo.all()
+    |> Enum.each(&update_user/1)
   end
 
   def new_url(pathname, query) do

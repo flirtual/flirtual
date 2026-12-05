@@ -10,5 +10,10 @@ defmodule Flirtual.Profiles.Signals do
       description "Who the profile wants to see changed, so its queued prospects are stale."
       argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
     end
+
+    signal :matching_changed do
+      description "What the profile's prospects are scored by changed, so its queues are stale."
+      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+    end
   end
 end

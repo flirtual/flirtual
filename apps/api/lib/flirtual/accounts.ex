@@ -74,6 +74,7 @@ defmodule Flirtual.Accounts do
       define :update_push_notifications, action: :update
     end
 
+    resource Flirtual.Accounts.ThirdPartySync
     resource Flirtual.Accounts.Passkey
   end
 end

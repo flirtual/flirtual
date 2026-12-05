@@ -126,6 +126,35 @@ defmodule Flirtual.Matchmaking.Queue do
              )
     end
 
+    action :refresh do
+      description "Prunes and recomputes the queues of people whose filters changed."
+
+      argument :signals, {:array, :struct},
+        constraints: [items: [instance_of: Flirtual.Profiles.Signals.FiltersChanged]]
+
+      run fn input, _context ->
+        input.arguments.signals
+        |> Enum.map(& &1.user_id)
+        |> Enum.uniq()
+        |> Enum.each(&Flirtual.Matchmaking.refresh_queues(&1, filters_updated: true))
+      end
+    end
+
+    action :recompute do
+      description "Recomputes the queues of people whose prospects would score differently."
+
+      argument :signals, {:array, :struct},
+        constraints: [items: [instance_of: Flirtual.Profiles.Signals.MatchingChanged]]
+
+      run fn input, _context ->
+        for user_id <- input.arguments.signals |> Enum.map(& &1.user_id) |> Enum.uniq(),
+            kind <- Flirtual.Matchmaking.kinds(),
+            do: Flirtual.Matchmaking.enqueue_compute(user_id, kind)
+
+        :ok
+      end
+    end
+
     update :compute do
       description "Refills the queue from the search index."
       require_atomic? false
@@ -170,6 +199,13 @@ defmodule Flirtual.Matchmaking.Queue do
       source_attribute :profile_id
       destination_attribute :user_id
       define_attribute? false
+    end
+  end
+
+  signals_in do
+    from Flirtual.Profiles.Signals do
+      on :filters_changed, :refresh, batch?: true, delivery: {AshOban.Signals, queue: :default}
+      on :matching_changed, :recompute, batch?: true, delivery: {AshOban.Signals, queue: :default}
     end
   end
 end

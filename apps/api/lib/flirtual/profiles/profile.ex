@@ -209,6 +209,7 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.CheckFlags
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
     update :update_personality do
@@ -220,6 +221,7 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.PersonalityScores
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
     update :update_colors do
@@ -249,6 +251,7 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.Geolocation
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
     update :update_prompts do
@@ -292,6 +295,7 @@ defmodule Flirtual.Profiles.Profile do
              )
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
     update :update_advanced_filters do

@@ -4,10 +4,23 @@ defmodule Flirtual.Listmonk do
   alias Flirtual.Repo
   alias Flirtual.User
 
+  require Ecto.Query
+
   import Ecto.Changeset
 
   defp config(key) do
     Application.get_env(:flirtual, Flirtual.Listmonk)[key]
+  end
+
+  def configured?, do: Enum.all?([:url, :username, :password], &(config(&1) not in [nil, ""]))
+
+  @doc "Brings each user's Listmonk subscriber in line with their account."
+  def sync_users(user_ids) do
+    Flirtual.User
+    |> Ecto.Query.where([user], user.id in ^user_ids)
+    |> Ecto.Query.preload(^Flirtual.User.default_assoc())
+    |> Flirtual.Repo.all()
+    |> Enum.each(&update_subscriber/1)
   end
 
   def new_url(pathname, query) do
