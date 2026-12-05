@@ -44,7 +44,15 @@ defmodule AshRest.OpenApiTest do
   test "states which author fields every viewer gets", %{spec: spec} do
     author = spec["components"]["schemas"]["author"]
 
-    assert Enum.sort(author["required"]) == ["email", "id", "name", "name_length", "nickname"]
+    assert Enum.sort(author["required"]) == [
+             "email",
+             "id",
+             "is_actor",
+             "name",
+             "name_length",
+             "nickname"
+           ]
+
     assert author["properties"]["nickname"]["type"] == ["string", "null"]
     assert author["properties"]["name"]["type"] == "string"
 
@@ -77,6 +85,7 @@ defmodule AshRest.OpenApiTest do
              "get /authors" => "listAuthor",
              "get /authors/{id}" => "getAuthor",
              "patch /authors/{id}/nickname-from-email" => "nicknameAuthorFromEmail",
+             "post /authors/sign-in" => "signAuthorIn",
              "get /posts" => "listPostPaged",
              "post /posts" => "createPost",
              "get /posts/broken" => "getPostBroken",

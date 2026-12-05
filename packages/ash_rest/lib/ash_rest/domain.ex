@@ -43,7 +43,7 @@ defmodule AshRest.Domain do
                           on_success: [
                             type: :mfa,
                             doc:
-                              "`{module, function, args}` called with the `Plug.Conn`, what the action returned (`nil` for nothing), then `args`, once it succeeds and before the answer is sent. Returns the conn to answer on, so it can set what a body can't carry, such as a session cookie."
+                              "`{module, function, args}` called with the `Plug.Conn`, what the action returned (`nil` for nothing), then `args`, once it succeeds and before the answer is rendered. Returns the conn to answer on, so it can set what a body can't carry, such as a session cookie; a generic action's answer is loaded for that conn's actor, so a sign-in can answer as the user it signed in."
                           ]
                         ]
 

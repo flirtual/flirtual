@@ -27,7 +27,7 @@ from the same resources.
   `cache_control` sets its `Cache-Control`, as a value or worked out from the request.
 - **A write can answer with more than its body.** A write route's `on_success` gets the conn
   and what the action returned before the answer is sent, to set what a body can't carry, such
-  as the session cookie a sign-in starts.
+  as the session cookie a sign-in starts, and the actor a generic action's answer is loaded for.
 
 Routes are `get` and `index` over read actions, `post` over create and generic actions, `patch`
 over update actions and `delete` over destroy actions; `get`, `patch`, `delete` and `post` also

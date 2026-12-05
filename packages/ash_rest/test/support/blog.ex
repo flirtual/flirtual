@@ -8,6 +8,7 @@ defmodule AshRest.Test.Blog do
         get :read
         index :read, cache_control: "public, max-age=60"
         patch(:nickname_from_email, route: "/:id/nickname-from-email")
+        post(:sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []})
       end
 
       base_route "/posts", AshRest.Test.Post do
@@ -54,6 +55,9 @@ defmodule AshRest.Test.Blog do
   def stamp(conn, result, header),
     do: Plug.Conn.put_resp_header(conn, header, (result && result.slug) || "nothing")
 
+  # Answers as the author a sign-in returned, as a session would from then on.
+  def sign_in_as(conn, author), do: Ash.PlugHelpers.set_actor(conn, author)
+
   resources do
     resource AshRest.Test.Author
     resource AshRest.Test.Post
@@ -94,7 +98,7 @@ defmodule AshRest.Test.Author do
     extensions: [AshRest.Resource]
 
   rest do
-    load [:name_length]
+    load [:name_length, :is_actor]
     includes posts: []
   end
 
@@ -108,10 +112,25 @@ defmodule AshRest.Test.Author do
         Ash.Changeset.change_attribute(changeset, :nickname, changeset.data.email)
       end
     end
+
+    action :sign_in, :struct do
+      constraints instance_of: __MODULE__
+      argument :name, :string, allow_nil?: false
+
+      run fn input, _context ->
+        require Ash.Query
+        name = input.arguments.name
+        __MODULE__ |> Ash.Query.filter(name == ^name) |> Ash.read_one(authorize?: false)
+      end
+    end
   end
 
   policies do
     policy action_type(:read) do
+      authorize_if always()
+    end
+
+    policy action(:sign_in) do
       authorize_if always()
     end
 
@@ -125,7 +144,7 @@ defmodule AshRest.Test.Author do
   end
 
   field_policies do
-    field_policy [:name, :nickname, :name_length, :unsent] do
+    field_policy [:name, :nickname, :name_length, :unsent, :is_actor] do
       authorize_if always()
     end
 
@@ -149,6 +168,7 @@ defmodule AshRest.Test.Author do
   calculations do
     calculate :name_length, :integer, expr(string_length(name)), public?: true
     calculate :unsent, :integer, expr(1), public?: true
+    calculate :is_actor, :boolean, expr(id == ^actor(:id)), public?: true
   end
 end
 

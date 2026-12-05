@@ -60,8 +60,12 @@ defmodule AshRest.Router do
         {route, path_params} = match
 
         case run(route, path_params, conn, options) do
-          {:written, result, answer} -> conn |> on_success(route, result) |> respond(answer)
-          answer -> respond(conn, answer)
+          {:written, result, answer} ->
+            conn = on_success(conn, route, result)
+            respond(conn, answer.(conn))
+
+          answer ->
+            respond(conn, answer)
         end
 
       true ->
@@ -187,13 +191,13 @@ defmodule AshRest.Router do
     |> Ash.run_action()
     |> case do
       :ok ->
-        {:written, nil, :no_content}
+        {:written, nil, fn _conn -> :no_content end}
 
       {:ok, nil} ->
-        {:written, nil, :no_content}
+        {:written, nil, fn _conn -> :no_content end}
 
       {:ok, result} ->
-        {:written, result, {:ok, 200, rendered_result(action, result, include, conn)}}
+        {:written, result, &{:ok, 200, rendered_result(action, result, include, &1)}}
 
       {:error, error} ->
         {:error, error}
@@ -212,8 +216,11 @@ defmodule AshRest.Router do
     |> Ash.Changeset.for_create(action.name, Map.merge(body, path_params), options(conn))
     |> Ash.create(load: Includes.load(resource, include))
     |> case do
-      {:ok, record} -> {:written, record, {:ok, 201, Serializer.render(record, include)}}
-      {:error, error} -> {:error, error}
+      {:ok, record} ->
+        {:written, record, fn _conn -> {:ok, 201, Serializer.render(record, include)} end}
+
+      {:error, error} ->
+        {:error, error}
     end
   end
 
@@ -227,14 +234,14 @@ defmodule AshRest.Router do
        ) do
     with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
          {:ok, record} <- Ash.update(changeset, load: Includes.load(resource, include)) do
-      {:written, record, {:ok, 200, Serializer.render(record, include)}}
+      {:written, record, fn _conn -> {:ok, 200, Serializer.render(record, include)} end}
     end
   end
 
   defp write(route, %{type: :destroy} = action, body, path_params, _include, conn) do
     with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
          :ok <- Ash.destroy(changeset) do
-      {:written, nil, :no_content}
+      {:written, nil, fn _conn -> :no_content end}
     end
   end
 

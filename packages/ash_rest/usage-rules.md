@@ -16,7 +16,8 @@
   `operation_id` when the default (`getUser`, `listPost`, `createPost`) reads badly.
 - A write that must change the response beyond its body (a session cookie after sign-in) sets
   `on_success: {module, function, args}` on its `post`, `patch` or `delete` route; it is called
-  with the conn and the action's result, and only when the action succeeds.
+  with the conn and the action's result, and only when the action succeeds. A generic action's
+  answer is loaded for the actor on the conn it returns, so set the new user as actor there too.
 - Only public attributes, the resource's `rest > load` calculations and aggregates, and
   included relationships are sent. Add a calculation to `load` to send it; never rely on it
   being loaded by a preparation.

@@ -94,6 +94,13 @@ defmodule AshRest.RouterTest do
       end
     end
 
+    # Catches: the answer rendered before the hook, for whoever made the request, so a sign-in
+    # answers with what a visitor may see of the user it just signed in.
+    test "a write's answer is loaded for the actor its on_success sets" do
+      assert {200, %{"name" => "Ada", "is_actor" => true}} =
+               send_json(:post, "/authors/sign-in", nil, %{name: "Ada"})
+    end
+
     test "a create takes its inputs from the body", %{ada: ada} do
       body = %{"title" => "New", "slug" => "new", "summary" => "Short", "author_id" => ada.id}
 
@@ -179,7 +186,8 @@ defmodule AshRest.RouterTest do
                "name" => "Bea",
                "email" => nil,
                "nickname" => "B",
-               "name_length" => 3
+               "name_length" => 3,
+               "is_actor" => false
              }
 
       assert {200, own, _} = get("/authors/#{ada.id}", ada)
