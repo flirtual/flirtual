@@ -44,6 +44,7 @@ config :flirtual, FlirtualWeb.Endpoint,
   ],
   check_origin: false,
   code_reloader: true,
+  reloadable_compilers: [:ash_signals, :elixir, :app],
   watchers: []
 
 # portless (https://portless.sh) terminates TLS itself and assigns the port.

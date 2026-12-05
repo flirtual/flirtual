@@ -7,30 +7,82 @@ defmodule Flirtual.Accounts.User do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshJsonApi.Resource, AshRest.Resource]
+    extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.{
-    Block,
-    Checks,
-    Connection,
-    Entitlement,
-    LikesAndPasses,
-    Passkey,
-    Preferences,
-    Profile
-  }
+  alias Flirtual.Accounts.{Passkey, Preferences}
+  alias Flirtual.Billing.Entitlement
+  alias Flirtual.Checks
+  alias Flirtual.Connections.Connection
+  alias Flirtual.Matchmaking.{Block, LikesAndPasses}
+  alias Flirtual.Profiles.Profile
 
   alias Flirtual.AshLegacyShortUUID
 
   alias Flirtual.Accounts.User.Computed
 
-  graphql do
-    type :user
+  rest do
+    load [
+      :has_password,
+      :age,
+      :active_at,
+      :talkjs_id,
+      :talkjs_token,
+      :ban,
+      :login_locations,
+      :age_verifications,
+      :last_login_method,
+      :match_count,
+      :blocked_by_count
+    ]
+
+    includes profile: [:images, :prompts, :preferences, :custom_weights, :advanced_filters],
+             preferences: [:email_notifications, :push_notifications, :privacy],
+             entitlements: [],
+             connections: [],
+             passkeys: []
   end
 
-  json_api do
-    type "user"
-    includes profile: [:images], preferences: [], connections: []
+  postgres do
+    table "users"
+    repo Flirtual.Repo
+
+    migration_types status: {:varchar, 255},
+                    tags: {:array, :citext},
+                    email: :citext,
+                    previous_email: :citext,
+                    username: :citext,
+                    slug: :citext,
+                    stripe_id: :citext,
+                    chargebee_id: :citext,
+                    apns_tokens: {:array, {:varchar, 255}},
+                    fcm_tokens: {:array, {:varchar, 255}},
+                    news: {:array, {:varchar, 255}},
+                    push_count: :integer,
+                    rating_prompts: :integer,
+                    listmonk_id: :integer,
+                    likes_count: :integer,
+                    passes_count: :integer,
+                    password_hash: {:varchar, 255}
+
+    migration_defaults status: ~S("registered"),
+                       tags: "[]",
+                       apns_tokens: "[]",
+                       fcm_tokens: "[]",
+                       platforms: "[]",
+                       news: "[]",
+                       push_count: "0",
+                       rating_prompts: "0",
+                       likes_count: "0",
+                       passes_count: "0"
+
+    check_constraints do
+      check_constraint :warn_shadowbanned_at, "warn_shadowbanned_at_requires_warning",
+        check: "warn_shadowbanned_at IS NULL OR moderator_message IS NOT NULL"
+    end
+
+    custom_indexes do
+      index [:chargebee_id]
+    end
   end
 
   field_policies do
@@ -104,35 +156,6 @@ defmodule Flirtual.Accounts.User do
     end
   end
 
-  rest do
-    load [
-      :has_password,
-      :age,
-      :active_at,
-      :talkjs_id,
-      :talkjs_token,
-      :ban,
-      :login_locations,
-      :age_verifications,
-      :last_login_method,
-      :match_count,
-      :blocked_by_count
-    ]
-
-    includes profile: [:images, :prompts, :preferences, :custom_weights, :advanced_filters],
-             preferences: [:email_notifications, :push_notifications, :privacy],
-             entitlements: [],
-             connections: [],
-             passkeys: []
-  end
-
-  postgres do
-    table "users"
-    repo Flirtual.Repo
-    # Ecto migrations own the table.
-    migrate? false
-  end
-
   actions do
     defaults [:read]
   end
@@ -171,7 +194,7 @@ defmodule Flirtual.Accounts.User do
     end
 
     for field <- [:apns_tokens, :fcm_tokens, :platforms, :news] do
-      attribute field, {:array, :string}, public?: true
+      attribute field, {:array, :string}, allow_nil?: false, public?: true
     end
 
     attribute :push_count, :integer, public?: true
@@ -188,15 +211,21 @@ defmodule Flirtual.Accounts.User do
           :indef_shadowbanned_at,
           :warn_shadowbanned_at,
           :payments_banned_at,
-          :tns_discord_in_biography,
-          :created_at,
-          :updated_at
+          :tns_discord_in_biography
         ] do
       attribute field, :utc_datetime, public?: true
     end
 
+    attribute :created_at, :utc_datetime, allow_nil?: false, public?: true
+    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+
     attribute :exact_active_at, :utc_datetime, source: :active_at
     attribute :password_hash, :string, sensitive?: true
+    attribute :unsubscribe_token, :uuid, sensitive?: true
+    attribute :username, :string
+    attribute :listmonk_id, :integer
+    attribute :likes_count, :integer
+    attribute :passes_count, :integer
   end
 
   relationships do
@@ -284,5 +313,14 @@ defmodule Flirtual.Accounts.User do
     end
 
     count :blocked_by_count, :blocked_by, public?: true
+  end
+
+  identities do
+    identity :email, [:email]
+    identity :phone_number, [:phone_number]
+    identity :revenuecat_id, [:revenuecat_id]
+    identity :slug, [:slug]
+    identity :unsubscribe_token, [:unsubscribe_token]
+    identity :username, [:username]
   end
 end

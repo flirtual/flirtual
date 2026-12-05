@@ -6,16 +6,6 @@
 
 # General application configuration
 import Config
-config :ash_graphql, authorize_update_destroy_with_error?: true
-
-# Lets `accepts ["json"]` take JSON:API requests, while `.json` files stay `application/json`.
-config :mime,
-  types: %{"application/vnd.api+json" => ["json"]},
-  extensions: %{"json" => "application/json"}
-
-config :ash_json_api,
-  show_public_calculations_when_loaded?: false,
-  authorize_update_destroy_with_error?: true
 
 # These enable behaviors that will become the default in the next major
 # version of Ash. Setting them now opts your application into the new
@@ -44,8 +34,6 @@ config :spark,
     remove_parens?: true,
     "Ash.Resource": [
       section_order: [
-        :graphql,
-        :json_api,
         :rest,
         :postgres,
         :resource,
@@ -66,8 +54,6 @@ config :spark,
     ],
     "Ash.Domain": [
       section_order: [
-        :graphql,
-        :json_api,
         :rest,
         :resources,
         :policies,
@@ -78,7 +64,18 @@ config :spark,
     ]
   ]
 
-config :flirtual, ecto_repos: [Flirtual.Repo], ash_domains: [Flirtual.Accounts]
+config :flirtual,
+  ecto_repos: [Flirtual.Repo],
+  ash_domains: [
+    Flirtual.Accounts,
+    Flirtual.Profiles,
+    Flirtual.Media,
+    Flirtual.Connections,
+    Flirtual.Matchmaking,
+    Flirtual.Billing
+  ]
+
+config :ash_oban, actor_persister: Flirtual.AshObanActorPersister
 
 config :tesla, VRChat.Connection, adapter: {Tesla.Adapter.Finch, name: Flirtual.Finch}
 

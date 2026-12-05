@@ -167,7 +167,7 @@ defmodule FlirtualWeb.SessionController do
         next =
           case params["next"] do
             "/" <> _ = path -> path
-            _ -> "/api/json/users/#{user_id}?include=profile"
+            _ -> "/api/rest/users/#{user_id}?include=profile"
           end
 
         redirect(conn, to: next)

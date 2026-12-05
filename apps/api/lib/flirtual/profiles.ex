@@ -1,4 +1,29 @@
 defmodule Flirtual.Profiles do
+  @moduledoc """
+  Profiles and what they're matched on. The Ash domain for them, beside the Ecto context its
+  resources replace.
+  """
+  use Ash.Domain,
+    otp_app: :flirtual,
+    backwards_compatible_interface?: false,
+    extensions: [AshRest.Domain]
+
+  rest do
+    routes do
+      base_route "/profiles", Flirtual.Profiles.Profile do
+        get :by_user, route: "/:user_id"
+      end
+    end
+  end
+
+  resources do
+    resource Flirtual.Profiles.Profile
+    resource Flirtual.Profiles.Prompt
+    resource Flirtual.Profiles.ProfilePreferences
+    resource Flirtual.Profiles.CustomWeights
+    resource Flirtual.Profiles.AdvancedFilter
+  end
+
   import Ecto.Query
   import Ecto.Changeset
 

@@ -6,7 +6,7 @@ defmodule FlirtualWeb.AshJSON do
   """
 
   alias Ash.Resource.Info
-  alias Flirtual.Accounts.{CustomWeights, Profile}
+  alias Flirtual.Profiles.{CustomWeights, Profile}
 
   # Wire names for fields Ash reserves, and lists clients read even when hidden, so they go out
   # empty rather than missing.

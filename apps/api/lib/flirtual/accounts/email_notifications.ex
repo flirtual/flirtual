@@ -4,16 +4,21 @@ defmodule Flirtual.Accounts.EmailNotifications do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshGraphql.Resource, AshRest.Resource]
-
-  graphql do
-    type :email_notifications
-  end
+    extensions: [AshRest.Resource]
 
   postgres do
     table "preferences_email_notifications"
     repo Flirtual.Repo
-    migrate? false
+
+    migration_defaults matches: "true",
+                       messages: "true",
+                       likes: "true",
+                       reminders: "true",
+                       newsletter: "true"
+
+    references do
+      reference :preferences, on_delete: :delete, match_type: :full
+    end
   end
 
   actions do
@@ -22,15 +27,22 @@ defmodule Flirtual.Accounts.EmailNotifications do
 
   policies do
     policy action_type(:read) do
-      authorize_if {Flirtual.Accounts.Checks.SelfOrModerator, owner: :preferences_id}
+      authorize_if {Flirtual.Checks.SelfOrModerator, owner: :preferences_id}
     end
   end
 
   attributes do
-    attribute :preferences_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-
     for field <- [:matches, :messages, :likes, :reminders, :newsletter] do
       attribute field, :boolean, allow_nil?: false, public?: true
+    end
+  end
+
+  relationships do
+    belongs_to :preferences, Flirtual.Accounts.Preferences do
+      attribute_type Flirtual.AshLegacyShortUUID
+      destination_attribute :user_id
+      primary_key? true
+      allow_nil? false
     end
   end
 end

@@ -1,4 +1,15 @@
 defmodule Flirtual.Matchmaking do
+  @moduledoc """
+  Who sees whom: blocks, likes and passes, and the queues built from them. The Ash domain for
+  them, beside the Ecto context its resources replace.
+  """
+  use Ash.Domain, otp_app: :flirtual, backwards_compatible_interface?: false
+
+  resources do
+    resource Flirtual.Matchmaking.Block
+    resource Flirtual.Matchmaking.LikesAndPasses
+  end
+
   use Flirtual.Logger, :matchmaking
 
   import Ecto.Query
