@@ -22,8 +22,12 @@ defmodule AshRest.OpenApi do
     context = %{
       resources: Manifest.resource_lookup(manifest),
       actions: Manifest.action_lookup(manifest),
-      types: Manifest.type_lookup(manifest)
+      types: Manifest.type_lookup(manifest),
+      answer?: false
     }
+
+    # Records and action results, as the router sends them; everything else is a request's.
+    answer = %{context | answer?: true}
 
     routes = Enum.flat_map(options[:domains], &AshRest.Domain.Info.routes/1)
 
@@ -37,7 +41,7 @@ defmodule AshRest.OpenApi do
           |> Enum.map(& &1.resource)
           |> reachable()
           |> by_type()
-          |> Map.new(fn {type, resource} -> {type, resource_schema(resource, context)} end)
+          |> Map.new(fn {type, resource} -> {type, resource_schema(resource, answer)} end)
           |> Map.put("errors", errors_schema())
       }
     }
@@ -156,6 +160,8 @@ defmodule AshRest.OpenApi do
        when kind in [:array, :tuple],
        do: %{type: :array, items: if(item, do: type_schema(item, context), else: %{})}
 
+  # A struct is answered with every field, those without a value as null; a map, or anything
+  # sent in, may leave out what may be nil.
   defp type_schema(%Manifest.Type{kind: kind, fields: fields}, context)
        when kind in [:map, :struct, :keyword] and is_list(fields) do
     %{
@@ -164,7 +170,12 @@ defmodule AshRest.OpenApi do
         Map.new(fields, fn field ->
           {field.name, field.type |> type_schema(context) |> nullable(field.allow_nil?)}
         end),
-      required: for(field <- fields, not field.allow_nil?, do: field.name)
+      required:
+        for(
+          field <- fields,
+          (context.answer? and kind == :struct) or not field.allow_nil?,
+          do: field.name
+        )
     }
   end
 
@@ -233,7 +244,11 @@ defmodule AshRest.OpenApi do
           query_parameters(route, other_inputs, context) ++
           include_parameter(route, action, context) ++ page_parameters(route, action),
       requestBody: request_body(route, other_inputs, context),
-      responses: Map.merge(responses(route, action, context), error_responses(route, action))
+      responses:
+        Map.merge(
+          responses(route, action, %{context | answer?: true}),
+          error_responses(route, action)
+        )
     }
     |> compact()
   end

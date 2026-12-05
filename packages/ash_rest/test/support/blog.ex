@@ -153,6 +153,7 @@ defmodule AshRest.Test.WordStats do
   typed_struct do
     field :count, :integer, allow_nil?: false
     field :longest, :string, allow_nil?: false
+    field :repeated, :string
   end
 end
 

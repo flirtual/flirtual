@@ -7,6 +7,8 @@
   and path and answering with an `ETag`.
 - `cache_control` on `get` and `index` routes: a `Cache-Control` value, or a function of the
   request's query or input that works one out.
+- A struct an action answers with lists every field as required in the OpenAPI document,
+  nullable where it may be nil, as the router always sends them.
 
 ## v0.1.0
 

@@ -95,6 +95,18 @@ defmodule AshRest.OpenApiTest do
            }
   end
 
+  # Catches: a struct's nil fields left optional in an answer, which always sends them, so a
+  # generated client types them `T | null | undefined` and can't pass them on as `T | null`.
+  test "a struct an action answers with lists every field, nullable or not", %{spec: spec} do
+    stats =
+      spec["paths"]["/posts/word-stats"]["get"]["responses"]["200"]["content"]["application/json"][
+        "schema"
+      ]
+
+    assert stats["required"] == ["count", "longest", "repeated"]
+    assert stats["properties"]["repeated"]["type"] == ["string", "null"]
+  end
+
   # Catches: a defaulted or optional input marked required, or a path param repeated in the
   # body.
   test "a write's body lists the action's inputs", %{spec: spec} do
