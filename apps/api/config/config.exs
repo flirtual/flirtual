@@ -6,6 +6,7 @@
 
 # General application configuration
 import Config
+config :ash_graphql, authorize_update_destroy_with_error?: true
 
 # Lets `accepts ["json"]` take JSON:API requests, while `.json` files stay `application/json`.
 config :mime,
@@ -43,6 +44,7 @@ config :spark,
     remove_parens?: true,
     "Ash.Resource": [
       section_order: [
+        :graphql,
         :json_api,
         :postgres,
         :resource,
@@ -62,7 +64,15 @@ config :spark,
       ]
     ],
     "Ash.Domain": [
-      section_order: [:json_api, :resources, :policies, :authorization, :domain, :execution]
+      section_order: [
+        :graphql,
+        :json_api,
+        :resources,
+        :policies,
+        :authorization,
+        :domain,
+        :execution
+      ]
     ]
   ]
 

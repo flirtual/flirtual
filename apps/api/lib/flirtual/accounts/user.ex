@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.User do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshJsonApi.Resource]
+    extensions: [AshGraphql.Resource, AshJsonApi.Resource]
 
   alias Flirtual.Accounts.{
     Block,
@@ -23,16 +23,13 @@ defmodule Flirtual.Accounts.User do
 
   alias Flirtual.Accounts.User.Computed
 
+  graphql do
+    type :user
+  end
+
   json_api do
     type "user"
     includes profile: [:images], preferences: [], connections: []
-  end
-
-  postgres do
-    table "users"
-    repo Flirtual.Repo
-    # Ecto migrations own the table.
-    migrate? false
   end
 
   field_policies do
@@ -104,6 +101,13 @@ defmodule Flirtual.Accounts.User do
       description "admins"
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end
+  end
+
+  postgres do
+    table "users"
+    repo Flirtual.Repo
+    # Ecto migrations own the table.
+    migrate? false
   end
 
   actions do

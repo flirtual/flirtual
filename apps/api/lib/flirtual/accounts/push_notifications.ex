@@ -3,7 +3,12 @@ defmodule Flirtual.Accounts.PushNotifications do
   use Ash.Resource,
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
-    authorizers: [Ash.Policy.Authorizer]
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshGraphql.Resource]
+
+  graphql do
+    type :push_notifications
+  end
 
   postgres do
     table "preferences_push_notifications"

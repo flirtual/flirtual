@@ -4,9 +4,13 @@ defmodule Flirtual.Accounts.ProfilePreferences do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshJsonApi.Resource]
+    extensions: [AshGraphql.Resource, AshJsonApi.Resource]
 
   alias Flirtual.Accounts.Entries
+
+  graphql do
+    type :profile_preferences
+  end
 
   json_api do
     type "profile_preferences"

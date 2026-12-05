@@ -7,20 +7,18 @@ defmodule Flirtual.Accounts.Image do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshJsonApi.Resource]
+    extensions: [AshGraphql.Resource, AshJsonApi.Resource]
 
   alias Flirtual.Accounts.{Checks, ShortUUID}
 
   @unprocessed_visible? Mix.env() == :dev
 
-  json_api do
-    type "image"
+  graphql do
+    type :image
   end
 
-  postgres do
-    table "profile_images"
-    repo Flirtual.Repo
-    migrate? false
+  json_api do
+    type "image"
   end
 
   field_policies do
@@ -43,6 +41,12 @@ defmodule Flirtual.Accounts.Image do
       description "moderators"
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
+  end
+
+  postgres do
+    table "profile_images"
+    repo Flirtual.Repo
+    migrate? false
   end
 
   actions do

@@ -6,9 +6,14 @@ defmodule Flirtual.Accounts.Connection do
   use Ash.Resource,
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
-    authorizers: [Ash.Policy.Authorizer]
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshGraphql.Resource]
 
   alias Flirtual.Accounts.{Checks, ShortUUID, User}
+
+  graphql do
+    type :connection
+  end
 
   postgres do
     table "connections"

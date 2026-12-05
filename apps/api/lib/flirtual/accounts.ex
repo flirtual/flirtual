@@ -5,7 +5,14 @@ defmodule Flirtual.Accounts do
   """
   use Ash.Domain,
     otp_app: :flirtual,
-    extensions: [AshJsonApi.Domain]
+    extensions: [AshGraphql.Domain, AshJsonApi.Domain]
+
+  graphql do
+    queries do
+      get Flirtual.Accounts.User, :user, :read
+      get Flirtual.Accounts.Profile, :profile, :by_user, identity: false
+    end
+  end
 
   json_api do
     routes do

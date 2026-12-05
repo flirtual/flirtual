@@ -3,9 +3,14 @@ defmodule Flirtual.Accounts.Entitlement do
   use Ash.Resource,
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
-    authorizers: [Ash.Policy.Authorizer]
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshGraphql.Resource]
 
   alias Flirtual.Accounts.ShortUUID
+
+  graphql do
+    type :entitlement
+  end
 
   postgres do
     table "entitlements"

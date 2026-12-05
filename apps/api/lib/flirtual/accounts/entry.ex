@@ -27,4 +27,6 @@ defmodule Flirtual.Accounts.Entry do
       module -> %OpenApiSpex.Schema{type: :string, enum: module.ids()}
     end
   end
+
+  def graphql_type(_), do: :data_entry
 end

@@ -1,5 +1,15 @@
 [
-  import_deps: [:ash_json_api, :ash_phoenix, :ash_postgres, :ash, :reactor, :ecto, :phoenix],
+  import_deps: [
+    :ash_graphql,
+    :absinthe,
+    :ash_json_api,
+    :ash_phoenix,
+    :ash_postgres,
+    :ash,
+    :reactor,
+    :ecto,
+    :phoenix
+  ],
   inputs: [
     "*.{ex,exs}",
     "priv/*/*seeds.exs",
@@ -8,5 +18,5 @@
     "../../packages/data/lib/**/*.ex"
   ],
   subdirectories: ["priv/*/migrations"],
-  plugins: [Spark.Formatter]
+  plugins: [Absinthe.Formatter, Spark.Formatter]
 ]
