@@ -73,7 +73,7 @@ export function useTheme() {
 			const session = await getSession();
 			if (!session) return;
 
-			await updatePreferences({ path: { user_id: session.user.id }, body: { theme }, throwOnError: true });
+			await updatePreferences({ path: { user_id: session.user.id }, body: { theme } });
 		},
 	});
 

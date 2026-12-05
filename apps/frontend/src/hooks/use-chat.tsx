@@ -20,7 +20,7 @@ let tokenRequest: Promise<void> | null = null;
 let tokenTimer: ReturnType<typeof setTimeout> | undefined;
 
 function refreshToken() {
-	tokenRequest ??= getChatToken({ throwOnError: true })
+	tokenRequest ??= getChatToken()
 		.then(({ data }) => {
 			token = data.token;
 			clearTimeout(tokenTimer);

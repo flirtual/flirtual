@@ -136,14 +136,13 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 
 			try {
 				if (action === "undo") {
-					await unmatch({ path: { target_id: userId }, throwOnError: true });
+					await unmatch({ path: { target_id: userId } });
 					void invalidateMatch(userId);
 					return;
 				}
 
 				const { data: { match, match_kind: matchKind } } = await respondToProspect({
-					body: { target_id: userId, type: action, kind, source: "likes" },
-					throwOnError: true
+					body: { target_id: userId, type: action, kind, source: "likes" }
 				});
 
 				void invalidateMatch(userId);

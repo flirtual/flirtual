@@ -14,8 +14,7 @@ export function useDismissed(key: string): [boolean, () => Promise<void>] {
 
 		const { data: preferences } = await dismissPreferences({
 			path: { user_id: user.id },
-			body: { key },
-			throwOnError: true
+			body: { key }
 		});
 
 		await mutate<Session>(

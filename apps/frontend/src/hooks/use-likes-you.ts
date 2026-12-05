@@ -30,7 +30,7 @@ function likesYouOptions(filters: LikesYouFilters = {}) {
 	return {
 		queryKey: likesYouKey(filters),
 		queryFn: async ({ pageParam, signal }: { pageParam: number; signal: AbortSignal }) =>
-			(await listLikes({ query: { ...filters, offset: pageParam }, signal, throwOnError: true })).data,
+			(await listLikes({ query: { ...filters, offset: pageParam }, signal })).data,
 		initialPageParam: 0,
 		// Answered likes leave the list on both sides, so the next page starts after the ones
 		// still held, not after the ones fetched.

@@ -37,7 +37,7 @@ function fromChat(conversation: ChatConversation): Conversation {
 
 async function listChatConversations({ pageParam, signal }: { pageParam: string; signal: AbortSignal }): Promise<ConversationList> {
 	const offset = Number(pageParam ?? 0);
-	const { data } = await listConversations({ query: { limit: pageSize, offset }, signal, throwOnError: true });
+	const { data } = await listConversations({ query: { limit: pageSize, offset }, signal });
 
 	return {
 		data: data.results.map(fromChat),

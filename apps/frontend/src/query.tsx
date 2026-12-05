@@ -64,7 +64,7 @@ export const userCountFetcher = ({ signal }: QueryFunctionContext<ReturnType<typ
 
 export const queueKey = (kind: ProspectKind) => ["queue", kind] as const;
 export function queueFetcher({ queryKey: [, kind], signal }: QueryFunctionContext<ReturnType<typeof queueKey>>): Promise<QueueResponse> {
-	return getQueue({ path: { kind }, signal, throwOnError: true })
+	return getQueue({ path: { kind }, signal })
 		.then(({ data }) => data)
 		.catch((reason: unknown) => {
 			const code = apiErrorCode(reason);

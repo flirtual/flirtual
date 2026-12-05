@@ -38,7 +38,7 @@ function DefaultTour() {
 const SkipStaleProspect: FC<{ userId: string }> = ({ userId }) => {
 	const mutation = useMutation({
 		mutationKey: ["skip-prospect", userId],
-		mutationFn: () => skipProspect({ path: { target_id: userId }, throwOnError: true }),
+		mutationFn: () => skipProspect({ path: { target_id: userId } }),
 		onError: () => invalidate({ queryKey: userKey(userId) }),
 		onSettled: () => {
 			prospectKinds.forEach((mode) => {
@@ -104,7 +104,7 @@ const FallbackNotice: FC<{ mode: ProspectKind }> = ({ mode }) => {
 		mutationKey: ["dismiss-notice", mode],
 		mutationFn: async () => {
 			await mutate<QueueData>(queueKey(mode), (queue) => queue && { ...queue, notice: null });
-			await dismissQueueNotice({ path: { kind: mode }, throwOnError: true });
+			await dismissQueueNotice({ path: { kind: mode } });
 		}
 	});
 

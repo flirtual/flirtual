@@ -310,7 +310,7 @@ export const MatchmakingForm: FC = () => {
 										size="sm"
 										onClick={async () => {
 											setPassesPending(true);
-											await resetPasses({ throwOnError: true })
+											await resetPasses()
 												.then(async () => {
 													setPassesPending(false);
 													toasts.add(t("passes_reset"));
