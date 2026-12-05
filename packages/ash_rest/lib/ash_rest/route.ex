@@ -49,10 +49,11 @@ defmodule AshRest.Route do
   def action_types(:delete), do: [:destroy, :action]
 
   @doc """
-  The route's OpenAPI `operationId`: its own, or the verb and the resource type in camelCase.
-  The verb is `get` or `list` for reads and the action's name otherwise, and a read other than
-  `:read` adds its name: `getUser`, `getProfileByUser`, `listPost`, `createPost`,
-  `respondProspect`.
+  The route's OpenAPI `operationId`: its own, or one read off the route in camelCase. A read
+  is `get` or `list`, the resource type, then the action unless it is `:read`: `getUser`,
+  `getProfileByUser`, `listPost`. A write is the action's first word, the resource type, then
+  the rest of the action, with `destroy` read as `delete`: `createPost`, `deletePost`,
+  `updateProfilePersonality`. Set `operation_id` where the action doesn't start with its verb.
   """
   @spec operation_id(t()) :: String.t()
   def operation_id(%__MODULE__{operation_id: id}) when is_binary(id), do: id
@@ -62,11 +63,23 @@ defmodule AshRest.Route do
 
     words =
       case {type, action} do
-        {:get, :read} -> ["get", type_name]
-        {:get, action} -> ["get", type_name, action]
-        {:index, :read} -> ["list", type_name]
-        {:index, action} -> ["list", type_name, action]
-        {_, action} -> [action, type_name]
+        {:get, :read} ->
+          ["get", type_name]
+
+        {:get, action} ->
+          ["get", type_name, action]
+
+        {:index, :read} ->
+          ["list", type_name]
+
+        {:index, action} ->
+          ["list", type_name, action]
+
+        {_, :destroy} ->
+          ["delete", type_name]
+
+        {_, action} ->
+          action |> to_string() |> String.split("_", parts: 2) |> List.insert_at(1, type_name)
       end
 
     <<first::utf8, rest::binary>> = Enum.map_join(words, &Macro.camelize(to_string(&1)))
