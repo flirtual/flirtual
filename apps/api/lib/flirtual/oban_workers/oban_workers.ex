@@ -2,13 +2,11 @@ defmodule Flirtual.ObanWorkers do
   alias Flirtual.ObanWorkers.{
     Chargebee,
     Listmonk,
-    SearchIndex,
     Talkjs
   }
 
   alias Flirtual.Matchmaking
   alias Flirtual.User
-  alias Flirtual.User.Profile.Queue
 
   @sync_unique [period: :infinity, states: [:available, :scheduled]]
 
@@ -47,7 +45,7 @@ defmodule Flirtual.ObanWorkers do
             [Oban.insert(Listmonk.new(args, unique: @sync_unique))]
 
           :search_index ->
-            [Oban.insert(SearchIndex.new(args, unique: @sync_unique))]
+            Enum.map(List.wrap(user_ids), &announce_change/1)
 
           :talkjs ->
             [Oban.insert(Talkjs.new(args, unique: @sync_unique))]
@@ -65,11 +63,16 @@ defmodule Flirtual.ObanWorkers do
     end
   end
 
+  # The search index and queues listen for `user_changed`.
+  defp announce_change(user_id) do
+    with :ok <- Flirtual.Accounts.user_changed(user_id, authorize?: false), do: {:ok, user_id}
+  end
+
   defp insert_compute_queue(user_ids) do
     user_ids
     |> List.wrap()
     |> Enum.flat_map(fn user_id ->
-      Enum.map(Queue.kinds(), fn kind ->
+      Enum.map(Matchmaking.kinds(), fn kind ->
         :ok = Matchmaking.enqueue_compute(user_id, kind)
         {:ok, user_id}
       end)

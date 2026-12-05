@@ -473,39 +473,6 @@ defmodule FlirtualWeb.Router do
           end
         end
 
-        scope "/queue" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-          get("/", MatchmakingController, :queue_information)
-          get("/inspect", MatchmakingController, :inspect_query)
-          delete("/notice", MatchmakingController, :dismiss_notice)
-
-          scope "/" do
-            pipe_through(:require_acknowledged_user)
-
-            post("/", MatchmakingController, :response)
-            delete("/", MatchmakingController, :undo_response)
-            delete("/prospect", MatchmakingController, :skip_prospect)
-          end
-        end
-
-        scope "/matches" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-          delete("/", MatchmakingController, :unmatch)
-        end
-
-        scope "/likes" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", MatchmakingController, :list_likes)
-          get("/preview", MatchmakingController, :preview_likes)
-          delete("/", MatchmakingController, :reset_likes)
-        end
-
-        scope "/passes" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-          delete("/", MatchmakingController, :reset_passes)
-        end
-
         scope "/users" do
           post("/", UsersController, :create)
 
@@ -536,14 +503,10 @@ defmodule FlirtualWeb.Router do
 
             delete("/", UsersController, :admin_delete)
 
-            get("/inspect", UsersController, :inspect)
             get("/moderation-events", UsersController, :list_moderation_events)
 
             post("/deactivate", UsersController, :deactivate)
             delete("/deactivate", UsersController, :reactivate)
-
-            post("/block", UsersController, :block)
-            delete("/block", UsersController, :unblock)
 
             post("/suspend", UsersController, :suspend)
             delete("/suspend", UsersController, :unsuspend)

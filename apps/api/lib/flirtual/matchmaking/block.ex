@@ -1,13 +1,21 @@
 defmodule Flirtual.Matchmaking.Block do
-  @moduledoc "One profile blocking another; not exposed on its own."
-  use Ash.Resource, domain: Flirtual.Matchmaking, data_layer: AshPostgres.DataLayer
+  @moduledoc """
+  One person blocking another: neither sees the other again, their answers to each other and
+  their places in each other's queues are dropped, and their conversation closes.
+  """
+  use Ash.Resource,
+    domain: Flirtual.Matchmaking,
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer],
+    extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.User
   alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.Matchmaking.Block
 
   postgres do
     table "blocks"
     repo Flirtual.Repo
+    migration_defaults created_at: "nil"
 
     references do
       reference :profile, on_delete: :delete, match_type: :full, index?: true
@@ -17,16 +25,66 @@ defmodule Flirtual.Matchmaking.Block do
 
   actions do
     defaults [:read]
+
+    destroy :destroy_internal do
+      description "Removes a block, for `:unblock`."
+    end
+
+    create :create do
+      description "Blocks someone the actor can see."
+      argument :target_id, :string, allow_nil?: false
+      change set_attribute(:profile_id, actor(:id))
+      change Block.Create
+    end
+
+    create :create_from_report do
+      description "Blocks someone the actor reported, whether or not they can still see them."
+      argument :target_id, :string, allow_nil?: false
+      change set_attribute(:profile_id, actor(:id))
+      change {Block.Create, check_visible?: false}
+    end
+
+    action :unblock do
+      description "Lifts the actor's block on someone."
+      argument :target_id, :string, allow_nil?: false
+      run Block.Unblock
+    end
+  end
+
+  policies do
+    policy action_type(:read) do
+      authorize_if relates_to_actor_via(:profile)
+    end
+
+    policy action([:create, :create_from_report, :unblock]) do
+      authorize_if actor_present()
+    end
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-    attribute :created_at, :utc_datetime, allow_nil?: false
+    attribute :id, AshLegacyShortUUID,
+      primary_key?: true,
+      allow_nil?: false,
+      default: &Flirtual.LegacyShortUUID.generate/0
+
+    attribute :created_at, :utc_datetime,
+      allow_nil?: false,
+      public?: true,
+      default: &DateTime.utc_now/0
   end
 
   relationships do
-    belongs_to :profile, User, attribute_type: AshLegacyShortUUID, allow_nil?: false
-    belongs_to :target, User, attribute_type: AshLegacyShortUUID, allow_nil?: false
+    belongs_to :profile, Flirtual.Accounts.User,
+      attribute_type: AshLegacyShortUUID,
+      allow_nil?: false,
+      public?: true,
+      attribute_public?: true
+
+    belongs_to :target, Flirtual.Accounts.User,
+      attribute_type: AshLegacyShortUUID,
+      allow_nil?: false,
+      public?: true,
+      attribute_public?: true
   end
 
   identities do

@@ -19,6 +19,7 @@ defmodule Flirtual.Accounts do
   resources do
     resource Flirtual.Accounts.User do
       define :get_user, action: :read, get_by: [:id]
+      define :user_changed, action: :changed, args: [:user_id]
     end
 
     resource Flirtual.Accounts.Preferences

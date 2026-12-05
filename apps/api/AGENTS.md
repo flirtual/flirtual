@@ -13,7 +13,7 @@ flow, and environment setup.
 - **Auth**: token in the Plug session cookie; email/username+password, passkey (WebAuthn), OAuth; email verification for new login locations; JWT for confirmation links and Canny SSO.
 - **Push**: APNS + FCM via Pigeon; tokens synced to TalkJS, which sends message notifications unless TalkJS is unset and `Flirtual.Chat` sends them (see the root AGENTS.md).
 - **Integrations**: Chargebee (web pay), RevenueCat (mobile pay; Stripe deprecated), TalkJS (messaging), Listmonk (newsletters), VRChat (worlds/invites), OpenAI (bio moderation, translating mod messages).
-- **Key contexts**: `User.*`/`Users`/`Profiles` (profiles, auth, notifications); `Matchmaking`/`Search` (queue, Manticore via Ecto/MyXQL); `Talkjs`/`Conversation`/`Chat` (messaging); `Flag`/`Hash`/`Disposable`/`IpAddress`/`OpenAI`/`Turnstile` (moderation/security); `Subscription`/`Plan`/`Chargebee`/`RevenueCat` (payments); `Connection` (OAuth).
+- **Key contexts**: `User.*`/`Users`/`Profiles` (profiles, auth, notifications); `Matchmaking`/`Search` (Ash domains: queue, likes and passes, blocks; Manticore via `ash_manticore`); `Talkjs`/`Conversation`/`Chat` (messaging); `Flag`/`Hash`/`Disposable`/`IpAddress`/`OpenAI`/`Turnstile` (moderation/security); `Subscription`/`Plan`/`Chargebee`/`RevenueCat` (payments); `Connection` (OAuth).
 
 ## Commands
 
@@ -50,9 +50,11 @@ Two modes, each with its own queue:
 
 ### Search (Manticore)
 
-`Flirtual.Search` (`lib/flirtual/search/`) runs over Manticore via the MySQL protocol (`Search.Repo`, Ecto/MyXQL, port 9306, `query_type: :text`; prepared-statement support is partial). One table (`profiles_v2`, named in config) holds profile content only, created by `Search.bootstrap/0` on boot; `Search.reindex_all/0` rebuilds it from Postgres (nothing there needs preserving). Gotcha: Manticore `int` is unsigned, so any possibly-negative column must be a signed `bigint`.
+`Flirtual.Search` is an Ash domain whose one resource, `Search.Profile`, is a Manticore document on `packages/ash_manticore` (`Search.Repo`, MyXQL, port 9306). One table (`profiles_v2`, named in config) holds profile content only. `Search.bootstrap/0` schedules the `:reindex_if_empty` action at boot, and AshOban runs it every 5 minutes too: it creates the table and rebuilds it from Postgres when empty (nothing there needs preserving). `Search.Document` builds a user's document. Gotcha: Manticore `int` is unsigned, so any possibly-negative column must be a signed `bigint`.
 
-`Matchmaking.Query` builds the query as data (hard filters + weighted factors, no SQL); `Search.compile/1` emits one SphinxQL statement, centralizing id hashing and formatting. Factors match namespaced tokens in the `boosts` field (`attr:`, `lf:`, `cust:`, `lang:`, `rel:`, `country:`, `monopoly:`, `domsub:`).
+`Matchmaking.Query` builds the query as data (hard filters + weighted factors, no SQL); the `:prospects` read (`Search.Profile.Prospects`) turns it into Ash filters and sorts by the `score` calculation (`Search.Score`). Factors match namespaced tokens in the `boosts` field (`attr:`, `lf:`, `cust:`, `lang:`, `rel:`, `country:`, `monopoly:`, `domsub:`).
+
+**Upkeep**: the index follows the `user_changed` signal (`Flirtual.Accounts.Signals`, payload `user_id`), emitted by `Accounts.user_changed/2` and by `ObanWorkers.update_user(ids, [:search_index])`. Its listeners run in Oban after the change commits: `Search.Profile :sync` reindexes the user, or removes them once they aren't visible, and `Prospect :forget_hidden` drops a hidden user from everyone's queues. Emit it after any write that changes what the document holds or whether the user is visible.
 
 ### Exclusions
 
@@ -60,13 +62,16 @@ The index holds no relationship state. `Query.build/3` reads the user's exclusio
 
 ### Queue lifecycle
 
-1. **Recompute**: Oban (`ObanWorkers.ComputeQueue`, `matchmaking` queue, unique per user+kind). Triggered when ≤5 uncompleted prospects remain, on profile/preference/filter updates, or after the daily reset while serving fallback. Protected rows survive: current head, next 2, and last completed prospect (undo anchor). Preference/filter updates first prune to current profile + undo anchor (`Matchmaking.refresh_queues/2`) so free users can't farm profiles.
+1. **Recompute**: the `Queue` resource's AshOban trigger `:compute` (`matchmaking` queue, unique per queue row, enqueued by `Matchmaking.enqueue_compute/2`). Triggered when ≤5 uncompleted prospects remain, on profile/preference/filter updates, or after the daily reset while serving fallback. Protected rows survive: current head, next 2, and last completed prospect (undo anchor). Preference/filter updates first prune to current profile + undo anchor (`Matchmaking.refresh_queues/2`) so free users can't farm profiles.
 2. **Prospects** (`prospects`): ordered by `position`; `completed_at` marks acted rows; `fallback` marks relaxed results (primary always sorts first).
-3. **Fallback** (Date only): when hard filters run dry, age + advanced filters relax into soft factors (age closeness, advanced as boosts); gender stays mutual. Response carries `notice: "fallback"` until dismissed (`DELETE /v1/queue/notice`); re-arms only on filter updates (`queues.fallback_notified_at` vs `filters_updated_at`).
-4. **Endpoint** (`GET /v1/queue?mode=`): returns `{previous, next: [≤3 ids], fallback, notice, limits, can_undo, pending}`. Frontend renders previous/current/next optimistically and polls while `pending`.
-5. **Like/Pass** (`POST /v1/queue {type, mode, user_id}`): `kind` == `mode`; any readable target works (cross-mode/guest profiles get a prospect row on the spot so undo works). Completes the prospect in the acted mode, deletes it from the other. Respond txn is DB-only; on match, `ObanWorkers.ProcessMatch` creates the TalkJS conversation and notifies afterward (fast match popup).
-6. **Undo** (`DELETE /v1/queue?mode=`): restores the last completed prospect to the head and deletes its `likes_and_passes` row (refunding limits). One undo in a row (`queues.undone`, re-armed by the next action); undoing a match enqueues TalkJS participant cleanup.
-7. **Likes You**: unrequited likes (they liked you, you haven't responded); blurred avatars for free users; responds via the same `POST /v1/queue`.
+3. **Fallback** (Date only): when hard filters run dry, age + advanced filters relax into soft factors (age closeness, advanced as boosts); gender stays mutual. Response carries `notice: "fallback"` until dismissed (`DELETE /api/rest/queues/:kind/notice`); re-arms only on filter updates (`queues.fallback_notified_at` vs `filters_updated_at`).
+4. **Endpoint** (`GET /api/rest/queues/:kind`, `Queue :current`): returns `{previous, next: [≤3 ids], fallback, notice, limits, can_undo, pending}`. Frontend renders previous/current/next optimistically and polls while `pending`.
+5. **Like/Pass** (`POST /api/rest/responses {type, kind, target_id, source}`, `LikesAndPasses :respond`): any readable target works (cross-mode/guest profiles get a prospect row on the spot so undo works). Completes the prospect in the acted mode, deletes it from the other. The action is DB-only; a match emits `Matchmaking.Signals :matched`, whose listener (`:notify_match`) opens the conversation and notifies afterward (fast match popup).
+6. **Undo** (`DELETE /api/rest/responses/:kind/last`, `:undo`): restores the last completed prospect to the head and deletes its `likes_and_passes` row (refunding limits). One undo in a row (`queues.undone`, re-armed by the next action). Undoing a match, or unmatching (`DELETE /api/rest/matches/:target_id`), emits `:unmatched`, whose listener (`:close_conversation`) closes the conversation unless they've matched again since.
+7. **Likes You** (`GET /api/rest/likes`, Premium; `GET /api/rest/likes/preview` for everyone): unrequited likes (they liked you, you haven't responded); blurred avatars for free users; responds via the same `POST /api/rest/responses`.
+8. **Blocks** (`POST /api/rest/blocks`, `DELETE /api/rest/blocks/:target_id`): forget the pair's answers and prospects both ways and close their conversation.
+
+Account state is a policy: deactivated users can't use any of these, and like/pass/undo/skip also need any moderator message acknowledged (`Checks.ActorActive`, `Checks.ActorAcknowledged`); both answer `forbidden`. Refusals the client acts on (`out_of_likes`, `out_of_browses`, `already_blocked`, …) are `Matchmaking.Refused` codes.
 
 ### Hard filters
 
@@ -91,7 +96,7 @@ Likes-you 40, interests 3/5/20 by strength, custom interests 25, games 1, locati
 
 - **Reports** (`Flirtual.Report`): predefined reasons + optional message/images; Reports tab of the Mod Queue; auto-shadowban after several reports, lifted on clear.
 - **User search**: `/search` (mods/admins); search/sort/filter by user properties.
-- **Actions**: ban (`suspended_at`, profile hidden, app locked to the suspended screen); shadowban (`indef_shadowbanned_at`, hidden from matchmaking, app still usable); warn (`moderator_message`, shown until acknowledged; optionally shadowbanned, or disabled via `disabled_until_acknowledged`: hidden from others, and like/pass/undo/skip and sending messages answer `warning_unacknowledged`); payments ban (`payments_banned_at`); note (mod-only).
+- **Actions**: ban (`suspended_at`, profile hidden, app locked to the suspended screen); shadowban (`indef_shadowbanned_at`, hidden from matchmaking, app still usable); warn (`moderator_message`, shown until acknowledged; optionally shadowbanned, or disabled via `disabled_until_acknowledged`: hidden from others, like/pass/undo/skip answer `forbidden`, and sending messages `warning_unacknowledged`); payments ban (`payments_banned_at`); note (mod-only).
 - **Flags** (`Flirtual.Flag`): keyword/phrase patterns for bios/names/custom interests, AI bio flags, disposable/blocked/flagged email domains, registration honeypot, an 18–18 age range, and flagged countries; run on profile updates via `Flag.check_profile_flags/2`.
 - **Moderation events** (`Flirtual.ModerationEvent`): every action and flag above also writes a `moderation_events` row. Lifting one adds its own row *and* stamps `revoked_at`/`revoked_by` on the original, so `active/2` means "still standing". `reviewed_at`/`reviewed_by` are set from the Mod Queue (`/mod`). Reports aren't duplicated here. A flag identical to one since the user's last `warn_acknowledged` is dropped (no event, no Discord) via `ModerationEvent.repeated?/3`.
 - **Hashes** (`Flirtual.Hash`): track prior usernames, display names, Discord/VRChat connections, IPv4, IPv6 /48 blocks, devices, etc. to catch duplicates/ban evasion. Dropped when a non-banned account is deleted, kept (with `user_id`, and `suspended_url` pointing at the ban message) when a banned one is — so a `user_id` here need not still resolve.

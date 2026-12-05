@@ -559,7 +559,7 @@ defmodule Flirtual.Users do
              :ok <- Image.delete_user_objects(user.id),
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
-             :ok <- Flirtual.Search.delete_users([user.id]),
+             :ok <- Flirtual.Search.remove_users([user.id], authorize?: false),
              {:ok, _} <- Talkjs.delete_user(user),
              {:ok, _} <- Listmonk.delete_subscriber(user),
              {:ok, _} <- Chargebee.delete_customer(user),
@@ -610,7 +610,7 @@ defmodule Flirtual.Users do
              :ok <- retain_image_hashes(user),
              {:ok, conversations} <- Flirtual.Chat.delete_user_conversations(user.id),
              {:ok, user} <- Repo.delete(user, timeout: @delete_timeout),
-             :ok <- Flirtual.Search.delete_users([user.id]),
+             :ok <- Flirtual.Search.remove_users([user.id], authorize?: false),
              {:ok, _} <- Talkjs.delete_user(user),
              {:ok, _} <- Listmonk.delete_subscriber(user),
              {:ok, _} <- Chargebee.delete_customer(user),
@@ -659,7 +659,7 @@ defmodule Flirtual.Users do
     Repo.transaction(fn ->
       with :ok <- if(is_nil(user.banned_at), do: Hash.delete(user.id), else: :ok),
            {:ok, user} <- Repo.delete(user),
-           :ok <- Flirtual.Search.delete_users([user.id]) do
+           :ok <- Flirtual.Search.remove_users([user.id], authorize?: false) do
         {:ok, user}
       else
         {:error, reason} -> Repo.rollback(reason)

@@ -6,7 +6,6 @@ defmodule FlirtualWeb.ConversationController do
   import Phoenix.Controller
 
   alias Flirtual.{Chat, Conversation, LegacyShortUUID, Policy, Report, Talkjs}
-  alias Flirtual.User.Profile.LikesAndPasses
 
   action_fallback(FlirtualWeb.FallbackController)
 
@@ -199,9 +198,8 @@ defmodule FlirtualWeb.ConversationController do
     if Chat.enabled?() do
       [target_id] = participants -- [user_id]
 
-      with {:ok, _} <- LikesAndPasses.delete_all(profile_id: user_id, target_id: target_id) do
-        Chat.disband(conversation_id)
-      end
+      :ok = Flirtual.Matchmaking.forget_answers(user_id, target_id)
+      Chat.disband(conversation_id)
     else
       Talkjs.delete_participant(conversation_id, user_id)
     end

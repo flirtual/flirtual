@@ -6,10 +6,9 @@ defmodule Flirtual.MatchmakingTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Data.{Country, Gender, Interest, Language}
-  alias Flirtual.{Matchmaking, Repo, Search, User}
-  alias Flirtual.User.Profile.{Block, LikesAndPasses, Prospect}
-
-  import Ecto.Query
+  alias Flirtual.{Entitlement, Matchmaking, Repo, Search, User}
+  alias Flirtual.Matchmaking.LikesAndPasses
+  alias Flirtual.User.Profile.LikesAndPasses, as: LikeRow
 
   setup do
     :ok = Sandbox.checkout(Repo)
@@ -21,48 +20,63 @@ defmodule Flirtual.MatchmakingTest do
   # The seam: everything below calls only these, so the same literals hold old code and new.
 
   defp clear_index do
+    :ok = AshManticore.DataLayer.create_table(Search.Profile)
     table = Application.fetch_env!(:flirtual, Flirtual.Search)[:table]
     Ecto.Adapters.SQL.query!(Search.Repo, "TRUNCATE RTINDEX #{table}", [], query_type: :text)
   end
 
-  defp index_all, do: :ok = Search.reindex_all()
+  defp index_all, do: :ok = Search.Document.reindex_if_empty()
 
-  defp compute(%User{} = viewer, kind), do: :ok = Matchmaking.compute_queue(load(viewer), kind)
+  defp compute(%User{} = viewer, kind) do
+    viewer.id
+    |> Matchmaking.open_queue!(kind)
+    |> Ash.update!(%{}, action: :compute, authorize?: false)
 
-  defp prospect_ids(%User{} = viewer, kind) do
-    Prospect
-    |> where([p], p.profile_id == ^viewer.id and p.kind == ^kind and is_nil(p.completed_at))
-    |> order_by(asc: :position)
-    |> select([p], {p.target_id, p.fallback})
-    |> Repo.all()
+    :ok
   end
 
+  defp prospect_ids(%User{} = viewer, kind),
+    do: Enum.map(Matchmaking.uncompleted(viewer.id, kind), &{&1.target_id, &1.fallback})
+
   defp queue(%User{} = viewer, kind) do
-    case Matchmaking.queue_information(load(viewer), kind) do
-      {:ok, queue} -> {:ok, queue}
-      {:error, {_, reason}} -> {:error, reason}
+    case Matchmaking.current_queue(kind, actor: load(viewer)) do
+      {:ok, queue} -> {:ok, plain(queue)}
+      error -> refused(error)
     end
   end
 
   defp respond(%User{} = viewer, %User{} = target, type, kind) do
-    case Matchmaking.respond(user: load(viewer), target_id: target.id, type: type, mode: kind) do
-      {:ok, result} -> {:ok, Map.take(result, [:match, :match_kind])}
-      {:error, reason, _reset_at} -> {:error, reason}
-      {:error, {_, reason}} -> {:error, reason}
+    case Matchmaking.respond(target.id, type, kind, actor: load(viewer)) do
+      {:ok, response} -> {:ok, Map.take(response, [:match, :match_kind])}
+      error -> refused(error)
     end
   end
 
   defp undo(%User{} = viewer, kind) do
-    case Matchmaking.undo(load(viewer), kind) do
+    case Matchmaking.undo(kind, actor: load(viewer)) do
       {:ok, _} -> :ok
-      {:error, {_, reason}} -> {:error, reason}
+      error -> refused(error)
     end
   end
 
   defp block(%User{} = viewer, %User{} = target) do
-    {:ok, _} = Block.create(user: load(viewer), target: target)
+    {:ok, _} = Matchmaking.block(target.id, actor: load(viewer))
     :ok
   end
+
+  defp likes(%User{} = viewer) do
+    LikesAndPasses
+    |> Ash.Query.for_read(:received, %{}, actor: load(viewer))
+    |> Ash.read!()
+    |> Enum.map(& &1.profile_id)
+  end
+
+  defp refused({:error, %{errors: [%Matchmaking.Refused{code: code}]}}), do: {:error, code}
+
+  defp plain(%DateTime{} = datetime), do: datetime
+  defp plain(%_{} = struct), do: struct |> Map.from_struct() |> plain()
+  defp plain(%{} = map), do: Map.new(map, fn {key, value} -> {key, plain(value)} end)
+  defp plain(value), do: value
 
   defp load(%User{id: id}), do: User |> Repo.get!(id) |> Repo.preload(User.default_assoc())
 
@@ -111,8 +125,19 @@ defmodule Flirtual.MatchmakingTest do
     user
   end
 
-  defp like!(%User{} = from, %User{} = to) do
-    Repo.insert!(%LikesAndPasses{profile_id: from.id, target_id: to.id, type: :like, kind: :love})
+  defp like!(%User{} = from, %User{} = to, minutes_ago \\ 0) do
+    Repo.insert!(%LikeRow{
+      profile_id: from.id,
+      target_id: to.id,
+      type: :like,
+      kind: :love,
+      created_at: DateTime.utc_now() |> DateTime.add(-minutes_ago, :minute) |> DateTime.truncate(:second)
+    })
+  end
+
+  defp premium!(%User{} = user) do
+    Repo.insert!(%Entitlement{user_id: user.id, plan_id: "lifetime", kind: :one_time, store: :promotional})
+    user
   end
 
   # A woman of 30 looking for men of 25 to 35, in the US, into deaf culture.
@@ -156,7 +181,7 @@ defmodule Flirtual.MatchmakingTest do
 
       like!(liked_viewer, viewer)
 
-      Repo.insert!(%LikesAndPasses{
+      Repo.insert!(%LikeRow{
         profile_id: viewer.id,
         target_id: passed.id,
         type: :pass,
@@ -222,6 +247,32 @@ defmodule Flirtual.MatchmakingTest do
                {"matchmakingamerican", true},
                {"matchmakingexcluded", true}
              ]
+    end
+  end
+
+  describe "the likes list" do
+    # Catches a free account seeing who liked them, likes listed oldest first, and likes from
+    # someone blocked, already answered, or no longer visible still listed.
+    test "shows Premium accounts who's waiting on them, newest first" do
+      viewer = viewer!()
+      earlier = man!("earlier")
+      later = man!("later")
+      blocked = man!("blocked")
+      answered = man!("answered")
+      hidden = man!("hidden", status: :onboarded)
+
+      like!(earlier, viewer, 10)
+      like!(later, viewer, 5)
+      for other <- [blocked, answered, hidden], do: like!(other, viewer)
+
+      block(viewer, blocked)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert {:ok, _} = respond(viewer, answered, :like, :love)
+      end)
+
+      assert likes(viewer) == []
+      assert likes(premium!(viewer)) == [later.id, earlier.id]
     end
   end
 
@@ -314,5 +365,92 @@ defmodule Flirtual.MatchmakingTest do
         assert undo(viewer, :love) == {:error, :already_undone}
       end)
     end
+  end
+
+  describe "the index" do
+    # Catches a column change that keeps the table name: a deploy would then write documents a
+    # table created by the release before can't hold. Columns as `profiles_v2` was created.
+    test "has profiles_v2's columns" do
+      :ok = AshManticore.DataLayer.drop_table(Search.Profile)
+      :ok = AshManticore.DataLayer.create_table(Search.Profile)
+      table = Application.fetch_env!(:flirtual, Flirtual.Search)[:table]
+
+      %{rows: rows} =
+        Ecto.Adapters.SQL.query!(Search.Repo, "DESCRIBE #{table}", [], query_type: :text)
+
+      assert Map.new(rows, fn [field, type | _] -> {field, type} end) == %{
+               "id" => "bigint",
+               "uid" => "string",
+               "dob" => "bigint",
+               "active_at" => "bigint",
+               "agemin" => "bigint",
+               "agemax" => "bigint",
+               "openness" => "bigint",
+               "conscientiousness" => "bigint",
+               "agreeableness" => "bigint",
+               "tags" => "mva64",
+               "tags_lf" => "mva64",
+               "country" => "bigint",
+               "languages" => "mva64",
+               "boosts" => "mva64",
+               "nsfw" => "bool",
+               "hidden_from_nonvisible" => "bool",
+               "tz_norm" => "bigint",
+               "has_geo" => "bool",
+               "lat" => "float",
+               "lon" => "float",
+               "like_multiplier" => "float"
+             }
+    end
+  end
+
+  describe "signals" do
+    # Catches `user_changed` not reaching the index (a profile edit never searchable), a hidden
+    # user left in the index, or left in queues computed before they were hidden.
+    test "user_changed indexes a visible user, and drops them everywhere once hidden" do
+      viewer = viewer!()
+      other = man!("other", country: "us")
+
+      :ok = Flirtual.Accounts.user_changed(other.id, authorize?: false)
+      assert indexed?(other)
+
+      compute(viewer, :love)
+      assert prospect_ids(viewer, :love) == [{other.id, false}]
+
+      Repo.update!(Ecto.Changeset.change(other, status: :onboarded))
+      :ok = Flirtual.Accounts.user_changed(other.id, authorize?: false)
+
+      refute indexed?(other)
+      assert prospect_ids(viewer, :love) == []
+    end
+
+    # Catches a match that never opens a conversation, and an unmatch that leaves it open.
+    test "a match opens the pair's conversation, and unmatching closes it" do
+      viewer = viewer!()
+      liker = man!("liker")
+      like!(liker, viewer)
+
+      assert {:ok, %{match: true}} = respond(viewer, liker, :like, :love)
+      assert open_participants(viewer, liker) == 2
+
+      assert :ok = Matchmaking.unmatch(liker.id, actor: load(viewer))
+      assert open_participants(viewer, liker) == 0
+    end
+  end
+
+  defp indexed?(%User{id: id}),
+    do: match?({:ok, %{}}, Ash.get(Search.Profile, Search.Document.hash(id), error?: false))
+
+  defp open_participants(%User{} = a, %User{} = b) do
+    import Ecto.Query, only: [from: 2]
+
+    conversation_id = Flirtual.Chat.conversation_id(a.id, b.id)
+
+    Repo.aggregate(
+      from(participant in Flirtual.Chat.Participant,
+        where: participant.conversation_id == ^conversation_id and is_nil(participant.left_at)
+      ),
+      :count
+    )
   end
 end

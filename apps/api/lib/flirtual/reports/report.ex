@@ -74,7 +74,7 @@ defmodule Flirtual.Report do
            {:ok, _} <-
              if(Block.exists?(user: reporter, target: reported),
                do: {:ok, nil},
-               else: Block.create(user: reporter, target: reported)
+               else: Flirtual.Matchmaking.block_reported(reported.id, actor: reporter)
              ),
            {:ok, reported} <- User.update_status(reported),
            {:ok, _} <- ObanWorkers.update_user(reported.id, [:search_index, :talkjs]),

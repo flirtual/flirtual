@@ -158,6 +158,23 @@ defmodule Flirtual.Accounts.User do
 
   actions do
     defaults [:read]
+
+    action :changed do
+      description """
+      Tells listeners that something about a user that other areas keep a copy of has changed:
+      their profile, preferences, visibility or account state. Called by whoever made the change,
+      without authorization.
+      """
+
+      argument :user_id, :string, allow_nil?: false
+
+      emit Flirtual.Accounts.Signals, :user_changed, dynamic?: true
+
+      prepare {Flirtual.Preparations.EmitAfter,
+               signals: Flirtual.Accounts.Signals, signal: :user_changed, payload: [:user_id]}
+
+      run fn _input, _context -> :ok end
+    end
   end
 
   policies do
