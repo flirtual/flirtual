@@ -7,7 +7,7 @@ defmodule Flirtual.Matchmaking do
   use Ash.Domain,
     otp_app: :flirtual,
     backwards_compatible_interface?: false,
-    extensions: [AshRest.Domain]
+    extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
   require Ash.Query
 
@@ -69,6 +69,12 @@ defmodule Flirtual.Matchmaking do
 
     resource Queue do
       define :current_queue, action: :current, args: [:kind]
+    end
+  end
+
+  policies do
+    policy always() do
+      authorize_if Flirtual.Checks.ActorNotBanned
     end
   end
 

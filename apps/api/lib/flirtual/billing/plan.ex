@@ -24,7 +24,7 @@ defmodule Flirtual.Billing.Plan do
 
   policies do
     policy action_type(:read) do
-      authorize_if always()
+      authorize_if Flirtual.Checks.SignedIn
     end
   end
 

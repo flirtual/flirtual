@@ -112,9 +112,9 @@ defmodule FlirtualWeb.Router do
     plug(:require_debugger_user)
   end
 
-  # The image pipeline's services sign in with the image access token as a bearer token, and
-  # act as `Flirtual.Media.Pipeline`; everyone else needs a session, except on the routes of
-  # `@public_domains`.
+  # The actor for the Ash domains' REST routes: the image pipeline's services, by the image access
+  # token as a bearer token, or whoever the session belongs to. Who may do what is up to the
+  # domains' policies: `Flirtual.Checks.ActorNotBanned` keeps banned users out.
   def put_ash_actor(conn, _opts) do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token] ->
@@ -131,67 +131,18 @@ defmodule FlirtualWeb.Router do
         end
 
       _ ->
-        conn |> fetch_session() |> fetch_current_session([]) |> put_session_actor_if_allowed()
+        conn |> fetch_session() |> fetch_current_session([]) |> put_session_actor()
     end
   end
-
-  # A public route takes anyone, banned or not, as themselves; any other needs a user in good
-  # standing.
-  defp put_session_actor_if_allowed(conn) do
-    cond do
-      not public_route?(conn) ->
-        conn = require_rest_user(conn, [])
-        if conn.halted, do: conn, else: put_session_actor(conn)
-
-      conn.assigns[:session] ->
-        put_session_actor(conn)
-
-      true ->
-        conn
-    end
-  end
-
-  # Domains whose every route is open to anyone, signed in or not.
-  @public_domains [Flirtual.Catalog, Flirtual.Support]
-
-  defp public_route?(%{path_info: ["api", "rest" | path]} = conn),
-    do: Enum.any?(@public_domains, &match?({:ok, _, _}, &1.rest_match_route(conn.method, path)))
 
   # Actions read the session they came from as `session` in their context.
-  defp put_session_actor(%{assigns: %{session: session}} = conn) do
+  defp put_session_actor(%{assigns: %{session: %{} = session}} = conn) do
     conn
     |> Ash.PlugHelpers.set_actor(session.user)
     |> Ash.PlugHelpers.update_context(&Map.put(&1 || %{}, :session, session))
   end
 
-  # The Ash domains' REST routes answer in AshRest's error shape. A banned user may only appeal
-  # their ban or verify their age; `account_banned` tells the app to show the ban.
-  @banned_operations [
-    {"POST", ["appeals"]},
-    {"GET", ["age-verifications", "current"]},
-    {"POST", ["age-verifications"]}
-  ]
-
-  def require_rest_user(conn, _opts) do
-    case conn.assigns[:session] do
-      nil ->
-        put_rest_error(conn, %AshRest.Error{
-          status: 401,
-          code: "invalid_credentials",
-          message: "Sign in first"
-        })
-
-      %{user: %Flirtual.User{banned_at: banned_at}} when not is_nil(banned_at) ->
-        ["api", "rest" | path] = conn.path_info
-
-        if {conn.method, path} in @banned_operations,
-          do: conn,
-          else: put_rest_error(conn, Flirtual.Moderation.Errors.AccountBanned.exception([]))
-
-      _ ->
-        conn
-    end
-  end
+  defp put_session_actor(conn), do: conn
 
   defp put_rest_error(conn, error) do
     {status, body} = AshRest.Error.response(error)

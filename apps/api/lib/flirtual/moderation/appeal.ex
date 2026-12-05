@@ -58,7 +58,7 @@ defmodule Flirtual.Moderation.Appeal do
       validate string_length(:message, min: 16, max: 10_000)
 
       change relate_actor(:user, allow_nil?: false)
-      change Flirtual.Moderation.Appeal.Changes.File
+      change Flirtual.Moderation.Appeal.Changes.File, only_when_valid?: true
       emit Signals, :appeal_filed, fields: [appeal_id: :id]
     end
 

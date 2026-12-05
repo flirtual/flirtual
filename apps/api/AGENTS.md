@@ -120,8 +120,11 @@ covered by `test/flirtual/moderation/policy_test.exs`.
   `warn_acknowledged` is dropped (no event, no Discord) via `Moderation.flag_repeated/3`.
 - **Hashes** (`Flirtual.Hash`): track prior usernames, display names, Discord/VRChat connections, IPv4, IPv6 /48 blocks, devices, etc. to catch duplicates/ban evasion. Dropped when a non-banned account is deleted, kept (with `user_id`, and `suspended_url` pointing at the ban message) when a banned one is — so a `user_id` here need not still resolve.
 - **Banned accounts still sign in.** A ban keeps its sessions. On `/v1`, `require_authenticated_user`
-  answers `account_banned` everywhere except `/v1/session` (`allow_banned_user`); on `/api/rest`,
-  `require_rest_user` lets a banned user only appeal and verify their age. Unacknowledged
+  answers `account_banned` everywhere except `/v1/session` (`allow_banned_user`). In Ash, every
+  domain but the public `Catalog` and `Support` has a policy (`Checks.ActorNotBanned`) that
+  refuses a banned actor, except for the actions it lists: appealing and verifying their age.
+  It passes no actor and AshOban's jobs, leaving visitors to each resource's own policies;
+  AshRest answers a refusal without an actor 401 `unauthenticated`. Unacknowledged
   warnings answer `warning_unacknowledged` (`require_acknowledged_user`) on the `/v1` routes that
   still check it; matchmaking's Ash actions refuse them with a plain `forbidden`. `account_banned` and `warning_unacknowledged` are `Moderation.Errors`, which the frontend intercepts.
 - **Appeals** (`Moderation.Appeal`): one per ban, `pending` → `granted` when it's lifted; filed

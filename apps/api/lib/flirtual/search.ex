@@ -6,7 +6,7 @@ defmodule Flirtual.Search do
   use Ash.Domain,
     otp_app: :flirtual,
     backwards_compatible_interface?: false,
-    extensions: [AshRest.Domain]
+    extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
   alias Flirtual.Search.Profile
 
@@ -24,6 +24,12 @@ defmodule Flirtual.Search do
       define :prospects, action: :prospects, args: [:viewer, :kind]
       define :remove_users, action: :remove, args: [:user_ids]
       define :refresh_like_multiplier, action: :refresh_like_multiplier, args: [:user_id]
+    end
+  end
+
+  policies do
+    policy always() do
+      authorize_if Flirtual.Checks.ActorNotBanned
     end
   end
 

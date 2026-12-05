@@ -6,7 +6,7 @@ defmodule Flirtual.Billing do
   use Ash.Domain,
     otp_app: :flirtual,
     backwards_compatible_interface?: false,
-    extensions: [AshRest.Domain]
+    extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
   alias Flirtual.Billing.{Customer, Entitlement, Plan, WebhookReceipt}
 
@@ -67,6 +67,12 @@ defmodule Flirtual.Billing do
     end
 
     resource WebhookReceipt
+  end
+
+  policies do
+    policy always() do
+      authorize_if Flirtual.Checks.ActorNotBanned
+    end
   end
 
   @doc "Queues a reconcile of the customer's entitlements, retried until the stores answer."

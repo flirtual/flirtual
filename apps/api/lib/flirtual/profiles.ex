@@ -3,7 +3,7 @@ defmodule Flirtual.Profiles do
   use Ash.Domain,
     otp_app: :flirtual,
     backwards_compatible_interface?: false,
-    extensions: [AshRest.Domain]
+    extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
   rest do
     routes do
@@ -58,5 +58,11 @@ defmodule Flirtual.Profiles do
 
     resource Flirtual.Profiles.CustomWeights
     resource Flirtual.Profiles.AdvancedFilter
+  end
+
+  policies do
+    policy always() do
+      authorize_if Flirtual.Checks.ActorNotBanned
+    end
   end
 end

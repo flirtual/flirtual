@@ -294,51 +294,6 @@ defmodule Flirtual.Moderation.ActionsTest do
     refute Moderation.flag_repeated!(user.id, :flagged_keyword, %{flags: ["a", "b"]})
   end
 
-  describe "the REST gate" do
-    defp gate(user, method, path) do
-      conn(method, "/api/rest" <> path)
-      |> Plug.Conn.assign(:session, user && %{user: user})
-      |> FlirtualWeb.Router.require_rest_user([])
-    end
-
-    test "a banned user only appeals or verifies their age", %{users: users} do
-      {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
-      banned = Users.get(users.other.id)
-
-      results =
-        for {method, path} <- [
-              {:get, "/standings/#{banned.id}"},
-              {:post, "/appeals"},
-              {:get, "/age-verifications/current"},
-              {:post, "/age-verifications"}
-            ] do
-          conn = gate(banned, method, path)
-          {conn.halted, conn.status, conn.resp_body && Jason.decode!(conn.resp_body)}
-        end
-
-      assert results == [
-               {true, 403,
-                %{
-                  "errors" => [
-                    %{
-                      "code" => "account_banned",
-                      "message" => "Your account is banned",
-                      "fields" => []
-                    }
-                  ]
-                }},
-               {false, nil, nil},
-               {false, nil, nil},
-               {false, nil, nil}
-             ]
-    end
-
-    test "nobody signed in gets through", %{users: _users} do
-      conn = gate(nil, :get, "/standings/x")
-      assert {conn.halted, conn.status} == {true, 401}
-    end
-  end
-
   describe "Yoti's signature" do
     setup do
       key = :public_key.generate_key({:rsa, 2048, 65_537})

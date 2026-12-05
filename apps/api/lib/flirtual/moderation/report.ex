@@ -83,11 +83,13 @@ defmodule Flirtual.Moderation.Report do
 
       validate {Flirtual.Moderation.Validations.Entry, attribute: :reason_id, of: ReportReason}
 
+      # Only once the actor is related: without one, there is no self to compare.
       validate fn changeset, context ->
-        if Ash.Changeset.get_attribute(changeset, :target_id) == context.actor.id,
-          do: {:error, field: :target_id, message: "cannot report yourself"},
-          else: :ok
-      end
+                 if Ash.Changeset.get_attribute(changeset, :target_id) == context.actor.id,
+                   do: {:error, field: :target_id, message: "cannot report yourself"},
+                   else: :ok
+               end,
+               only_when_valid?: true
 
       change AfterFiling
       emit Signals, :report_filed, fields: [report_id: :id]

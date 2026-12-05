@@ -36,10 +36,13 @@ defmodule Flirtual.Moderation.Event.Queue do
     end
   end
 
-  # Types default to every one the viewer may see.
+  # Types default to every one the viewer may see. Without a viewer the policy refuses the read,
+  # but preparations run before it.
   defp types(query, actor) do
     visible =
-      if :admin in actor.tags, do: Event.types(), else: Event.types() -- Event.admin_types()
+      if actor && :admin in actor.tags,
+        do: Event.types(),
+        else: Event.types() -- Event.admin_types()
 
     case Ash.Query.get_argument(query, :types) do
       nil -> visible

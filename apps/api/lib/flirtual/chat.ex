@@ -8,7 +8,7 @@ defmodule Flirtual.Chat do
   use Ash.Domain,
     otp_app: :flirtual,
     backwards_compatible_interface?: false,
-    extensions: [AshRest.Domain]
+    extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
   alias Flirtual.Chat.{Broadcast, Conversation, Message, Participant}
 
@@ -84,6 +84,12 @@ defmodule Flirtual.Chat do
     end
 
     resource Flirtual.Chat.Reaction
+  end
+
+  policies do
+    policy always() do
+      authorize_if Flirtual.Checks.ActorNotBanned
+    end
   end
 
   @match_message "It's a match!"

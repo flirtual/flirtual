@@ -7,6 +7,7 @@ defmodule Flirtual.Moderation.AgeVerification.Receipt do
   use Ash.Resource,
     domain: Flirtual.Moderation,
     data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer],
     extensions: [AshHooks, AshHooks.InboundDelivery]
 
   postgres do
@@ -23,6 +24,13 @@ defmodule Flirtual.Moderation.AgeVerification.Receipt do
 
   actions do
     defaults [:read]
+  end
+
+  # Only AshHooks writes receipts, without authorization.
+  policies do
+    policy always() do
+      forbid_if always()
+    end
   end
 
   attributes do

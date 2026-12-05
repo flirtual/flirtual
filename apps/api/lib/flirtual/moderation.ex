@@ -9,7 +9,7 @@ defmodule Flirtual.Moderation do
   use Ash.Domain,
     otp_app: :flirtual,
     backwards_compatible_interface?: false,
-    extensions: [AshRest.Domain]
+    extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
   alias Flirtual.Moderation.{
     AgeVerification,
@@ -160,6 +160,18 @@ defmodule Flirtual.Moderation do
       define :start_age_verification, action: :start
       define :current_age_verification, action: :current, not_found_error?: false
       define :refresh_age_verification, action: :refresh
+    end
+  end
+
+  policies do
+    policy always() do
+      authorize_if {Flirtual.Checks.ActorNotBanned,
+                    allow_banned: [
+                      {Appeal, :create},
+                      {Appeal, :read},
+                      {AgeVerification, :current},
+                      {AgeVerification, :start}
+                    ]}
     end
   end
 end

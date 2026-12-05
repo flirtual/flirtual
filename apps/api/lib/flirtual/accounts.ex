@@ -6,7 +6,7 @@ defmodule Flirtual.Accounts do
   use Ash.Domain,
     otp_app: :flirtual,
     backwards_compatible_interface?: false,
-    extensions: [AshRest.Domain]
+    extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
   alias Flirtual.Accounts.{EmailNotifications, Preferences, Privacy, PushNotifications, User}
 
@@ -77,5 +77,11 @@ defmodule Flirtual.Accounts do
 
     resource Flirtual.Accounts.ThirdPartySync
     resource Flirtual.Accounts.Passkey
+  end
+
+  policies do
+    policy always() do
+      authorize_if Flirtual.Checks.ActorNotBanned
+    end
   end
 end

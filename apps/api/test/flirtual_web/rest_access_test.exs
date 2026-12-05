@@ -6,10 +6,24 @@ defmodule FlirtualWeb.RestAccessTest do
   import Phoenix.ConnTest
   import Plug.Conn
 
+  alias AshRest.Domain.Info
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Repo
 
   @endpoint FlirtualWeb.Endpoint
+
+  # Every domain but the public ones, Catalog and Support.
+  @signed_in_domains [
+    Flirtual.Accounts,
+    Flirtual.Profiles,
+    Flirtual.Media,
+    Flirtual.Connections,
+    Flirtual.Chat,
+    Flirtual.Moderation,
+    Flirtual.Billing,
+    Flirtual.Matchmaking,
+    Flirtual.Search
+  ]
 
   setup do
     :ok = Sandbox.checkout(Repo)
@@ -31,7 +45,37 @@ defmodule FlirtualWeb.RestAccessTest do
     user = user!()
     ban!(user)
 
-    assert request(session!(user), :get, "/api/rest/config") == 200
+    assert {200, _} = request(session!(user), :get, "/api/rest/config")
+  end
+
+  # Catches: a banned user let through to their own account's data, or kept from the only
+  # things they may still do: appeal, and verify their age.
+  test "a banned user only appeals or verifies their age" do
+    user = user!()
+    ban!(user)
+    session = session!(user)
+
+    assert {request(session, :get, "/api/rest/standings/#{user.id}"),
+            request(session, :post, "/api/rest/appeals", %{message: String.duplicate("a", 20)}),
+            request(session, :get, "/api/rest/age-verifications/current")} ==
+             {{403, "account_banned"}, {201, nil}, {404, "not_found"}}
+  end
+
+  # Catches: a route a visitor gets data from, or crashes on, now that access is up to each
+  # resource's policies. Every path parameter is a real user's id, so a 404 means hidden rather
+  # than missing. An index may answer with nothing in it, as its policy filters it.
+  test "a visitor gets nothing from any route of the signed-in domains" do
+    user = user!()
+
+    answers =
+      for domain <- @signed_in_domains,
+          route <- Info.routes(domain),
+          path = "/api/rest" <> String.replace(route.path, ~r/:\w+/, user.id),
+          answer = visit(method(route.type), path),
+          not refused?(answer),
+          do: {route.type, path, answer}
+
+    assert answers == []
   end
 
   # Catches: translation open to every signed-in user, each call spending on the LLM.
@@ -39,7 +83,7 @@ defmodule FlirtualWeb.RestAccessTest do
     session = session!(user!())
 
     assert request(session, :post, "/api/rest/translations", %{language: "de", text: "Hello"}) ==
-             403
+             {403, "forbidden"}
   end
 
   # Catches: VRChat worlds still browsable on a brand that turned VRChat off.
@@ -49,19 +93,46 @@ defmodule FlirtualWeb.RestAccessTest do
     Application.put_env(:flirtual, :features, Keyword.put(features, :vrchat?, false))
     on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
 
-    assert request(session, :get, "/api/rest/vrchat-worlds/spotlight") == 404
+    assert request(session, :get, "/api/rest/vrchat-worlds/spotlight") == {404, "not_found"}
   end
 
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare users
-  # don't have the rows for.
+  # don't have the rows for. Answers the status, and the first error's code if there is one.
   defp request(session, method, path, body \\ nil) do
     Oban.Testing.with_testing_mode(:manual, fn ->
-      build_conn()
-      |> init_test_session(token: session.token)
-      |> put_req_header("accept", "application/json")
-      |> put_req_header("content-type", "application/json")
-      |> dispatch(@endpoint, method, path, body && Jason.encode!(body))
-      |> Map.fetch!(:status)
+      conn =
+        build_conn()
+        |> init_test_session(token: session.token)
+        |> put_req_header("accept", "application/json")
+        |> put_req_header("content-type", "application/json")
+        |> dispatch(@endpoint, method, path, body && Jason.encode!(body))
+
+      case conn.resp_body && conn.resp_body != "" && Jason.decode!(conn.resp_body) do
+        %{"errors" => [%{"code" => code} | _]} -> {conn.status, code}
+        _ -> {conn.status, nil}
+      end
     end)
   end
+
+  # A crash is answered 500 in production; the test adapter raises it instead.
+  defp visit(method, path) do
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      conn =
+        build_conn()
+        |> put_req_header("content-type", "application/json")
+        |> dispatch(@endpoint, method, path, "{}")
+
+      {conn.status, conn.resp_body != "" && Jason.decode!(conn.resp_body)}
+    end)
+  rescue
+    error -> {500, error |> Exception.message() |> String.split("\n") |> Enum.take(3)}
+  end
+
+  defp refused?({200, []}), do: true
+  defp refused?({200, %{"results" => []}}), do: true
+  defp refused?({status, %{"errors" => [_ | _]}}), do: status in 400..499 or status == 503
+  defp refused?(_answer), do: false
+
+  defp method(:index), do: :get
+  defp method(type), do: type
 end
