@@ -8,7 +8,7 @@ defmodule FlirtualWeb.Router do
   import Oban.Web.Router
 
   import FlirtualWeb.ErrorHelpers
-  import FlirtualWeb.Authentication, only: [fetch_current_session: 2]
+  import FlirtualWeb.Authentication, only: [fetch_current_session: 2, put_actor: 1]
 
   pipeline :api do
     plug(:accepts, ["json"])
@@ -131,18 +131,9 @@ defmodule FlirtualWeb.Router do
         end
 
       _ ->
-        conn |> fetch_session() |> fetch_current_session([]) |> put_session_actor()
+        conn |> fetch_session() |> fetch_current_session([]) |> put_actor()
     end
   end
-
-  # Actions read the session they came from as `session` in their context.
-  defp put_session_actor(%{assigns: %{session: %{} = session}} = conn) do
-    conn
-    |> Ash.PlugHelpers.set_actor(session.user)
-    |> Ash.PlugHelpers.update_context(&Map.put(&1 || %{}, :session, session))
-  end
-
-  defp put_session_actor(conn), do: conn
 
   defp put_rest_error(conn, error) do
     {status, body} = AshRest.Error.response(error)
@@ -288,26 +279,6 @@ defmodule FlirtualWeb.Router do
         end
 
         scope "/auth" do
-          post("/magic", SessionController, :magic_login)
-
-          scope "/email/confirm" do
-            post("/", UsersController, :confirm_email)
-
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              delete("/", UsersController, :resend_confirm_email)
-            end
-          end
-
-          scope "/password" do
-            delete("/", UsersController, :reset_password)
-
-            scope "/reset" do
-              post("/", UsersController, :confirm_reset_password)
-            end
-          end
-
           scope "/passkey" do
             get("/authentication-challenge", PasskeyController, :get_authentication_challenge)
             post("/authenticate", PasskeyController, :authenticate)

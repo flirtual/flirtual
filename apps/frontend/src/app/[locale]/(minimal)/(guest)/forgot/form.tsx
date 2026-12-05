@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 
-import { Authentication } from "~/api/auth";
+import { requestPasswordReset } from "@flirtual/api-client";
 import { Button, ButtonLink } from "~/components/button";
 import { Form, FormInputMessages } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -20,8 +20,9 @@ export const ForgotPasswordForm: React.FC = () => {
 	const [success, setSuccess] = useState(false);
 	const { available: supportAvailable, openSupport } = useSupport();
 
-	const token = useSearchParams()[0].get("");
-	if (token) return <ConfirmPasswordResetForm token={token} />;
+	const [searchParameters] = useSearchParams();
+	const token = searchParameters.get("");
+	if (token) return <ConfirmPasswordResetForm email={searchParameters.get("email") ?? ""} token={token} />;
 
 	return (
 		<Form
@@ -32,7 +33,7 @@ export const ForgotPasswordForm: React.FC = () => {
 			formErrorMessages={false}
 			requireChange={["email"]}
 			onSubmit={async ({ email }) => {
-				await Authentication.resetPassword(email);
+				await requestPasswordReset({ body: { email } });
 				setSuccess(true);
 			}}
 		>

@@ -45,6 +45,35 @@ defmodule FlirtualWeb.Authentication do
     {session, conn}
   end
 
+  @doc """
+  Stores the session an action signed its user into, from the `token` in the record's metadata
+  (an `AshRest` route's `on_success`). Like `sign_in/3`, it renews the cookie and drops the old
+  session, ending it; the rest of the request, its answer included, is theirs.
+  """
+  def put_token(conn, %{__metadata__: %{token: token}}) do
+    conn = fetch_session(conn)
+    if old = get_session(conn, @token_key), do: Sessions.finish(old)
+
+    conn
+    |> configure_session(renew: true)
+    |> clear_session()
+    |> put_session(@token_key, token)
+    |> fetch_current_session([])
+    |> put_actor()
+  end
+
+  @doc """
+  Makes the signed-in user the actor for the Ash domains, with the session they came from as
+  `session` in the actions' context. Without one, there is no actor.
+  """
+  def put_actor(%{assigns: %{session: %{} = session}} = conn) do
+    conn
+    |> Ash.PlugHelpers.set_actor(session.user)
+    |> Ash.PlugHelpers.update_context(&Map.put(&1 || %{}, :session, session))
+  end
+
+  def put_actor(conn), do: conn
+
   @doc "Ends this connection's session and forgets its cookie."
   def sign_out(conn) do
     conn = fetch_session(conn)

@@ -16,7 +16,6 @@ defmodule Flirtual.Users do
     Discord,
     Flag,
     Hash,
-    Jwt,
     # Languages,
     Listmonk,
     Moderation,
@@ -27,7 +26,7 @@ defmodule Flirtual.Users do
 
   alias Flirtual.Data.DeleteReason
 
-  alias Flirtual.User.{Login, Preferences}
+  alias Flirtual.User.Preferences
 
   @doc "The user with this id, with `preload`, or nil, as for anything that isn't an id."
   def get(id, preload \\ User.default_assoc())
@@ -161,114 +160,27 @@ defmodule Flirtual.Users do
          do: {:error, {:forbidden, :banned_underage}}
   end
 
-  def reset_password(%User{} = user) do
+  @doc """
+  Emails the user a link that confirms their current email. The token holds that email
+  (`Flirtual.Accounts.Validations.ConfirmsCurrentEmail`), so it can't confirm a later one.
+  """
+  def deliver_email_confirmation(%{id: user_id}) do
+    user = Ash.get!(Flirtual.Accounts.User, user_id, authorize?: false)
+    strategy = AshAuthentication.Info.strategy!(Flirtual.Accounts.User, :confirm_email)
+    {sender, options} = strategy.sender
+
+    # The token keeps the fields a changeset changes, and setting the email it already has
+    # changes nothing, so it is set from none.
+    changeset =
+      %{user | email: nil}
+      |> Ash.Changeset.new()
+      |> Ash.Changeset.force_change_attribute(:email, user.email)
+
     with {:ok, token} <-
-           Jwt.config("reset-password")
-           |> Jwt.sign(%{"sub" => user.email}),
-         {:ok, _} = User.Email.deliver(user, :reset_password, token) do
-      {:ok, user}
-    end
-  end
-
-  def reset_password(_) do
-    {:ok, nil}
-  end
-
-  defmodule ConfirmResetPassword do
-    use Flirtual.EmbeddedSchema
-
-    import Flirtual.Jwt, only: [validate_jwt: 4]
-    alias Flirtual.Users
-
-    embedded_schema do
-      field(:email, :string)
-      field(:password, :string, redact: true)
-      field(:password_confirmation, :string, redact: true)
-      field(:token, :string, redact: true)
-
-      field(:user, :map, virtual: true)
-    end
-
-    def changeset(value, _, _) do
-      value
-      |> validate_jwt(:token, Jwt.config("reset-password"), fn claims ->
-        case Users.get_by_email(claims["sub"]) do
-          nil -> {:error, nil}
-          %User{} = user -> {:ok, {:user, user}}
-        end
-      end)
-      |> User.validate_password()
-      |> User.validate_password_confirmation()
-    end
-  end
-
-  def confirm_reset_password(attrs) do
-    Repo.transaction(fn ->
-      with {:ok, attrs} <- ConfirmResetPassword.apply(attrs),
-           {:ok, user} <- User.update_password(attrs.user, attrs.password),
-           {:ok, _} <- User.Email.deliver(user, :password_changed) do
-        Login.untrust(user.id)
-        ExRated.delete_bucket("verify:#{user.id}")
-        ExRated.delete_bucket("send_verification:#{user.id}")
-
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  def deliver_email_confirmation(user) do
-    with {:ok, token} <-
-           Jwt.sign(Jwt.config("confirm-email"), %{
-             "sub" => user.id,
-             "email" => user.email
-           }),
-         {:ok, _} = User.Email.deliver(user, :confirm_email, token) do
+           AshAuthentication.AddOn.Confirmation.confirmation_token(strategy, changeset, user),
+         :ok <- sender.send(user, token, options) do
       {:ok, token}
     end
-  end
-
-  defmodule ConfirmUpdateEmail do
-    use Flirtual.EmbeddedSchema
-
-    import Flirtual.Jwt, only: [validate_jwt: 4]
-
-    embedded_schema do
-      field(:token, :string, redact: true)
-      field(:user, :map, virtual: true)
-    end
-
-    def changeset(value, _, _) do
-      value
-      |> validate_jwt(:token, Jwt.config("confirm-email"), fn claims ->
-        case User
-             |> where(id: ^claims["sub"], email: ^claims["email"])
-             |> Repo.one() do
-          nil -> {:error, nil}
-          user -> {:ok, {:user, user}}
-        end
-      end)
-    end
-  end
-
-  def confirm_update_email(attrs) do
-    Repo.transaction(fn ->
-      with {:ok, attrs} <- ConfirmUpdateEmail.apply(attrs),
-           {:ok, user} <-
-             User.confirm_email_changeset(attrs.user)
-             |> Repo.update(),
-           {:ok, user} <- User.update_status(user),
-           :ok <- Flirtual.Accounts.user_changed(user.id, authorize?: false),
-           {:ok, _} <- User.Email.deliver(user, :email_changed),
-           :ok <- Flag.check_new_email_domain(user.id, user.email) do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
   end
 
   def add_news(user_ids, news) when is_list(user_ids) and is_binary(news) do

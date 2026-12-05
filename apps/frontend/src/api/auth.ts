@@ -52,13 +52,6 @@ function issueOrThrow(reason: unknown) {
 	throw reason;
 }
 
-export interface ConfirmResetPasswordOptions {
-	email: string;
-	password: string;
-	passwordConfirmation: string;
-	token: string;
-}
-
 export interface CreatePasskeyOptions {
 	rawId: string;
 	response: {
@@ -180,22 +173,8 @@ export const Authentication = {
 				.json<PhoneVerifyIssue | Session>();
 		}
 	},
-	magicLogin(token: string) {
-		return this.api
-			.url("/magic")
-			.json({ token })
-			.post()
-			.unauthorized((reason) => {
-				if (isWretchError(reason)) return reason.json;
-				throw reason;
-			})
-			.json<Issue<"account_banned"> | Issue<"invalid_token"> | Session>();
-	},
 	logout() {
 		return api.url("session").delete().res();
-	},
-	confirmResetPassword(options: ConfirmResetPasswordOptions) {
-		return this.api.url("/password/reset").json(options).post().res();
 	},
 	passkey: {
 		api: api.url("auth/passkey"),
@@ -230,9 +209,6 @@ export const Authentication = {
 
 			return convertPublicKey(publicKey);
 		}
-	},
-	resetPassword(email: string) {
-		return this.api.url("/password").json({ email }).delete().res();
 	},
 	revokeImpersonate() {
 		return this.api.url("/sudo").delete().json<Session>();

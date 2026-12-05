@@ -3656,7 +3656,7 @@
             ]
           },
           "age_verifications": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "items": {
               "type": "object"
             },
@@ -3666,7 +3666,7 @@
             ]
           },
           "apns_tokens": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "items": {
               "type": "string"
             },
@@ -3676,7 +3676,7 @@
             ]
           },
           "auto_shadowbanned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3684,14 +3684,14 @@
             ]
           },
           "ban": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "type": [
               "object",
               "null"
             ]
           },
           "banned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3699,14 +3699,14 @@
             ]
           },
           "blocked_by_count": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "type": [
               "integer",
               "null"
             ]
           },
           "born_at": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "format": "date",
             "type": [
               "string",
@@ -3714,7 +3714,7 @@
             ]
           },
           "chargebee_id": {
-            "description": "Only sent to admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and admins; null otherwise.",
             "type": [
               "string",
               "null"
@@ -3728,7 +3728,7 @@
             "type": "array"
           },
           "created_at": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3736,7 +3736,7 @@
             ]
           },
           "deactivated_at": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3744,14 +3744,14 @@
             ]
           },
           "email": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
           "email_confirmed_at": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3766,7 +3766,7 @@
             "type": "array"
           },
           "fcm_tokens": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "items": {
               "type": "string"
             },
@@ -3776,7 +3776,7 @@
             ]
           },
           "has_password": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "type": [
               "boolean",
               "null"
@@ -3787,7 +3787,7 @@
             "type": "string"
           },
           "indef_shadowbanned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3795,14 +3795,14 @@
             ]
           },
           "last_login_method": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
           "login_locations": {
-            "description": "Only sent to moderators and admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators and admins; null otherwise.",
             "items": {
               "type": "string"
             },
@@ -3812,28 +3812,28 @@
             ]
           },
           "match_count": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "type": [
               "integer",
               "null"
             ]
           },
           "moderator_message": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
           "moderator_note": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
           "news": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "items": {
               "type": "string"
             },
@@ -3850,7 +3850,7 @@
             "type": "array"
           },
           "payments_banned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3858,7 +3858,7 @@
             ]
           },
           "phone_confirmed_at": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3866,14 +3866,14 @@
             ]
           },
           "phone_number": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
           "platforms": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "items": {
               "type": "string"
             },
@@ -3894,7 +3894,7 @@
             "description": "Only sent when included."
           },
           "previous_email": {
-            "description": "Only sent to admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and admins; null otherwise.",
             "type": [
               "string",
               "null"
@@ -3912,21 +3912,21 @@
             "description": "Only sent when included."
           },
           "push_count": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "type": [
               "integer",
               "null"
             ]
           },
           "rating_prompts": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "type": [
               "integer",
               "null"
             ]
           },
           "revenuecat_id": {
-            "description": "Only sent to the user and admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and admins; null otherwise.",
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": [
               "string",
@@ -3949,7 +3949,7 @@
             "type": "string"
           },
           "stripe_id": {
-            "description": "Only sent to admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and admins; null otherwise.",
             "type": [
               "string",
               "null"
@@ -3968,21 +3968,21 @@
             ]
           },
           "talkjs_signature": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
           "talkjs_token": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
           "tns_discord_in_biography": {
-            "description": "Only sent to the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3990,7 +3990,7 @@
             ]
           },
           "updated_at": {
-            "description": "Only sent to the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -3998,7 +3998,7 @@
             ]
           },
           "warn_shadowbanned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
             "format": "date-time",
             "type": [
               "string",
@@ -4393,6 +4393,313 @@
         "summary": "Appeal the ban the actor is under.",
         "tags": [
           "appeal"
+        ]
+      }
+    },
+    "/api/rest/auth/email-confirmation": {
+      "post": {
+        "operationId": "sendEmailConfirmation",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Emails the user a new link to confirm their email.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/auth/email-confirmation/confirm": {
+      "post": {
+        "operationId": "confirmEmail",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Confirms an email from the token its confirmation link carries, and signs in.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/auth/magic-link": {
+      "post": {
+        "operationId": "redeemMagicLink",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Signs in with the token from a magic link.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/auth/password-reset": {
+      "post": {
+        "operationId": "requestPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Emails a link that resets the password to the user with this email, if any.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/auth/password-reset/confirm": {
+      "post": {
+        "operationId": "resetPassword",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  },
+                  "password_confirmation": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "password",
+                  "password_confirmation",
+                  "token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Sets a new password from a reset link's token, and signs the user in.",
+        "tags": [
+          "user"
         ]
       }
     },

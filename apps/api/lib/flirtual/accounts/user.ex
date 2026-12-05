@@ -7,10 +7,20 @@ defmodule Flirtual.Accounts.User do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource, AshAuthentication]
+    extensions: [AshRest.Resource, AshAuthentication, AshRateLimiter]
 
   alias Flirtual.Accounts.{Changes, Passkey, Preferences}
-  alias Flirtual.Accounts.Validations.{Email, Password}
+  alias Flirtual.Accounts.Actions.StrategyAction
+  alias Flirtual.Accounts.Validations.{ConfirmsCurrentEmail, Email, Password}
+  alias AshAuthentication.AddOn.Confirmation.ConfirmChange
+  alias AshAuthentication.GenerateTokenChange
+
+  alias AshAuthentication.Strategy.Password.{
+    HashPasswordChange,
+    RequestPasswordReset,
+    ResetTokenValidation
+  }
+
   alias Flirtual.Billing.Entitlement
   alias Flirtual.Checks
   alias Flirtual.Connections.Connection
@@ -87,6 +97,11 @@ defmodule Flirtual.Accounts.User do
   end
 
   field_policies do
+    # AshAuthentication reads and writes as nobody, and needs the email it signs in and confirms.
+    field_policy_bypass :*, AshAuthentication.Checks.AshAuthenticationInteraction do
+      authorize_if always()
+    end
+
     field_policy [:slug, :status, :tags, :age, :active_at, :talkjs_id] do
       authorize_if always()
     end
@@ -170,6 +185,54 @@ defmodule Flirtual.Accounts.User do
       token_lifetime({365, :days})
       signing_secret(Flirtual.Accounts.Secrets)
     end
+
+    # Signing in with a password still goes through `FlirtualWeb.SessionController`.
+    strategies do
+      password :password do
+        identity_field(:email)
+        hashed_password_field(:password_hash)
+        hash_provider(Flirtual.Accounts.PasswordHash)
+        confirmation_required?(false)
+        registration_enabled?(false)
+        sign_in_enabled?(false)
+        sign_in_tokens_enabled?(false)
+
+        resettable do
+          token_lifetime({1, :hours})
+          request_password_reset_action_name(:request_password_reset)
+          password_reset_action_name(:reset_password)
+          sender(Flirtual.Accounts.Senders.ResetPassword)
+        end
+      end
+
+      # Links are only minted into deletion reminders, which may be read weeks later.
+      magic_link :magic_link do
+        identity_field(:email)
+        registration_enabled?(false)
+        require_interaction?(true)
+        token_lifetime({30, :days})
+        sender(Flirtual.Accounts.Senders.MagicLink)
+      end
+    end
+
+    add_ons do
+      # An email change takes effect at once, unconfirmed (`update_email`), as it always has.
+      confirmation :confirm_email do
+        monitor_fields([:email])
+        confirmed_at_field(:email_confirmed_at)
+        confirm_action_name(:confirm_email)
+        confirm_on_create?(false)
+        confirm_on_update?(false)
+        inhibit_updates?(false)
+        require_interaction?(true)
+        token_lifetime({1, :hours})
+        sender(Flirtual.Accounts.Senders.ConfirmEmail)
+      end
+    end
+  end
+
+  rate_limit do
+    backend(Flirtual.RateLimiter)
   end
 
   actions do
@@ -241,6 +304,102 @@ defmodule Flirtual.Accounts.User do
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :id]
     end
 
+    action :request_password_reset do
+      description "Emails a link that resets the password to the user with this email, if any."
+      argument :email, :string, allow_nil?: false
+
+      prepare {AshRateLimiter.Preparation,
+               limit: 10, per: :timer.hours(1), key: &Flirtual.RateLimiter.per_ip/2}
+
+      run {RequestPasswordReset, action: :get_by_email}
+    end
+
+    update :reset_password do
+      description "Sets a new password from a reset link, signing the user out everywhere else."
+      require_atomic? false
+      accept []
+
+      argument :reset_token, :string, allow_nil?: false, sensitive?: true
+      argument :password, :string, allow_nil?: false, sensitive?: true
+      argument :password_confirmation, :string, allow_nil?: false, sensitive?: true
+      metadata :token, :string, allow_nil?: false
+
+      validate ResetTokenValidation
+      validate {Password, rule: :length}
+      validate {Password, rule: :confirmed}
+      validate {Password, rule: :not_leaked}, only_when_valid?: true
+
+      change HashPasswordChange
+      change {Changes.SendEmail, email: :password_changed}
+      change Changes.EndOtherSessions
+      change Changes.UntrustLogins
+      change GenerateTokenChange
+    end
+
+    action :reset_password_with_token, :struct do
+      description "Sets a new password from a reset link's token, and signs the user in."
+      constraints instance_of: __MODULE__
+
+      argument :token, :string, allow_nil?: false, sensitive?: true
+      argument :password, :string, allow_nil?: false, sensitive?: true
+      argument :password_confirmation, :string, allow_nil?: false, sensitive?: true
+
+      run {StrategyAction,
+           strategy: :password,
+           phase: :reset,
+           params: [
+             token: :reset_token,
+             password: :password,
+             password_confirmation: :password_confirmation
+           ]}
+    end
+
+    action :redeem_magic_link, :struct do
+      description "Signs in with the token from a magic link."
+      constraints instance_of: __MODULE__
+
+      argument :token, :string, allow_nil?: false, sensitive?: true
+
+      run {StrategyAction, strategy: :magic_link, phase: :sign_in, params: [token: :token]}
+    end
+
+    update :confirm_email do
+      description "Confirms the email a link was sent to, while it is still the user's."
+      require_atomic? false
+      accept [:email]
+
+      argument :confirm, :string, allow_nil?: false, sensitive?: true
+      metadata :token, :string, allow_nil?: false
+
+      validate ConfirmsCurrentEmail
+      change ConfirmChange
+      change {Flirtual.Changes.UpdateStatus, owner: :id}
+      change {Changes.SendEmail, email: :email_changed}
+      change Changes.CheckNewEmailDomain
+      change GenerateTokenChange
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
+    end
+
+    action :confirm_email_with_token, :struct do
+      description "Confirms an email from the token its confirmation link carries, and signs in."
+      constraints instance_of: __MODULE__
+
+      argument :token, :string, allow_nil?: false, sensitive?: true
+
+      run {StrategyAction, strategy: :confirm_email, phase: :confirm, params: [token: :confirm]}
+    end
+
+    action :send_email_confirmation do
+      description "Emails the user a new link to confirm their email."
+
+      prepare {AshRateLimiter.Preparation,
+               limit: 5, per: :timer.hours(1), key: &Flirtual.RateLimiter.per_actor/2}
+
+      run fn _input, context ->
+        with {:ok, _} <- Flirtual.Users.deliver_email_confirmation(context.actor), do: :ok
+      end
+    end
+
     action :changed do
       description """
       Tells listeners that something about a user that other areas keep a copy of has changed:
@@ -285,6 +444,21 @@ defmodule Flirtual.Accounts.User do
       authorize_if expr(id == ^actor(:id))
       authorize_if {Checks.ActorHasTag, tag: :moderator}
       authorize_if expr(status == :visible and not exists(blocks, target_id == ^actor(:id)))
+    end
+
+    policy action([
+             :request_password_reset,
+             :reset_password_with_token,
+             :redeem_magic_link,
+             :confirm_email_with_token
+           ]) do
+      description "anyone: a link's token, or nothing at all, is what they act on"
+      authorize_if always()
+    end
+
+    policy action(:send_email_confirmation) do
+      description "a signed-in user"
+      authorize_if actor_present()
     end
 
     policy action([:update_email, :update_password, :deactivate, :reactivate]) do

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import { confirmEmail } from "@flirtual/api-client";
 import { Loading } from "~/components/loading";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
@@ -16,7 +16,7 @@ export const ConfirmTokenForm: React.FC<{ token: string }> = ({ token }) => {
 	const { mutateAsync } = useMutation({
 		mutationKey: sessionKey(),
 		mutationFn: async (token: string) => {
-			await User.confirmEmail(token);
+			await confirmEmail({ body: { token } });
 		},
 		onError: async () => {
 			toasts.add({
@@ -30,6 +30,8 @@ export const ConfirmTokenForm: React.FC<{ token: string }> = ({ token }) => {
 		onSuccess: async () => {
 			toasts.add(t("email_confirmed"));
 
+			// Confirming signs in, perhaps as someone else than before.
+			await invalidate({ refetchType: "none" });
 			await invalidate({ queryKey: sessionKey() });
 			await navigate(urls.discover("dates"));
 		}

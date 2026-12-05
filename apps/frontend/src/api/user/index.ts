@@ -251,12 +251,6 @@ export const User = {
 			.post()
 			.json<User>();
 	},
-	confirmEmail(token: string) {
-		return api.url("auth/email/confirm").json({ token }).post().json<unknown>();
-	},
-	resendConfirmEmail() {
-		return api.url("auth/email/confirm").delete().json<unknown>();
-	},
 	addPushToken(
 		userId: string,
 		options: { type: "apns" | "fcm"; token?: string }

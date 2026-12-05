@@ -2,7 +2,7 @@ defmodule Flirtual.User.Email do
   use Gettext, backend: Flirtual.Gettext
 
   alias Flirtual.Billing.Entitlement
-  alias Flirtual.{Brand, Jwt, User}
+  alias Flirtual.{Brand, User}
   alias Flirtual.Data.{BanReason, Locale}
 
   def deliver(%User{} = user, :suspended, %BanReason{} = reason, message) do
@@ -93,7 +93,8 @@ defmodule Flirtual.User.Email do
       action_url =
         Application.fetch_env!(:flirtual, :frontend_origin)
         |> URI.merge("/forgot")
-        |> URI.append_query("=#{token}")
+        # The token names the user, not their email; the form shows it for password managers.
+        |> URI.append_query(URI.encode_query([{"", token}, {"email", user.email}]))
         |> URI.to_string()
 
       %{
@@ -370,7 +371,12 @@ defmodule Flirtual.User.Email do
   def deliver(%User{} = user, :deletion_reminder, days: days) do
     language = User.locale(user)
 
-    {:ok, token} = Jwt.sign(Jwt.config("magic-login", 30 * 24 * 60 * 60), %{"sub" => user.id})
+    {:ok, token} =
+      Flirtual.Accounts.User
+      |> AshAuthentication.Info.strategy!(:magic_link)
+      |> AshAuthentication.Strategy.MagicLink.request_token_for(
+        Ash.get!(Flirtual.Accounts.User, user.id, authorize?: false)
+      )
 
     Gettext.with_locale(language, fn ->
       action_url =

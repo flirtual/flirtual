@@ -8,7 +8,7 @@ defmodule FlirtualWeb.SessionController do
   import FlirtualWeb.Utilities
   import Flirtual.Utilities.Changeset
 
-  alias Flirtual.{Features, IpAddress, Jwt, Policy, Turnstile, User, Users}
+  alias Flirtual.{Features, IpAddress, Policy, Turnstile, User, Users}
   alias Flirtual.User.{Login, Verification}
   alias FlirtualWeb.Authentication
 
@@ -134,21 +134,6 @@ defmodule FlirtualWeb.SessionController do
 
       {:error, _} ->
         {:error, {:unauthorized, :verification_invalid_code}}
-    end
-  end
-
-  def magic_login(conn, %{"token" => token}) do
-    with {:ok, claims} <-
-           Joken.verify_and_validate(Jwt.config("magic-login", 30 * 24 * 60 * 60), token),
-         %User{} = user <- Users.get(claims["sub"]) do
-      {session, conn} = create(conn, user, method: :magic)
-
-      conn
-      |> put_status(:created)
-      |> json(Policy.transform(conn, session))
-    else
-      _ ->
-        {:error, {:unauthorized, :invalid_token}}
     end
   end
 

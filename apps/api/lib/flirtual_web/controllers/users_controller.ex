@@ -24,7 +24,6 @@ defmodule FlirtualWeb.UsersController do
 
   alias FlirtualWeb.AshJSON
 
-  alias Flirtual.Accounts.Sessions
   alias FlirtualWeb.SessionController
 
   @one_hour 3_600_000
@@ -117,42 +116,6 @@ defmodule FlirtualWeb.UsersController do
              Users.update(user, params, required: split_to_atom_list(params["required"])) do
         conn |> json(Policy.transform(conn, user))
       end
-    end
-  end
-
-  def reset_password(conn, %{"email" => email}) do
-    ip = get_conn_ip(conn)
-    user = Users.get_by_email(email)
-
-    with {:ok, _} <-
-           ExRated.check_rate("reset_password:#{IpAddress.normalize(ip)}", @one_hour, 10),
-         {:ok, _} <- Users.reset_password(user) do
-      conn |> json(%{success: true})
-    else
-      {:error, _} -> {:error, {:unauthorized, :reset_password_rate_limit}}
-    end
-  end
-
-  def confirm_reset_password(conn, params) do
-    with {:ok, user} <- Users.confirm_reset_password(params),
-         :ok <- Sessions.finish_others(user.id) do
-      conn |> json(%{success: true})
-    end
-  end
-
-  def confirm_email(conn, params) do
-    with {:ok, user} <- Users.confirm_update_email(params) do
-      conn
-      |> json(%{
-        user_id: user.id,
-        email: user.email
-      })
-    end
-  end
-
-  def resend_confirm_email(conn, _) do
-    with {:ok, _} <- Users.deliver_email_confirmation(conn.assigns[:session].user) do
-      conn |> put_status(:accepted) |> json(%{})
     end
   end
 

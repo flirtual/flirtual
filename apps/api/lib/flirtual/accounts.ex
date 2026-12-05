@@ -12,6 +12,31 @@ defmodule Flirtual.Accounts do
 
   rest do
     routes do
+      base_route "/auth", User do
+        post :redeem_magic_link,
+          route: "/magic-link",
+          operation_id: "redeemMagicLink",
+          on_success: {FlirtualWeb.Authentication, :put_token, []}
+
+        post :request_password_reset,
+          route: "/password-reset",
+          operation_id: "requestPasswordReset"
+
+        post :reset_password_with_token,
+          route: "/password-reset/confirm",
+          operation_id: "resetPassword",
+          on_success: {FlirtualWeb.Authentication, :put_token, []}
+
+        post :send_email_confirmation,
+          route: "/email-confirmation",
+          operation_id: "sendEmailConfirmation"
+
+        post :confirm_email_with_token,
+          route: "/email-confirmation/confirm",
+          operation_id: "confirmEmail",
+          on_success: {FlirtualWeb.Authentication, :put_token, []}
+      end
+
       base_route "/users", User do
         get :read
         patch :update_email, route: "/:id/email"
