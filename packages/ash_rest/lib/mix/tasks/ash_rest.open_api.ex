@@ -26,7 +26,8 @@ defmodule Mix.Tasks.AshRest.OpenApi do
     {options, [router], []} = OptionParser.parse(args, strict: @switches)
     output = options[:output] || Mix.raise("mix ash_rest.open_api requires --output")
 
-    Mix.Task.run("app.config")
+    # Compile-time config is enough to find the domains, so runtime config (and the
+    # environment it may require) isn't loaded.
     Mix.Task.run("compile")
 
     router = Module.concat([router])

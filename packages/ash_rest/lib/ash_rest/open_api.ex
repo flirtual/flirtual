@@ -90,7 +90,8 @@ defmodule AshRest.OpenApi do
             {Info.wire_name(resource, name), relationship_schema(relationship)}
           end)
         ),
-      required: for({name, _} <- fields, do: Info.wire_name(resource, name)),
+      required:
+        fields |> Enum.map(fn {name, _} -> Info.wire_name(resource, name) end) |> Enum.sort(),
       additionalProperties: false
     }
     |> compact()
@@ -279,7 +280,7 @@ defmodule AshRest.OpenApi do
                        do: Info.wire_name(resource, input.name)
                      ) do
                   [] -> nil
-                  required -> required
+                  required -> Enum.sort(required)
                 end,
               additionalProperties: false
             }
