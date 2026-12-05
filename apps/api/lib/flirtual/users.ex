@@ -26,9 +26,8 @@ defmodule Flirtual.Users do
     User
   }
 
-  alias Flirtual.Data.{BanReason, DeleteReason}
+  alias Flirtual.Data.DeleteReason
 
-  alias Flirtual.AgeVerification
   alias Flirtual.User.{Login, Preferences}
   alias Flirtual.User.Profile.Image
 
@@ -102,7 +101,7 @@ defmodule Flirtual.Users do
 
       if not is_nil(born_at) and User.underage?(born_at) === true do
         Repo.update(changeset)
-        autoban_underage(user, :date_of_birth)
+        ban_underage(user)
       else
         previous_born_at = user.born_at
 
@@ -155,38 +154,14 @@ defmodule Flirtual.Users do
     end
   end
 
-  def autoban_underage(%User{banned_at: banned_at}, _) when not is_nil(banned_at),
+  defp ban_underage(%User{banned_at: banned_at}) when not is_nil(banned_at),
     do: {:error, {:forbidden, :banned_underage}}
 
-  def autoban_underage(%User{} = user, automatic) do
-    case BanReason.get("underage") do
-      %Flirtual.Data.BanReason{} = reason ->
-        User.suspend(user, reason, nil, user, automatic: automatic)
-        {:error, {:forbidden, :banned_underage}}
-
-      _ ->
-        {:error, {:internal_error, :ban_reason_not_found}}
-    end
-  end
-
-  def unban_age_verified(user_id, %AgeVerification{} = verification) when is_binary(user_id) do
-    user = get(user_id)
-
-    with true <- User.banned_underage?(user),
-         %ModerationEvent{created_at: banned_at} <- ModerationEvent.active(user_id, :banned),
-         true <- DateTime.after?(verification.created_at, banned_at) do
-      Repo.transaction(fn ->
-        with {:ok, user} <- user |> change(born_at: nil) |> Repo.update(),
-             {:ok, user} <-
-               User.unsuspend(user, user, automatic: {:age_verification, verification}) do
-          user
-        else
-          {:error, reason} -> Repo.rollback(reason)
-        end
-      end)
-    else
-      _ -> {:ok, user}
-    end
+  defp ban_underage(%User{} = user) do
+    with {:ok, standing} <- Flirtual.Moderation.get_standing(user.id, actor: user),
+         {:ok, _} <-
+           Flirtual.Moderation.ban_underage(standing, %{source: "date_of_birth"}, actor: user),
+         do: {:error, {:forbidden, :banned_underage}}
   end
 
   defmodule UpdatePassword do

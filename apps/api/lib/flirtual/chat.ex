@@ -4,7 +4,7 @@ defmodule Flirtual.Chat do
   import Ecto.Query
 
   alias Flirtual.Chat.{Conversation, Links, Message, Participant, Reaction}
-  alias Flirtual.{LegacyShortUUID, ObanWorkers, Report, Repo, Talkjs, User, Users}
+  alias Flirtual.{LegacyShortUUID, ObanWorkers, Repo, Talkjs, User, Users}
   alias Flirtual.User.Profile.Block
 
   @match_message "It's a match!"
@@ -195,14 +195,8 @@ defmodule Flirtual.Chat do
   # Admins may read a conversation while a report between its two people is unreviewed.
   defp observable?(%User{} = user, [user_a, user_b]) do
     :admin in user.tags and
-      Report
-      |> where(
-        [report],
-        is_nil(report.reviewed_at) and
-          ((report.user_id == ^user_a and report.target_id == ^user_b) or
-             (report.user_id == ^user_b and report.target_id == ^user_a))
-      )
-      |> Repo.exists?()
+      (Flirtual.Moderation.Report.open?(user_a, user_b) or
+         Flirtual.Moderation.Report.open?(user_b, user_a))
   end
 
   defp observable?(_, _), do: false

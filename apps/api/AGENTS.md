@@ -34,7 +34,7 @@ mix gettext.extract --merge    # extract translatable strings
 ## Patterns
 
 - **Utilities**: check `lib/flirtual/utilities.ex` (domain) and `lib/flirtual_web/utilities.ex` (web/HTTP) before adding one; put reusable helpers there.
-- **Authorization**: Bodyguard policies (e.g. `Flirtual.User.Profile.Policy`); always check them. Rate-limit spam/security-risk endpoints with `ExRated` (by IP or user id).
+- **Authorization**: Ash policies for Ash resources; Bodyguard policies (e.g. `Flirtual.User.Profile.Policy`) for the rest; always check them. Rate-limit spam/security-risk endpoints with `ExRated` (by IP or user id).
 - **Changesets**: Ecto changesets validate and transform.
 - **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding), never `ShortUUID` or `Ecto.ShortUUID`, which decode existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.
@@ -89,15 +89,47 @@ Likes-you 40, interests 3/5/20 by strength, custom interests 25, games 1, locati
 
 ## Moderation
 
-- **Reports** (`Flirtual.Report`): predefined reasons + optional message/images; Reports tab of the Mod Queue; auto-shadowban after several reports, lifted on clear.
-- **User search**: `/search` (mods/admins); search/sort/filter by user properties.
-- **Actions**: ban (`suspended_at`, profile hidden, app locked to the suspended screen); shadowban (`indef_shadowbanned_at`, hidden from matchmaking, app still usable); warn (`moderator_message`, shown until acknowledged; optionally shadowbanned, or disabled via `disabled_until_acknowledged`: hidden from others, and like/pass/undo/skip and sending messages answer `warning_unacknowledged`); payments ban (`payments_banned_at`); note (mod-only).
-- **Flags** (`Flirtual.Flag`): keyword/phrase patterns for bios/names/custom interests, AI bio flags, disposable/blocked/flagged email domains, registration honeypot, an 18–18 age range, and flagged countries; run on profile updates via `Flag.check_profile_flags/2`.
-- **Moderation events** (`Flirtual.ModerationEvent`): every action and flag above also writes a `moderation_events` row. Lifting one adds its own row *and* stamps `revoked_at`/`revoked_by` on the original, so `active/2` means "still standing". `reviewed_at`/`reviewed_by` are set from the Mod Queue (`/mod`). Reports aren't duplicated here. A flag identical to one since the user's last `warn_acknowledged` is dropped (no event, no Discord) via `ModerationEvent.repeated?/3`.
+`Flirtual.Moderation` is an Ash domain served under `/api/rest` (code interfaces such as
+`Moderation.ban_user/4`, `Moderation.review_report/2`); its policies are the only access rules,
+covered by `test/flirtual/moderation/policy_test.exs`.
+
+- **Standing** (`Moderation.Standing`, the `users` row): `moderation_status` is a state machine
+  (`active`, `shadowbanned`, `banned`) held in step with `banned_at` and the shadowban timestamps
+  by a check constraint. Ban (profile hidden, app locked to the banned screen); shadowban
+  (`indef_shadowbanned_at`, hidden from matchmaking); warn (`moderator_message`, shown until
+  acknowledged, optionally shadowbanned until then); payments ban; note and tags (mod-only).
+  Moderators act, never on themselves; a review account can't be banned; unbans, payments bans
+  and tags are admin-only.
+- **Reports** (`Moderation.Report`): predefined reasons + optional message/images, `open` →
+  `reviewed`; two open reports from different people auto-shadowban the target until reviews
+  leave fewer than two. Nobody reads or reviews a report against themselves.
+- **User search**: `Standing.search` (moderators), behind `/search`.
+- **Flags** (`Moderation.Flag`, checks in `Flirtual.Flag`): keyword/phrase patterns for
+  bios/names/custom interests, AI bio flags, disposable/blocked/flagged email domains,
+  registration honeypot, an 18–18 age range, and flagged countries; run on profile updates via
+  `Flag.check_profile_flags/2`.
+- **Moderation events** (`Moderation.Event`): every action and flag writes a `moderation_events`
+  row. Lifting one adds its own row *and* stamps `revoked_at`/`revoked_by` on the original, so
+  `active` means "still standing". Moderators review flags and acknowledgements from the Mod
+  Queue (`/mod`). Reports aren't duplicated here. A flag identical to one since the user's last
+  `warn_acknowledged` is dropped (no event, no Discord) via `ModerationEvent.repeated?/3`.
 - **Hashes** (`Flirtual.Hash`): track prior usernames, display names, Discord/VRChat connections, IPv4, IPv6 /48 blocks, devices, etc. to catch duplicates/ban evasion. Dropped when a non-banned account is deleted, kept (with `user_id`, and `suspended_url` pointing at the ban message) when a banned one is — so a `user_id` here need not still resolve.
-- **Suspended accounts still sign in.** A ban keeps its sessions; `require_authenticated_user` rejects banned users everywhere except `/v1/session` and `/v1/appeals` (`allow_banned_user`), so the frontend can show the ban reason and message and take an appeal (`Flirtual.Appeal`, filed as a Freshdesk ticket via Oban, recorded as an `:appealed` event, one per ban).
-- **Age verification** (`Flirtual.AgeVerification`/`Flirtual.Yoti`): an underage ban gets the verify flow instead of the appeal form — `require_verifiable_user` also opens `/v1/age-verification`, and a Yoti "over 18" check unbans them. Only once: `AgeVerification.required?/1` is false if they have already passed one.
-- All of the above notify via Discord webhook.
+- **Banned accounts still sign in.** A ban keeps its sessions. On `/v1`, `require_authenticated_user`
+  answers `account_banned` everywhere except `/v1/session` (`allow_banned_user`); on `/api/rest`,
+  `require_rest_user` lets a banned user only appeal and verify their age. Unacknowledged
+  warnings answer `warning_unacknowledged` (`require_acknowledged_user`) on like/pass/undo/skip
+  and sending messages. Both codes are `Moderation.Errors`, which the frontend intercepts.
+- **Appeals** (`Moderation.Appeal`): one per ban, `pending` → `granted` when it's lifted; filed
+  as a Freshdesk ticket.
+- **Age verification** (`Moderation.AgeVerification`, `Flirtual.Yoti`): an underage ban gets the
+  verify flow instead of the appeal form. A Yoti check moves `pending` → `in_progress` →
+  `complete`/`error`/…, refreshed on read and on Yoti's notifications (an `ash_hooks` inbound
+  ledger, `AgeVerification.Receipt`, at `/v1/age-verification/notification`); a passed check
+  emits `age_verification_passed`, and an underage ban made before it is lifted. Apple and
+  Google age ranges are recorded as checks too (`recordAgeRange`); an upper bound under 18 bans.
+  Only once: `AgeVerification.required?/1` is false if they have already passed one.
+- **Announcements** (`Moderation.Announcements`): Discord messages, the ban email and the appeal
+  ticket go out from signal listeners run as Oban jobs, after the action commits.
 
 ## Database schema
 
@@ -118,7 +150,7 @@ Key tables:
 - **sessions**: active sessions + tokens. **user_passkeys**: WebAuthn credentials. **logins**: attempt history. **verifications**: email codes for new login locations.
 - **reports**: reasons, messages, evidence images. **flags**: keyword/domain patterns. **hashes**: historical hashes for duplicate detection.
 - **moderation_events**: audit log of bans, shadowbans, warns, payments bans, flags and image actions; no user FK, so a banned account's record outlives it. Deleting an non-banned account (self, inactivity or admin) erases its events and retained images.
-- **age_verifications**: Yoti sessions and results, plus Apple/Google age-range reports.
+- **age_verifications**: Yoti sessions and results, plus Apple/Google age-range reports. **age_verification_receipts**: Yoti's notifications. **appeals**: one per ban.
 - **profile_prompts**: prompt responses.
 - **entitlements**: Chargebee/RevenueCat data (Stripe deprecated); `plan_id` is a plan's id in
   packages/data's `plans.json`.

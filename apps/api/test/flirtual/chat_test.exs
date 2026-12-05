@@ -6,7 +6,7 @@ defmodule Flirtual.ChatTest do
 
   @endpoint FlirtualWeb.Endpoint
 
-  alias Flirtual.{Chat, LegacyShortUUID, Report, Repo, User, Users}
+  alias Flirtual.{Chat, LegacyShortUUID, Repo, User, Users}
   alias Flirtual.Chat.{Conversation, Participant}
   alias Flirtual.User.Profile.{Block, LikesAndPasses}
   alias Flirtual.User.Session
@@ -279,7 +279,11 @@ defmodule Flirtual.ChatTest do
   end
 
   defp report(user, target) do
-    Repo.insert!(%Report{user_id: user.id, target_id: target.id, reason_id: "spam"})
+    Ash.Seed.seed!(Flirtual.Moderation.Report, %{
+      user_id: user.id,
+      target_id: target.id,
+      reason_id: "spam"
+    })
   end
 
   test "an admin may read, not write, while a report between the two is unreviewed", %{
@@ -298,9 +302,10 @@ defmodule Flirtual.ChatTest do
     assert :error = Chat.authorize(admin, participants, :write)
     assert {:ok, :participant, [_]} = Chat.authorize(sender, participants, :write)
 
-    Repo.update!(
-      Ecto.Changeset.change(report, reviewed_at: DateTime.truncate(DateTime.utc_now(), :second))
-    )
+    Ash.Seed.update!(report, %{
+      status: :reviewed,
+      reviewed_at: DateTime.truncate(DateTime.utc_now(), :second)
+    })
 
     assert :error = Chat.authorize(admin, participants, :read)
   end

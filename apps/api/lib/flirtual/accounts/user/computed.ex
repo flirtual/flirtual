@@ -5,7 +5,8 @@ defmodule Flirtual.Accounts.User.Computed do
   """
   use Ash.Resource.Calculation
 
-  alias Flirtual.{AgeVerification, Appeal, LegacyShortUUID, ModerationEvent, Talkjs}
+  alias Flirtual.{LegacyShortUUID, ModerationEvent, Talkjs}
+  alias Flirtual.Moderation.{AgeVerification, Appeal}
   alias Flirtual.User.Login
 
   @impl true
@@ -47,8 +48,9 @@ defmodule Flirtual.Accounts.User.Computed do
       reason_id: event && event.reason_id,
       message: event && event.message,
       automatic: !!(event && event.automatic),
-      verification_required: AgeVerification.required?(event, user.id),
-      appealed: Appeal.appealed?(user.id, event)
+      verification_required:
+        !!(event && event.reason_id == "underage") and not AgeVerification.passed?(user.id),
+      appealed: !!(event && Appeal.appealed?(user.id, event.id))
     }
   end
 
