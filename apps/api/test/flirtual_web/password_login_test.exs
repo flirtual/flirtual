@@ -122,6 +122,19 @@ defmodule FlirtualWeb.PasswordLoginTest do
              {user.id, [:successful]}
   end
 
+  # Catches: a used code still signing in, so an intercepted one replays while it lasts.
+  test "a code signs in once", %{ip: ip} do
+    user = user!(password: @password)
+    %{"login_id" => login_id} = json_response(sign_in(user.email, @password, ip), 200)
+    body = %{login_id: login_id, code: Accounts.get_sign_in_code!(login_id).code}
+
+    first = post_json("/api/rest/auth/password/verify", body, ip)
+    again = post_json("/api/rest/auth/password/verify", body, ip)
+
+    assert {current_session(first)["user_id"], again.status, error(again)} ==
+             {user.id, 400, "verification_invalid_code"}
+  end
+
   # Catches: the warning lost, on either way in: the session is all the app has to show it.
   test "a leaked password still signs in, and its session says so", %{ip: ip} do
     user = user!(password: @leaked)

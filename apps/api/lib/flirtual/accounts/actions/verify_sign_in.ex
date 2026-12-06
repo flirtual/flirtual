@@ -18,7 +18,7 @@ defmodule Flirtual.Accounts.Actions.VerifySignIn do
     login_id = Ash.ActionInput.get_argument(input, :login_id)
     code = Ash.ActionInput.get_argument(input, :code)
 
-    with {:ok, %{} = login} <- Accounts.get_login(login_id),
+    with {:ok, %{status: :unverified} = login} <- Accounts.get_login(login_id),
          :ok <- limit(login.user_id),
          {:ok, verification} <- Accounts.get_sign_in_code(login_id),
          true <- Plug.Crypto.secure_compare(code, verification.code),

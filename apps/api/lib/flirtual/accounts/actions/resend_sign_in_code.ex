@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.Actions.ResendSignInCode do
 
   @impl true
   def run(input, _options, _context) do
-    with {:ok, %{} = login} <-
+    with {:ok, %{status: :unverified} = login} <-
            Accounts.get_login(Ash.ActionInput.get_argument(input, :login_id)),
          {:ok, _verification} <- Accounts.issue_sign_in_code(login.id) do
       :ok
