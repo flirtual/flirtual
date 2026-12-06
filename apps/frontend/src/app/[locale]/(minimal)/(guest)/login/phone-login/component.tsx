@@ -7,7 +7,8 @@ import { useState } from "react";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { Authentication } from "~/api/auth";
+import { apiErrorCode, sendPhoneCode, signInWithPhone } from "@flirtual/api-client";
+import { apiErrorText } from "~/api-client";
 import { Button } from "~/components/button";
 import { Form, FormButton } from "~/components/forms";
 import { FormInputMessages } from "~/components/forms/input-messages";
@@ -17,7 +18,7 @@ import { InputCountrySelect } from "~/components/inputs/specialized";
 import { useConfig } from "~/hooks/use-config";
 import { useDevice } from "~/hooks/use-device";
 import { useNavigate } from "~/i18n";
-import { invalidate, mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 import { next } from "../form";
@@ -79,14 +80,14 @@ const PhoneNumberForm: FC<PhoneNumberFormProps> = ({ entered, onBack, onSent }) 
 
 				if (!parsed?.isValid()) throw [t("errors.phone_invalid")];
 
-				const response = await Authentication.phone.sendCode({
-					phoneNumber: parsed.number,
-					captcha
-				});
+				const { data } = await sendPhoneCode({ body: { phone_number: parsed.number, captcha } })
+					.catch((reason) => {
+						const text = apiErrorText(t, reason);
+						if (!text) throw reason;
+						throw [text];
+					});
 
-				if ("error" in response) throw [t(`errors.${response.error}` as any)];
-
-				onSent(response.phoneNumber, values);
+				onSent(data.phone_number, values);
 			}}
 		>
 			{({ errors, FormField, captchaWidget }) => (
@@ -157,23 +158,24 @@ const PhoneCodeForm: FC<PhoneCodeFormProps> = ({ phoneNumber, signup, onBack }) 
 			fields={{ code: "" }}
 			formErrorMessages={false}
 			onSubmit={async () => {
-				const response = await Authentication.phone.verify({ phoneNumber, code, signup, deviceId });
+				await signInWithPhone({ body: { phone_number: phoneNumber, code, signup, device_id: deviceId } })
+					.catch((reason) => {
+						if (apiErrorCode(reason) === "phone_not_registered")
+							throw [
+								<Trans
+									key=""
+									components={{ signup: <InlineLink className="underline" highlight={false} href={urls.register} /> }}
+									i18nKey="errors.phone_not_registered"
+								/>
+							];
 
-				if ("error" in response) {
-					if (response.error === "phone_not_registered")
-						throw [
-							<Trans
-								key=""
-								components={{ signup: <InlineLink className="underline" highlight={false} href={urls.register} /> }}
-								i18nKey="errors.phone_not_registered"
-							/>
-						];
-
-					throw [t(`errors.${response.error}` as any)];
-				}
+						const text = apiErrorText(t, reason);
+						if (!text) throw reason;
+						throw [text];
+					});
 
 				await invalidate({ refetchType: "none" });
-				await mutate(sessionKey(), response);
+				await invalidate({ queryKey: sessionKey() });
 				navigate(signup ? urls.onboarding(1) : next());
 			}}
 		>

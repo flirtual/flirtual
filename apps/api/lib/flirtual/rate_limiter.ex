@@ -26,6 +26,20 @@ defmodule Flirtual.RateLimiter do
     ) <> "?ip=" <> Flirtual.IpAddress.normalize(context.ip)
   end
 
+  @doc "One bucket per action and phone number, which the action takes as `phone_number`."
+  def per_phone_number(subject, context) do
+    phone_number =
+      case subject do
+        %Ash.Changeset{} -> Ash.Changeset.get_argument(subject, :phone_number)
+        %Ash.ActionInput{} -> Ash.ActionInput.get_argument(subject, :phone_number)
+      end
+
+    AshRateLimiter.key_for_action(subject, context,
+      include_actor_attributes: [],
+      include_pk?: false
+    ) <> "?phone_number=" <> phone_number
+  end
+
   @doc "One bucket per action and actor."
   def per_actor(subject, context),
     do:

@@ -226,6 +226,19 @@ defmodule Flirtual.Accounts.User do
         registration_enabled?(false)
         verify_enabled?(false)
       end
+
+      # Texts a code to sign in with; a number with no account gets one, set up on sign-in
+      # (`sign_in_with_phone`), but only `sign_in_with_phone_code` asks for that.
+      otp :phone do
+        identity_field(:phone_number)
+        registration_enabled?(true)
+        brute_force_strategy(:rate_limit)
+        otp_lifetime({15, :minutes})
+        otp_length(6)
+        otp_characters(:digits_only)
+        otp_generator(Flirtual.Accounts.PhoneCode)
+        sender(Flirtual.Accounts.Senders.PhoneCode)
+      end
     end
 
     add_ons do
@@ -246,6 +259,16 @@ defmodule Flirtual.Accounts.User do
 
   rate_limit do
     backend(Flirtual.RateLimiter)
+
+    action :request_phone,
+      limit: 5,
+      per: :timer.hours(1),
+      key: &Flirtual.RateLimiter.per_phone_number/2
+
+    action :sign_in_with_phone,
+      limit: 10,
+      per: :timer.hours(12),
+      key: &Flirtual.RateLimiter.per_phone_number/2
   end
 
   actions do
@@ -394,6 +417,50 @@ defmodule Flirtual.Accounts.User do
       run Flirtual.Accounts.Actions.PasskeySignIn
     end
 
+    create :sign_in_with_phone do
+      description "The phone strategy's sign-in: checks the code, and makes the account if there's none."
+      upsert? true
+      upsert_identity :phone_number
+      upsert_fields [:phone_number]
+
+      argument :phone_number, :string, allow_nil?: false
+      argument :otp, :string, allow_nil?: false, sensitive?: true
+      metadata :token, :string, allow_nil?: false
+
+      change AshAuthentication.Strategy.Otp.SignInChange
+      change Changes.SetUpNewUser
+    end
+
+    action :send_phone_code, :map do
+      description "Texts a code to sign in with to a mobile number, for someone who passed Turnstile."
+
+      constraints fields: [phone_number: [type: :string, allow_nil?: false]]
+
+      argument :phone_number, :string, allow_nil?: false
+      argument :captcha, :string, allow_nil?: false, sensitive?: true
+
+      prepare {AshRateLimiter.Preparation,
+               limit: 5, per: :timer.hours(1), key: &Flirtual.RateLimiter.per_ip/2}
+
+      run Flirtual.Accounts.Actions.SendPhoneCode
+    end
+
+    action :sign_in_with_phone_code, :struct do
+      description """
+      Signs in with a texted code. A number with no account gets one only with `signup`;
+      otherwise it's refused as `phone_not_registered`.
+      """
+
+      constraints instance_of: __MODULE__
+
+      argument :phone_number, :string, allow_nil?: false
+      argument :code, :string, allow_nil?: false, sensitive?: true
+      argument :signup, :boolean, allow_nil?: false, default: false
+      argument :device_id, :string
+
+      run Flirtual.Accounts.Actions.PhoneSignIn
+    end
+
     action :passkey_sign_in_options, :map do
       description """
       The options to sign in with a passkey (`navigator.credentials.get`), as WebAuthn's
@@ -497,9 +564,11 @@ defmodule Flirtual.Accounts.User do
              :redeem_magic_link,
              :passkey_sign_in_options,
              :sign_in_with_passkey,
+             :send_phone_code,
+             :sign_in_with_phone_code,
              :confirm_email_with_token
            ]) do
-      description "anyone: a link's token, a passkey, or nothing at all, is what they act on"
+      description "anyone: a link's token, a passkey, a texted code, or nothing at all, is what they act on"
       authorize_if always()
     end
 
@@ -515,19 +584,20 @@ defmodule Flirtual.Accounts.User do
     end
   end
 
-  changes do
-    change set_attribute(:updated_at, &DateTime.utc_now/0), on: [:update]
-  end
-
   attributes do
-    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
+    attribute :id, AshLegacyShortUUID,
+      primary_key?: true,
+      allow_nil?: false,
+      default: &Ash.UUID.generate/0,
+      public?: true
 
     attribute :status, :atom,
       constraints: [one_of: [:visible, :finished_profile, :onboarded, :registered]],
       allow_nil?: false,
+      default: :registered,
       public?: true
 
-    attribute :tags, {:array, :atom}, allow_nil?: false, public?: true
+    attribute :tags, {:array, :atom}, allow_nil?: false, default: [], public?: true
 
     for field <- [
           :email,
@@ -544,7 +614,7 @@ defmodule Flirtual.Accounts.User do
     end
 
     for field <- [:apns_tokens, :fcm_tokens, :platforms, :news] do
-      attribute field, {:array, :string}, allow_nil?: false, public?: true
+      attribute field, {:array, :string}, allow_nil?: false, default: [], public?: true
     end
 
     attribute :push_count, :integer, public?: true
@@ -566,8 +636,8 @@ defmodule Flirtual.Accounts.User do
       attribute field, :utc_datetime, public?: true
     end
 
-    attribute :created_at, :utc_datetime, allow_nil?: false, public?: true
-    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+    create_timestamp :created_at, type: :utc_datetime, public?: true
+    update_timestamp :updated_at, type: :utc_datetime, public?: true
 
     attribute :exact_active_at, :utc_datetime, source: :active_at
     attribute :exact_banned_at, :utc_datetime, source: :banned_at

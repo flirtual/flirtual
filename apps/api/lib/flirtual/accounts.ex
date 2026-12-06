@@ -43,6 +43,13 @@ defmodule Flirtual.Accounts do
           operation_id: "confirmEmail",
           on_success: {FlirtualWeb.Authentication, :put_token, [:email_confirmation]}
 
+        post :send_phone_code, route: "/phone", operation_id: "sendPhoneCode"
+
+        post :sign_in_with_phone_code,
+          route: "/phone/sign-in",
+          operation_id: "signInWithPhone",
+          on_success: {FlirtualWeb.Authentication, :put_token, [:phone]}
+
         post :passkey_sign_in_options,
           route: "/passkey/options",
           operation_id: "passkeySignInOptions"

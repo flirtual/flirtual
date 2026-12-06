@@ -440,21 +440,12 @@ defmodule Flirtual.Users do
     end)
   end
 
-  def create_from_phone(phone_number) when is_binary(phone_number) do
-    Repo.transaction(fn ->
-      with {:ok, user} <-
-             %User{}
-             |> cast(%{phone_number: phone_number}, [:phone_number])
-             |> unique_constraint(:phone_number)
-             |> Repo.insert(),
-           {:ok, user} <- setup_new_user(user, %{}, phone_confirmed: true) do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
-  end
+  @doc """
+  Sets up an account phone sign-in just made, with its number confirmed. Runs in the sign-in's
+  transaction, which a failure rolls back.
+  """
+  def set_up_phone_user(user_id) when is_binary(user_id),
+    do: User |> Repo.get!(user_id) |> setup_new_user(%{}, phone_confirmed: true)
 
   # Shared user setup: generates identifiers, creates preferences/profile, runs checks
   defp setup_new_user(user, attrs, options) do

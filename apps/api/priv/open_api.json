@@ -4849,6 +4849,162 @@
         ]
       }
     },
+    "/api/rest/auth/phone": {
+      "post": {
+        "operationId": "sendPhoneCode",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "captcha": {
+                    "type": "string"
+                  },
+                  "phone_number": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "captcha",
+                  "phone_number"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "phone_number": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "phone_number"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Texts a code to sign in with to a mobile number, for someone who passed Turnstile.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/auth/phone/sign-in": {
+      "post": {
+        "operationId": "signInWithPhone",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "device_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "phone_number": {
+                    "type": "string"
+                  },
+                  "signup": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "code",
+                  "phone_number"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Signs in with a texted code. A number with no account gets one only with `signup`;\notherwise it's refused as `phone_not_registered`.\n",
+        "tags": [
+          "user"
+        ]
+      }
+    },
     "/api/rest/ban-reasons": {
       "get": {
         "operationId": "listBanReasons",

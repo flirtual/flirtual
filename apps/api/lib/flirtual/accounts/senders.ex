@@ -34,3 +34,18 @@ defmodule Flirtual.Accounts.Senders.MagicLink do
   def send(_user, _token, _options),
     do: {:error, "magic links are only sent in deletion reminders"}
 end
+
+defmodule Flirtual.Accounts.Senders.PhoneCode do
+  @moduledoc """
+  Texts a phone sign-in code, as AshAuthentication's OTP sender: to the user's number, or to
+  the number someone is signing up with.
+  """
+  use AshAuthentication.Sender
+
+  @impl true
+  def send(%{phone_number: phone_number}, code, options), do: send(phone_number, code, options)
+
+  def send(phone_number, code, _options) when is_binary(phone_number) do
+    with {:ok, _} <- Flirtual.Notify.send_code(phone_number, code), do: :ok
+  end
+end
