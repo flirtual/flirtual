@@ -19,10 +19,10 @@ defmodule Flirtual.User do
   }
 
   alias Flirtual.Accounts.PasswordHash
-  alias Flirtual.Data.{Country, Locale}
+  alias Flirtual.Data.Locale
 
-  alias Flirtual.User.Profile.{Block, Image, LikesAndPasses}
-  alias Flirtual.User.{Login, Profile, Relationship}
+  alias Flirtual.User.Profile.{Image, LikesAndPasses}
+  alias Flirtual.User.{Login, Profile}
 
   @tags [
     :admin,
@@ -93,7 +93,6 @@ defmodule Flirtual.User do
     field(:news, {:array, :string}, default: [])
 
     field(:password, :string, virtual: true, redact: true)
-    field(:relationship, :map, virtual: true)
     field(:age, :integer, virtual: true)
     field(:ban, :map, virtual: true)
     field(:login_locations, {:array, :string}, virtual: true)
@@ -243,143 +242,6 @@ defmodule Flirtual.User do
       is_nil(user.indef_shadowbanned_at) and
       is_nil(user.warn_shadowbanned_at) and
       is_nil(user.deactivated_at)
-  end
-
-  def blocked?(%User{} = user, %User{} = target) do
-    Block.exists?(user: user, target: target)
-  end
-
-  def blocked?(user_id, target_id) do
-    Block.exists?(user_id: user_id, target_id: target_id)
-  end
-
-  def time_diff(%User{} = user, %User{} = target) do
-    case {user.profile.timezone, target.profile.timezone} do
-      {nil, _} ->
-        nil
-
-      {_, nil} ->
-        nil
-
-      {user_tz, target_tz} ->
-        timezone_offset(target_tz) - timezone_offset(user_tz)
-    end
-  end
-
-  def time_diff(user_id, target_id) do
-    timezones =
-      Repo.all(
-        from p in Profile,
-          where: p.user_id in ^[user_id, target_id],
-          select: {p.user_id, p.timezone}
-      )
-      |> Map.new()
-
-    case {timezones[user_id], timezones[target_id]} do
-      {nil, _} ->
-        nil
-
-      {_, nil} ->
-        nil
-
-      {user_tz, target_tz} ->
-        timezone_offset(target_tz) - timezone_offset(user_tz)
-    end
-  end
-
-  @miles_countries ~w(us gb lr mm)
-  @miles_buckets [50, 100, 250, 500, 1000]
-  @km_buckets [100, 250, 500, 1000, 1500, 2000]
-
-  @miles_max 4000
-  @km_max 6500
-
-  defp round_to_nearest(value, [last]), do: if(value >= last, do: :max, else: last)
-
-  defp round_to_nearest(value, [a, b | rest]) do
-    if value <= (a + b) / 2, do: a, else: round_to_nearest(value, [b | rest])
-  end
-
-  defp format_distance(meters, %Country{id: country}) when country in @miles_countries do
-    mi = meters / 1609.34
-
-    if mi > @miles_max do
-      nil
-    else
-      case round_to_nearest(mi, @miles_buckets) do
-        :max -> "#{List.last(@miles_buckets)}mi+"
-        50 -> "<50mi"
-        n -> "~#{n}mi"
-      end
-    end
-  end
-
-  defp format_distance(meters, _) do
-    km = meters / 1000
-
-    if km > @km_max do
-      nil
-    else
-      case round_to_nearest(km, @km_buckets) do
-        :max -> "#{List.last(@km_buckets)}km+"
-        100 -> "<100km"
-        n -> "~#{n}km"
-      end
-    end
-  end
-
-  def distance(%User{profile: %{longitude: lon1, latitude: lat1, country: country}}, %User{
-        profile: %{longitude: lon2, latitude: lat2}
-      })
-      when is_number(lon1) and is_number(lat1) and is_number(lon2) and is_number(lat2) do
-    Distance.GreatCircle.distance({lon1, lat1}, {lon2, lat2})
-    |> format_distance(country)
-  end
-
-  def distance(%User{}, %User{}), do: nil
-
-  def distance(user_id, target_id) do
-    data =
-      Repo.all(
-        from p in Profile,
-          where: p.user_id in ^[user_id, target_id],
-          select: {p.user_id, p.longitude, p.latitude, p.country}
-      )
-      |> Map.new(fn {id, lon, lat, country} -> {id, {lon, lat, country}} end)
-
-    with {lon1, lat1, country} when is_number(lon1) and is_number(lat1) <- data[user_id],
-         {lon2, lat2, _} when is_number(lon2) and is_number(lat2) <- data[target_id] do
-      Distance.GreatCircle.distance({lon1, lat1}, {lon2, lat2})
-      |> format_distance(country)
-    else
-      _ -> nil
-    end
-  end
-
-  def relationship(%User{} = user, %User{} = target) do
-    Relationship.get(user, target)
-  end
-
-  def with_relationship(
-        %User{
-          relationship: %Relationship{
-            user_id: user_id
-          }
-        } = user,
-        %User{
-          id: user_id
-        }
-      ),
-      do: user
-
-  def with_relationship(%User{} = user, nil) do
-    user
-    |> Map.put(:relationship, nil)
-  end
-
-  def with_relationship(%User{} = user, %User{} = target) do
-    user
-    |> Map.put(:relationship, relationship(target, user))
   end
 
   def matched?(%User{} = user, %User{} = target) do
