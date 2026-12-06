@@ -1,5 +1,5 @@
 defmodule Flirtual.Conversation do
-  use Flirtual.Schema, primary_key: :id
+  @moduledoc "A TalkJS conversation, as TalkJS's REST API answers with it."
   use Flirtual.Logger, :conversation
 
   require Flirtual.Utilities
@@ -11,20 +11,8 @@ defmodule Flirtual.Conversation do
   alias Flirtual.Conversation.Cursor
   alias Flirtual.LegacyShortUUID
   alias Flirtual.Talkjs
-  alias Flirtual.User.Profile.LikesAndPasses
 
-  embedded_schema do
-    field :subject, :string
-    field :kind, Ecto.Enum, values: Ecto.Enum.values(LikesAndPasses, :kind)
-
-    field :participants, {:array, :binary_id}
-    field :last_message, :map
-    field :is_unread, :boolean, virtual: false
-
-    field :user_id, :binary_id, virtual: true
-
-    timestamps(updated_at: false)
-  end
+  defstruct [:id, :kind, :participants, :last_message, :is_unread, :created_at]
 
   def encode(:kind, :love), do: "❤️"
   def encode(:kind, :friend), do: "✌️"
@@ -134,7 +122,7 @@ defmodule Flirtual.Conversation do
 
         %Cursor{
           before:
-            (last_conversation[:last_message] || last_conversation)[:created_at]
+            (last_conversation.last_message || last_conversation).created_at
             |> DateTime.to_unix(:millisecond),
           last_before: self.before,
           page: self.page + 1,
@@ -241,20 +229,8 @@ defmodule Flirtual.Conversation do
   end
 
   defmodule Message do
-    use Flirtual.Schema, primary_key: :id
-
-    embedded_schema do
-      field :content, :string
-      field :sender_id, :binary_id
-
-      field :seen_by, {:array, :binary_id}
-      field :system, :boolean
-      field :kind, Ecto.Enum, values: [:match]
-
-      field :viewed, :boolean, virtual: true
-
-      timestamps(updated_at: false)
-    end
+    @moduledoc "A message in a TalkJS conversation; `kind` is `:match` for the match notice."
+    defstruct [:id, :content, :sender_id, :seen_by, :system, :kind, :created_at]
 
     def decode([]), do: []
     def decode(data) when is_list(data), do: Enum.map(data, &decode(&1))
