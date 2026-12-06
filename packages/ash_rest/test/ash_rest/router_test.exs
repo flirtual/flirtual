@@ -101,6 +101,15 @@ defmodule AshRest.RouterTest do
                send_json(:post, "/authors/sign-in", nil, %{name: "Ada"})
     end
 
+    # Catches: a record in a union dumped as stored, which sends the fields its field policies
+    # hide; or the union's other members no longer answering as their type stores them.
+    test "a union answers as its member, a record with only the fields the actor may see" do
+      assert {200, %{"name" => "Ada", "email" => nil}} =
+               send_json(:post, "/authors/find", nil, %{name: "Ada"})
+
+      assert {200, %{"name" => "Cy"}} = send_json(:post, "/authors/find", nil, %{name: "Cy"})
+    end
+
     test "a create takes its inputs from the body", %{ada: ada} do
       body = %{"title" => "New", "slug" => "new", "summary" => "Short", "author_id" => ada.id}
 

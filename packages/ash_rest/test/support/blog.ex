@@ -9,6 +9,7 @@ defmodule AshRest.Test.Blog do
         index :read, cache_control: "public, max-age=60"
         patch(:nickname_from_email, route: "/:id/nickname-from-email")
         post(:sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []})
+        post(:find, route: "/find")
       end
 
       base_route "/posts", AshRest.Test.Post do
@@ -113,6 +114,25 @@ defmodule AshRest.Test.Author do
       end
     end
 
+    action :find, :union do
+      constraints types: [
+                    author: [type: :struct, constraints: [instance_of: __MODULE__]],
+                    missing: [type: :map, constraints: [fields: [name: [type: :string]]]]
+                  ]
+
+      argument :name, :string, allow_nil?: false
+
+      run fn input, _context ->
+        require Ash.Query
+        name = input.arguments.name
+
+        case __MODULE__ |> Ash.Query.filter(name == ^name) |> Ash.read_one(authorize?: false) do
+          {:ok, nil} -> {:ok, %Ash.Union{type: :missing, value: %{name: name}}}
+          {:ok, author} -> {:ok, %Ash.Union{type: :author, value: author}}
+        end
+      end
+    end
+
     action :sign_in, :struct do
       constraints instance_of: __MODULE__
       argument :name, :string, allow_nil?: false
@@ -130,7 +150,7 @@ defmodule AshRest.Test.Author do
       authorize_if always()
     end
 
-    policy action(:sign_in) do
+    policy action([:sign_in, :find]) do
       authorize_if always()
     end
 

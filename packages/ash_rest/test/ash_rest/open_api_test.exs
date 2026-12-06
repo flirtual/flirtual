@@ -73,6 +73,14 @@ defmodule AshRest.OpenApiTest do
     assert names == ["include", "limit", "offset"]
   end
 
+  # Catches: a record in a union described as a bare object, so a client can't tell its fields.
+  test "a union is one of its members, a record by its schema", %{spec: spec} do
+    assert %{"oneOf" => [%{"$ref" => "#/components/schemas/author"}, %{"type" => "object"}]} =
+             spec["paths"]["/authors/find"]["post"]["responses"]["200"]["content"][
+               "application/json"
+             ]["schema"]
+  end
+
   # Catches: a route missing from the document, under the wrong method, or named so that a
   # generated client's function names change or collide.
   test "each route is an operation under its method, with its operation id", %{spec: spec} do
@@ -86,6 +94,7 @@ defmodule AshRest.OpenApiTest do
              "get /authors/{id}" => "getAuthor",
              "patch /authors/{id}/nickname-from-email" => "nicknameAuthorFromEmail",
              "post /authors/sign-in" => "signAuthorIn",
+             "post /authors/find" => "findAuthor",
              "get /posts" => "listPostPaged",
              "post /posts" => "createPost",
              "get /posts/broken" => "getPostBroken",

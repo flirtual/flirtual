@@ -284,6 +284,17 @@ defmodule AshRest.Router do
 
   defp rendered_result(action, result, include, conn) do
     case result do
+      # A union answers as its member alone, as the OpenAPI document's `oneOf` describes it.
+      %Ash.Union{type: type, value: value} ->
+        member = Keyword.fetch!(action.constraints[:types], type)
+
+        rendered_result(
+          %{returns: member[:type], constraints: member[:constraints]},
+          value,
+          include,
+          conn
+        )
+
       %resource{} = record ->
         if Info.resource?(resource),
           do: render_loaded(record, include, conn),
