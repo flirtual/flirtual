@@ -30,7 +30,7 @@ defmodule Flirtual.Accounts.Actions.StrategyAction do
 
     case Strategy.action(strategy, options[:phase], params, Ash.Context.to_opts(context)) do
       {:ok, %{__metadata__: %{token: token}} = user} ->
-        as_themselves(input.resource, user, token)
+        signed_in(user, token)
 
       {:ok, _user} ->
         :ok
@@ -46,9 +46,12 @@ defmodule Flirtual.Accounts.Actions.StrategyAction do
     end
   end
 
-  # The strategy read the user as nobody, through no policy of theirs; read them again as
-  # themselves, the actor every request has (`Flirtual.User`), so they get what they may see.
-  defp as_themselves(resource, user, token) do
+  @doc """
+  The user a strategy signed in, read again as themselves, with the new session's `token` in
+  metadata. The strategy read them as nobody, through no policy of theirs; this reads them as
+  the actor every request has (`Flirtual.User`), so they get what they may see.
+  """
+  def signed_in(%resource{} = user, token) do
     with {:ok, user} <- Ash.get(resource, user.id, actor: Flirtual.Users.get(user.id)),
          do: {:ok, Ash.Resource.put_metadata(user, :token, token)}
   end

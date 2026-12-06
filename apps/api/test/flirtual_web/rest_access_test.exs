@@ -61,6 +61,9 @@ defmodule FlirtualWeb.RestAccessTest do
              {{403, "account_banned"}, {201, nil}, {404, "not_found"}}
   end
 
+  # Signing in starts here, before there is anyone to answer for.
+  @for_visitors [{:post, "/api/rest/auth/passkey/options"}]
+
   # Catches: a route a visitor gets data from, or crashes on, now that access is up to each
   # resource's policies. Every path parameter is a real user's id, so a 404 means hidden rather
   # than missing. An index may answer with nothing in it, as its policy filters it.
@@ -73,6 +76,7 @@ defmodule FlirtualWeb.RestAccessTest do
           path = "/api/rest" <> String.replace(route.path, ~r/:\w+/, user.id),
           answer = visit(method(route.type), path),
           not refused?(answer),
+          {route.type, path} not in @for_visitors,
           do: {route.type, path, answer}
 
     assert answers == []

@@ -213,6 +213,19 @@ defmodule Flirtual.Accounts.User do
         token_lifetime({30, :days})
         sender(Flirtual.Accounts.Senders.MagicLink)
       end
+
+      # Challenges travel as tokens (`Flirtual.Accounts.PasskeyChallenge`), not in the session,
+      # and adding one is the passkey's own `create`.
+      webauthn :passkey do
+        credential_resource(Flirtual.Accounts.Passkey)
+        credentials_relationship_name(:passkeys)
+        identity_field(:email)
+        rp_id({Flirtual.Accounts.Secrets, []})
+        rp_name({Flirtual.Accounts.Secrets, []})
+        origin({Flirtual.Accounts.Secrets, []})
+        registration_enabled?(false)
+        verify_enabled?(false)
+      end
     end
 
     add_ons do
@@ -363,6 +376,38 @@ defmodule Flirtual.Accounts.User do
       run {StrategyAction, strategy: :magic_link, phase: :sign_in, params: [token: :token]}
     end
 
+    action :sign_in_with_passkey, :struct do
+      description """
+      Signs in with a passkey's answer to `passkeySignInOptions`, its binary fields in
+      base64url.
+      """
+
+      constraints instance_of: __MODULE__
+
+      argument :challenge, :string, allow_nil?: false, sensitive?: true
+      argument :raw_id, :string, allow_nil?: false
+      argument :authenticator_data, :string, allow_nil?: false
+      argument :signature, :string, allow_nil?: false
+      argument :client_data_json, :string, allow_nil?: false
+      argument :device_id, :string
+
+      run Flirtual.Accounts.Actions.PasskeySignIn
+    end
+
+    action :passkey_sign_in_options, :map do
+      description """
+      The options to sign in with a passkey (`navigator.credentials.get`), as WebAuthn's
+      `PublicKeyCredentialRequestOptionsJSON`, and the challenge token to answer with.
+      """
+
+      constraints fields: [
+                    challenge: [type: :string, allow_nil?: false],
+                    options: [type: :map, allow_nil?: false]
+                  ]
+
+      run Flirtual.Accounts.Actions.PasskeySignInOptions
+    end
+
     update :confirm_email do
       description "Confirms the email a link was sent to, while it is still the user's."
       require_atomic? false
@@ -450,9 +495,11 @@ defmodule Flirtual.Accounts.User do
              :request_password_reset,
              :reset_password_with_token,
              :redeem_magic_link,
+             :passkey_sign_in_options,
+             :sign_in_with_passkey,
              :confirm_email_with_token
            ]) do
-      description "anyone: a link's token, or nothing at all, is what they act on"
+      description "anyone: a link's token, a passkey, or nothing at all, is what they act on"
       authorize_if always()
     end
 

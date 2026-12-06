@@ -8,7 +8,14 @@ defmodule Flirtual.Accounts do
     backwards_compatible_interface?: false,
     extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
-  alias Flirtual.Accounts.{EmailNotifications, Preferences, Privacy, PushNotifications, User}
+  alias Flirtual.Accounts.{
+    EmailNotifications,
+    Passkey,
+    Preferences,
+    Privacy,
+    PushNotifications,
+    User
+  }
 
   rest do
     routes do
@@ -35,6 +42,21 @@ defmodule Flirtual.Accounts do
           route: "/email-confirmation/confirm",
           operation_id: "confirmEmail",
           on_success: {FlirtualWeb.Authentication, :put_token, [:email_confirmation]}
+
+        post :passkey_sign_in_options,
+          route: "/passkey/options",
+          operation_id: "passkeySignInOptions"
+
+        post :sign_in_with_passkey,
+          route: "/passkey",
+          operation_id: "signInWithPasskey",
+          on_success: {FlirtualWeb.Authentication, :put_token, [:passkey]}
+      end
+
+      base_route "/passkeys", Passkey do
+        post :registration_options, route: "/options", operation_id: "passkeyRegistrationOptions"
+        post :create, operation_id: "addPasskey"
+        delete :destroy, operation_id: "removePasskey"
       end
 
       base_route "/users", User do

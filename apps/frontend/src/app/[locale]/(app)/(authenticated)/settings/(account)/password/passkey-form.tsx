@@ -2,11 +2,12 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Authentication } from "~/api/auth";
+import { addPasskey, passkeyRegistrationOptions } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import { useDevice } from "~/hooks/use-device";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
+import { creationOptions, registration } from "~/passkeys";
 import { invalidate, sessionKey, useMutation, useQuery } from "~/query";
 
 import { PasskeyButton } from "./passkey-button";
@@ -60,11 +61,10 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 	const { mutate, isPending } = useMutation({
 		mutationKey: sessionKey(),
 		mutationFn: async () => {
-			const challenge
-				= await Authentication.passkey.registrationChallenge(false);
+			const { data: { challenge, options } } = await passkeyRegistrationOptions();
 
 			const credential = (await navigator.credentials
-				.create(challenge)
+				.create({ publicKey: creationOptions(options) })
 				.catch((reason) => {
 					if (reason instanceof Error && reason.name === "InvalidStateError") {
 						return toasts.add({
@@ -77,28 +77,7 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 
 			if (!credential) return;
 
-			const response
-				= credential.response as AuthenticatorAttestationResponse;
-
-			await Authentication.passkey
-				.create({
-					rawId: btoa(
-						String.fromCharCode(...new Uint8Array(credential.rawId))
-					),
-					response: {
-						attestationObject: btoa(
-							String.fromCharCode(
-								...new Uint8Array(response.attestationObject)
-							)
-						),
-						clientDataJSON: btoa(
-							String.fromCharCode(
-								...new Uint8Array(response.clientDataJSON)
-							)
-						)
-					}
-				});
-
+			await addPasskey({ body: { challenge, ...registration(credential) } });
 			await invalidate({ queryKey: sessionKey() });
 		},
 		onError: toasts.addError

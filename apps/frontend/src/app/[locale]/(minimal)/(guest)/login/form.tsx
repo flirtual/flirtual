@@ -7,8 +7,9 @@ import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
+import { passkeySignInOptions, signInWithPasskey } from "@flirtual/api-client";
+import { apiErrorText } from "~/api-client";
 import { Authentication } from "~/api/auth";
-import { isWretchError } from "~/api/common";
 import { ButtonLink } from "~/components/button";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";
@@ -19,6 +20,7 @@ import { useDevice } from "~/hooks/use-device";
 import { rememberLeakedPassword } from "~/hooks/use-leaked-password";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
+import { assertion, requestOptions } from "~/passkeys";
 import { invalidate, mutate, sessionKey } from "~/query";
 import { isInternalHref, urls } from "~/urls";
 
@@ -58,54 +60,25 @@ function useKylesWebAuthnImplementation() {
 				const isCMA
 					= await PublicKeyCredential.isConditionalMediationAvailable();
 				if (isCMA) {
-					const challenge
-						= await Authentication.passkey.authenticationChallenge();
+					const { data: { challenge, options } } = await passkeySignInOptions();
 
 					const credential = (await navigator.credentials
 						.get({
 							mediation: "conditional",
-							publicKey: challenge.publicKey
+							publicKey: requestOptions(options)
 						})
 						.catch(() => null)) as PublicKeyCredential | null;
 					if (!credential) return;
 
-					const response
-						= credential.response as AuthenticatorAssertionResponse;
-
-					await Authentication.passkey
-						.authenticate({
-							credentialId: credential.id,
-							rawId: btoa(
-								String.fromCharCode(...new Uint8Array(credential.rawId))
-							),
-							response: {
-								authenticatorData: btoa(
-									String.fromCharCode(
-										...new Uint8Array(response.authenticatorData)
-									)
-								),
-								clientDataJSON: btoa(
-									String.fromCharCode(
-										...new Uint8Array(response.clientDataJSON)
-									)
-								),
-								signature: btoa(
-									String.fromCharCode(...new Uint8Array(response.signature))
-								)
-							},
-							deviceId
-						})
-						.then(async (session) => {
-							await mutate(sessionKey(), session);
+					await signInWithPasskey({ body: { challenge, device_id: deviceId, ...assertion(credential) } })
+						.then(async () => {
+							await invalidate({ refetchType: "none" });
+							await invalidate({ queryKey: sessionKey() });
 							await navigate(next());
 						})
 						.catch((reason) => {
-							if (isWretchError(reason)) {
-								toasts.addError(t(`errors.${reason.json.error}` as any));
-							}
-							else {
-								toasts.addError(reason);
-							}
+							const text = apiErrorText(t, reason);
+							if (text) toasts.addError(text);
 							challengeGenerated.current = false;
 						});
 				}

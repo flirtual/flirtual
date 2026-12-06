@@ -279,19 +279,6 @@ defmodule FlirtualWeb.Router do
         end
 
         scope "/auth" do
-          scope "/passkey" do
-            get("/authentication-challenge", PasskeyController, :get_authentication_challenge)
-            post("/authenticate", PasskeyController, :authenticate)
-
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              get("/registration-challenge", PasskeyController, :get_registration_challenge)
-              post("/", PasskeyController, :create)
-              delete("/", PasskeyController, :delete)
-            end
-          end
-
           scope "/sudo" do
             scope "/" do
               pipe_through(:require_authenticated_user)
