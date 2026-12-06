@@ -29,6 +29,5 @@ defmodule Flirtual.Checks.ActorNotBanned do
 
   def strict_check(_actor, _authorizer, _options), do: {:ok, true}
 
-  defp job?(%{subject: %{context: %{private: %{ash_oban?: true}}}}), do: true
-  defp job?(_authorizer), do: false
+  defp job?(authorizer), do: AshOban.Checks.AshObanInteraction.match?(nil, authorizer, [])
 end

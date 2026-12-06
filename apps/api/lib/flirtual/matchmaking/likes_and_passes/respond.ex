@@ -36,12 +36,10 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
   end
 
   @doc "The `matched` signal for a response that made a match."
-  def matched(input, %Response{match: true} = response),
-    do: %{user_id: actor_id(input), target_id: response.user_id, kind: response.match_kind}
+  def matched(_input, %Response{match: true} = response, actor),
+    do: %{user_id: actor.id, target_id: response.user_id, kind: response.match_kind}
 
-  def matched(_input, _response), do: nil
-
-  defp actor_id(input), do: input.context[:private][:actor].id
+  def matched(_input, _response, _actor), do: nil
 
   defp check_kind(kind),
     do: if(Matchmaking.kind?(kind), do: :ok, else: refuse(:invalid_mode))

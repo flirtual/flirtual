@@ -19,6 +19,6 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Unmatch do
   end
 
   @doc "The `unmatched` signal, always: its listener checks whether they still match."
-  def unmatched(input, _result),
-    do: %{user_id: input.context[:private][:actor].id, target_id: input.arguments.target_id}
+  def unmatched(input, _result, actor),
+    do: %{user_id: actor.id, target_id: input.arguments.target_id}
 end
