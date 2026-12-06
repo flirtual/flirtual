@@ -6,26 +6,8 @@ defmodule FlirtualWeb.SessionTransferController do
 
   alias Flirtual.Accounts.Sessions
   alias Flirtual.{User, Users}
-  alias Flirtual.User.{Session, SessionTransfer}
+  alias Flirtual.User.SessionTransfer
   alias FlirtualWeb.Authentication
-
-  action_fallback(FlirtualWeb.FallbackController)
-
-  @fifteen_minutes 900_000
-
-  def create(conn, _) do
-    %Session{user_id: user_id} = session = conn.assigns[:session]
-
-    case ExRated.check_rate("session_transfer:#{user_id}", @fifteen_minutes, 10) do
-      {:ok, _} ->
-        with {:ok, transfer} <- SessionTransfer.create(session) do
-          conn |> put_status(:created) |> json(%{token: transfer.token})
-        end
-
-      {:error, _} ->
-        {:error, {:too_many_requests, :session_transfer_rate_limit}}
-    end
-  end
 
   def consume(conn, %{"token" => token} = params) do
     next = next_url(params["next"])

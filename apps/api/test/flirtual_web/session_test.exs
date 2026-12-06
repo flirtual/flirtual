@@ -51,6 +51,35 @@ defmodule FlirtualWeb.SessionTest do
     assert request(session.token, :get, "/v1/session").status == 401
   end
 
+  # As the session transfer worker mints one: the cookie alone, no body or content type.
+  defp transfer(token) do
+    build_conn()
+    |> init_test_session(user_token: token)
+    |> post("/api/rest/session/transfer")
+  end
+
+  defp redeem(transfer_token) do
+    build_conn()
+    |> init_test_session(%{})
+    |> get("/v1/session/transfer/#{transfer_token}")
+  end
+
+  # Catches: a transfer token that doesn't sign in on the other side, or signs in twice.
+  test "a transfer token signs the session in elsewhere, once" do
+    %{"token" => transfer_token} = session!(user!()).token |> transfer() |> json_response(200)
+
+    assert {is_binary(redeem(transfer_token) |> get_session("user_token")),
+            redeem(transfer_token) |> get_session("user_token")} == {true, nil}
+  end
+
+  # Catches: the minting rate limit lost in the move, or a visitor minting one.
+  test "ten transfers in 15 minutes, and only signed in" do
+    token = session!(user!()).token
+    statuses = for _ <- 1..11, do: transfer(token).status
+
+    assert {statuses, transfer(nil).status} == {List.duplicate(200, 10) ++ [429], 401}
+  end
+
   # Catches: the stored expiry not checked, so a session unused for 45 days lives on.
   test "a session left unused past its expiry no longer signs in" do
     session = session!(user!())

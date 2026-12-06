@@ -7,9 +7,10 @@ defmodule Flirtual.Accounts.Session do
     domain: Flirtual.Accounts,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource]
+    extensions: [AshRest.Resource, AshRateLimiter]
 
   alias Flirtual.Accounts.{Sessions, User}
+  alias Flirtual.User.SessionTransfer
   alias Flirtual.AshLegacyShortUUID
 
   require Ash.Query
@@ -36,12 +37,35 @@ defmodule Flirtual.Accounts.Session do
     base_filter expr(purpose == "user")
   end
 
+  rate_limit do
+    backend(Flirtual.RateLimiter)
+
+    action :transfer,
+      limit: 10,
+      per: :timer.minutes(15),
+      key: &Flirtual.RateLimiter.per_actor/2
+  end
+
   actions do
     action :sign_out do
       description "Ends the session this request was made in."
 
       run fn input, _context ->
         with {:ok, _user_id} <- Sessions.take(input.context.session.id), do: :ok
+      end
+    end
+
+    action :transfer, :map do
+      description """
+      A single-use token that carries this session over to another origin for a minute: the
+      session transfer worker's, redeemed at `/v1/session/transfer/:token`.
+      """
+
+      constraints fields: [token: [type: :string, allow_nil?: false]]
+
+      run fn input, _context ->
+        with {:ok, transfer} <- SessionTransfer.create(input.context.session.id),
+             do: {:ok, %{token: transfer.token}}
       end
     end
 
@@ -75,6 +99,11 @@ defmodule Flirtual.Accounts.Session do
 
     policy action(:sign_out) do
       description "anyone signed in, banned or not"
+      authorize_if actor_present()
+    end
+
+    policy action(:transfer) do
+      description "anyone signed in"
       authorize_if actor_present()
     end
 

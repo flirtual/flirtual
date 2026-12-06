@@ -112,13 +112,13 @@ defmodule FlirtualWeb.Router do
     plug(:require_debugger_user)
   end
 
-  # The actor for the Ash domains' REST routes: the image pipeline's services, by the image access
-  # token as a bearer token, or whoever the session belongs to. Who may do what is up to the
+  # The actor for the Ash domains' REST routes: a service, by its access token as a bearer token
+  # (the image pipeline's or the feedback bot's), or whoever the session belongs to. Who may do what is up to the
   # domains' policies: `Flirtual.Checks.ActorNotBanned` keeps banned users out.
   def put_ash_actor(conn, _opts) do
     case get_req_header(conn, "authorization") do
       ["Bearer " <> token] ->
-        case Flirtual.Media.Pipeline.authenticate(token) do
+        case service_actor(token) do
           {:ok, actor} ->
             Ash.PlugHelpers.set_actor(conn, actor)
 
@@ -133,6 +133,11 @@ defmodule FlirtualWeb.Router do
       _ ->
         conn |> fetch_session() |> fetch_current_session([]) |> put_actor()
     end
+  end
+
+  defp service_actor(token) do
+    with :error <- Flirtual.Media.Pipeline.authenticate(token),
+         do: Flirtual.FeedbackBot.authenticate(token)
   end
 
   defp put_rest_error(conn, error) do
@@ -219,14 +224,6 @@ defmodule FlirtualWeb.Router do
         end
       end
 
-      scope "/feedback" do
-        pipe_through(:fetch_authorization_token)
-
-        scope "/:slug" do
-          get("/", FeedbackController, :feedback_profile)
-        end
-      end
-
       scope "/vrchat" do
         pipe_through(:fetch_authorization_token)
 
@@ -250,12 +247,6 @@ defmodule FlirtualWeb.Router do
         scope "/session" do
           scope "/transfer" do
             get("/:token", SessionTransferController, :consume)
-
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              post("/", SessionTransferController, :create)
-            end
           end
 
           # The watch's, until it moves onto the generated client.

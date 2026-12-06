@@ -12908,6 +12908,56 @@
         ]
       }
     },
+    "/api/rest/session/transfer": {
+      "post": {
+        "operationId": "transferSession",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "A single-use token that carries this session over to another origin for a minute: the\nsession transfer worker's, redeemed at `/v1/session/transfer/:token`.\n",
+        "tags": [
+          "session"
+        ]
+      }
+    },
     "/api/rest/sexualities": {
       "get": {
         "operationId": "listSexualities",
@@ -14626,6 +14676,68 @@
             "description": "There is nothing here the actor may read."
           }
         },
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/users/by-slug/{slug}/feedback": {
+      "get": {
+        "operationId": "getFeedbackProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "bio": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "image_count": {
+                      "type": "integer"
+                    },
+                    "image_url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "image_count",
+                    "image_url"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "What the feedback bot shows of a visible user: their bio and first image.",
         "tags": [
           "user"
         ]

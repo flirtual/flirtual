@@ -20,12 +20,12 @@ defmodule Flirtual.User.SessionTransfer do
 
   @lifetime_in_seconds 60
 
-  def create(%Session{} = session) do
+  def create(session_id) when is_binary(session_id) do
     raw_token = Session.new_token()
 
     %SessionTransfer{}
     |> change(%{
-      session_id: session.id,
+      session_id: session_id,
       hashed_token: Session.hash_token(raw_token),
       expire_at:
         DateTime.utc_now()

@@ -675,6 +675,20 @@ defmodule Flirtual.Accounts.User do
       end
     end
 
+    action :feedback, :map do
+      description "What the feedback bot shows of a visible user: their bio and first image."
+
+      constraints fields: [
+                    bio: [type: :string],
+                    image_count: [type: :integer, allow_nil?: false],
+                    image_url: [type: :string, allow_nil?: false]
+                  ]
+
+      argument :slug, :string, allow_nil?: false
+
+      run Flirtual.Accounts.Actions.Feedback
+    end
+
     action :relationship, :map do
       description "Where the signed-in user stands with another."
 
@@ -899,6 +913,11 @@ defmodule Flirtual.Accounts.User do
     policy action([:remove, :impersonate]) do
       description "an admin"
       authorize_if {Checks.ActorHasTag, tag: :admin}
+    end
+
+    policy action(:feedback) do
+      description "the feedback bot"
+      authorize_if Checks.FeedbackBot
     end
 
     policy action(:relationship) do

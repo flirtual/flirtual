@@ -85,6 +85,8 @@ defmodule Flirtual.Accounts do
           operation_id: "signOut",
           on_success: {FlirtualWeb.Authentication, :drop_token, []}
 
+        post :transfer, route: "/transfer", operation_id: "transferSession"
+
         delete :stop_impersonating,
           route: "/impersonation",
           operation_id: "stopImpersonating",
@@ -104,6 +106,7 @@ defmodule Flirtual.Accounts do
 
         get :read
         get :read, route: "/by-slug/:slug", operation_id: "getUserBySlug"
+        get :feedback, route: "/by-slug/:slug/feedback", operation_id: "getFeedbackProfile"
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
 
         post :impersonate,
