@@ -1,4 +1,4 @@
-defmodule Flirtual.Billing.Entitlement.Changes.NoOtherPremium do
+defmodule Flirtual.Billing.Entitlement.Validations.NoOtherPremium do
   @moduledoc "Refuses a promotional grant to a user who already has Premium some other way."
   use Ash.Resource.Validation
 

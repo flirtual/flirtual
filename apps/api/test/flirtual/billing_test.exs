@@ -204,7 +204,7 @@ defmodule Flirtual.BillingTest do
       user = Billing.user!(payments_banned_at: ~U[2026-01-01 00:00:00Z])
 
       assert {:error, %Ash.Error.Forbidden{errors: [%Errors.PaymentsBanned{}]}} =
-               run(:checkout, %{plan_id: "monthly"}, user)
+               run(:create_checkout, %{plan_id: "monthly"}, user)
 
       refute_received {:chargebee, _, _, _}
     end
@@ -216,7 +216,7 @@ defmodule Flirtual.BillingTest do
 
       for plan_id <- ["promotional", "no_such_plan"] do
         assert {:error, %Ash.Error.Invalid{errors: [%Errors.PlanNotAvailable{}]}} =
-                 run(:checkout, %{plan_id: plan_id}, user)
+                 run(:create_checkout, %{plan_id: plan_id}, user)
       end
 
       refute_received {:chargebee, _, _, _}
@@ -251,7 +251,7 @@ defmodule Flirtual.BillingTest do
       })
 
       assert {:ok, %{id: "hp_1", type: "checkout_existing"}} =
-               run(:checkout, %{plan_id: "three_months"}, user)
+               run(:create_checkout, %{plan_id: "three_months"}, user)
 
       assert_received {:chargebee, "POST", "/api/v2/hosted_pages/checkout_existing_for_items",
                        body}
@@ -288,6 +288,34 @@ defmodule Flirtual.BillingTest do
 
   describe "reconciliation" do
     @now ~U[2026-06-01 00:00:00Z]
+
+    # A reconcile that ends the subscription but leaves Premium-only settings in place, or lifts
+    # them without ending it.
+    test "ending Premium resets Premium-only settings" do
+      user = Billing.user!(chargebee_id: "cb_lapsed")
+
+      entitlement!(user, %{
+        store: "chargebee",
+        plan_id: "monthly",
+        entitled_until: @far_future,
+        store_id: "sub_lapsed"
+      })
+
+      user.id
+      |> Profiles.get_profile!(authorize?: false)
+      |> Ash.Seed.update!(%{color_1: "#ff0000", color_2: "#00ff00"})
+
+      chargebee_api(%{{"GET", "/api/v2/subscriptions"} => {200, %{"list" => []}}})
+
+      user.id
+      |> Flirtual.Billing.get_customer!(authorize?: false)
+      |> Ash.update!(%{}, action: :reconcile, authorize?: false)
+
+      assert [{"chargebee", "monthly", %NaiveDateTime{} = ended}] = entitlements(user)
+      assert NaiveDateTime.compare(ended, NaiveDateTime.utc_now()) != :gt
+
+      assert %{color_1: nil, color_2: nil} = Profiles.get_profile!(user.id, authorize?: false)
+    end
 
     # Ending a store's entitlements because the store wasn't asked, as where it isn't
     # configured.

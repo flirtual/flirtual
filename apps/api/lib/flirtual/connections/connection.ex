@@ -18,7 +18,7 @@ defmodule Flirtual.Connections.Connection do
     ClearProfileDiscord,
     FlagDuplicate,
     Link,
-    Revoke,
+    RevokeGrant,
     Validations
   }
 
@@ -139,10 +139,10 @@ defmodule Flirtual.Connections.Connection do
       emit Signals, :connection_removed
     end
 
-    action :revoke do
+    action :revoke_grant do
       description "Asks the provider to revoke a removed connection's grant."
       argument :signal, Signals.ConnectionRemoved, allow_nil?: false
-      run Revoke
+      run RevokeGrant
     end
   end
 
@@ -173,7 +173,7 @@ defmodule Flirtual.Connections.Connection do
       forbid_if always()
     end
 
-    policy action(:revoke) do
+    policy action(:revoke_grant) do
       description "AshOban, delivering `connection_removed`"
       authorize_if AshOban.Checks.AshObanInteraction
     end
@@ -203,7 +203,7 @@ defmodule Flirtual.Connections.Connection do
 
   signals_in do
     from Signals do
-      on :connection_removed, :revoke, delivery: {AshOban.Signals, queue: :connections}
+      on :connection_removed, :revoke_grant, delivery: {AshOban.Signals, queue: :connections}
     end
   end
 

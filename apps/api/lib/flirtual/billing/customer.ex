@@ -114,23 +114,26 @@ defmodule Flirtual.Billing.Customer do
 
     update :reconcile do
       description "Writes what each store reports the customer holds to their entitlements."
-      transaction? false
       require_atomic? false
+      change Customer.FetchStoreHoldings
       manual Customer.Reconcile
+      change Customer.EmitPremiumStartedOrEnded
+      emit Flirtual.Billing.Signals, :premium_started, dynamic?: true
+      emit Flirtual.Billing.Signals, :premium_ended, dynamic?: true
     end
 
-    update :sync_chargebee_customer do
+    update :sync_chargebee do
       description "Brings the Chargebee customer's email and locale up to date."
       transaction? false
       require_atomic? false
-      manual Customer.SyncChargebeeCustomer
+      manual Customer.SyncChargebee
     end
 
     update :set_chargebee_id do
       accept [:chargebee_id]
     end
 
-    action :checkout, :map do
+    action :create_checkout, :map do
       description "Opens a Chargebee hosted checkout for the plan."
       argument :plan_id, :string, allow_nil?: false
       constraints fields: Customer.Checkout.hosted_page_fields()
@@ -183,11 +186,11 @@ defmodule Flirtual.Billing.Customer do
       authorize_if always()
     end
 
-    policy action([:with_chargebee_customer, :sync_chargebee_customer]) do
+    policy action([:with_chargebee_customer, :sync_chargebee]) do
       authorize_if signal_in(Flirtual.Accounts.Signals, :user_changed)
     end
 
-    policy action([:checkout, :create_portal_session, :reconcile_now]) do
+    policy action([:create_checkout, :create_portal_session, :reconcile_now]) do
       authorize_if actor_present()
     end
 
@@ -217,7 +220,7 @@ defmodule Flirtual.Billing.Customer do
 
   signals_in do
     from Flirtual.Accounts.Signals do
-      on :user_changed, :sync_chargebee_customer,
+      on :user_changed, :sync_chargebee,
         read_action: :with_chargebee_customer,
         get_by: [id: :user_id],
         delivery: {AshOban.Signals, queue: :billing}

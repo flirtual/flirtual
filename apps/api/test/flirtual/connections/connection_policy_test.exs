@@ -98,8 +98,8 @@ defmodule Flirtual.Connections.ConnectionPolicyTest do
   end
 
   test "only AshOban runs revoke: else anyone has a grant revoked", %{viewers: viewers} do
-    refute Ash.can?({Connection, :revoke}, viewers.owner)
-    refute Ash.can?({Connection, :revoke}, viewers.moderator)
+    refute Ash.can?({Connection, :revoke_grant}, viewers.owner)
+    refute Ash.can?({Connection, :revoke_grant}, viewers.moderator)
   end
 
   defp visible_types(owner, viewer) do

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { deleteConnection, linkConnectionWithToken } from "@flirtual/api-client";
+import { linkConnectionWithToken, unlinkConnection } from "@flirtual/api-client";
 import { apiErrorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
 import { ConnectionMetadata } from "~/connections";
@@ -195,7 +195,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 					className="z-10 mr-3 ml-auto shrink-0 cursor-pointer self-center opacity-50 hover:text-red-400 hover:opacity-100 vision:text-black-80"
 					type="button"
 					onClick={async () => {
-						await deleteConnection({ path: { id: connection.id } })
+						await unlinkConnection({ path: { id: connection.id } })
 							.then(() => toasts.add(t("removed_connection")))
 							.catch(toasts.addError);
 

@@ -13,7 +13,7 @@ defmodule Flirtual.Connections do
     routes do
       base_route "/connections", Flirtual.Connections.Connection do
         post :link_with_token, route: "/native", operation_id: "linkConnectionWithToken"
-        delete :unlink, operation_id: "deleteConnection"
+        delete :unlink, operation_id: "unlinkConnection"
       end
 
       base_route "/vrchat-worlds", Flirtual.Connections.VRChatWorld do

@@ -442,7 +442,7 @@ defmodule Flirtual.ChatTest do
         other = insert_user(name)
 
         {:ok, conversation} =
-          Chat.open_conversation([sender.id, other.id], :love, %{match_message: false})
+          Chat.open_conversation([sender.id, other.id], :love, %{with_match_message: false})
 
         conversation.id
       end

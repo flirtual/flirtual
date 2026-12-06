@@ -22,7 +22,7 @@ defmodule Flirtual.Media.Image do
 
   alias Flirtual.{AshLegacyShortUUID, LegacyShortUUID}
   alias Flirtual.Media.Classification
-  alias Flirtual.Media.Image.{Changes, Checks, Preparations, Validations}
+  alias Flirtual.Media.Image.{Actions, Changes, Checks, Preparations, Validations}
 
   @unprocessed_visible? Mix.env() == :dev
 
@@ -151,7 +151,7 @@ defmodule Flirtual.Media.Image do
       constraints items: [instance_of: __MODULE__]
       argument :url, :string
       argument :data, :string, constraints: [max_length: 14_000_000]
-      run Changes.Search
+      run Actions.Search
     end
 
     action :create_upload, :map do
@@ -163,7 +163,7 @@ defmodule Flirtual.Media.Image do
                     upload_token: [type: :string, allow_nil?: false]
                   ]
 
-      run Changes.CreateUpload
+      run Actions.CreateUpload
     end
 
     action :set_profile_images, {:array, :struct} do
@@ -194,7 +194,7 @@ defmodule Flirtual.Media.Image do
                     ]
       end
 
-      run Changes.SetProfileImages
+      run Actions.SetProfileImages
     end
 
     create :attach do

@@ -362,6 +362,11 @@ defmodule Flirtual.Profiles.Profile do
     policy action_type(:read) do
       authorize_if accessing_from(User, :profile)
       authorize_if can_read(:user)
+      authorize_if signal_in(Flirtual.Billing.Signals, :premium_ended)
+    end
+
+    policy action(:reset_premium_settings) do
+      authorize_if signal_in(Flirtual.Billing.Signals, :premium_ended)
     end
 
     policy action([
@@ -510,6 +515,12 @@ defmodule Flirtual.Profiles.Profile do
     has_many :likes_received, LikesAndPasses do
       source_attribute :user_id
       destination_attribute :target_id
+    end
+  end
+
+  signals_in do
+    from Flirtual.Billing.Signals do
+      on :premium_ended, :reset_premium_settings, get_by: [:user_id]
     end
   end
 

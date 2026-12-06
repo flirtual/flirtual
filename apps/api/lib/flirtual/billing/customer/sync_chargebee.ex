@@ -1,4 +1,4 @@
-defmodule Flirtual.Billing.Customer.SyncChargebeeCustomer do
+defmodule Flirtual.Billing.Customer.SyncChargebee do
   @moduledoc "Brings the Chargebee customer's email and locale up to date with the user's."
   use Ash.Resource.ManualUpdate
 

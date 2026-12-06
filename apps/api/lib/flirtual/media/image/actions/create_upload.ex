@@ -1,4 +1,4 @@
-defmodule Flirtual.Media.Image.Changes.CreateUpload do
+defmodule Flirtual.Media.Image.Actions.CreateUpload do
   @moduledoc "Signs an upload."
   use Ash.Resource.Actions.Implementation
 

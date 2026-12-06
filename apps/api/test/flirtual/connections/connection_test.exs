@@ -127,7 +127,7 @@ defmodule Flirtual.Connections.ConnectionTest do
         assert encrypted == connection.encrypted_access_token
 
         assert [%Oban.Job{args: args}] =
-                 all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "revoke"})
+                 all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "revoke_grant"})
 
         assert :ok = perform_job(AshOban.Signals.Worker, args)
       end)

@@ -1,14 +1,13 @@
 defmodule Flirtual.Billing.Customer.Reconcile do
   @moduledoc """
-  Asks the stores what the customer holds, outside any transaction, then writes it to their
-  entitlements under a row lock, as `Flirtual.Billing.Reconciliation` decides.
+  Writes what the stores reported (`Flirtual.Billing.Customer.FetchStoreHoldings`) to the customer's
+  entitlements under a row lock, as `Flirtual.Billing.Reconciliation` decides, and returns the
+  customer with whether Premium `:started`, `:ended` or is `:unchanged` as its `:premium`
+  metadata.
   """
   use Ash.Resource.ManualUpdate
 
-  require Ash.Query
-
-  alias Flirtual.Billing.{Chargebee, Entitlement, Premium, Reconciliation, RevenueCat}
-  alias Flirtual.Repo
+  alias Flirtual.Billing.{Chargebee, Entitlement, Reconciliation, RevenueCat}
 
   @backoff [30, 90, 300, 900, 1800, 3600, 7200]
 
@@ -20,25 +19,10 @@ defmodule Flirtual.Billing.Customer.Reconcile do
   def update(changeset, _options, _context) do
     customer = changeset.data
     reconciled_at = DateTime.utc_now() |> DateTime.truncate(:second)
-
     stores = RevenueCat.stores() ++ Chargebee.stores()
+    premium = write(customer, stores, changeset.context.reported, reconciled_at)
 
-    with {:ok, reported} <- reported(customer),
-         {:ok, _} <- Repo.transaction(fn -> write(customer, stores, reported, reconciled_at) end) do
-      {:ok, customer}
-    end
-  end
-
-  defp reported(customer) do
-    lifetime =
-      Entitlement
-      |> Ash.Query.filter(user_id == ^customer.id and store == :chargebee and kind == :one_time)
-      |> Ash.read_one!(authorize?: false)
-
-    with {:ok, revenuecat} <- RevenueCat.rows(customer.revenuecat_id),
-         {:ok, chargebee} <- Chargebee.rows(customer.chargebee_id, lifetime) do
-      {:ok, revenuecat ++ chargebee}
-    end
+    {:ok, Ash.Resource.put_metadata(customer, :premium, premium)}
   end
 
   defp write(customer, stores, reported, reconciled_at) do
@@ -50,16 +34,11 @@ defmodule Flirtual.Billing.Customer.Reconcile do
 
     case Reconciliation.plan(entitlements, stores, reported, reconciled_at) do
       :fresher ->
-        :ok
+        :unchanged
 
       %{writes: writes, premium: premium} ->
         Enum.each(writes, &apply_write(&1, customer.id))
-
-        case premium do
-          :started -> :ok = Premium.started(customer.id)
-          :ended -> :ok = Premium.ended(customer.id)
-          :unchanged -> :ok
-        end
+        premium
     end
   end
 

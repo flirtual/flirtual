@@ -21,7 +21,7 @@ defmodule Flirtual.ChatCase do
     {:ok, _} =
       Chat.open_conversation([sender.id, recipient.id], :love, %{
         id: "chattest",
-        match_message: false
+        with_match_message: false
       })
 
     %{sender: sender, recipient: recipient}

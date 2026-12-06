@@ -84,6 +84,13 @@ defmodule Flirtual.Matchmaking.Queue do
       ]
     end
 
+    update :reset_daily_counts do
+      description "Forgets today's likes and passes, for someone whose Premium just started."
+      change set_attribute(:likes_count, 0)
+      change set_attribute(:passes_count, 0)
+      change set_attribute(:reset_at, nil)
+    end
+
     update :count do
       description "Counts one more like or pass, re-arming undo."
       argument :counter, :atom, allow_nil?: false, constraints: [one_of: [:likes, :passes]]
@@ -170,6 +177,10 @@ defmodule Flirtual.Matchmaking.Queue do
       authorize_if always()
     end
 
+    policy action([:read, :reset_daily_counts]) do
+      authorize_if signal_in(Flirtual.Billing.Signals, :premium_started)
+    end
+
     policy action([:current, :dismiss_notice]) do
       authorize_if Flirtual.Checks.ActorActive
     end
@@ -202,6 +213,10 @@ defmodule Flirtual.Matchmaking.Queue do
   end
 
   signals_in do
+    from Flirtual.Billing.Signals do
+      on :premium_started, :reset_daily_counts, get_by: [profile_id: :user_id]
+    end
+
     from Flirtual.Profiles.Signals do
       on :filters_changed, :refresh, batch?: true, delivery: {AshOban.Signals, queue: :default}
       on :matching_changed, :recompute, batch?: true, delivery: {AshOban.Signals, queue: :default}

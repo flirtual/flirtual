@@ -14,7 +14,7 @@ defmodule Flirtual.Chat.Actions.Open do
 
   @impl true
   def run(input, _options, _context) do
-    %{user_ids: user_ids, kind: kind, match_message: match_message?} = input.arguments
+    %{user_ids: user_ids, kind: kind, with_match_message: match_message?} = input.arguments
     [first, second] = Enum.sort(user_ids)
     conversation_id = input.arguments[:id] || Chat.conversation_id(first, second)
     now = DateTime.utc_now()

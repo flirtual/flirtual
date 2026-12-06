@@ -1,6 +1,6 @@
-defmodule Flirtual.Connections.Connection.Revoke do
+defmodule Flirtual.Connections.Connection.RevokeGrant do
   @moduledoc """
-  Runs `:revoke`: decrypts a removed connection's tokens and asks its provider to revoke the
+  Runs `:revoke_grant`: decrypts a removed connection's tokens and asks its provider to revoke the
   grant, so the person no longer sees Flirtual among their authorized apps.
   """
   use Ash.Resource.Actions.Implementation

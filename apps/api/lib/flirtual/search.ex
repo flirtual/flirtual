@@ -21,7 +21,7 @@ defmodule Flirtual.Search do
 
   resources do
     resource Profile do
-      define :prospects, action: :prospects, args: [:viewer, :kind]
+      define :list_prospects, action: :prospects, args: [:viewer, :kind]
       define :remove_users, action: :remove, args: [:user_ids]
       define :refresh_like_multiplier, action: :refresh_like_multiplier, args: [:user_id]
     end

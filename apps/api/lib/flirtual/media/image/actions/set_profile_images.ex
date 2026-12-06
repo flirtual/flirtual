@@ -1,4 +1,4 @@
-defmodule Flirtual.Media.Image.Changes.SetProfileImages do
+defmodule Flirtual.Media.Image.Actions.SetProfileImages do
   @moduledoc """
   Makes the actor's profile hold exactly the given images, in order. Runs every write as the
   actor, so each image's own policies still decide.

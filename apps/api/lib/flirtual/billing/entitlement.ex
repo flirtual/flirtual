@@ -118,8 +118,8 @@ defmodule Flirtual.Billing.Entitlement do
       change set_attribute(:entitled_until, nil)
       change set_attribute(:renews, nil)
       change set_attribute(:reconciled_at, nil)
-      validate Changes.NoOtherPremium
-      change Changes.ResetMatchmakingLimits
+      validate Validations.NoOtherPremium
+      emit Flirtual.Billing.Signals, :premium_started, fields: [user_id: :user_id]
     end
 
     update :revoke_promotional do
@@ -127,7 +127,7 @@ defmodule Flirtual.Billing.Entitlement do
       require_atomic? false
       validate Validations.Active
       change set_attribute(:entitled_until, &DateTime.utc_now/0)
-      change Changes.ResetPremiumSettings
+      emit Flirtual.Billing.Signals, :premium_ended, fields: [user_id: :user_id]
     end
   end
 

@@ -6161,7 +6161,7 @@
     },
     "/api/rest/connections/{id}": {
       "delete": {
-        "operationId": "deleteConnection",
+        "operationId": "unlinkConnection",
         "parameters": [
           {
             "in": "path",

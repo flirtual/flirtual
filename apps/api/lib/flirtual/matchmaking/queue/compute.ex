@@ -77,7 +77,7 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
 
   defp search(user, kind, exclude_ids, fallback, size) do
     with {:ok, documents} <-
-           Search.prospects(user, kind, %{
+           Search.list_prospects(user, kind, %{
              fallback: fallback,
              exclude_ids: exclude_ids,
              size: size

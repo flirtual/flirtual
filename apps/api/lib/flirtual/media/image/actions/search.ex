@@ -1,4 +1,4 @@
-defmodule Flirtual.Media.Image.Changes.Search do
+defmodule Flirtual.Media.Image.Actions.Search do
   @moduledoc """
   The `:search` action: hashes the image given, as base64 `data` or one of our own URLs, then
   reads the images that match it.

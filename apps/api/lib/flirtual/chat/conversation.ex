@@ -50,7 +50,7 @@ defmodule Flirtual.Chat.Conversation do
       argument :user_ids, {:array, AshLegacyShortUUID}, allow_nil?: false
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       argument :id, :string
-      argument :match_message, :boolean, allow_nil?: false, default: true
+      argument :with_match_message, :boolean, allow_nil?: false, default: true
 
       run Actions.Open
     end

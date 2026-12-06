@@ -21,7 +21,7 @@ defmodule Flirtual.Billing do
       end
 
       base_route "/billing", Customer do
-        post :checkout, route: "/checkout", operation_id: "createCheckout"
+        post :create_checkout, route: "/checkout", operation_id: "createCheckout"
 
         post :create_portal_session,
           route: "/portal-session",
