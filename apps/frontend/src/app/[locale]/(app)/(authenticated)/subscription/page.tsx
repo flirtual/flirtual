@@ -39,8 +39,8 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 	const session = await getSession();
 	if (!session) return;
 
-	const { user: { emailConfirmedAt } } = session;
-	if (!emailConfirmedAt)
+	const { user: { email_confirmed_at } } = session;
+	if (!email_confirmed_at)
 		return redirect(urls.confirmEmail({ to: urls.subscription.default }));
 
 	if (new URL(request.url).searchParams.get("success") === "true") {

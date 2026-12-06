@@ -43,9 +43,9 @@ export default function BannedPage() {
 
 	if (verifyAgeDirect(ban)) throwRedirect(urls.verifyAge);
 
-	const reason = ban.verificationRequired
+	const reason = ban.verification_required
 		? t("banned_underage")
-		: ban.message || (ban.reasonId && banReasons[ban.reasonId]?.details);
+		: ban.message || (ban.reason_id && banReasons[ban.reason_id]?.details);
 
 	return (
 		<ModelCard branded miniFooter title={t("banned_title")}>
@@ -72,7 +72,7 @@ export default function BannedPage() {
 						i18nKey="banned_retention"
 					/>
 				</p>
-				{ban.verificationRequired
+				{ban.verification_required
 					? (
 							<div className="flex flex-col gap-4">
 								<p>{t("banned_verify_hint")}</p>

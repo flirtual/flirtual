@@ -13,7 +13,6 @@ import {
 	updateProfileMutation,
 	updateProfilePreferencesMutation
 } from "@flirtual/api-client/react-query";
-import { premium as hasPremium } from "~/api/user";
 import { CustomWeightSteps, ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
 import { PremiumBadge } from "~/components/badge";
 import { Button } from "~/components/button";
@@ -108,7 +107,7 @@ export const MatchmakingForm: FC = () => {
 	const updateCustomWeights = useProfileMutation(user.id, updateProfileCustomWeightsMutation());
 	const updateAdvancedFilters = useProfileMutation(user.id, updateProfileAdvancedFiltersMutation());
 
-	const premium = hasPremium(user);
+	const premium = !!user.premium;
 
 	const advancedFilterGroups = useFilterGroups({
 		nsfw: !!user.preferences?.nsfw

@@ -2,7 +2,6 @@ import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Entitlement } from "@flirtual/api-client";
-import { premium } from "~/api/user";
 import { useDevice } from "~/hooks/use-device";
 import { managedElsewhere, matchesPlatform, useEntitlements } from "~/hooks/use-entitlements";
 import { useOptionalSession } from "~/hooks/use-session";
@@ -52,7 +51,7 @@ export const VisionMessage: FC = () => {
 	return (
 		<div className="rounded-lg bg-brand-gradient px-6 py-4">
 			<span className="font-montserrat text-lg text-white-10">
-				{t(premium(session.user) ? "subscription_manage_on_ios" : "subscription_purchase_on_ios")}
+				{t(session.user.premium ? "subscription_manage_on_ios" : "subscription_purchase_on_ios")}
 			</span>
 		</div>
 	);

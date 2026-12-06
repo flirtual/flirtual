@@ -1,9 +1,8 @@
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { apiErrorCode, updateUser } from "@flirtual/api-client";
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
-import { isWretchError } from "~/api/common";
-import { User } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -47,8 +46,8 @@ export const Onboarding1Form: FC = () => {
 	return (
 		<Form
 			fields={{
-				bornAt: user.bornAt
-					? new Date(user.bornAt.replaceAll("-", "/"))
+				bornAt: user.born_at
+					? new Date(user.born_at.replaceAll("-", "/"))
 					: new Date(),
 				country: profile.country ?? country ?? null,
 				timezone: profile.timezone ?? browserTimezone,
@@ -59,9 +58,9 @@ export const Onboarding1Form: FC = () => {
 			requireChange={false}
 			onSubmit={async ({ bornAt, geolocation, ...values }) => {
 				await Promise.all([
-					User.update(user.id, {
-						bornAt: toLocalDateString(bornAt),
-						required: ["bornAt"]
+					updateUser({
+						path: { id: user.id },
+						body: { born_at: toLocalDateString(bornAt), required: ["born_at"] }
 					}),
 					updateProfile.mutateAsync({
 						path: { user_id: user.id },
@@ -78,7 +77,7 @@ export const Onboarding1Form: FC = () => {
 						navigate(urls.onboarding(2));
 					})
 					.catch((reason) => {
-						if (isWretchError(reason) && reason.json?.error === "banned_underage") {
+						if (apiErrorCode(reason) === "banned_underage") {
 							window.location.href = urls.verifyAge;
 							return;
 						}
@@ -99,7 +98,7 @@ export const Onboarding1Form: FC = () => {
 								</InputLabel>
 								<InputDateSelect
 									{...field.props}
-									disabled={!!user.bornAt && !!user.tags?.includes("dob_locked")}
+									disabled={!!user.born_at && !!user.tags?.includes("dob_locked")}
 									max={endOfYear()}
 									min={new Date("1900/01/01")}
 									onDisabledClick={() => toasts.add({ type: "warning", value: t("dob_contact_to_correct") })}

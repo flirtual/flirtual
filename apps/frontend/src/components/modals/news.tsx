@@ -3,8 +3,7 @@ import type { FC } from "react";
 import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { User } from "~/api/user";
+import { removeUserNews } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -17,7 +16,7 @@ import { useDismissed } from "~/hooks/use-dismissed";
 import { useGlobalEventListener } from "~/hooks/use-event-listener";
 import { useInterruption } from "~/hooks/use-interruption";
 import { useOptionalSession } from "~/hooks/use-session";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 
 import type { NewsFormSubmit } from "./news-items/form";
 import { NewsFormContext } from "./news-items/form";
@@ -142,8 +141,8 @@ export const NewsDialog: FC<NewsDialogProps> = (props) => {
 
 		const removeNews = async () => {
 			if (!props.news && session) {
-				const updatedUser = await User.removeNews(session.user.id, news);
-				await mutate<Session>(sessionKey(), (session) => session && { ...session, user: updatedUser });
+				await removeUserNews({ path: { id: session.user.id }, body: { news } });
+				await invalidate({ queryKey: sessionKey() });
 			}
 			props.onClose?.();
 		};

@@ -49,7 +49,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 					<DropdownMenuSeparator />
 					<SuspendAction user={user} />
 					<WarnAction user={user} />
-					{user.indefShadowbannedAt
+					{user.indef_shadowbanned_at
 						? (
 								<DropdownMenuItem
 									asChild
@@ -92,7 +92,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 							<DropdownMenuItem
 								asChild
 								className="text-green-500"
-								disabled={!user.bannedAt}
+								disabled={!user.banned_at}
 								onClick={async () => {
 									await unbanUser({ path: { id: user.id } })
 										.then(() => toasts.add(t("user_unbanned")))
@@ -106,7 +106,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 									Unban
 								</button>
 							</DropdownMenuItem>
-							{user.paymentsBannedAt
+							{user.payments_banned_at
 								? (
 										<DropdownMenuItem
 											asChild
@@ -162,7 +162,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 										delete the account
 										{" "}
 										<InlineLink href={urls.profile(user)}>
-											{user.profile.displayName || t("unnamed_user")}
+											{user.profile.display_name || t("unnamed_user")}
 										</InlineLink>
 										{" "}
 										and it will be unrecoverable.

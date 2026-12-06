@@ -6,7 +6,6 @@ import { twMerge } from "tailwind-merge";
 
 import { Authentication } from "~/api/auth";
 import { isWretchError } from "~/api/common";
-import type { Connection } from "~/api/user";
 import { Button } from "~/components/button";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
@@ -15,7 +14,7 @@ import { useTheme } from "~/hooks/use-theme";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 import { authorizeAndGrant, authorizeUrl } from "~/oauth";
-import { invalidate, mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { nativeSocialLogin } from "~/social-login";
 import { toAbsoluteUrl, toRelativeUrl } from "~/urls";
 
@@ -115,7 +114,7 @@ export const LoginConnectionButton: FC<LoginConnectionButtonProps> = ({
 
 			await succeeded(type);
 			await invalidate({ refetchType: "none" });
-			await mutate(sessionKey(), response);
+			await invalidate({ queryKey: sessionKey() });
 			navigate(next ?? getNextUrl());
 		}
 		catch (reason) {
@@ -203,21 +202,5 @@ export const LoginConnectionButton: FC<LoginConnectionButtonProps> = ({
 				</span>
 			)}
 		</Button>
-	);
-};
-
-export type ConnectionItemProps = Connection;
-
-export const ConnectionItem: FC<ConnectionItemProps> = ({
-	type,
-	displayName
-}) => {
-	return (
-		<div className="flex grow basis-64 flex-col gap-2 bg-white-30 p-4">
-			<span className="text-sm font-semibold">{ConnectionMetadata[type].name}</span>
-			<div className="flex items-center gap-2">
-				<span className="text-lg leading-4">{displayName}</span>
-			</div>
-		</div>
 	);
 };

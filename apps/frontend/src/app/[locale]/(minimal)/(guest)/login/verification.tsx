@@ -12,7 +12,7 @@ import { FormInputMessages } from "~/components/forms/input-messages";
 import { InlineLink } from "~/components/inline-link";
 import { useInterval } from "~/hooks/use-interval";
 import { rememberLeakedPassword } from "~/hooks/use-leaked-password";
-import { invalidate, mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 export interface VerificationFormProps {
@@ -77,7 +77,7 @@ export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, le
 				await rememberLeakedPassword(value.user.id, leakedPassword);
 
 				await invalidate({ refetchType: "none" });
-				await mutate(sessionKey(), value);
+				await invalidate({ queryKey: sessionKey() });
 			}}
 		>
 			{({ errors, submitting, setErrors }) => {

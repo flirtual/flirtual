@@ -21,7 +21,7 @@ export const BlockedActions: React.FC<{ user: User }> = ({ user }) => {
 				size="sm"
 				onClick={async () => {
 					await unblock({ path: { target_id: user.id } })
-						.then(() => toasts.add(t("unblocked_name", { name: user.profile.displayName || t("unnamed_user") })))
+						.then(() => toasts.add(t("unblocked_name", { name: user.profile.display_name || t("unnamed_user") })))
 						.catch(toasts.addError);
 
 					await invalidate({ queryKey: relationshipKey(user.id) });

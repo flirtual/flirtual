@@ -105,7 +105,7 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 							id={passkey.id}
 							key={passkey.id}
 							name={aaguidData[passkey.aaguid]?.name}
-							date={new Date(passkey.createdAt)}
+							date={new Date(passkey.created_at)}
 							icon={aaguidData[passkey.aaguid]?.icon_dark}
 						/>
 					))}

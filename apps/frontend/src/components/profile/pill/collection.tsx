@@ -16,7 +16,7 @@ import { PillEntryList } from "./entry-list";
 import { Pill } from "./pill";
 import { PillRows } from "./rows";
 
-function isDomsubMatch(value1: string | undefined, value2: string | undefined) {
+function isDomsubMatch(value1: string | null, value2: string | null) {
 	const a = new Set([value1, value2]);
 	return (
 		(value1 === "switch" && value2 === "switch")
@@ -79,7 +79,7 @@ export const PillCollection: FC<{ user: User }> = (props) => {
 	const sessionPersonalityLabels = getPersonalityLabels(session.user);
 	const personalityLabels = getPersonalityLabels(user);
 
-	const sessionCustomInterests = session.user.profile.customInterests.map(
+	const sessionCustomInterests = session.user.profile.custom_interests.map(
 		(customInterest) => normalizeCustomInterest(customInterest)
 	);
 
@@ -93,7 +93,7 @@ export const PillCollection: FC<{ user: User }> = (props) => {
 					&& !!session.user.profile.interests?.includes(id)
 			}))
 			.sort((a, b) => a.name.localeCompare(b.name)),
-		...(customInterests ? user.profile.customInterests : []).map((customInterest) => ({
+		...(customInterests ? user.profile.custom_interests : []).map((customInterest) => ({
 			key: customInterest,
 			name: customInterest,
 			active:
@@ -107,10 +107,10 @@ export const PillCollection: FC<{ user: User }> = (props) => {
 	return (
 		<div className="flex flex-wrap gap-4">
 			<PillEntryList
-				ids={[...(user.profile.relationships ?? [])].sort(
+				ids={[...(user.profile.relationship_types)].sort(
 					(a, b) => relationshipIndex(a) - relationshipIndex(b)
 				)}
-				activeIds={session.user.profile.relationships}
+				activeIds={session.user.profile.relationship_types}
 				href={editable ? urls.settings.matchmaking() : undefined}
 				options={relationshipsOptions}
 				user={user}

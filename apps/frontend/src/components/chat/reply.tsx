@@ -30,7 +30,7 @@ export const ReplyPreview: FC<{ message: Pick<ChatReply, "links" | "senderId" | 
 			{person && (
 				<>
 					<UserAvatar className="size-4 shrink-0 rounded-full" user={person} variant="icon" />
-					<span className="shrink-0 font-semibold">{person.profile.displayName || t("unnamed_user")}</span>
+					<span className="shrink-0 font-semibold">{person.profile.display_name || t("unnamed_user")}</span>
 				</>
 			)}
 			<span className="min-w-0 truncate">

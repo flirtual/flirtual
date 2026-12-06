@@ -14,7 +14,7 @@ import {
 } from "react";
 import type { PropsWithChildren } from "react";
 
-import { User } from "~/api/user";
+import { addUserPushToken, resetUserPushCount } from "@flirtual/api-client";
 import { queryClient, useQuery } from "~/query";
 
 import { openDeepLink } from "./use-deep-links";
@@ -70,7 +70,7 @@ export function useNotificationPrompt() {
 	const interrupted = useInterrupted();
 
 	const wantsNotifications = Object
-		.values(session?.user.preferences?.pushNotifications ?? {})
+		.values(session?.user.preferences?.push_notifications ?? {})
 		.some(Boolean);
 
 	useEffect(() => {
@@ -94,11 +94,11 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 			if (
 				!session?.user.id
 				|| document.visibilityState === "hidden"
-				|| !session.user.pushCount
+				|| !session.user.push_count
 			)
 				return null;
 
-			await	User.resetPushCount(session.user.id);
+			await resetUserPushCount({ path: { id: session.user.id } });
 			return null;
 		},
 		placeholderData: null,
@@ -134,8 +134,8 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 
 	const pushRegistrationIds = useMemo(() => {
 		if (!session) return [];
-		if (platform === "apple") return session.user.apnsTokens ?? [];
-		if (platform === "android") return session.user.fcmTokens ?? [];
+		if (platform === "apple") return session.user.apns_tokens ?? [];
+		if (platform === "android") return session.user.fcm_tokens ?? [];
 		return [];
 	}, [platform, session]);
 
@@ -187,7 +187,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 				async ({ value: newPushRegistrationId }) => {
 					if (
 						!session
-						|| session.sudoerId
+						|| session.sudoer_id
 						|| platform === "web"
 						|| pushRegistrationIds.includes(newPushRegistrationId)
 					)
@@ -198,9 +198,12 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 						registrationErrorListener.remove()
 					]);
 
-					await User.addPushToken(session.user.id, {
-						type: platform === "apple" ? "apns" : "fcm",
-						token: newPushRegistrationId
+					await addUserPushToken({
+						path: { id: session.user.id },
+						body: {
+							type: platform === "apple" ? "apns" : "fcm",
+							token: newPushRegistrationId
+						}
 					});
 				}
 			);

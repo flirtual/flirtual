@@ -29,10 +29,10 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
 			{...props}
 			alt={t("avatar_alt", {
 				name: user
-					? user.profile.displayName || t("unnamed_user")
+					? user.profile.display_name || t("unnamed_user")
 					: t("anonymous")
 			})}
-			blurHash={user?.profile?.images?.[0]?.blurHash}
+			blurHash={user?.profile?.images?.[0]?.blur_hash ?? undefined}
 			draggable={false}
 			src={urls.userAvatar(user, variant)}
 		/>

@@ -4,11 +4,10 @@ import type { Dispatch, FC, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import { acknowledgeWarning } from "@flirtual/api-client";
+import { acknowledgeWarning, updateUser } from "@flirtual/api-client";
 import LogoDark from "@flirtual/assets/logo-dark.svg";
 import LogoLight from "@flirtual/assets/logo-light.svg";
-import type { Session } from "~/api/auth";
-import { User } from "~/api/user";
+import type { Session } from "~/api/user";
 import * as brand from "~/brand";
 import { Image } from "~/components/image";
 import { useInterruption } from "~/hooks/use-interruption";
@@ -30,15 +29,15 @@ export const ModerationMessageDialog: FC = withSuspense(() => {
 	const { t } = useTranslation();
 	useModeratorMessageRefresh(() => invalidate({ queryKey: sessionKey() }));
 
-	const active = useInterruption("moderator_message", !!session?.user.moderatorMessage);
+	const active = useInterruption("moderator_message", !!session?.user.moderator_message);
 
-	if (!active || !session?.user.moderatorMessage) return null;
+	if (!active || !session?.user.moderator_message) return null;
 
 	return (
 		<TrustAndSafetyDialog
 			onAcknowledge={async (silently = false) => {
 				if (silently) {
-					await mutate<Session>(sessionKey(), (session) => ({ ...session, user: { ...session.user, moderatorMessage: null } }));
+					await mutate<Session>(sessionKey(), (session) => ({ ...session, user: { ...session.user, moderator_message: null } }));
 					return;
 				}
 
@@ -47,13 +46,13 @@ export const ModerationMessageDialog: FC = withSuspense(() => {
 						await toasts.add(t("message_acknowledged"));
 						await mutate<Session>(sessionKey(), (session) => ({
 							...session,
-							user: { ...session.user, moderatorMessage: standing.moderator_message }
+							user: { ...session.user, moderator_message: standing.moderator_message }
 						}));
 					})
 					.catch(toasts.addError);
 			}}
 		>
-			{session.user.moderatorMessage}
+			{session.user.moderator_message}
 		</TrustAndSafetyDialog>
 	);
 });
@@ -68,8 +67,8 @@ export const DiscordSpamDialog: FC = withSuspense(() => {
 
 	const active = useInterruption(
 		"discord_spam",
-		!!session?.user.tnsDiscordInBiography
-		&& new Date(session.user.tnsDiscordInBiography).getTime() <= Date.now()
+		!!session?.user.tns_discord_in_biography
+		&& new Date(session.user.tns_discord_in_biography).getTime() <= Date.now()
 		&& !session.user.tags?.includes("moderator")
 		&& !session.user.tags?.includes("admin")
 	);
@@ -77,12 +76,11 @@ export const DiscordSpamDialog: FC = withSuspense(() => {
 	const remindMeLater = async (quiet: boolean = false) => {
 		if (!session) return;
 
-		const user = await User.update(session.user.id, {
-			tnsDiscordInBiography: new Date(Date.now() + ms("30d")).toISOString()
-		});
+		const tns_discord_in_biography = new Date(Date.now() + ms("30d")).toISOString();
+		await updateUser({ path: { id: session.user.id }, body: { tns_discord_in_biography } });
 
 		if (!quiet) toasts.add(t("you_will_be_reminded_in_number_days", { number: 30 }));
-		await mutate<Session>(sessionKey(), (session) => ({ ...session, user }));
+		await mutate<Session>(sessionKey(), (session) => ({ ...session, user: { ...session.user, tns_discord_in_biography } }));
 	};
 
 	if (!active) return null;
@@ -138,7 +136,7 @@ export const TrustAndSafetyDialog: FC<{
 	actions?: ReactNode;
 	closable?: boolean;
 }> = ({ children, actions, closable = false, onAcknowledge, onOpenChange }) => {
-	const { sudoerId } = useSession();
+	const { sudoer_id } = useSession();
 	const { t } = useTranslation();
 	const [wait, setWait] = useState(acknowledgeDelay);
 
@@ -185,7 +183,7 @@ export const TrustAndSafetyDialog: FC<{
 											<Button disabled={wait > 0} size="sm" onClick={() => onAcknowledge?.()}>
 												{wait > 0 ? `${t("i_acknowledge")} (${wait})` : t("i_acknowledge")}
 											</Button>
-											{sudoerId && (
+											{sudoer_id && (
 												<Button kind="tertiary" size="sm" onClick={() => onAcknowledge?.(true)}>
 													Close without acknowledging
 												</Button>

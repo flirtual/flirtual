@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
 import { unmatch } from "@flirtual/api-client";
-import { premium } from "~/api/user";
 import { unmatched } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -29,16 +28,16 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 
 	if (!user || !relationship) return null;
 
-	if (relationship.matched)
+	if (relationship.matched && relationship.conversation_id)
 		return (
 			<div className="flex gap-4">
 				<ButtonLink
 					className="w-full shrink text-theme-overlay"
-					href={urls.conversations.of(relationship.conversationId)}
+					href={urls.conversations.of(relationship.conversation_id)}
 					size="sm"
 					onClick={(event) => {
 						// Opened from this conversation, so return to it rather than opening it again.
-						if ((location.state as { conversationId?: string } | null)?.conversationId !== relationship.conversationId) return;
+						if ((location.state as { conversationId?: string } | null)?.conversationId !== relationship.conversation_id) return;
 						event.preventDefault();
 						void navigate(-1);
 					}}
@@ -52,7 +51,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					type="button"
 					onClick={async () => {
 						await unmatch({ path: { target_id: user.id } })
-							.then(() => toasts.add(t("unmatched_name", { name: user.profile.displayName || t("unnamed_user") })))
+							.then(() => toasts.add(t("unmatched_name", { name: user.profile.display_name || t("unnamed_user") })))
 							.catch(toasts.addError);
 
 						await unmatched(user.id);
@@ -74,7 +73,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 									? "liked"
 									: "homied"
 								: "passed",
-						name: user.profile.displayName || t("unnamed_user")
+						name: user.profile.display_name || t("unnamed_user")
 					})}
 				</span>
 				<Button
@@ -91,16 +90,16 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 			</div>
 		);
 
-	if (relationship.likedMe && current && premium(current)) {
-		const Icon = relationship.likedMe === "love" ? HeartIcon : PeaceIcon;
+	if (relationship.liked_me && current && !!current.premium) {
+		const Icon = relationship.liked_me === "love" ? HeartIcon : PeaceIcon;
 
 		return (
 			<div className="flex items-center gap-2.5 rounded-xl bg-brand-gradient px-4 py-2 shadow-brand-1">
 				<Icon className="size-6 shrink-0 text-theme-overlay" gradient={false} />
 				<span className="text-xl wrap-anywhere text-theme-overlay">
 					{t(`profile_responded_to_you`, {
-						status: relationship.likedMe === "love" ? "liked" : "homied",
-						name: user.profile.displayName || t("unnamed_user")
+						status: relationship.liked_me === "love" ? "liked" : "homied",
+						name: user.profile.display_name || t("unnamed_user")
 					})}
 				</span>
 			</div>

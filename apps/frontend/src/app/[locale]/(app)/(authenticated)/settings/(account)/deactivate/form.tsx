@@ -22,7 +22,7 @@ export const DeactivationForm: React.FC = () => {
 	const toasts = useToast();
 	const { mutateAsync: deactivateUser } = useMutation(deactivateUserMutation());
 
-	if (user.deactivatedAt)
+	if (user.deactivated_at)
 		throwRedirect(urls.settings.reactivateAccount);
 
 	return (

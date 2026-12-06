@@ -32,7 +32,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 				<AlertDialogHeader>
 					<AlertDialogTitle>
 						{t("block_name", {
-							name: user.profile.displayName || user.slug
+							name: user.profile.display_name || user.slug
 						})}
 					</AlertDialogTitle>
 				</AlertDialogHeader>
@@ -48,7 +48,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 							size="sm"
 							onClick={async () => {
 								await block({ body: { target_id: user.id } })
-									.then(() => toasts.add(t("blocked_name", { name: user.profile.displayName || t("unnamed_user") })))
+									.then(() => toasts.add(t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })))
 									.catch(toasts.addError);
 
 								window.scrollTo({ top: 0, behavior: "smooth" });

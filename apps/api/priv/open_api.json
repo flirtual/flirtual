@@ -3703,8 +3703,57 @@
             ]
           },
           "age_verifications": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Each provider's latest completed age check. Only sent to authorize_if always true; and moderators; null otherwise.",
             "items": {
+              "properties": {
+                "age_lower": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "age_upper": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "completed_at": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "declaration": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "provider": {
+                  "enum": [
+                    "yoti",
+                    "apple",
+                    "android"
+                  ],
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "complete"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "provider",
+                "status",
+                "completed_at"
+              ],
               "type": "object"
             },
             "type": [
@@ -3731,7 +3780,40 @@
             ]
           },
           "ban": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Why they're banned, when they are. Only sent to authorize_if always true; and the user; null otherwise.",
+            "properties": {
+              "appealed": {
+                "type": "boolean"
+              },
+              "at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "automatic": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verification_required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "at",
+              "automatic",
+              "verification_required",
+              "appealed"
+            ],
             "type": [
               "object",
               "null"
@@ -3940,6 +4022,13 @@
             ],
             "description": "Only sent when included."
           },
+          "premium": {
+            "description": "Whether they hold an active Premium plan. Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "previous_email": {
             "description": "Only sent to authorize_if always true; and admins; null otherwise.",
             "type": [
@@ -4082,6 +4171,7 @@
           "phone_confirmed_at",
           "phone_number",
           "platforms",
+          "premium",
           "previous_email",
           "push_count",
           "rating_prompts",

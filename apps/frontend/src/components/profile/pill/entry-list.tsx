@@ -24,10 +24,10 @@ interface EntryText {
 
 interface PillEntryListProps<T extends EntryText, Key extends QueryKey> {
 	options: (parameters: { locale: string }) => UseSuspenseQueryOptions<Array<T>, Error, Array<T>, Key>;
-	ids?: Array<string>;
+	ids?: Array<string> | null;
 	user: User;
 	href?: string;
-	activeIds?: Array<string>;
+	activeIds?: Array<string> | null;
 	getName?: (id: string) => string;
 	getLinks?: (id: string) => Array<GameStoreLink>;
 }

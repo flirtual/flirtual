@@ -138,7 +138,7 @@ export const AppBanner: FC = () => {
 		);
 	}
 
-	if (!session.user.emailConfirmedAt) {
+	if (!session.user.email_confirmed_at) {
 		return (
 			<Banner>
 				<Trans

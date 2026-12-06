@@ -29,7 +29,7 @@ export const MatchCard: FC<{ match: Match; message: { createdAt: number | string
 			<span className="font-montserrat text-xl! font-semibold!">{t("its_a_match")}</span>
 			<span className="opacity-75">
 				<Trans
-					components={{ name: <span data-mask>{participant.profile.displayName || t("unnamed_user")}</span> }}
+					components={{ name: <span data-mask>{participant.profile.display_name || t("unnamed_user")}</span> }}
 					i18nKey="match_description"
 				/>
 			</span>

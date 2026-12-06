@@ -14,16 +14,16 @@ export const ImpersonateAction: FC<{ user: User }> = ({ user }) => {
 		<DropdownMenuItem
 			asChild
 			disabled={
-				!!user.bannedAt || (session.user.id === user.id && !session.sudoerId)
+				!!user.banned_at || (session.user.id === user.id && !session.sudoer_id)
 			}
 		>
 			<button
 				className="w-full gap-2"
 				type="button"
-				onClick={() => session.sudoerId ? revokeImpersonate() : impersonate(user.id)}
+				onClick={() => session.sudoer_id ? revokeImpersonate() : impersonate(user.id)}
 			>
 				<VenetianMask className="size-5" />
-				{session.sudoerId ? "Cancel Impersonation" : "Impersonate"}
+				{session.sudoer_id ? "Cancel Impersonation" : "Impersonate"}
 			</button>
 		</DropdownMenuItem>
 	);

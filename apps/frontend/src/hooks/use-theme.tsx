@@ -1,6 +1,6 @@
 import { updatePreferences } from "@flirtual/api-client";
 import type { Preferences } from "@flirtual/api-client";
-import type { Session } from "~/api/auth";
+import type { Session } from "~/api/user";
 import { getPreferences } from "~/preferences";
 import { mutate, sessionKey, useMutation } from "~/query";
 

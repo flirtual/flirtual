@@ -202,12 +202,6 @@ defmodule FlirtualWeb.Router do
     pipe_through(:api)
 
     scope "/v1" do
-      scope "/users" do
-        scope "/:user_id" do
-          get("/preview", UsersController, :preview)
-        end
-      end
-
       scope "/images" do
         get("/files/*path", ImageController, :local_file)
 
@@ -336,25 +330,12 @@ defmodule FlirtualWeb.Router do
           end
         end
 
-        scope "/users" do
-          scope "/:slug/name" do
-            pipe_through([:require_authenticated_user, :require_valid_user])
+        # The watch's, until it moves onto the generated client.
+        scope "/users/:user_id" do
+          pipe_through(:require_authenticated_user)
 
-            get("/", UsersController, :get)
-          end
-
-          scope "/:user_id" do
-            pipe_through(:require_authenticated_user)
-
-            get("/", UsersController, :get)
-            get("/relationship", UsersController, :get_relationship)
-            post("/", UsersController, :update)
-
-            post("/push-token", UsersController, :add_push_token)
-            delete("/push-count", UsersController, :reset_push_count)
-            post("/rating-prompts", UsersController, :update_rating_prompts)
-            delete("/news", UsersController, :remove_news)
-          end
+          get("/", UsersController, :get)
+          get("/relationship", UsersController, :get_relationship)
         end
       end
     end

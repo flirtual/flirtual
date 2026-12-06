@@ -11,8 +11,6 @@ defmodule Flirtual.User do
   alias Ecto.Changeset
 
   alias Flirtual.{
-    Flag,
-    Hash,
     LegacyShortUUID,
     # Languages,
     Repo,
@@ -248,28 +246,6 @@ defmodule Flirtual.User do
       is_nil(user.deactivated_at)
   end
 
-  def preview(%User{} = user) do
-    %{
-      id: user.id,
-      name: display_name(user),
-      age: get_years_since(user.born_at),
-      dark: user.preferences.theme === :dark,
-      avatar_url: avatar_url(user, "profile"),
-      tags:
-        [
-          if(user.preferences.privacy.country === :everyone and user.profile.country,
-            do: user.profile.country,
-            else: nil
-          )
-          | Profile.normalize_aliases(
-              user.profile.genders ++ user.profile.sexualities ++ user.profile.interests
-            )
-        ]
-        |> Enum.reject(&is_nil/1)
-        |> Enum.map(&%{id: &1.id, type: &1.__struct__.file()})
-    }
-  end
-
   def blocked?(%User{} = user, %User{} = target) do
     Block.exists?(user: user, target: target)
   end
@@ -411,38 +387,6 @@ defmodule Flirtual.User do
     LikesAndPasses.match_exists?(user: user, target: target)
   end
 
-  def changeset(user, attrs, options \\ []) do
-    user
-    |> cast(attrs, [
-      :born_at,
-      :slug,
-      :tns_discord_in_biography
-    ])
-    |> validate_required(Keyword.get(options, :required, []))
-    |> validate_change(:born_at, fn _, born_at ->
-      cond do
-        not is_nil(user.born_at) and :dob_locked in user.tags ->
-          %{born_at: "already_set"}
-
-        Date.compare(born_at, Date.new!(1901, 1, 3)) === :lt ->
-          %{born_at: "invalid_age"}
-
-        Date.compare(born_at, Date.add(Date.utc_today(), -367)) === :gt ->
-          %{born_at: "invalid_age"}
-
-        underage?(born_at) === :maybe ->
-          %{born_at: "ambiguous_age"}
-
-        underage?(born_at) === true and Flirtual.Moderation.AgeVerification.passed?(user.id) ->
-          %{born_at: "ambiguous_age"}
-
-        true ->
-          %{}
-      end
-    end)
-    |> validate_unique_slug()
-  end
-
   def underage?(born_at) do
     turns_18_utc =
       skip_invalid_leap_day(born_at.year + 18, born_at.month, born_at.day)
@@ -500,54 +444,6 @@ defmodule Flirtual.User do
     end)
   end
 
-  def add_push_token(%User{} = user, :apns, token) do
-    if token in user.apns_tokens do
-      {:ok, user}
-    else
-      Repo.transaction(fn ->
-        with :ok <- Hash.check_hash(user.id, "APNS token", token),
-             {:ok, user} <-
-               user
-               |> change(%{apns_tokens: user.apns_tokens ++ [token]})
-               |> Repo.update(),
-             {:ok, _} <-
-               if(user.preferences.push_notifications.messages,
-                 do: Talkjs.add_push_token(user, :apns, token),
-                 else: {:ok, nil}
-               ) do
-          user
-        else
-          {:error, reason} -> Repo.rollback(reason)
-          reason -> Repo.rollback(reason)
-        end
-      end)
-    end
-  end
-
-  def add_push_token(%User{} = user, :fcm, token) do
-    if token in user.fcm_tokens do
-      {:ok, user}
-    else
-      Repo.transaction(fn ->
-        with :ok <- Hash.check_hash(user.id, "FCM token", token),
-             {:ok, user} <-
-               user
-               |> change(%{fcm_tokens: user.fcm_tokens ++ [token]})
-               |> Repo.update(),
-             {:ok, _} <-
-               if(user.preferences.push_notifications.messages,
-                 do: Talkjs.add_push_token(user, :fcm, token),
-                 else: {:ok, nil}
-               ) do
-          user
-        else
-          {:error, reason} -> Repo.rollback(reason)
-          reason -> Repo.rollback(reason)
-        end
-      end)
-    end
-  end
-
   def remove_push_token(%User{} = user, :apns, token) do
     Repo.transaction(fn ->
       with {:ok, user} <-
@@ -590,51 +486,6 @@ defmodule Flirtual.User do
         reason -> Repo.rollback(reason)
       end
     end)
-  end
-
-  def reset_push_count(%User{} = user) do
-    Repo.transaction(fn ->
-      with {:ok, user} <-
-             user
-             |> change(%{push_count: 0})
-             |> Repo.update() do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  def update_rating_prompts(%User{} = user, attrs) do
-    Repo.transaction(fn ->
-      with {:ok, user} <-
-             user
-             |> change(%{rating_prompts: attrs["rating_prompts"]})
-             |> Repo.update() do
-        user
-      else
-        {:error, reason} -> Repo.rollback(reason)
-        reason -> Repo.rollback(reason)
-      end
-    end)
-  end
-
-  def validate_slug(changeset) do
-    changeset
-    |> validate_required([:slug])
-    |> validate_format(:slug, ~r/^[a-zA-Z0-9_]+$/,
-      message: "must only contain letters, numbers, or underscores"
-    )
-    |> validate_length(:slug, min: 3, max: 20)
-  end
-
-  def validate_unique_slug(changeset) do
-    changeset
-    |> validate_slug()
-    |> unsafe_validate_unique(:slug, Repo, query: from(User))
-    |> unique_constraint(:slug)
-    |> Flag.validate_allowed_slug(:slug)
   end
 
   @invalid_email "must be a valid email address"

@@ -54,7 +54,8 @@ defmodule Flirtual.Accounts.User do
       :age_verifications,
       :last_login_method,
       :match_count,
-      :blocked_by_count
+      :blocked_by_count,
+      :premium
     ]
 
     includes profile: [:images, :prompts, :preferences, :custom_weights, :advanced_filters],
@@ -143,7 +144,8 @@ defmodule Flirtual.Accounts.User do
       :created_at,
       :tns_discord_in_biography,
       :platforms,
-      :born_at
+      :born_at,
+      :premium
     ] do
       description "the user and moderators"
       authorize_if {Checks.SelfOrModerator, owner: :id}
@@ -951,17 +953,58 @@ defmodule Flirtual.Accounts.User do
               )
 
     calculate :has_password, :boolean, expr(not is_nil(password_hash)), public?: true
+
+    calculate :premium, :boolean, Flirtual.Accounts.User.Premium,
+      public?: true,
+      allow_nil?: false,
+      description: "Whether they hold an active Premium plan."
+
     calculate :age, :integer, {Computed, field: :age}, public?: true
     calculate :active_at, :utc_datetime, {Computed, field: :active_at}, public?: true
     calculate :talkjs_id, :string, {Computed, field: :talkjs_id}, public?: true
     calculate :talkjs_token, :string, {Computed, field: :talkjs_token}, public?: true
-    calculate :ban, :map, {Computed, field: :ban}, public?: true
+
+    calculate :ban, :map, {Computed, field: :ban} do
+      public? true
+      description "Why they're banned, when they are."
+
+      constraints fields: [
+                    at: [type: :utc_datetime, allow_nil?: false],
+                    reason_id: [type: :string, description: "A `ban-reasons` id."],
+                    message: [type: :string],
+                    automatic: [type: :boolean, allow_nil?: false],
+                    verification_required: [
+                      type: :boolean,
+                      allow_nil?: false,
+                      description: "Passing an age check lifts it."
+                    ],
+                    appealed: [type: :boolean, allow_nil?: false]
+                  ]
+    end
 
     calculate :login_locations, {:array, :string}, {Computed, field: :login_locations},
       public?: true
 
-    calculate :age_verifications, {:array, :map}, {Computed, field: :age_verifications},
-      public?: true
+    calculate :age_verifications, {:array, :map}, {Computed, field: :age_verifications} do
+      public? true
+      description "Each provider's latest completed age check."
+
+      constraints items: [
+                    fields: [
+                      provider: [
+                        type: :atom,
+                        allow_nil?: false,
+                        constraints: [one_of: [:yoti, :apple, :android]]
+                      ],
+                      status: [type: :atom, allow_nil?: false, constraints: [one_of: [:complete]]],
+                      method: [type: :string],
+                      declaration: [type: :string],
+                      age_lower: [type: :integer],
+                      age_upper: [type: :integer],
+                      completed_at: [type: :utc_datetime, allow_nil?: false]
+                    ]
+                  ]
+    end
 
     calculate :last_login_method, :string, {Computed, field: :last_login_method}, public?: true
   end

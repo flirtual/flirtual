@@ -1,18 +1,13 @@
-import type { WretchOptions } from "wretch";
-
 import {
 	api,
 
 	isWretchError
 } from "./common";
-import type { DatedModel, Issue } from "./common";
-import type { User } from "./user";
+import type { Issue } from "./common";
 
-export type Session = {
-	sudoerId?: string;
-	leakedPassword?: boolean;
-	user: User;
-} & DatedModel;
+// What the old `/v1/session` routes answer a sign-in with, camelCased by wretch. The session
+// itself is refetched from the generated client, so only these fields are read.
+interface SignedIn { user: { id: string }; leakedPassword?: boolean }
 
 export interface LoginOptions {
 	login: string;
@@ -47,16 +42,8 @@ export interface SocialLoginLinkResponse {
 
 export const Authentication = {
 	api: api.url("auth"),
-	async getOptionalSession(options: WretchOptions = {}) {
-		return api
-			.url("session")
-			.options(options)
-			.get()
-			.unauthorized(() => null)
-			.json<Session | null>();
-	},
 	impersonate(userId: string) {
-		return this.api.url("/sudo").json({ userId }).post().json<Session>();
+		return this.api.url("/sudo").json({ userId }).post().json<SignedIn>();
 	},
 	login(options: LoginOptions) {
 		return api
@@ -67,13 +54,13 @@ export const Authentication = {
 				if (isWretchError(reason)) return reason.json;
 				throw reason;
 			})
-			.json<Issue<"account_banned"> | Issue<"invalid_credentials"> | Issue<"login_rate_limit"> | Issue<"verification_email_failed"> | Issue<"verification_rate_limit"> | Session | VerificationResponse>();
+			.json<Issue<"account_banned"> | Issue<"invalid_credentials"> | Issue<"login_rate_limit"> | Issue<"verification_email_failed"> | Issue<"verification_rate_limit"> | SignedIn | VerificationResponse>();
 	},
 	logout() {
 		return api.url("session").delete().res();
 	},
 	revokeImpersonate() {
-		return this.api.url("/sudo").delete().json<Session>();
+		return this.api.url("/sudo").delete().json<SignedIn>();
 	},
 	verify(options: VerifyOptions) {
 		return api
@@ -84,7 +71,7 @@ export const Authentication = {
 				if (isWretchError(reason)) return reason.json;
 				throw reason;
 			})
-			.json<Issue<"verification_invalid_code"> | Issue<"verification_rate_limit"> | Session>();
+			.json<Issue<"verification_invalid_code"> | Issue<"verification_rate_limit"> | SignedIn>();
 	},
 	resendVerification(loginId: string) {
 		return api
@@ -106,6 +93,6 @@ export const Authentication = {
 				if (isWretchError(reason)) return reason.json;
 				throw reason;
 			})
-			.json<Issue<"account_banned"> | Issue<"invalid_token"> | Issue<"token_expired"> | Session | SocialLoginLinkResponse>();
+			.json<Issue<"account_banned"> | Issue<"invalid_token"> | Issue<"token_expired"> | SignedIn | SocialLoginLinkResponse>();
 	}
 };

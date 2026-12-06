@@ -1,5 +1,6 @@
-import type { DatedModel, UuidModel } from "~/api/common";
+import type { Image } from "@flirtual/api-client";
 
+// What the uploader reads from a VRChat photo before it is sent.
 export interface ProfileImageMetadata {
 	authorId: string;
 	authorName?: string;
@@ -7,11 +8,4 @@ export interface ProfileImageMetadata {
 	worldName?: string;
 }
 
-export type ProfileImage = {
-	originalFile?: string;
-	externalId?: string;
-	spatialId?: string;
-	blurHash?: string;
-}
-& DatedModel
-& Partial<ProfileImageMetadata> & UuidModel;
+export type ProfileImage = Image;

@@ -33,7 +33,7 @@ export const ProfileDropdownCopySubmenu: FC<
 		{
 			type: "discord",
 			value:
-				user.connections?.find(({ type }) => type === "discord")?.displayName
+				user.connections?.find(({ type }) => type === "discord")?.display_name
 				?? user.profile.discord
 				?? null
 		},
@@ -48,15 +48,15 @@ export const ProfileDropdownCopySubmenu: FC<
 				<DropdownMenuSeparator />
 				<DropdownMenuItem
 					className="gap-2"
-					disabled={!!user.profile.displayName}
-					onClick={() => Clipboard.write({ string: user.profile.displayName })}
+					disabled={!!user.profile.display_name}
+					onClick={() => Clipboard.write({ string: user.profile.display_name ?? undefined })}
 				>
 					<CaseSensitive className="size-5" />
 					{t("display_name")}
 				</DropdownMenuItem>
 				<DropdownMenuItem
 					className="gap-2"
-					onClick={() => Clipboard.write({ string: user.slug })}
+					onClick={() => Clipboard.write({ string: user.slug ?? undefined })}
 				>
 					<CaseLower className="size-5" />
 					{t("profile_link")}
@@ -64,7 +64,7 @@ export const ProfileDropdownCopySubmenu: FC<
 				{session?.user.tags?.includes("admin") && (
 					<DropdownMenuItem
 						className="gap-2"
-						onClick={() => Clipboard.write({ string: user.email })}
+						onClick={() => Clipboard.write({ string: user.email ?? undefined })}
 					>
 						<AtSign className="size-5" />
 						{t("email_address")}
@@ -80,7 +80,7 @@ export const ProfileDropdownCopySubmenu: FC<
 				</DropdownMenuItem>
 				<DropdownMenuItem
 					className="gap-2"
-					onClick={() => Clipboard.write({ string: user.talkjsId })}
+					onClick={() => Clipboard.write({ string: user.talkjs_id ?? undefined })}
 				>
 					<Fingerprint className="size-5" />
 					{t("legacy_user_id")}

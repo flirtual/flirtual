@@ -2,15 +2,15 @@ import { Link, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { User } from "~/api/user";
+import { updateUser } from "@flirtual/api-client";
+import type { User } from "~/api/user";
 import { shortHost } from "~/const";
 import { profileSharing } from "~/features";
 import { useSession } from "~/hooks/use-session";
 import { useShare } from "~/hooks/use-share";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { toShortUrl, urls } from "~/urls";
 
 import { Button, ButtonLink } from "../button";
@@ -28,7 +28,7 @@ export const PersonalActions: React.FC<{ user: User }> = ({ user }) => {
 	const toasts = useToast();
 	const { share, canShare } = useShare();
 	const [shareVisible, setShareVisible] = useState(false);
-	const [profileLink, setProfileLink] = useState(session.user.slug);
+	const [profileLink, setProfileLink] = useState(session.user.slug ?? session.user.id);
 
 	return (
 		<div className={profileSharing ? "grid grid-cols-2 gap-4" : "grid gap-4"}>
@@ -53,13 +53,11 @@ export const PersonalActions: React.FC<{ user: User }> = ({ user }) => {
 								}}
 								className="flex flex-col gap-4"
 								onSubmit={async ({ slug }) => {
-									await User.update(user.id, {
-										slug
-									})
-										.then(async (user) => {
+									await updateUser({ path: { id: user.id }, body: { slug } })
+										.then(async () => {
 											setProfileLink(slug);
 
-											await mutate<Session>(sessionKey(), (session) => ({ ...session, user }));
+											await invalidate({ queryKey: sessionKey() });
 											navigate(urls.profile(slug));
 
 											return toasts.add(t("profile_link_updated"));

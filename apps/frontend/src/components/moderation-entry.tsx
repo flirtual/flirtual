@@ -206,11 +206,11 @@ function humanize(key: string): string {
 
 const UserName: FC<{ userId: string; fallback?: string; className?: string; markBanned?: boolean }> = withSuspense(({ userId, fallback, className, markBanned }) => {
 	const user = useUser(userId);
-	const name = user ? user.profile.displayName || user.slug : fallback ?? "Deleted user";
+	const name = user ? user.profile.display_name || user.slug : fallback ?? "Deleted user";
 
 	return (
 		<span className={className}>
-			{markBanned && user?.bannedAt && <Gavel className="mr-1 inline size-4 shrink-0 align-[-0.125em]" />}
+			{markBanned && user?.banned_at && <Gavel className="mr-1 inline size-4 shrink-0 align-[-0.125em]" />}
 			{user
 				? (
 						<InlineLink
@@ -266,7 +266,7 @@ const UserDisplayName: FC<{ userId: string; fallback?: string }> = withSuspense(
 
 	return (
 		<span className={twMerge("max-w-40 shrink-0 truncate font-semibold", !user && "italic")}>
-			{user ? user.profile.displayName || user.slug : fallback ?? "Deleted user"}
+			{user ? user.profile.display_name || user.slug : fallback ?? "Deleted user"}
 		</span>
 	);
 }, {
@@ -375,7 +375,7 @@ const BanSummary: FC<{ ban?: ModerationEvent | null; url?: string }> = ({ ban, u
 
 const DateOfBirthSource: FC<{ userId?: string }> = withSuspense(({ userId }) => {
 	const user = useUser(userId);
-	return user?.bornAt ? `Date of birth (${user.bornAt})` : "Date of birth";
+	return user?.born_at ? `Date of birth (${user.born_at})` : "Date of birth";
 }, {
 	fallback: () => <span className="animate-pulse">Date of birth</span>
 });

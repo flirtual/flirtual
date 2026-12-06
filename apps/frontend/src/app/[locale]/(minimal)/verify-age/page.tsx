@@ -74,7 +74,7 @@ export default function VerifyAgePage() {
 		setPending(null);
 	}, [locale, native, addError]);
 
-	const required = !!session?.user.ban?.verificationRequired;
+	const required = !!session?.user.ban?.verification_required;
 
 	const { data: verification } = useQuery({
 		queryKey: ["age-verification"],

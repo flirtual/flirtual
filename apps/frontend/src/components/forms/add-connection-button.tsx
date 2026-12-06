@@ -194,9 +194,9 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 						"overflow-x-clip text-ellipsis",
 						connection && "pointer-events-auto z-10"
 					)}
-					title={connection?.displayName}
+					title={connection?.display_name}
 				>
-					{connection?.displayName ?? t("connect_account")}
+					{connection?.display_name ?? t("connect_account")}
 				</span>
 			</div>
 			{connection && (

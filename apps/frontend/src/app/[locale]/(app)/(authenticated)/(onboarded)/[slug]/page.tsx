@@ -25,7 +25,7 @@ const ProfileQueueActions: FC<{ userId: string }> = ({ userId }) => {
 
 	if (!user
 		|| user.id === me.id
-		|| user.bannedAt
+		|| user.banned_at
 		|| !relationship
 		|| relationship?.blocked
 		|| relationship?.kind) return;

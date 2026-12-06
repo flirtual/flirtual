@@ -121,11 +121,11 @@ export const ConversationChatbox: FC<
 	const me = session?.user;
 	const themeCustom = useMemo(() => ({
 		matchMessage: t("talkjs_match_message"),
-		people: Object.fromEntries([me, participant].filter((user) => !!user).map((user) => [user.talkjsId, user])),
+		people: Object.fromEntries([me, participant].filter((user) => !!user).map((user) => [user.talkjs_id, user])),
 		match: me && participant && kind ? { kind, me, participant } : undefined
 	}), [t, me, participant, kind]);
 
-	const talkjsUserId = session?.user.talkjsId;
+	const talkjsUserId = session?.user.talkjs_id;
 
 	return (
 		<div
@@ -141,7 +141,7 @@ export const ConversationChatbox: FC<
 					conversationId={conversationId}
 					enterSendsMessage={!native}
 					fontSize={fontSize}
-					placeholder={t("talkjs_input_placeholder", { name: participant?.profile.displayName || t("unnamed_user") })}
+					placeholder={t("talkjs_input_placeholder", { name: participant?.profile.display_name || t("unnamed_user") })}
 					themeCustom={themeCustom}
 					userId={talkjsUserId}
 				/>

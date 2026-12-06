@@ -149,12 +149,10 @@ export const urls = {
 	api: apiUrl,
 	media: (id: string, bucket: BucketName = "static", variant: string = "", folder: string = "") =>
 		`${bucketOriginMap[bucket]}/${folder ? `${folder}/` : ""}${id}${variant ? `/${variant}` : ""}`,
-	image: (image: Pick<ProfileImage, "externalId" | "originalFile">, variant: string = "profile") =>
-		image.externalId
-			? urls.media(image.externalId, "content", variant)
-			: image.originalFile
-				? urls.media(image.originalFile, "uploads")
-				: undefined,
+	image: (image: Pick<ProfileImage, "external_id" | "original_file">, variant: string = "profile") =>
+		image.external_id
+			? urls.media(image.external_id, "content", variant)
+			: urls.media(image.original_file, "uploads"),
 	arbitraryImage: (urlOrPathname: string, options: ArbitraryImageOptions = { quality: 90 }) =>
 		`https://${brand.assetDomain}/cdn-cgi/image/${Object.entries(options).map(([key, value]) =>
 			`${{
@@ -187,9 +185,9 @@ export const urls = {
 	user: {
 		me: "/me"
 	},
-	profile: (user?: User | string) => {
+	profile: (user?: User | string | null) => {
 		if (!user) return "me";
-		return `/${typeof user === "string" ? user : user.slug}`;
+		return `/${typeof user === "string" ? user : user.slug ?? user.id}`;
 	},
 	// browse: (kind?: ProspectKind) =>
 	// 	url("/browse", { kind: kind === "love" ? undefined : kind }),
@@ -243,11 +241,11 @@ export const urls = {
 		queue: (options: { tab?: ModerationQueueTab; userId?: string; targetId?: string; eventId?: string } = {}) =>
 			url("/mod", options),
 		checkDomain: (domain: string) => `https://verifymail.io/domain/${encodeURIComponent(domain)}`,
-		helpdeskContact: (email?: string) =>
+		helpdeskContact: (email?: string | null) =>
 			brand.supportOrigin && `${brand.supportOrigin}/a/search/contacts?term=${encodeURIComponent(email ?? "")}`,
-		revenuecatCustomer: (revenuecatId?: string) =>
+		revenuecatCustomer: (revenuecatId?: string | null) =>
 			`https://app.revenuecat.com/projects/${rcProjectId}/customers/${encodeURIComponent(revenuecatId ?? "")}`,
-		chargebeeCustomer: (chargebeeId?: string) =>
+		chargebeeCustomer: (chargebeeId?: string | null) =>
 			`https://${chargebeeNamespace}.chargebee.com/d/customers/${encodeURIComponent(chargebeeId ?? "")}`
 	},
 

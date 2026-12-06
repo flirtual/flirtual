@@ -47,7 +47,7 @@ export const ItsAMatch: FC<ItsAMatchProps> = ({ userId, conversationId, kind, on
 								components={{
 									name: (
 										<InlineLink href={urls.profile(user)}>
-											{user.profile.displayName || t("unnamed_user")}
+											{user.profile.display_name || t("unnamed_user")}
 										</InlineLink>
 									)
 								}}

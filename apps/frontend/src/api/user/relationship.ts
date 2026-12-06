@@ -1,20 +1,3 @@
-import type { ProspectKind, ProspectRespondType } from "~/matchmaking";
+import type { GetRelationshipResponse } from "@flirtual/api-client";
 
-export type Relationship = {
-	blocked: boolean;
-	likedMe?: ProspectKind;
-	prefersMyGender?: boolean;
-	type?: ProspectRespondType;
-	kind?: ProspectKind;
-	timeDiff?: number;
-	distance?: string;
-} & (
-	| {
-		matched: false;
-		conversationId?: undefined;
-	}
-	| {
-		matched: true;
-		conversationId: string;
-	}
-);
+export type Relationship = GetRelationshipResponse;

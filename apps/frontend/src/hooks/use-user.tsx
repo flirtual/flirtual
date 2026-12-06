@@ -1,3 +1,6 @@
+import { useQuery as useTanstackQuery } from "@tanstack/react-query";
+
+import { getUserOptions } from "@flirtual/api-client/react-query";
 import type { User } from "~/api/user";
 import type { Relationship } from "~/api/user/relationship";
 import {
@@ -27,6 +30,18 @@ export function useUser(userId?: string | null): User | null {
 
 	if (user?.id === me.id) return me;
 	return user;
+}
+
+// Someone's active entitlements, which only they and moderators may read; undefined until loaded.
+export function userEntitlementsOptions(userId: string) {
+	return getUserOptions({ path: { id: userId }, query: { include: "entitlements" } });
+}
+
+export function useActiveEntitlements(userId: string) {
+	return useTanstackQuery({
+		...userEntitlementsOptions(userId),
+		select: ({ entitlements }) => (entitlements ?? []).filter((entitlement) => entitlement.active)
+	}).data;
 }
 
 export function useRelationship(userId: string): Relationship | null {

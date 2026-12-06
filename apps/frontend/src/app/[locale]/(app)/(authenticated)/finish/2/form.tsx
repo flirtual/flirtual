@@ -63,7 +63,7 @@ export const Finish2Form: FC = () => {
 						<div className="flex gap-4 pb-6 desktop:pb-6">
 							<CheckCircle2 className="mt-1.5 size-7 shrink-0 text-pink" />
 							<span>
-								<Trans i18nKey={user.emailConfirmedAt ? "finish_visible_notice" : "finish_ready_notice"} />
+								<Trans i18nKey={user.email_confirmed_at ? "finish_visible_notice" : "finish_ready_notice"} />
 							</span>
 						</div>
 						<hr className="border-t-2 border-white-30 dark:border-black-60" />

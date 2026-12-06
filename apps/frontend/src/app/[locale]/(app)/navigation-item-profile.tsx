@@ -110,7 +110,7 @@ export const NavigationItemProfile: FC = () => {
 								)}
 							>
 								<img
-									alt={t("avatar_alt", { name: user.profile.displayName || t("unnamed_user") })}
+									alt={t("avatar_alt", { name: user.profile.display_name || t("unnamed_user") })}
 									className="relative size-full object-contain"
 									src={IconLightSVG}
 								/>
@@ -205,7 +205,7 @@ export const NavigationItemProfile: FC = () => {
 									<span className="whitespace-nowrap">{t("stats")}</span>
 								</ProfileNavigationItem>
 							)}
-							{session.sudoerId && (
+							{session.sudoer_id && (
 								<ProfileNavigationItem
 									onClick={revokeImpersonate}
 								>

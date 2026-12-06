@@ -116,17 +116,17 @@ export const Profile = withSuspense(({
 		(connection) => connection.type === "meta"
 	);
 
-	const discordName = discordConnection?.displayName || user.profile.discord;
+	const discordName = discordConnection?.display_name || user.profile.discord;
 
 	return (
 		<div
 			id={id}
 			style={
-				user.profile.color1 && user.profile.color2
-					? profileColors(user.profile.color1, user.profile.color2)
+				user.profile.color_1 && user.profile.color_2
+					? profileColors(user.profile.color_1, user.profile.color_2)
 					: {}
 			}
-			data-profile-colors={user.profile.color1 && user.profile.color2 ? "" : undefined}
+			data-profile-colors={user.profile.color_1 && user.profile.color_2 ? "" : undefined}
 			{...elementProps}
 			data-mask
 			className={twMerge(
@@ -147,7 +147,7 @@ export const Profile = withSuspense(({
 									me.tags?.includes("moderator") && "select-text"
 								)}
 							>
-								{user.profile.displayName || t("unnamed_user")}
+								{user.profile.display_name || t("unnamed_user")}
 								{" "}
 							</span>
 							{user.age && (
@@ -177,16 +177,16 @@ export const Profile = withSuspense(({
 						</div>
 						{!myProfile && (
 							<div className="flex gap-4">
-								{user.activeAt && (
-									<ActivityIndicator lastActiveAt={new Date(user.activeAt)} />
+								{user.active_at && (
+									<ActivityIndicator lastActiveAt={new Date(user.active_at)} />
 								)}
-								{relationship?.distance !== undefined && (
+								{relationship?.distance != null && (
 									<Distance distance={relationship.distance} />
 								)}
-								{timezones && relationship?.timeDiff !== undefined && (
+								{timezones && relationship?.time_diff != null && (
 									<TimeDiff
-										diff={relationship.timeDiff}
-										displayName={user.profile.displayName || t("unnamed_user")}
+										diff={relationship.time_diff}
+										displayName={user.profile.display_name || t("unnamed_user")}
 									/>
 								)}
 							</div>
@@ -201,7 +201,7 @@ export const Profile = withSuspense(({
 						|| relationship?.matched
 						|| myProfile)
 					&& (discordName
-						|| user.profile.vrchatName
+						|| user.profile.vrchat_name
 						|| metaConnection)
 					&& (
 						<div className="flex flex-col gap-2 vision:text-white-20">
@@ -232,8 +232,8 @@ export const Profile = withSuspense(({
 									)}
 								</div>
 							)}
-							{user.profile.vrchatName && (() => {
-								const name = user.profile.vrchatName;
+							{user.profile.vrchat_name && (() => {
+								const name = user.profile.vrchat_name;
 								const url = user.profile.vrchat
 									? urls.vrchatProfile(user.profile.vrchat)
 									: urls.vrchatSearch(name);
@@ -259,7 +259,7 @@ export const Profile = withSuspense(({
 									</div>
 								);
 							})()}
-							{metaConnection?.displayName && (
+							{metaConnection?.display_name && (
 								<div className="flex items-center gap-2">
 									<MetaIcon className="size-6 shrink-0" />
 									<Trans
@@ -274,9 +274,9 @@ export const Profile = withSuspense(({
 											)
 										}}
 										i18nKey="meta_username"
-										values={{ name: escapeHtml(metaConnection.displayName) }}
+										values={{ name: escapeHtml(metaConnection.display_name) }}
 									/>
-									{me.status === "visible" && <CopyUsername value={metaConnection.displayName} />}
+									{me.status === "visible" && <CopyUsername value={metaConnection.display_name} />}
 									<ProfileVerificationBadge tooltip={t("meta_verified")} />
 								</div>
 							)}
@@ -293,7 +293,7 @@ export const Profile = withSuspense(({
 									: (
 											<span className="text-xl italic dark:text-white-20 vision:text-white-20">
 												{t("other_new_to_vr", {
-													name: user.profile.displayName || t("unnamed_user")
+													name: user.profile.display_name || t("unnamed_user")
 												})}
 											</span>
 										)

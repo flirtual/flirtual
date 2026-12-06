@@ -75,7 +75,7 @@ export const WarnDialog: FC<{
 						fields={{
 							targetId: user.id,
 							reasonId: initial?.reasonId ?? defaultReason,
-							message: initial?.message ?? (user.moderatorMessage || (defaultReason && reasonsById[defaultReason]?.details) || ""),
+							message: initial?.message ?? (user.moderator_message || (defaultReason && reasonsById[defaultReason]?.details) || ""),
 							shadowban: initial?.shadowban ?? defaultShadowban
 						}}
 						className="flex flex-col gap-8"
@@ -118,7 +118,7 @@ export const WarnDialog: FC<{
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">
-														{user.profile.displayName || t("unnamed_user")}
+														{user.profile.display_name || t("unnamed_user")}
 													</span>
 													<span className="font-mono text-sm brightness-75">
 														{user.id}
@@ -221,12 +221,12 @@ export const WarnDialog: FC<{
 										</div>
 									)}
 								</FormField>
-								{!!user.moderatorMessage && message.changed && (
+								{!!user.moderator_message && message.changed && (
 									<FormMessage
 										size="sm"
 										type={message.props.value ? "informative" : "warning"}
 									>
-										{user.profile.displayName || t("unnamed_user")}
+										{user.profile.display_name || t("unnamed_user")}
 										{" "}
 										still has an
 										{" "}

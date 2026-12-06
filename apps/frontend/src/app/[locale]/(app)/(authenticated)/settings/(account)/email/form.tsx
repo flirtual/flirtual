@@ -15,7 +15,7 @@ export const EmailForm: React.FC = () => {
 	const navigate = useNavigate();
 
 	const { user } = useSession();
-	const hasPassword = user.hasPassword === true;
+	const hasPassword = user.has_password === true;
 	const { mutateAsync: updateEmail } = useMutation(updateUserEmailMutation());
 
 	return (

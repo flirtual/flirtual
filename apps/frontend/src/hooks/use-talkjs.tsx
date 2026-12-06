@@ -32,7 +32,7 @@ async function fetchTalkjsToken() {
 				staleTime: 0
 			});
 
-			const token = session?.user.talkjsToken;
+			const token = session?.user.talkjs_token;
 			if (token) return token;
 		}
 		catch {
@@ -60,7 +60,7 @@ function talkSession(userId: string) {
 
 const TalkjsProvider_: FC<PropsWithChildren> = ({ children }) => {
 	const authSession = useOptionalSession();
-	const talkjsUserId = authSession?.user.talkjsId;
+	const talkjsUserId = authSession?.user.talkjs_id;
 
 	const [unreadConversations, setUnreadConversations] = useState<Array<UnreadConversation>>([]);
 	const [loadedAllUnreadConversations, setLoadedAllUnreadConversations] = useState(true);

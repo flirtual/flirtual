@@ -54,7 +54,7 @@ export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profile
 				/>
 				<div className="flex w-1 grow flex-col justify-center gap-1 px-4">
 					<span data-mask className="truncate font-montserrat text-lg leading-tight font-semibold">
-						{user.profile.displayName || t("unnamed_user")}
+						{user.profile.display_name || t("unnamed_user")}
 					</span>
 					<div className="flex items-center justify-between gap-4">
 						<div className="flex flex-wrap gap-2">

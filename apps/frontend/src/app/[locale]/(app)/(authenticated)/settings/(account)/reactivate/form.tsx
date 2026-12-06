@@ -2,7 +2,6 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { reactivateUserMutation } from "@flirtual/api-client/react-query";
-import { premium } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Form,
@@ -26,7 +25,7 @@ export const ReactivationForm: React.FC = () => {
 	const toasts = useToast();
 	const { mutateAsync: reactivateUser } = useMutation(reactivateUserMutation());
 
-	if (!user.deactivatedAt)
+	if (!user.deactivated_at)
 		throwRedirect(urls.settings.deactivateAccount);
 
 	return (
@@ -48,7 +47,7 @@ export const ReactivationForm: React.FC = () => {
 			>
 				{() => (
 					<>
-						{premium(user) && (
+						{!!user.premium && (
 							<div className="mb-8 flex flex-col items-start gap-2">
 								<p>
 									⚠️

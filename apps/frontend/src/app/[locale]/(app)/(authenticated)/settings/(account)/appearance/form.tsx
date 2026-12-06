@@ -7,8 +7,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
 import { updateProfileColors } from "@flirtual/api-client";
-import type { Session } from "~/api/auth";
-import { premium } from "~/api/user";
+import type { Session } from "~/api/user";
 import type { ProfileColors } from "~/api/user/profile";
 import * as brand from "~/brand";
 import { gradientTextColor, profileColors } from "~/colors";
@@ -76,8 +75,8 @@ const ProfileColorSelect: FC = () => {
 
 	const defaultColors = defaultProfileColors[theme];
 	const colors: ProfileColors = (user.profile as unknown as { previewColors: ProfileColors }).previewColors || {
-		color1: user.profile.color1 || defaultColors.color1,
-		color2: user.profile.color2 || defaultColors.color2
+		color1: user.profile.color_1 || defaultColors.color1,
+		color2: user.profile.color_2 || defaultColors.color2
 	};
 
 	const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -97,7 +96,7 @@ const ProfileColorSelect: FC = () => {
 					...session,
 					user: {
 						...session.user,
-						profile: premium(user)
+						profile: user.premium
 							? {
 									...session.user.profile,
 									color1: colors.color1,
@@ -112,7 +111,7 @@ const ProfileColorSelect: FC = () => {
 			});
 		},
 		mutationFn: async (colors: ProfileColors) => {
-			if (!premium(user)) return;
+			if (!user.premium) return;
 			await updateProfileColors({
 				path: { user_id: user.id },
 				body: { color_1: colors.color1, color_2: colors.color2 }

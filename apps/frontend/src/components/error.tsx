@@ -179,7 +179,7 @@ export function HavingIssues({ error }: { error?: unknown }) {
 									development,
 									preview: preview || undefined,
 									user: session?.user.id,
-									sudoer: session?.sudoerId,
+									sudoer: session?.sudoer_id,
 									...device
 								};
 

@@ -108,7 +108,7 @@ export const ReportDialog: FC<PropsWithChildren<{ user: User }>> = ({
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">
-														{user.profile.displayName || t("unnamed_user")}
+														{user.profile.display_name || t("unnamed_user")}
 													</span>
 													{session?.user.tags?.includes("moderator") && (
 														<span className="font-mono text-sm brightness-75">

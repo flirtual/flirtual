@@ -138,7 +138,7 @@ const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind })
 					<MessageList />
 					{state.status === "ready" && !state.readOnly && (
 						<Composer
-							placeholder={t("talkjs_input_placeholder", { name: participant?.profile.displayName || t("unnamed_user") })}
+							placeholder={t("talkjs_input_placeholder", { name: participant?.profile.display_name || t("unnamed_user") })}
 							ref={field}
 						/>
 					)}

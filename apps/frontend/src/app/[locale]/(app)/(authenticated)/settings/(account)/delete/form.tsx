@@ -28,7 +28,7 @@ export const DeleteForm: FC = () => {
 	const { data: deleteReasons } = useSuspenseQuery(deleteReasonsOptions({ locale }));
 
 	const { user } = useSession();
-	const hasPassword = user.hasPassword === true;
+	const hasPassword = user.has_password === true;
 
 	const entitlements = activeEntitlements(user);
 	const lifetime = entitlements.find((entitlement) => entitlement.kind === "one_time");

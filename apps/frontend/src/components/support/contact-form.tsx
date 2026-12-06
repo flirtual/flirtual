@@ -87,7 +87,7 @@ export const SupportContactForm: FC<SupportContactFormProps> = ({ subject = "", 
 	const session = useOptionalSession();
 	const user = session?.user;
 
-	const name = user ? user.profile.displayName || user.slug : "";
+	const name = user ? user.profile.display_name || user.slug || "" : "";
 	const email = user?.email ?? "";
 
 	return (

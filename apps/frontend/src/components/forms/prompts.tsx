@@ -5,7 +5,6 @@ import type { Dispatch, FC } from "react";
 import { useTranslation } from "react-i18next";
 import { groupBy, prop, uniqueBy } from "remeda";
 
-import type { ProfilePrompt } from "~/api/user/profile";
 import { Button } from "~/components/button";
 import { DrawerOrDialog } from "~/components/drawer-or-dialog";
 import { SortableGrid, SortableItem } from "~/components/forms/sortable";
@@ -20,11 +19,14 @@ import {
 	DialogTitle
 } from "../dialog/dialog";
 
+// A prompt as the form edits it, before its id is checked against the catalog.
+interface PromptValue { prompt: string; response: string }
+
 const EditPromptDialog: FC<{
 	dialogOpen: boolean;
 	onDialogOpen: Dispatch<boolean>;
-	value: ProfilePrompt | null;
-	onChange: Dispatch<ProfilePrompt>;
+	value: PromptValue | null;
+	onChange: Dispatch<PromptValue>;
 	excludedPrompts?: Array<string>;
 }> = ({
 	value: initialValue,
@@ -112,8 +114,8 @@ const EditPromptDialog: FC<{
 };
 
 interface InputPromptsProps {
-	value: Array<ProfilePrompt>;
-	onChange: Dispatch<Array<ProfilePrompt>>;
+	value: Array<PromptValue>;
+	onChange: Dispatch<Array<PromptValue>>;
 	labelId: string;
 }
 
@@ -149,7 +151,7 @@ export const InputPrompts: FC<InputPromptsProps> = (props) => {
 				onChange={(newOrder) => {
 					const keyedValue = groupBy(props.value, ({ prompt }) => prompt);
 					props.onChange(
-						newOrder.map((id) => keyedValue[id]?.[0]).filter(Boolean)
+						newOrder.flatMap((id) => keyedValue[String(id)]?.[0] ?? [])
 					);
 				}}
 			>

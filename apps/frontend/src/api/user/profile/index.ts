@@ -1,14 +1,4 @@
-import type { Profile as GeneratedProfile } from "@flirtual/api-client";
-
-import type { UpdatedAtModel } from "../../common";
-import type { ProfileImage } from "./images";
-
-export type ProfilePreferences = {
-	agemin?: number;
-	agemax?: number;
-	genders?: Array<string>;
-	kinks?: Array<string>;
-} & UpdatedAtModel;
+import type { Profile as GeneratedProfile, Included } from "@flirtual/api-client";
 
 export const ProfileRelationshipList = [
 	"serious",
@@ -25,39 +15,10 @@ export const ProfileMonopolyList = ["monogamous", "nonmonogamous"] as const sati
 
 export type ProfileMonopoly = (typeof ProfileMonopolyList)[number];
 
-export type Profile = {
-	displayName?: string;
-	biography?: string;
-	new?: boolean;
-	relationships: Array<ProfileRelationship>;
-	domsub?: ProfileDomsub;
-	monopoly?: ProfileMonopoly;
-	country?: string;
-	vrchat?: string | null;
-	vrchatName?: string | null;
-	discord?: string | null;
-	facetime?: string | null;
-	playlist?: string | null;
-	openness?: number;
-	conscientiousness?: number;
-	agreeableness?: number;
-	languages: Array<string>;
-	timezone?: string;
-	longitude?: number;
-	latitude?: number;
-	genders?: Array<string>;
-	sexualities?: Array<string>;
-	interests?: Array<string>;
-	games?: Array<string>;
-	platforms?: Array<string>;
-	kinks?: Array<string>;
-	customInterests: Array<string>;
-	preferences?: ProfilePreferences;
-	images: Array<ProfileImage>;
-	prompts: Array<ProfilePrompt>;
-	color1?: string;
-	color2?: string;
-} & Partial<UpdatedAtModel>;
+// A profile as `userInclude` includes it.
+export type Profile = Included<GeneratedProfile, "images" | "preferences" | "prompts">;
+export type ProfilePreferences = Profile["preferences"];
+export type ProfilePrompt = Profile["prompts"][number];
 
 // eslint-disable-next-line ts/consistent-type-definitions
 export type ProfileColors = {
@@ -76,8 +37,3 @@ export const CustomWeightSteps = [
 	3.5,
 	5
 ] as const;
-
-export interface ProfilePrompt {
-	prompt: string;
-	response: string;
-}

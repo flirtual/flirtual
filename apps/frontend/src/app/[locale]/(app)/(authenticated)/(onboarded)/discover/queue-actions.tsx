@@ -96,7 +96,7 @@ export const QueueActions: FC<{
 	// They're not looking for our gender, so we disable Like and offer to Homie
 	// instead. Only for profiles carried over from Homie Mode or direct profile
 	// links.
-	const genderMismatch = homieMode && mode === "love" && !!explicitUserId && relationship?.prefersMyGender === false;
+	const genderMismatch = homieMode && mode === "love" && !!explicitUserId && relationship?.prefers_my_gender === false;
 	const [homieInstead, setHomieInstead] = useState(false);
 
 	const [didAction, setDidAction] = useState(false);

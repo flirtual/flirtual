@@ -110,7 +110,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">
-														{user.profile.displayName || t("unnamed_user")}
+														{user.profile.display_name || t("unnamed_user")}
 													</span>
 													<span className="font-mono text-sm brightness-75">
 														{user.id}
@@ -206,7 +206,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 });
 
 function canSuspend(user: User): boolean {
-	return !user.bannedAt && !user.tags?.includes("review");
+	return !user.banned_at && !user.tags?.includes("review");
 }
 
 function useOpenSuspendDialog(user: User) {

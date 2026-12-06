@@ -70,7 +70,7 @@ export const UserDisplayName: FC<{ userId?: string } & ComponentProps<"span">> =
 
 	return (
 		<span {...props}>
-			{user ? user.profile.displayName || user.slug : "Deleted user"}
+			{user ? user.profile.display_name || user.slug : "Deleted user"}
 		</span>
 	);
 }, {
@@ -85,7 +85,7 @@ const UserShadowban: FC<{ userId?: string }> = withSuspense(({ userId = "" }) =>
 	const user = useUser(userId);
 	if (!user) return null;
 
-	if (user.indefShadowbannedAt) {
+	if (user.indef_shadowbanned_at) {
 		return (
 			<span className="font-bold text-red-600">
 				Indefinitely shadowbanned
@@ -93,13 +93,13 @@ const UserShadowban: FC<{ userId?: string }> = withSuspense(({ userId = "" }) =>
 		);
 	}
 
-	if (user.warnShadowbannedAt) {
+	if (user.warn_shadowbanned_at) {
 		return (
 			<span className="font-bold text-red-600">Shadowbanned until acknowledged</span>
 		);
 	}
 
-	if (user.autoShadowbannedAt) {
+	if (user.auto_shadowbanned_at) {
 		return (
 			<span className="font-bold text-red-600">Shadowbanned</span>
 		);

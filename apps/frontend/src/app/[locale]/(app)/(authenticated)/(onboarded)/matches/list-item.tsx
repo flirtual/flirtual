@@ -89,7 +89,7 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 				<div className="flex w-1 grow flex-col p-4">
 					<div className="flex justify-between gap-4">
 						<span data-mask className="truncate font-montserrat text-lg leading-tight font-semibold">
-							{user.profile.displayName || "Unnamed user"}
+							{user.profile.display_name || "Unnamed user"}
 						</span>
 						{user.tags?.includes("official")
 							? (

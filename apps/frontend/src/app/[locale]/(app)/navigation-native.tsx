@@ -179,7 +179,7 @@ export const NativeNavigation: FC<{ user: User }> = ({ user }) => {
 	const [locale] = useLocale();
 	const isDesktop = useBreakpoint("desktop");
 	const wide = useBreakpoint("split");
-	const hasConversations = useHasConversations({ enabled: !user.deactivatedAt });
+	const hasConversations = useHasConversations({ enabled: !user.deactivated_at });
 	const split = wide && hasConversations;
 
 	const { unreadConversations, loadedAllUnreadConversations } = useUnreadConversations();

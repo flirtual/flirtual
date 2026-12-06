@@ -2,13 +2,13 @@ import { InAppReview } from "@capacitor-community/in-app-review";
 import ms from "ms" with { type: "macro" };
 import { useEffect } from "react";
 
-import { User } from "~/api/user";
+import { updateUserRatingPrompts } from "@flirtual/api-client";
 import { useDevice } from "~/hooks/use-device";
 import { useInterrupted } from "~/hooks/use-interruption";
 import { useSession } from "~/hooks/use-session";
 
 export function useRatingPrompt() {
-	const { user: { id, ratingPrompts, createdAt } } = useSession();
+	const { user: { id, rating_prompts: ratingPrompts, created_at: createdAt } } = useSession();
 	const { native } = useDevice();
 	const interrupted = useInterrupted();
 
@@ -25,8 +25,9 @@ export function useRatingPrompt() {
 			|| (monthsRegistered >= 6 && ratingPrompts === 2)
 		) {
 			void InAppReview.requestReview();
-			void User.updateRatingPrompts(id, {
-				ratingPrompts: monthsRegistered >= 6 ? 3 : monthsRegistered >= 3 ? 2 : 1
+			void updateUserRatingPrompts({
+				path: { id },
+				body: { rating_prompts: monthsRegistered >= 6 ? 3 : monthsRegistered >= 3 ? 2 : 1 }
 			});
 		}
 	}, [id, ratingPrompts, createdAt, native, interrupted]);

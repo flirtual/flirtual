@@ -59,7 +59,7 @@ const ColumnDisplayName: FC<{ userId: string }> = ({ userId }) => {
 		>
 			<UserThumbnail user={user} />
 			<div className="flex flex-col">
-				{user.profile.displayName ? <span className="truncate">{user.profile.displayName }</span> : "-"}
+				{user.profile.display_name ? <span className="truncate">{user.profile.display_name }</span> : "-"}
 				<span className="truncate text-xs brightness-75">{user.slug}</span>
 			</div>
 		</Link>
@@ -75,7 +75,7 @@ const ColumnEmail: FC<{ userId: string }> = ({ userId }) => {
 			<div
 				className={twMerge(
 					"w-[12em] truncate",
-					!user.emailConfirmedAt && "text-red-500"
+					!user.email_confirmed_at && "text-red-500"
 				)}
 			>
 				{user.email}
@@ -86,19 +86,19 @@ const ColumnEmail: FC<{ userId: string }> = ({ userId }) => {
 
 const ColumnActiveAt: FC<{ userId: string }> = ({ userId }) => {
 	const user = useUser(userId);
-	if (!user || !user.activeAt || !user.createdAt) return null;
+	if (!user || !user.active_at || !user.created_at) return null;
 
-	const createdAt = new Date(user.createdAt);
-	const activeAt = new Date(user.activeAt);
+	const createdAt = new Date(user.created_at);
+	const activeAt = new Date(user.active_at);
 
 	// If the user was created and last active at the same time, then
 	// they have never been active, so we don't show a last active time.
 	if (createdAt.getTime() === activeAt.getTime()) return <span>-</span>;
 
 	return (
-		<MinimalTooltip content={<DateTimeRelative value={user.activeAt} />}>
+		<MinimalTooltip content={<DateTimeRelative value={user.active_at} />}>
 			<span className="whitespace-nowrap">
-				<TimeRelative value={user.activeAt} />
+				<TimeRelative value={user.active_at} />
 			</span>
 		</MinimalTooltip>
 	);
@@ -106,12 +106,12 @@ const ColumnActiveAt: FC<{ userId: string }> = ({ userId }) => {
 
 const ColumnCreatedAt: FC<{ userId: string }> = ({ userId }) => {
 	const user = useUser(userId);
-	if (!user || !user.createdAt) return null;
+	if (!user || !user.created_at) return null;
 
 	return (
-		<MinimalTooltip content={<DateTimeRelative value={user.createdAt} />}>
+		<MinimalTooltip content={<DateTimeRelative value={user.created_at} />}>
 			<span className="whitespace-nowrap">
-				<TimeRelative value={user.createdAt} />
+				<TimeRelative value={user.created_at} />
 			</span>
 		</MinimalTooltip>
 	);
@@ -162,52 +162,52 @@ const ColumnStatus: FC<{ userId: string }> = ({ userId }) => {
 					<Gavel
 						className={twMerge(
 							"size-5",
-							user?.bannedAt
+							user?.banned_at
 								? "text-red-500"
-								: user?.indefShadowbannedAt
+								: user?.indef_shadowbanned_at
 									? "text-orange-500"
-									: user?.paymentsBannedAt
+									: user?.payments_banned_at
 										? "text-violet-500"
-										: user?.warnShadowbannedAt || user?.autoShadowbannedAt
+										: user?.warn_shadowbanned_at || user?.auto_shadowbanned_at
 											? "text-yellow-500"
 											: "opacity-50"
 						)}
 					/>
 				</TooltipTrigger>
 				<TooltipContent className="flex flex-col gap-1">
-					{user?.bannedAt
+					{user?.banned_at
 						? (
 								<>
 									<span>Banned</span>
-									<DateTimeRelative value={user?.bannedAt} />
+									<DateTimeRelative value={user?.banned_at} />
 								</>
 							)
-						: user?.indefShadowbannedAt
+						: user?.indef_shadowbanned_at
 							? (
 									<>
 										<span>Indefinite Shadowban</span>
-										<DateTimeRelative value={user?.indefShadowbannedAt} />
+										<DateTimeRelative value={user?.indef_shadowbanned_at} />
 									</>
 								)
-							: user?.paymentsBannedAt
+							: user?.payments_banned_at
 								? (
 										<>
 											<span>Payments Banned</span>
-											<DateTimeRelative value={user?.paymentsBannedAt} />
+											<DateTimeRelative value={user?.payments_banned_at} />
 										</>
 									)
-								: user?.warnShadowbannedAt
+								: user?.warn_shadowbanned_at
 									? (
 											<>
 												<span>Shadowbanned until acknowledged</span>
-												<DateTimeRelative value={user.warnShadowbannedAt} />
+												<DateTimeRelative value={user.warn_shadowbanned_at} />
 											</>
 										)
-									: user?.autoShadowbannedAt
+									: user?.auto_shadowbanned_at
 										? (
 												<>
 													<span>Shadowbanned</span>
-													<DateTimeRelative value={user.autoShadowbannedAt} />
+													<DateTimeRelative value={user.auto_shadowbanned_at} />
 												</>
 											)
 										: (

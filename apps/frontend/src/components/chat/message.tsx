@@ -96,7 +96,7 @@ const ReactionButton: FC<{ reaction: ChatReaction; disabled: boolean; onToggle: 
 	const [locale] = useLocale();
 	const reacted = userIds.includes(me.id);
 
-	const names = userIds.map((id) => people[id]?.profile.displayName || t("unnamed_user"));
+	const names = userIds.map((id) => people[id]?.profile.display_name || t("unnamed_user"));
 	const nameList = new Intl.ListFormat(intlLocale(locale), { style: "long", type: "conjunction" }).format(names);
 
 	const [tooltipOpen, setTooltipOpen] = useState(false);

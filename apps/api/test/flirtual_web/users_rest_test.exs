@@ -118,6 +118,17 @@ defmodule FlirtualWeb.UsersRestTest do
     end
   end
 
+  describe "reading" do
+    # Catches: Premium read from the wrong entitlements, or hidden from the user who paid.
+    test "tells users whether they have Premium" do
+      [free, paid] = [insert_user("free"), insert_user("paid", premium: true)]
+
+      assert {json_response(get_as(free, "/api/rest/users/#{free.id}"), 200)["premium"],
+              json_response(get_as(paid, "/api/rest/users/#{paid.id}"), 200)["premium"]} ==
+               {false, true}
+    end
+  end
+
   describe "relationship" do
     # Catches: a match not told, or told without the conversation to open.
     test "tells a match, with its conversation" do

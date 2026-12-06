@@ -23,7 +23,7 @@ export const PasswordChangeForm: React.FC = () => {
 	const [locale] = useLocale();
 	const listFormatter = new Intl.ListFormat(intlLocale(locale), { style: "long", type: "disjunction" });
 
-	const hasPassword = !!session.user.hasPassword;
+	const hasPassword = !!session.user.has_password;
 	const connectionLabels = (session.user.connections ?? [])
 		.filter((c) => c.type !== "vrchat")
 		.map((c) => t(c.type));

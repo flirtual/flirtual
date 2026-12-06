@@ -3,7 +3,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Entitlement } from "@flirtual/api-client";
-import { premium } from "~/api/user";
 import { Button } from "~/components/button";
 import { useDevice } from "~/hooks/use-device";
 import { managedElsewhere } from "~/hooks/use-entitlements";
@@ -31,7 +30,7 @@ export const EntitlementButtons: FC<{ entitlement: Entitlement }> = ({
 	if (!session) return null;
 
 	const showResubscribe
-		= !premium(session.user)
+		= !session.user.premium
 			&& !entitlement.active
 			&& entitlement.kind === "subscription"
 			&& !!plan?.purchasable;

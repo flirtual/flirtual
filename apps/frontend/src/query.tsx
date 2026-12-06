@@ -5,14 +5,14 @@ import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
-import { apiErrorCode, countUsers, getConfig, getQueue, listTimezones } from "@flirtual/api-client";
+import { apiErrorCode, countUsers, getConfig, getQueue, getRelationship, getSession, getUser, getUserBySlug, listTimezones } from "@flirtual/api-client";
 import type { GetConfigResponse } from "@flirtual/api-client";
 import { countUsersQueryKey, getConfigQueryKey, listTimezonesQueryKey } from "@flirtual/api-client/react-query";
 
 import { getAgeRange } from "./age-range";
-import { Authentication } from "./api/auth";
 import { isWretchError } from "./api/common";
-import { User } from "./api/user";
+import { sessionInclude, userInclude } from "./api/user";
+import type { Session, User } from "./api/user";
 import { reportAppOutdated } from "./capacitor";
 import { development, server } from "./const";
 import { log as _log } from "./log";
@@ -37,8 +37,13 @@ export function configOptions() {
 }
 
 export const sessionKey = () => ["session"] as const;
-export function sessionFetcher({ signal }: QueryFunctionContext<ReturnType<typeof sessionKey>>) {
-	return Authentication.getOptionalSession({ signal });
+
+// Signed out is no session: the API answers 404.
+export async function sessionFetcher({ signal }: QueryFunctionContext<ReturnType<typeof sessionKey>>) {
+	const { data, error, response } = await getSession({ query: { include: sessionInclude }, signal, throwOnError: false });
+	if (response?.status === 404) return null;
+	if (!data) throw error;
+	return data as Session;
 }
 
 export const ageRangeKey = () => ["age-range"] as const;
@@ -54,17 +59,25 @@ export function timezonesOptions() {
 }
 
 export const userKey = (userId?: string | null) => ["user", userId || null] as const;
-export function userFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof userKey>>) {
+
+// Someone nobody may see, or who doesn't exist, is null.
+export async function userFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof userKey>>) {
 	if (!userId) return null;
 
-	return isUid(userId)
-		? User.get(userId, { signal })
-		: User.getBySlug(userId, { signal });
+	const { data, error, response } = isUid(userId)
+		? await getUser({ path: { id: userId }, query: { include: userInclude }, signal, throwOnError: false })
+		: await getUserBySlug({ path: { slug: userId.slice(0, 20) }, query: { include: userInclude }, signal, throwOnError: false });
+
+	if (response?.status === 404 || response?.status === 400) return null;
+	if (!data) throw error;
+	return data as User;
 }
 
 export const relationshipKey = (userId: string) => ["relationship", userId] as const;
-export function relationshipFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof relationshipKey>>) {
-	return User.getRelationship(userId, { signal });
+export async function relationshipFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof relationshipKey>>) {
+	if (!isUid(userId)) return null;
+	const { data } = await getRelationship({ path: { id: userId }, signal });
+	return data;
 }
 
 // Rounded down to a multiple of 50,000, and fetched without cookies so a shared cache can keep it.

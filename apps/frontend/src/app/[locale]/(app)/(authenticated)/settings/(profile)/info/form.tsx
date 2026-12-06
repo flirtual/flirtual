@@ -2,9 +2,8 @@ import { useSuspenseQueries } from "@tanstack/react-query";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { apiErrorCode, updateUser } from "@flirtual/api-client";
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
-import { isWretchError } from "~/api/common";
-import { User } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { FormGameAutocomplete } from "~/components/forms/game-autocomplete";
@@ -48,8 +47,8 @@ export const InfoForm: FC = () => {
 		<Form
 			withGlobalId
 			fields={{
-				bornAt: user.bornAt
-					? new Date(user.bornAt.replaceAll("-", "/"))
+				bornAt: user.born_at
+					? new Date(user.born_at.replaceAll("-", "/"))
 					: new Date(),
 				new: profile.new ?? false,
 				country: profile.country ?? null,
@@ -63,8 +62,9 @@ export const InfoForm: FC = () => {
 			className="flex flex-col gap-8"
 			onSubmit={async ({ bornAt, country, timezone, ...values }) => {
 				const result = await Promise.all([
-					User.update(user.id, {
-						bornAt: toLocalDateString(bornAt)
+					updateUser({
+						path: { id: user.id },
+						body: { born_at: toLocalDateString(bornAt) }
 					}),
 					updateProfile.mutateAsync({
 						path: { user_id: user.id },
@@ -76,7 +76,7 @@ export const InfoForm: FC = () => {
 						}
 					})
 				]).catch((reason) => {
-					if (isWretchError(reason) && reason.json?.error === "banned_underage") {
+					if (apiErrorCode(reason) === "banned_underage") {
 						window.location.href = urls.verifyAge;
 						return;
 					}
@@ -101,7 +101,7 @@ export const InfoForm: FC = () => {
 								</InputLabel>
 								<InputDateSelect
 									{...field.props}
-									disabled={!!user.bornAt && !!user.tags?.includes("dob_locked")}
+									disabled={!!user.born_at && !!user.tags?.includes("dob_locked")}
 									max={endOfYear()}
 									min={new Date("1900/01/01")}
 									onDisabledClick={() => toasts.add({ type: "warning", value: t("dob_contact_to_correct") })}

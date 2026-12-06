@@ -16,7 +16,6 @@ import { reconcileEntitlements } from "@flirtual/api-client";
 import { createCheckoutMutation, createPortalSessionMutation, listEntitlementsQueryKey, reconcileEntitlementsMutation } from "@flirtual/api-client/react-query";
 import { apiErrorText } from "~/api-client";
 import { getChargebee } from "~/api/chargebee";
-import { premium } from "~/api/user";
 import { rcAppleKey, rcGoogleKey } from "~/const";
 import { useLocale, useNavigate } from "~/i18n";
 import { invalidate, queryClient, sessionKey } from "~/query";
@@ -121,7 +120,7 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 	const { mutateAsync: portalSession } = useMutation(createPortalSessionMutation());
 	const { mutateAsync: reconcile } = useMutation(reconcileEntitlementsMutation());
 
-	const revenuecatId = user?.revenuecatId;
+	const revenuecatId = user?.revenuecat_id;
 
 	useEffect(() => {
 		if (!revenuecatId || !native) return;
@@ -145,7 +144,7 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 		};
 	}, [platform, native, revenuecatId]);
 
-	const hasPremium = user ? premium(user) : false;
+	const hasPremium = user ? !!user.premium : false;
 
 	useEffect(() => {
 		if (!revenuecatId || !native || hasPremium) return;

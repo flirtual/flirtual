@@ -3,9 +3,8 @@ import ms from "ms" with { type: "macro" };
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
-import type { Session } from "~/api/auth";
 import { Authentication } from "~/api/auth";
-import type { UserBan } from "~/api/user";
+import type { Session, UserBan } from "~/api/user";
 import type {
 	MinimalQueryOptions
 } from "~/query";
@@ -71,7 +70,7 @@ export function useOptionalSession(queryOptions: MinimalQueryOptions<Session | n
 }
 
 export function verifyAgeDirect(ban: UserBan) {
-	return !!ban.automatic && !!ban.verificationRequired;
+	return !!ban.automatic && !!ban.verification_required;
 }
 
 export function useGuest() {

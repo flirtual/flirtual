@@ -50,7 +50,7 @@ export function MessageField({ common, referencedMessage, editor, voiceRecorder,
 
 	const { people } = common.themeCustom as ThemeCustom;
 	const me = people[currentUser.id];
-	const them = Object.values(people).find((user) => user.talkjsId !== currentUser.id);
+	const them = Object.values(people).find((user) => user.talkjs_id !== currentUser.id);
 	const mine = new Set(me?.profile.interests);
 	const theirs = new Set(them?.profile.interests);
 	const gifQueries = interestQueries
@@ -131,7 +131,7 @@ export function MessageField({ common, referencedMessage, editor, voiceRecorder,
 
 			{gifsShown && showGifButton && showEditor && (
 				<div className={picker} ref={gifPicker}>
-					<GifPicker country={me?.profile.country} queries={gifQueries} userId={currentUser.id} onPick={sendGif} />
+					<GifPicker country={me?.profile.country ?? undefined} queries={gifQueries} userId={currentUser.id} onPick={sendGif} />
 				</div>
 			)}
 

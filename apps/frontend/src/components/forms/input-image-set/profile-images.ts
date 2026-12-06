@@ -10,11 +10,11 @@ export function imageSetValue(image: ProfileImage): ImageSetValue {
 		id: image.id,
 		src: urls.image(image),
 		fullSrc: urls.image(image, "full"),
-		blurHash: image.blurHash,
-		authorId: image.authorId,
-		authorName: image.authorName,
-		worldId: image.worldId,
-		worldName: image.worldName
+		blurHash: image.blur_hash ?? undefined,
+		authorId: image.author_id ?? undefined,
+		authorName: image.author_name ?? undefined,
+		worldId: image.world_id ?? undefined,
+		worldName: image.world_name ?? undefined
 	};
 }
 

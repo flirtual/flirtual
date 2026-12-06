@@ -11,7 +11,7 @@ export default function OnboardedLayout() {
 
 	if (user.status === "registered")
 		return throwRedirect(urls.onboarding(1));
-	if (user.deactivatedAt)
+	if (user.deactivated_at)
 		return throwRedirect(urls.settings.deactivateAccount);
 
 	return (

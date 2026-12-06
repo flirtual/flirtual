@@ -21,7 +21,7 @@ import { rememberLeakedPassword } from "~/hooks/use-leaked-password";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 import { assertion, requestOptions } from "~/passkeys";
-import { invalidate, mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { isInternalHref, urls } from "~/urls";
 
 import { useEmailLogin, useLoginConnectionTypes, usePhoneLogin } from "./last-connection";
@@ -226,7 +226,7 @@ export const LoginForm: FC = () => {
 							await rememberLeakedPassword(value.user.id, value.leakedPassword);
 
 							await invalidate({ refetchType: "none" });
-							await mutate(sessionKey(), value);
+							await invalidate({ queryKey: sessionKey() });
 						}}
 					>
 						{({ errors, FormField, captchaWidget }) => (

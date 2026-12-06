@@ -1,15 +1,11 @@
-import { toSnakeCase } from "remeda";
-import type { WretchOptions } from "wretch";
+import type {
+	Preferences as GeneratedPreferences,
+	Session as GeneratedSession,
+	User as GeneratedUser,
+	Included
+} from "@flirtual/api-client";
 
-import type { AgeVerification, Preferences as ApiPreferences, Entitlement, Privacy } from "@flirtual/api-client";
-import type { ConnectionType } from "~/connections";
-import type { Locale } from "~/i18n";
-import { isUid } from "~/utilities";
-
-import { api } from "../common";
-import type { DatedModel, UpdatedAtModel, UuidModel } from "../common";
 import type { Profile } from "./profile";
-import type { Relationship } from "./relationship";
 
 export const userTags = [
 	"admin",
@@ -50,11 +46,6 @@ export const searchTags = [
 	...userTags
 ] as const;
 
-export type UserPasskey = {
-	aaguid: string;
-}
-& DatedModel & UuidModel;
-
 export const UserStatuses = [
 	"registered",
 	"finished_profile",
@@ -64,111 +55,35 @@ export const UserStatuses = [
 
 export type UserStatus = (typeof UserStatuses)[number];
 
-export interface UserBan {
-	at: string;
-	reasonId?: string;
-	message?: string;
-	automatic?: boolean;
-	verificationRequired?: boolean;
-	appealed?: boolean;
-}
+export type UserBan = NonNullable<GeneratedUser["ban"]>;
 
-export interface UserAgeVerification {
-	provider: AgeVerification["provider"];
-	status: "complete";
-	method?: string;
-	declaration?: string;
-	ageLower?: number;
-	ageUpper?: number;
-	completedAt: string;
-}
+// Another user, as `getUser` answers with `userInclude`.
+export const userInclude = "profile,profile.images,profile.prompts,profile.preferences";
+export type User = { profile: Profile } & Included<GeneratedUser, "profile">;
 
-interface NotificationPreferences {
-	matches: boolean;
-	messages: boolean;
-	likes: boolean;
-	reminders: boolean;
-	newsletter: boolean;
-}
+// The signed-in user's settings, as the session includes them.
+export type Preferences = Included<
+	GeneratedPreferences,
+	"email_notifications" | "privacy" | "push_notifications"
+>;
 
-// The preferences `/v1/session` still sends with the user; settings pages read their own
-// through the generated client.
-export interface Preferences {
-	nsfw: boolean;
-	theme: ApiPreferences["theme"];
-	language?: Locale;
-	dismissed: Array<string>;
-	emailNotifications: NotificationPreferences;
-	pushNotifications: NotificationPreferences;
-	privacy: Omit<Privacy, "preferences_id">;
-}
+// The signed-in user, as `getSession` answers with `sessionInclude`.
+export type SessionUser = { preferences: Preferences }
+	& Included<User, "connections" | "entitlements" | "passkeys" | "preferences">;
 
-// A connection as the session's user JSON sends it, until users move onto the
-// generated client.
-export type Connection = {
-	id: string;
-	type: ConnectionType;
-	uid: string;
-	displayName: string;
-	url?: string;
-	avatarUrl?: string;
-} & UpdatedAtModel;
+export const sessionInclude = [
+	"user",
+	...userInclude.split(",").map((path) => `user.${path}`),
+	"user.preferences",
+	"user.preferences.email_notifications",
+	"user.preferences.push_notifications",
+	"user.preferences.privacy",
+	"user.entitlements",
+	"user.connections",
+	"user.passkeys"
+].join(",");
 
-// An entitlement as the session's user carries it, with its plan.
-export type UserEntitlement = {
-	active: boolean;
-	plan: { id: string; name: string; product: string; purchasable: boolean; recurring: boolean };
-	entitledUntil?: string;
-	renewalPending?: boolean;
-	quantity?: number;
-} & DatedModel
-& Pick<Entitlement, "kind" | "renews" | "store"> & UuidModel;
-
-export type User = {
-	email?: string;
-	slug: string;
-	talkjsId: string;
-	talkjsSignature?: string;
-	talkjsToken?: string;
-	hasPassword?: boolean;
-	apnsTokens?: Array<string>;
-	fcmTokens?: Array<string>;
-	platforms?: Array<string>;
-	pushCount?: number;
-	ratingPrompts?: number;
-	news?: Array<string>;
-	chargebeeId?: string;
-	stripeId?: string;
-	revenuecatId?: string;
-	moderatorMessage?: string;
-	moderatorNote?: string;
-	status: UserStatus;
-	age?: number;
-	bornAt?: string;
-	activeAt?: string;
-	emailConfirmedAt?: string;
-	previousEmail?: string;
-	autoShadowbannedAt?: string;
-	indefShadowbannedAt?: string;
-	warnShadowbannedAt?: string;
-	paymentsBannedAt?: string;
-	bannedAt?: string;
-	ban?: UserBan;
-	loginLocations?: Array<string>;
-	ageVerifications?: Array<UserAgeVerification>;
-	lastLoginMethod?: string;
-	matchCount?: number;
-	blockedByCount?: number;
-	deactivatedAt?: string;
-	preferences?: Preferences;
-	profile: Profile;
-	entitlements?: Array<UserEntitlement>;
-	tags?: Array<UserTags>;
-	tnsDiscordInBiography?: string;
-	connections?: Array<Connection>;
-	passkeys?: Array<UserPasskey>;
-}
-& Partial<DatedModel> & UuidModel;
+export type Session = { user: SessionUser } & Included<GeneratedSession, "user">;
 
 export const searchSortKeys = [
 	"similarity",
@@ -184,92 +99,6 @@ export const searchSortKeys = [
 	"deactivated_at"
 ] as const;
 
-export type UpdateUserOptions = Partial<
-	Pick<User, "bornAt" | "slug" | "tnsDiscordInBiography">
->;
-
-export const User = {
-	api: api.url("users"),
-	get(userId: string | null, options: WretchOptions = {}) {
-		if (!userId || !isUid(userId)) return Promise.resolve(null);
-
-		return this.api
-			.url(`/${userId}`)
-			.options(options)
-			.get()
-			.badRequest(() => null)
-			.notFound(() => null)
-			.json<User | null>();
-	},
-	getRelationship(userId: string | null, options: WretchOptions = {}) {
-		if (!userId || !isUid(userId)) return Promise.resolve(null);
-
-		return this.api
-			.url(`/${userId}/relationship`)
-			.options(options)
-			.get()
-			.badRequest(() => null)
-			.notFound(() => null)
-			.json<Relationship | null>();
-	},
-	getBySlug(slug: string, options: WretchOptions = {}) {
-		return this.api
-			.url(`/${slug.slice(0, 20)}/name`)
-			.options(options)
-			.get()
-			.badRequest(() => null)
-			.notFound(() => null)
-			.json<User | null>();
-	},
-	update(
-		userId: string,
-		{
-			required,
-			...options
-		}: { required?: Array<keyof UpdateUserOptions> } & UpdateUserOptions
-	) {
-		return this.api
-			.url(`/${userId}`)
-			.json(options)
-			.query({
-				required: Array.isArray(required)
-					? required.map((key) => toSnakeCase(key))
-					: undefined
-			})
-			.post()
-			.json<User>();
-	},
-	addPushToken(
-		userId: string,
-		options: { type: "apns" | "fcm"; token?: string }
-	) {
-		return this.api
-			.url(`/${userId}/push-token`)
-			.json(options)
-			.post()
-			.json<User>();
-	},
-	resetPushCount(userId: string) {
-		return this.api.url(`/${userId}/push-count`).delete().json<User>();
-	},
-	updateRatingPrompts(userId: string, options: { ratingPrompts: number }) {
-		return this.api
-			.url(`/${userId}/rating-prompts`)
-			.json(options)
-			.post()
-			.json<User>();
-	},
-	removeNews(userId: string, news: Array<string>) {
-		return this.api.url(`/${userId}/news`).json({ news }).delete().json<User>();
-	}
-};
-
-export function activeEntitlements(user: User) {
-	return user.entitlements?.filter((entitlement) => entitlement.active) ?? [];
-}
-
-export function premium(user: User) {
-	return activeEntitlements(user).some(
-		(entitlement) => entitlement.plan.product === "premium"
-	);
+export function activeEntitlements(user: Pick<SessionUser, "entitlements">) {
+	return user.entitlements.filter((entitlement) => entitlement.active);
 }

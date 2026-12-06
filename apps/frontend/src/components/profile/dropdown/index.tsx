@@ -104,27 +104,27 @@ export const ProfileDropdown: FC<ProfileDropdownProps> = ({ userId }) => {
 						<DropdownMenuItem asChild>
 							<Link
 								className="gap-2"
-								href={urls.moderation.revenuecatCustomer(user.revenuecatId)}
+								href={urls.moderation.revenuecatCustomer(user.revenuecat_id)}
 								target="_blank"
 							>
 								<Gem className="size-5" />
 								View RevenueCat customer
 							</Link>
 						</DropdownMenuItem>
-						<DropdownMenuItem asChild disabled={!user.chargebeeId}>
+						<DropdownMenuItem asChild disabled={!user.chargebee_id}>
 							<Link
 								className="gap-2"
-								href={urls.moderation.chargebeeCustomer(user.chargebeeId)}
+								href={urls.moderation.chargebeeCustomer(user.chargebee_id)}
 								target="_blank"
 							>
 								<Gem className="size-5" />
 								View Chargebee customer
 							</Link>
 						</DropdownMenuItem>
-						<DropdownMenuItem asChild disabled={!user.stripeId}>
+						<DropdownMenuItem asChild disabled={!user.stripe_id}>
 							<Link
 								className="gap-2"
-								href={`https://dashboard.stripe.com/customers/${user.stripeId}`}
+								href={`https://dashboard.stripe.com/customers/${user.stripe_id}`}
 								target="_blank"
 							>
 								<Gem className="size-5" />

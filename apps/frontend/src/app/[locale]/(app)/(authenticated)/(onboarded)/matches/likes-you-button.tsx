@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { premium } from "~/api/user";
 import { ButtonLink } from "~/components/button";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
@@ -22,7 +21,7 @@ export const LikesYouButton: FC = withSuspense(() => {
 	return (
 		<ButtonLink
 			className="h-fit min-h-11 w-full py-1"
-			href={premium(user) ? urls.likes : urls.subscription.default}
+			href={user.premium ? urls.likes : urls.subscription.default}
 			size="sm"
 		>
 			<div className="flex gap-8">
@@ -81,7 +80,7 @@ export const LikesYouButton: FC = withSuspense(() => {
 		return (
 			<ButtonLink
 				className="w-full"
-				href={premium(user) ? urls.likes : urls.subscription.default}
+				href={user.premium ? urls.likes : urls.subscription.default}
 				size="sm"
 			>
 				{t("see_who_likes_you")}

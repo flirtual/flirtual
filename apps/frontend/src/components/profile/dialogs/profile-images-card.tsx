@@ -61,7 +61,7 @@ export const ProfileImagesCard = withSuspense<{
 					alt=""
 					blurHash={image.blur_hash ?? undefined}
 					height={512}
-					src={urls.image({ externalId: image.external_id ?? undefined, originalFile: image.original_file }, "profile")}
+					src={urls.image(image, "profile")}
 					width={512}
 				/>
 			))}
@@ -89,7 +89,7 @@ export const ProfileImagesCard = withSuspense<{
 			<div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-3 text-white-10">
 				<div className="flex items-baseline gap-2 font-montserrat">
 					<span data-mask className="line-clamp-1 text-lg leading-tight font-bold break-all text-shadow-brand">
-						{user.profile.displayName || t("unnamed_user")}
+						{user.profile.display_name || t("unnamed_user")}
 					</span>
 					{user.age && (
 						<span className="shrink-0 text-base leading-none text-shadow-brand">
