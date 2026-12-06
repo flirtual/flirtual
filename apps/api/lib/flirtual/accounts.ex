@@ -72,6 +72,8 @@ defmodule Flirtual.Accounts do
 
       base_route "/users", User do
         get :read
+        get :read, route: "/by-slug/:slug", operation_id: "getUserBySlug"
+        get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
         patch :update_email, route: "/:id/email"
         patch :update_password, route: "/:id/password"
         patch :deactivate, route: "/:id/deactivate"

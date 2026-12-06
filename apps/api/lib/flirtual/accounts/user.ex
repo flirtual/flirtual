@@ -512,6 +512,33 @@ defmodule Flirtual.Accounts.User do
       end
     end
 
+    action :relationship, :map do
+      description "Where the signed-in user stands with another."
+
+      constraints fields: [
+                    blocked: [type: :boolean, allow_nil?: false],
+                    matched: [type: :boolean, allow_nil?: false],
+                    conversation_id: [type: :string],
+                    type: [type: :atom, constraints: [one_of: [:like, :pass]]],
+                    kind: [type: Flirtual.Matchmaking.Kind],
+                    liked_me: [
+                      type: Flirtual.Matchmaking.Kind,
+                      description:
+                        "How they liked the signed-in user; only told to Premium users."
+                    ],
+                    prefers_my_gender: [type: :boolean],
+                    time_diff: [
+                      type: :integer,
+                      description: "Their offset from the signed-in user's timezone, in seconds."
+                    ],
+                    distance: [type: :string]
+                  ]
+
+      argument :id, AshLegacyShortUUID, allow_nil?: false
+
+      run Flirtual.Accounts.Actions.Relationship
+    end
+
     action :changed do
       description """
       Tells listeners that something about a user that other areas keep a copy of has changed:
@@ -571,6 +598,11 @@ defmodule Flirtual.Accounts.User do
            ]) do
       description "anyone: a link's token, a passkey, a texted code, or nothing at all, is what they act on"
       authorize_if always()
+    end
+
+    policy action(:relationship) do
+      description "a signed-in user, about anyone"
+      authorize_if actor_present()
     end
 
     policy action(:send_email_confirmation) do
