@@ -135,7 +135,7 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
       |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
 
       %Ash.BulkResult{status: :success} =
-        Ash.bulk_create(rows, Prospect, :queue, authorize?: false, return_errors?: true)
+        Ash.bulk_create(rows, Prospect, :enqueue, authorize?: false, return_errors?: true)
 
       now = DateTime.utc_now()
 

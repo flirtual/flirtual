@@ -79,14 +79,14 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
         default: :unknown,
         constraints: [one_of: [:love, :friend, :direct, :likes, :unknown]]
 
-      emit Flirtual.Matchmaking.Signals, :matched,
+      emit Flirtual.Matchmaking.Signals, :users_matched,
         dynamic?: true,
         description: "When the like makes a match."
 
       prepare {EmitAfter,
                signals: Flirtual.Matchmaking.Signals,
-               signal: :matched,
-               payload: {LikesAndPasses.Respond, :matched}}
+               signal: :users_matched,
+               payload: {LikesAndPasses.Respond, :users_matched}}
 
       run LikesAndPasses.Respond
     end
@@ -95,14 +95,14 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
       description "Takes back the actor's last answer in a mode, putting that person back first."
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
 
-      emit Flirtual.Matchmaking.Signals, :unmatched,
+      emit Flirtual.Matchmaking.Signals, :users_unmatched,
         dynamic?: true,
         description: "When the like taken back made a match."
 
       prepare {EmitAfter,
                signals: Flirtual.Matchmaking.Signals,
-               signal: :unmatched,
-               payload: {LikesAndPasses.Undo, :unmatched}}
+               signal: :users_unmatched,
+               payload: {LikesAndPasses.Undo, :users_unmatched}}
 
       run LikesAndPasses.Undo
     end
@@ -111,14 +111,14 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
       description "Takes back the actor's answers to someone, ending a match."
       argument :target_id, AshLegacyShortUUID, allow_nil?: false
 
-      emit Flirtual.Matchmaking.Signals, :unmatched,
+      emit Flirtual.Matchmaking.Signals, :users_unmatched,
         dynamic?: true,
         description: "Always; its listener checks they haven't matched again since."
 
       prepare {EmitAfter,
                signals: Flirtual.Matchmaking.Signals,
-               signal: :unmatched,
-               payload: {LikesAndPasses.Unmatch, :unmatched}}
+               signal: :users_unmatched,
+               payload: {LikesAndPasses.Unmatch, :users_unmatched}}
 
       run LikesAndPasses.Unmatch
     end
@@ -141,7 +141,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
     action :notify_match do
       argument :signal, :struct,
         allow_nil?: false,
-        constraints: [instance_of: Flirtual.Matchmaking.Signals.Matched]
+        constraints: [instance_of: Flirtual.Matchmaking.Signals.UsersMatched]
 
       run LikesAndPasses.NotifyMatch
     end
@@ -149,7 +149,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
     action :close_conversation do
       argument :signal, :struct,
         allow_nil?: false,
-        constraints: [instance_of: Flirtual.Matchmaking.Signals.Unmatched]
+        constraints: [instance_of: Flirtual.Matchmaking.Signals.UsersUnmatched]
 
       run LikesAndPasses.CloseConversation
     end
@@ -213,8 +213,8 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
   signals_in do
     from Flirtual.Matchmaking.Signals do
-      on :matched, :notify_match, delivery: {AshOban.Signals, queue: :notifications}
-      on :unmatched, :close_conversation, delivery: {AshOban.Signals, queue: :notifications}
+      on :users_matched, :notify_match, delivery: {AshOban.Signals, queue: :notifications}
+      on :users_unmatched, :close_conversation, delivery: {AshOban.Signals, queue: :notifications}
     end
   end
 

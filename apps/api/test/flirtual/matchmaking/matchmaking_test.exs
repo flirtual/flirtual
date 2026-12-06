@@ -40,7 +40,7 @@ defmodule Flirtual.MatchmakingTest do
     do: Enum.map(Matchmaking.uncompleted(viewer.id, kind), &{&1.target_id, &1.fallback})
 
   defp queue(%User{} = viewer, kind) do
-    case Matchmaking.current_queue(kind, actor: load(viewer)) do
+    case Matchmaking.get_queue(kind, actor: load(viewer)) do
       {:ok, queue} -> {:ok, plain(queue)}
       error -> refused(error)
     end

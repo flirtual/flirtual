@@ -1,7 +1,7 @@
 import type { InfiniteData } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { apiErrorCode, respondToProspect, unmatch } from "@flirtual/api-client";
+import { apiErrorCode, respondToProspect, unmatchUser } from "@flirtual/api-client";
 import type { LikesAndPasses } from "@flirtual/api-client";
 import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
@@ -136,7 +136,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 
 			try {
 				if (action === "undo") {
-					await unmatch({ path: { target_id: userId } });
+					await unmatchUser({ path: { target_id: userId } });
 					void invalidateMatch(userId);
 					return;
 				}

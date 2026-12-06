@@ -55,8 +55,9 @@ TalkJS-free helpers.
 - **Storage**: `conversations` (id is `Talkjs.new_conversation_id/2`, so links and a later history
   import line up), `conversation_participants` (unread count, read position, `left_at`), `messages`,
   `message_reactions`, as Ash resources in the `Flirtual.Chat` domain, served under
-  `/api/rest/conversations`. A conversation only ever closes for both people (`Chat.disband/1`), so
-  leaving one (`DELETE /api/rest/conversations/:id`) unmatches too. A match
+  `/api/rest/conversations`. A conversation only ever closes for both people
+  (`Chat.close_conversation/1`), so leaving one (`DELETE /api/rest/conversations/:id`) unmatches
+  too. A match
   lists once it has a conversation row: new matches and the faker create one, nothing backfills
   older ones.
 - **Ordering**: every change takes the next `conversations.seq` under its row lock: a message's `seq`

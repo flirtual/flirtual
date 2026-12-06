@@ -46,7 +46,7 @@ defmodule FlirtualWeb.ConversationChannel do
     do: Render.message(message, unmasked: socket.assigns.role == :observer)
 
   defp snapshot(socket, actor, after_version) when is_integer(after_version) do
-    case Chat.message_changes!(socket.assigns.conversation_id, after_version, actor: actor) do
+    case Chat.list_message_changes!(socket.assigns.conversation_id, after_version, actor: actor) do
       %{reset: false, messages: messages} -> %{changes: Enum.map(messages, &render(socket, &1))}
       %{reset: true} -> snapshot(socket, actor, nil)
     end
@@ -73,7 +73,7 @@ defmodule FlirtualWeb.ConversationChannel do
   end
 
   def handle_info({:joined, seq}, socket) do
-    case Chat.message_changes(socket.assigns.conversation_id, seq, actor: actor(socket)) do
+    case Chat.list_message_changes(socket.assigns.conversation_id, seq, actor: actor(socket)) do
       {:ok, %{reset: false, messages: messages}} ->
         Enum.each(messages, &push(socket, "message", %{message: render(socket, &1)}))
 
@@ -127,7 +127,12 @@ defmodule FlirtualWeb.ConversationChannel do
 
   defp handle("read", params, socket) do
     seq = if is_integer(params["seq"]), do: params["seq"]
-    _ = Chat.mark_read(socket.assigns.conversation_id, %{seq: seq}, actor: actor(socket))
+
+    _ =
+      Chat.mark_conversation_read(socket.assigns.conversation_id, %{seq: seq},
+        actor: actor(socket)
+      )
+
     {:reply, :ok, socket}
   end
 
@@ -164,7 +169,11 @@ defmodule FlirtualWeb.ConversationChannel do
   defp handle("react", %{"id" => message_id, "emoji" => emoji} = params, socket) do
     write(
       socket,
-      Chat.react(socket.assigns.conversation_id, message_id, emoji, params["add"] != false,
+      Chat.react_to_message(
+        socket.assigns.conversation_id,
+        message_id,
+        emoji,
+        params["add"] != false,
         actor: actor(socket)
       )
     )

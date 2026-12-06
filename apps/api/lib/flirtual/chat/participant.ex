@@ -80,7 +80,7 @@ defmodule Flirtual.Chat.Participant do
       run Actions.MarkRead
     end
 
-    action :mark_all_read do
+    action :mark_conversations_read do
       description "Marks every conversation of the actor's read."
       run Actions.MarkRead
     end
@@ -121,7 +121,7 @@ defmodule Flirtual.Chat.Participant do
       authorize_if {Checks.ReachesConversation, access: :write}
     end
 
-    policy action(:mark_all_read) do
+    policy action(:mark_conversations_read) do
       authorize_if actor_present()
     end
 

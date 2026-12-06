@@ -55,17 +55,17 @@ defmodule Flirtual.Chat.Conversation do
       run Actions.Open
     end
 
-    action :disband do
+    action :close do
       description "Closes a conversation for both people."
       argument :id, :string, allow_nil?: false
-      run Actions.Disband
+      run Actions.Close
     end
 
-    action :unmatch do
+    action :close_between do
       description "Closes the conversation between two people, as an unmatch does."
       argument :user_id, AshLegacyShortUUID, allow_nil?: false
       argument :target_id, AshLegacyShortUUID, allow_nil?: false
-      run Actions.Disband
+      run Actions.Close
     end
 
     action :leave do
@@ -85,7 +85,7 @@ defmodule Flirtual.Chat.Conversation do
       run Actions.Observe
     end
 
-    action :socket_token, :map do
+    action :create_chat_token, :map do
       description "A token for `/chat`, bound to the session that asked for it."
 
       constraints fields: [
@@ -102,7 +102,7 @@ defmodule Flirtual.Chat.Conversation do
       authorize_if Checks.Reachable
     end
 
-    policy action([:open, :disband, :unmatch]) do
+    policy action([:open, :close, :close_between]) do
       description "Only the API itself opens and closes conversations."
       forbid_if always()
     end
@@ -115,7 +115,7 @@ defmodule Flirtual.Chat.Conversation do
       authorize_if {Flirtual.Checks.ActorHasTag, tag: :admin}
     end
 
-    policy action(:socket_token) do
+    policy action(:create_chat_token) do
       authorize_if actor_present()
     end
   end

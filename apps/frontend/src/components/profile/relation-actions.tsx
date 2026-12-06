@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
-import { unmatch } from "@flirtual/api-client";
+import { unmatchUser } from "@flirtual/api-client";
 import { unmatched } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -50,7 +50,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					size="sm"
 					type="button"
 					onClick={async () => {
-						await unmatch({ path: { target_id: user.id } })
+						await unmatchUser({ path: { target_id: user.id } })
 							.then(() => toasts.add(t("unmatched_name", { name: user.profile.display_name || t("unnamed_user") })))
 							.catch(toasts.addError);
 
@@ -81,7 +81,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					kind="secondary"
 					size="sm"
 					onClick={async () => {
-						await unmatch({ path: { target_id: user.id } }).catch(toasts.addError);
+						await unmatchUser({ path: { target_id: user.id } }).catch(toasts.addError);
 						await unmatched(user.id);
 					}}
 				>

@@ -7,7 +7,7 @@ defmodule Flirtual.Chat.Actions.Leave do
 
   import Ecto.Query
 
-  alias Flirtual.Chat.Actions.Disband
+  alias Flirtual.Chat.Actions.Close
   alias Flirtual.Chat.Participant
   alias Flirtual.Repo
 
@@ -25,7 +25,7 @@ defmodule Flirtual.Chat.Actions.Leave do
         :ok = Flirtual.Matchmaking.forget_answers(actor.id, target_id)
       end)
 
-      Disband.disband(conversation_id)
+      Close.close(conversation_id)
     end)
     |> case do
       {:ok, :ok} -> :ok

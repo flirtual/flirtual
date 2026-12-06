@@ -24,11 +24,11 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Undo do
     end
   end
 
-  @doc "The `unmatched` signal for an undo that ended a match."
-  def unmatched(_input, %Undone{unmatched: true} = undone, actor),
+  @doc "The `users_unmatched` signal for an undo that ended a match."
+  def users_unmatched(_input, %Undone{unmatched: true} = undone, actor),
     do: %{user_id: actor.id, target_id: undone.user_id}
 
-  def unmatched(_input, _undone, _actor), do: nil
+  def users_unmatched(_input, _undone, _actor), do: nil
 
   defp undo(user, kind, prospect) do
     Repo.transaction(fn ->

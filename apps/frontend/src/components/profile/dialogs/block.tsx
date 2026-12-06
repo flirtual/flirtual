@@ -1,7 +1,7 @@
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { block } from "@flirtual/api-client";
+import { blockUser } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import { DialogFooter } from "~/components/dialog/dialog";
@@ -47,7 +47,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 						<Button
 							size="sm"
 							onClick={async () => {
-								await block({ body: { target_id: user.id } })
+								await blockUser({ body: { target_id: user.id } })
 									.then(() => toasts.add(t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })))
 									.catch(toasts.addError);
 

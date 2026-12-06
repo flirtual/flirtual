@@ -82,7 +82,7 @@ defmodule Flirtual.Chat.Message do
       run Actions.History
     end
 
-    action :changes, :map do
+    action :changed_since, :map do
       description """
       Every message changed since `after_version`, by version, or `reset` when too much changed
       to catch up on.
@@ -150,7 +150,7 @@ defmodule Flirtual.Chat.Message do
       authorize_if {Checks.Reachable, via: :conversation}
     end
 
-    policy action([:history, :changes]) do
+    policy action([:history, :changed_since]) do
       authorize_if Checks.ReachesConversation
     end
 

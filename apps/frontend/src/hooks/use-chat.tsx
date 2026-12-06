@@ -4,7 +4,7 @@ import type { Channel } from "phoenix";
 import { useEffect, useMemo, useState } from "react";
 import type { FC, PropsWithChildren } from "react";
 
-import { getChatToken } from "@flirtual/api-client";
+import { createChatToken } from "@flirtual/api-client";
 import { apiOrigin } from "~/const";
 import { conversationsKey, invalidate } from "~/query";
 
@@ -20,7 +20,7 @@ let tokenRequest: Promise<void> | null = null;
 let tokenTimer: ReturnType<typeof setTimeout> | undefined;
 
 function refreshToken() {
-	tokenRequest ??= getChatToken()
+	tokenRequest ??= createChatToken()
 		.then(({ data }) => {
 			token = data.token;
 			clearTimeout(tokenTimer);

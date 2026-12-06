@@ -5866,7 +5866,7 @@
     },
     "/api/rest/blocks": {
       "post": {
-        "operationId": "block",
+        "operationId": "blockUser",
         "parameters": [],
         "requestBody": {
           "content": {
@@ -5928,7 +5928,7 @@
     },
     "/api/rest/blocks/{target_id}": {
       "delete": {
-        "operationId": "unblock",
+        "operationId": "unblockUser",
         "parameters": [
           {
             "in": "path",
@@ -6386,7 +6386,7 @@
     },
     "/api/rest/conversations/token": {
       "post": {
-        "operationId": "getChatToken",
+        "operationId": "createChatToken",
         "parameters": [],
         "responses": {
           "200": {
@@ -8246,7 +8246,7 @@
     },
     "/api/rest/matches/{target_id}": {
       "delete": {
-        "operationId": "unmatch",
+        "operationId": "unmatchUser",
         "parameters": [
           {
             "in": "path",

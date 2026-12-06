@@ -38,7 +38,7 @@ defmodule Flirtual.Matchmaking do
       end
 
       base_route "/matches", LikesAndPasses do
-        delete :unmatch, route: "/:target_id", operation_id: "unmatch"
+        delete :unmatch, route: "/:target_id", operation_id: "unmatchUser"
       end
 
       base_route "/prospects", Prospect do
@@ -46,8 +46,8 @@ defmodule Flirtual.Matchmaking do
       end
 
       base_route "/blocks", Block do
-        post :create, operation_id: "block"
-        delete :unblock, route: "/:target_id", operation_id: "unblock"
+        post :create, operation_id: "blockUser"
+        delete :unblock, route: "/:target_id", operation_id: "unblockUser"
       end
     end
   end
@@ -68,7 +68,7 @@ defmodule Flirtual.Matchmaking do
     resource Prospect
 
     resource Queue do
-      define :current_queue, action: :current, args: [:kind]
+      define :get_queue, action: :current, args: [:kind]
     end
   end
 

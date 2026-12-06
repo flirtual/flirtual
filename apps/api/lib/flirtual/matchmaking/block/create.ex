@@ -25,7 +25,7 @@ defmodule Flirtual.Matchmaking.Block.Create do
     end)
     |> Ash.Changeset.after_transaction(fn
       _changeset, {:ok, block} ->
-        Flirtual.Chat.close_between(actor.id, target_id)
+        Flirtual.Chat.broadcast_closed_between(actor.id, target_id)
         {:ok, block}
 
       _changeset, error ->

@@ -79,7 +79,7 @@ defmodule Flirtual.Chat.PolicyTest do
   end
 
   defp arrange(:disbanded, sender, _) do
-    :ok = Chat.disband(@conversation)
+    :ok = Chat.close_conversation(@conversation)
     sender
   end
 

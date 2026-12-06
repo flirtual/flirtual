@@ -82,7 +82,7 @@ defmodule FlirtualWeb.ConversationController do
     user = conn.assigns[:session].user
 
     if Chat.enabled?() do
-      case Chat.mark_read(conversation_id, actor: user) do
+      case Chat.mark_conversation_read(conversation_id, actor: user) do
         :ok -> json(conn, %{success: true})
         {:error, error} -> chat_error(error)
       end

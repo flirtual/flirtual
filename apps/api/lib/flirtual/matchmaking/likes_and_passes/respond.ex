@@ -35,11 +35,11 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
     end
   end
 
-  @doc "The `matched` signal for a response that made a match."
-  def matched(_input, %Response{match: true} = response, actor),
+  @doc "The `users_matched` signal for a response that made a match."
+  def users_matched(_input, %Response{match: true} = response, actor),
     do: %{user_id: actor.id, target_id: response.user_id, kind: response.match_kind}
 
-  def matched(_input, _response, _actor), do: nil
+  def users_matched(_input, _response, _actor), do: nil
 
   defp check_kind(kind),
     do: if(Matchmaking.kind?(kind), do: :ok, else: refuse(:invalid_mode))
@@ -128,7 +128,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
 
       nil ->
         Prospect
-        |> Ash.Changeset.for_create(:queue, %{
+        |> Ash.Changeset.for_create(:enqueue, %{
           profile_id: user.id,
           target_id: target.id,
           kind: kind,

@@ -166,11 +166,11 @@ defmodule Flirtual.ChatTest do
     {:ok, %{seq: seen}} = send_message(sender)
     {:ok, _} = send_message(sender)
 
-    :ok = Chat.mark_read(@conversation, %{seq: seen}, actor: recipient)
+    :ok = Chat.mark_conversation_read(@conversation, %{seq: seen}, actor: recipient)
     {_, participants} = state()
     assert %{last_read_seq: ^seen, unread_count: 1} = participants[recipient.id]
 
-    :ok = Chat.mark_read(@conversation, actor: recipient)
+    :ok = Chat.mark_conversation_read(@conversation, actor: recipient)
     {conversation, participants} = state()
     assert participants[recipient.id].last_read_seq == conversation.seq
     assert participants[recipient.id].unread_count == 0
@@ -184,7 +184,7 @@ defmodule Flirtual.ChatTest do
     {:ok, %{id: other_conversation}} = Chat.open_conversation([sender.id, other.id], :friend)
     {:ok, _} = send_message(recipient)
 
-    :ok = Chat.mark_all_read(actor: sender)
+    :ok = Chat.mark_conversations_read(actor: sender)
 
     assert Participant
            |> where(user_id: ^sender.id)
@@ -203,7 +203,7 @@ defmodule Flirtual.ChatTest do
     {:ok, _} = open.()
     assert matches.() == 0
 
-    :ok = Chat.disband(@conversation)
+    :ok = Chat.close_conversation(@conversation)
     {:ok, _} = open.()
     {:ok, _} = open.()
     assert matches.() == 1
@@ -284,7 +284,7 @@ defmodule Flirtual.ChatTest do
     assert participants[recipient.id].unread_count == 1
 
     assert %{reset: false, messages: [%{id: id, deleted_at: %DateTime{}}]} =
-             Chat.message_changes!(@conversation, 2, authorize?: false)
+             Chat.list_message_changes!(@conversation, 2, authorize?: false)
 
     assert id == second.id
   end
@@ -412,7 +412,7 @@ defmodule Flirtual.ChatTest do
     [session, other] = for _ <- 1..2, do: Accounts.session!(sender)
 
     token = fn session ->
-      {:ok, %{token: token}} = Chat.socket_token(actor: sender, context: %{session: session})
+      {:ok, %{token: token}} = Chat.create_chat_token(actor: sender, context: %{session: session})
       token
     end
 
@@ -428,9 +428,9 @@ defmodule Flirtual.ChatTest do
   test "an emoji ending in a newline is refused", %{sender: sender} do
     {:ok, message} = send_message(sender)
 
-    assert {:ok, _} = Chat.react(@conversation, message.id, ":wave:", true, actor: sender)
+    assert {:ok, _} = Chat.react_to_message(@conversation, message.id, ":wave:", true, actor: sender)
 
-    assert reason(Chat.react(@conversation, message.id, ":wave:\n", true, actor: sender)) ==
+    assert reason(Chat.react_to_message(@conversation, message.id, ":wave:\n", true, actor: sender)) ==
              :invalid_emoji
   end
 

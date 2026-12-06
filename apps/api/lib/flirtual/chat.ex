@@ -17,7 +17,7 @@ defmodule Flirtual.Chat do
       base_route "/conversations", Conversation do
         index :list, operation_id: "listConversations", include: [:last_message]
         get :read, include: [:last_message]
-        post :socket_token, route: "/token", operation_id: "getChatToken"
+        post :create_chat_token, route: "/token", operation_id: "createChatToken"
         post :observe, route: "/observe"
         delete :leave
       end
@@ -31,7 +31,7 @@ defmodule Flirtual.Chat do
       end
 
       base_route "/conversations", Participant do
-        post :mark_all_read, route: "/read", operation_id: "markConversationsRead"
+        post :mark_conversations_read, route: "/read", operation_id: "markConversationsRead"
         post :mark_read, route: "/:conversation_id/read", operation_id: "markConversationRead"
       end
     end
@@ -47,22 +47,25 @@ defmodule Flirtual.Chat do
         args: [:user_ids, :kind],
         default_options: [authorize?: false]
 
-      define :disband, action: :disband, args: [:id], default_options: [authorize?: false]
+      define :close_conversation,
+        action: :close,
+        args: [:id],
+        default_options: [authorize?: false]
 
-      define :unmatch,
-        action: :unmatch,
+      define :close_between,
+        action: :close_between,
         args: [:user_id, :target_id],
         default_options: [authorize?: false]
 
       define :leave_conversation, action: :leave, args: [:id]
       define :observe_conversation, action: :observe, args: [:user_id, :target_id]
-      define :socket_token, action: :socket_token
+      define :create_chat_token
     end
 
     resource Participant do
       define :list_unread, action: :unread, args: [:user_id]
-      define :mark_read, action: :mark_read, args: [:conversation_id]
-      define :mark_all_read, action: :mark_all_read
+      define :mark_conversation_read, action: :mark_read, args: [:conversation_id]
+      define :mark_conversations_read
 
       define :announce_visibility,
         action: :announce_visibility,
@@ -78,7 +81,11 @@ defmodule Flirtual.Chat do
     resource Message do
       define :get_message, action: :read, get_by: [:id]
       define :list_messages, action: :history, args: [:conversation_id]
-      define :message_changes, action: :changes, args: [:conversation_id, :after_version]
+
+      define :list_message_changes,
+        action: :changed_since,
+        args: [:conversation_id, :after_version]
+
       define :send_message, action: :send, args: [:conversation_id]
 
       define :send_system_message,
@@ -88,7 +95,7 @@ defmodule Flirtual.Chat do
 
       define :edit_message, action: :edit, args: [:conversation_id, :id, :text]
       define :delete_message, action: :delete, args: [:conversation_id, :id]
-      define :react, action: :react, args: [:conversation_id, :id, :emoji, :add]
+      define :react_to_message, action: :react, args: [:conversation_id, :id, :emoji, :add]
     end
 
     resource Flirtual.Chat.Reaction
@@ -114,7 +121,7 @@ defmodule Flirtual.Chat do
     do: Flirtual.Talkjs.new_conversation_id(user_id, target_id)
 
   @doc "Closes the conversation between two people on every open client, as a block does."
-  def close_between(user_id, target_id) do
+  def broadcast_closed_between(user_id, target_id) do
     conversation_id = conversation_id(user_id, target_id)
     Broadcast.closed(conversation_id)
     Enum.each([user_id, target_id], &Broadcast.conversation(&1, conversation_id))

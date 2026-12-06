@@ -1,6 +1,6 @@
-defmodule Flirtual.Chat.Actions.Disband do
+defmodule Flirtual.Chat.Actions.Close do
   @moduledoc """
-  Closes a conversation for both people (`disband`, or `unmatch` by who was in it): both leave
+  Closes a conversation for both people (`close` by its id, or `close_between` by who was in it): both leave
   it with nothing unread, and their open clients close it.
   """
   use Ash.Resource.Actions.Implementation
@@ -12,13 +12,13 @@ defmodule Flirtual.Chat.Actions.Disband do
   alias Flirtual.Repo
 
   @impl true
-  def run(%{action: %{name: :unmatch}, arguments: arguments}, _options, _context),
-    do: disband(Chat.conversation_id(arguments.user_id, arguments.target_id))
+  def run(%{arguments: %{user_id: user_id, target_id: target_id}}, _options, _context),
+    do: close(Chat.conversation_id(user_id, target_id))
 
-  def run(%{arguments: %{id: conversation_id}}, _options, _context), do: disband(conversation_id)
+  def run(%{arguments: %{id: conversation_id}}, _options, _context), do: close(conversation_id)
 
   @doc "Closes the conversation for both people."
-  def disband(conversation_id) do
+  def close(conversation_id) do
     {_, user_ids} =
       Participant
       |> where([participant], participant.conversation_id == ^conversation_id)

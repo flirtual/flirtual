@@ -63,7 +63,7 @@ defmodule Flirtual.Matchmaking.Prospect do
       prepare build(sort: [completed_at: :desc], limit: 1)
     end
 
-    create :queue do
+    create :enqueue do
       description "Puts someone in a queue at a position, or moves them there if they're in it."
       accept [:profile_id, :target_id, :kind, :position, :score, :fallback, :completed_at]
       upsert? true

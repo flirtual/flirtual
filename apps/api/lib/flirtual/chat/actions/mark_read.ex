@@ -1,7 +1,7 @@
 defmodule Flirtual.Chat.Actions.MarkRead do
   @moduledoc """
   Moves the actor's read position in a conversation (`mark_read`), up to `seq` or to the end,
-  or to the end of every conversation (`mark_all_read`), counting again what stays unread.
+  or to the end of every conversation (`mark_conversations_read`), counting again what stays unread.
   """
   use Ash.Resource.Actions.Implementation
 
@@ -11,7 +11,7 @@ defmodule Flirtual.Chat.Actions.MarkRead do
   alias Flirtual.Repo
 
   @impl true
-  def run(%{action: %{name: :mark_all_read}}, _options, %{actor: actor}) do
+  def run(%{action: %{name: :mark_conversations_read}}, _options, %{actor: actor}) do
     Participant
     |> where([participant], participant.user_id == ^actor.id and is_nil(participant.left_at))
     |> where([participant], participant.unread_count > 0)

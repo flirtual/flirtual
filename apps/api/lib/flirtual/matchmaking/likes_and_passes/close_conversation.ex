@@ -19,7 +19,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.CloseConversation do
         :ok
 
       Chat.enabled?() ->
-        with {:ok, _} <- Chat.unmatch(user_id, target_id), do: :ok
+        with {:ok, _} <- Chat.close_between(user_id, target_id), do: :ok
 
       true ->
         with {:ok, _} <- Talkjs.delete_participants(user_id: user_id, target_id: target_id),
