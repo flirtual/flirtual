@@ -14,13 +14,14 @@ defmodule Flirtual.Listmonk do
 
   def configured?, do: Enum.all?([:url, :username, :password], &(config(&1) not in [nil, ""]))
 
-  @doc "Brings each user's Listmonk subscriber in line with their account."
+  @doc "Brings each user's Listmonk subscriber in line with their account: `:ok`, or the first error."
   def sync_users(user_ids) do
     Flirtual.User
     |> Ecto.Query.where([user], user.id in ^user_ids)
     |> Ecto.Query.preload(^Flirtual.User.default_assoc())
     |> Flirtual.Repo.all()
-    |> Enum.each(&update_subscriber/1)
+    |> Enum.map(&update_subscriber/1)
+    |> Enum.find(:ok, &match?({:error, _}, &1))
   end
 
   def new_url(pathname, query) do

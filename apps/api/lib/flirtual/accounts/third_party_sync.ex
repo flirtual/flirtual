@@ -2,7 +2,7 @@ defmodule Flirtual.Accounts.ThirdPartySync do
   @moduledoc """
   Keeps the copies of a user that other services hold current: their Listmonk subscriber and,
   while TalkJS runs the chat, their TalkJS user. Both listen for `user_changed`, and forget the
-  user on `user_deleted`, retried until the service answers.
+  user on `user_deleted`; each is retried until the service answers.
   """
   use Ash.Resource,
     domain: Flirtual.Accounts,
@@ -18,9 +18,9 @@ defmodule Flirtual.Accounts.ThirdPartySync do
 
       run fn input, _context ->
         if Flirtual.Listmonk.configured?(),
-          do: input.arguments.signals |> user_ids() |> Flirtual.Listmonk.sync_users()
-
-        :ok
+          do:
+            input.arguments.signals |> user_ids() |> Flirtual.Listmonk.sync_users() |> answered(),
+          else: :ok
       end
     end
 
@@ -30,9 +30,8 @@ defmodule Flirtual.Accounts.ThirdPartySync do
 
       run fn input, _context ->
         if Flirtual.Talkjs.configured?(),
-          do: input.arguments.signals |> user_ids() |> Flirtual.Talkjs.sync_users()
-
-        :ok
+          do: input.arguments.signals |> user_ids() |> Flirtual.Talkjs.sync_users() |> answered(),
+          else: :ok
       end
     end
 
@@ -74,6 +73,7 @@ defmodule Flirtual.Accounts.ThirdPartySync do
     end
   end
 
+  defp answered(:ok), do: :ok
   defp answered({:ok, _}), do: :ok
   defp answered(_), do: {:error, Failed.exception(status: 502, code: :service_unavailable)}
 
