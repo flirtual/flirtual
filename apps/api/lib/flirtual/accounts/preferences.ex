@@ -23,8 +23,6 @@ defmodule Flirtual.Accounts.Preferences do
                     language: {:varchar, 255},
                     dismissed: {:array, {:varchar, 255}}
 
-    migration_defaults theme: ~S("system"), dismissed: "[]"
-
     references do
       reference :user, on_delete: :delete, match_type: :full
     end
@@ -32,6 +30,18 @@ defmodule Flirtual.Accounts.Preferences do
 
   actions do
     defaults [:read]
+
+    create :create do
+      primary? true
+      description "A new account's preferences, with its notification and privacy settings."
+      argument :email_notifications, :map, default: %{}
+      argument :push_notifications, :map, default: %{}
+      argument :privacy, :map, default: %{}
+
+      change manage_relationship(:email_notifications, type: :create)
+      change manage_relationship(:push_notifications, type: :create)
+      change manage_relationship(:privacy, type: :create)
+    end
 
     update :update do
       accept [:nsfw, :theme, :language]
@@ -75,10 +85,11 @@ defmodule Flirtual.Accounts.Preferences do
     attribute :theme, :atom,
       constraints: [one_of: [:light, :dark, :system]],
       allow_nil?: false,
+      default: :system,
       public?: true
 
     attribute :language, Entry, constraints: [of: Flirtual.Data.Locale], public?: true
-    attribute :dismissed, {:array, :string}, allow_nil?: false, public?: true
+    attribute :dismissed, {:array, :string}, allow_nil?: false, default: [], public?: true
   end
 
   relationships do

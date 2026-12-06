@@ -590,7 +590,7 @@ defmodule Flirtual.Accounts.User do
       metadata :token, :string, allow_nil?: false
 
       change AshAuthentication.Strategy.Otp.SignInChange
-      change {Changes.SetUpNewUser, confirmed: :phone}
+      change Changes.SetUpIfInserted
     end
 
     action :send_phone_code, :map do
@@ -715,6 +715,14 @@ defmodule Flirtual.Accounts.User do
       run Flirtual.Accounts.Actions.Relationship
     end
 
+    update :set_up do
+      description "Sets up the account phone sign-in just made; it runs this, nobody else."
+      require_atomic? false
+
+      change {Changes.SetUp, confirmed: :phone}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
+    end
+
     create :sign_up do
       description """
       Makes an account with an email and password, and signs in to it. Three accounts an hour
@@ -751,10 +759,11 @@ defmodule Flirtual.Accounts.User do
       change Changes.LimitSignUps
       change set_attribute(:email, arg(:email))
       change Changes.HashPassword
-      change Changes.SetUpNewUser
+      change Changes.SetUp
       change Changes.FlagHoneypot
       change {Changes.SendEmail, email: :confirm_email}
       change {GenerateTokenChange, strategy_name: :password}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
     create :sign_up_with_connection do
@@ -771,7 +780,8 @@ defmodule Flirtual.Accounts.User do
       validate {Email, rule: :available}
 
       change set_attribute(:email, arg(:email))
-      change {Changes.SetUpNewUser, confirmed: :email}
+      change {Changes.SetUp, confirmed: :email}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
     destroy :destroy do
@@ -891,6 +901,11 @@ defmodule Flirtual.Accounts.User do
       description "anyone not signed in"
       forbid_if actor_present()
       authorize_if always()
+    end
+
+    policy action(:set_up) do
+      description "only phone sign-in itself, for the account it just made"
+      forbid_if always()
     end
 
     policy action(:destroy) do

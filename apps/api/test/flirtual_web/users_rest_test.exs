@@ -286,17 +286,22 @@ defmodule FlirtualWeb.UsersRestTest do
   end
 
   describe "signing up" do
-    # Catches: a bare user row without the preferences and profile every account has, a sign-up
-    # that doesn't sign in, or an address nobody is asked to confirm.
+    # Catches: a bare user row without the preferences and profile every account has (or
+    # their notification, privacy and profile preferences rows), declining the newsletter
+    # going unsaved, a sign-up that doesn't sign in, or an address nobody is asked to confirm.
     test "makes a whole account, signs in to it, and asks to confirm the email", %{ip: ip} do
       Oban.Testing.with_testing_mode(:manual, fn ->
-        conn = sign_up(ip, %{email: "whole@users.test"})
+        conn = sign_up(ip, %{email: "whole@users.test", notifications: false})
         user = Users.get_by_email("whole@users.test")
 
         assert {conn.status, signed_in_as(conn)} == {201, user.id}
 
         assert {is_nil(user.slug), is_nil(user.preferences), is_nil(user.profile),
                 is_nil(user.email_confirmed_at)} == {false, false, false, true}
+
+        assert {user.preferences.email_notifications.newsletter,
+                user.preferences.push_notifications.newsletter, is_nil(user.preferences.privacy),
+                is_nil(user.profile.preferences)} == {false, false, false, false}
 
         assert_enqueued(
           worker: Flirtual.ObanWorkers.Email,

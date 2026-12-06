@@ -10,12 +10,6 @@ defmodule Flirtual.Accounts.EmailNotifications do
     table "preferences_email_notifications"
     repo Flirtual.Repo
 
-    migration_defaults matches: "true",
-                       messages: "true",
-                       likes: "true",
-                       reminders: "true",
-                       newsletter: "true"
-
     references do
       reference :preferences, on_delete: :delete, match_type: :full
     end
@@ -23,6 +17,11 @@ defmodule Flirtual.Accounts.EmailNotifications do
 
   actions do
     defaults [:read]
+
+    create :create do
+      primary? true
+      accept [:newsletter]
+    end
 
     update :update do
       accept [:matches, :messages, :likes, :reminders, :newsletter]
@@ -44,7 +43,7 @@ defmodule Flirtual.Accounts.EmailNotifications do
 
   attributes do
     for field <- [:matches, :messages, :likes, :reminders, :newsletter] do
-      attribute field, :boolean, allow_nil?: false, public?: true
+      attribute field, :boolean, allow_nil?: false, default: true, public?: true
     end
   end
 

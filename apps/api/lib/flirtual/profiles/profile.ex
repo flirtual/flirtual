@@ -60,16 +60,6 @@ defmodule Flirtual.Profiles.Profile do
                     color_1: {:varchar, 255},
                     color_2: {:varchar, 255}
 
-    migration_defaults relationship_types: "[]",
-                       languages: "[]",
-                       custom_interests: "[]",
-                       genders: "[]",
-                       sexualities: "[]",
-                       interests: "[]",
-                       games: "[]",
-                       platforms: "[]",
-                       kinks: "[]"
-
     references do
       reference :user, on_delete: :delete
     end
@@ -144,6 +134,13 @@ defmodule Flirtual.Profiles.Profile do
 
   actions do
     defaults [:read]
+
+    create :create do
+      primary? true
+      description "A new account's empty profile, with its preferences."
+      argument :preferences, :map, default: %{}
+      change manage_relationship(:preferences, type: :create)
+    end
 
     read :by_user do
       argument :user_id, AshLegacyShortUUID, allow_nil?: false
@@ -408,34 +405,52 @@ defmodule Flirtual.Profiles.Profile do
       constraints: [of: Data.Relationship],
       source: :relationships,
       allow_nil?: false,
+      default: [],
       public?: true
 
     attribute :languages, Entries,
       constraints: [of: Data.Language],
       allow_nil?: false,
+      default: [],
       public?: true
 
-    attribute :custom_interests, {:array, :string}, allow_nil?: false, public?: true
-    attribute :genders, Entries, constraints: [of: Data.Gender], allow_nil?: false, public?: true
+    attribute :custom_interests, {:array, :string}, allow_nil?: false, default: [], public?: true
+
+    attribute :genders, Entries,
+      constraints: [of: Data.Gender],
+      allow_nil?: false,
+      default: [],
+      public?: true
 
     attribute :sexualities, Entries,
       constraints: [of: Data.Sexuality],
       allow_nil?: false,
+      default: [],
       public?: true
 
     attribute :interests, Entries,
       constraints: [of: Data.Interest],
       allow_nil?: false,
+      default: [],
       public?: true
 
-    attribute :games, Entries, constraints: [of: Data.Game], allow_nil?: false, public?: true
+    attribute :games, Entries,
+      constraints: [of: Data.Game],
+      allow_nil?: false,
+      default: [],
+      public?: true
 
     attribute :platforms, Entries,
       constraints: [of: Data.Platform],
       allow_nil?: false,
+      default: [],
       public?: true
 
-    attribute :kinks, Entries, constraints: [of: Data.Kink], allow_nil?: false, public?: true
+    attribute :kinks, Entries,
+      constraints: [of: Data.Kink],
+      allow_nil?: false,
+      default: [],
+      public?: true
 
     attribute :openness_score, :integer, source: :openness
     attribute :conscientiousness_score, :integer, source: :conscientiousness
@@ -449,7 +464,7 @@ defmodule Flirtual.Profiles.Profile do
       attribute field, :string, public?: true
     end
 
-    attribute :updated_at, :utc_datetime, allow_nil?: false, public?: true
+    update_timestamp :updated_at, type: :utc_datetime, public?: true
 
     # Answers to the personality questions, which the scores above are computed from.
     for question <- @questions do

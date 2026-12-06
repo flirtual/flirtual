@@ -13,20 +13,13 @@ defmodule Flirtual.Accounts.Privacy do
     table "preferences_privacy"
     repo Flirtual.Repo
 
-    migration_defaults analytics: "true",
-                       personality: ~S("everyone"),
-                       connections: ~S("everyone"),
-                       sexuality: ~S("everyone"),
-                       country: ~S("everyone"),
-                       kinks: ~S("everyone")
-
     references do
       reference :preferences, on_delete: :delete, match_type: :full
     end
   end
 
   actions do
-    defaults [:read]
+    defaults [:read, :create]
 
     update :update do
       accept [:analytics, :personality, :connections, :sexuality, :country, :kinks]
@@ -45,12 +38,13 @@ defmodule Flirtual.Accounts.Privacy do
   end
 
   attributes do
-    attribute :analytics, :boolean, allow_nil?: false, public?: true
+    attribute :analytics, :boolean, allow_nil?: false, default: true, public?: true
 
     for field <- [:personality, :connections, :sexuality, :country, :kinks] do
       attribute field, :atom,
         constraints: [one_of: [:everyone, :matches, :me]],
         allow_nil?: false,
+        default: :everyone,
         public?: true
     end
   end

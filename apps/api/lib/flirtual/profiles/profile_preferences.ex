@@ -13,7 +13,6 @@ defmodule Flirtual.Profiles.ProfilePreferences do
     table "profile_preferences"
     repo Flirtual.Repo
     migration_types agemin: :integer, agemax: :integer
-    migration_defaults genders: "[]", kinks: "[]"
 
     references do
       reference :profile, on_delete: :delete, match_type: :full
@@ -21,7 +20,7 @@ defmodule Flirtual.Profiles.ProfilePreferences do
   end
 
   actions do
-    defaults [:read]
+    defaults [:read, :create]
 
     update :update do
       description "Change who the profile is looking for."
@@ -65,11 +64,13 @@ defmodule Flirtual.Profiles.ProfilePreferences do
     attribute :genders, Entries,
       constraints: [of: Flirtual.Data.Gender],
       allow_nil?: false,
+      default: [],
       public?: true
 
     attribute :kinks, Entries,
       constraints: [of: Flirtual.Data.Kink],
       allow_nil?: false,
+      default: [],
       public?: true
   end
 
