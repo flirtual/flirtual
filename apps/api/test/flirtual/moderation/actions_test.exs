@@ -51,6 +51,19 @@ defmodule Flirtual.Moderation.ActionsTest do
     |> Ash.read!(authorize?: false)
   end
 
+  # Tags written back from the copy each admin loaded, so the second save drops the first's.
+  test "tags added and removed from stale copies all stick", %{users: users} do
+    stale = standing(users.other)
+    tag = &Ash.update!(stale, %{tag: &2}, action: &1, actor: users.admin)
+
+    tag.(:add_tag, :beta_tester)
+    tag.(:add_tag, :debugger)
+    assert standing(users.other).tags == [:beta_tester, :debugger]
+
+    tag.(:remove_tag, :beta_tester)
+    assert standing(users.other).tags == [:debugger]
+  end
+
   # A search that leaves out an optional filter (status, here) crashing on the missing argument.
   test "a search names only the filters it uses", %{users: users} do
     assert {:ok, %{ids: [id], has_more: false}} =

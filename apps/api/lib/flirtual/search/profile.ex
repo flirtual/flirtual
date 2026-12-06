@@ -64,7 +64,6 @@ defmodule Flirtual.Search.Profile do
     update :reweigh do
       description "Sets how much this user's likes weigh, from how picky they've been lately."
       accept [:like_multiplier]
-      require_atomic? false
     end
 
     destroy :destroy do

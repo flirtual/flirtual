@@ -330,25 +330,32 @@ defmodule Flirtual.Moderation.Standing do
     end
 
     update :add_tag do
-      require_atomic? false
       argument :tag, :atom, allow_nil?: false, constraints: [one_of: Flirtual.User.tags()]
 
-      change fn changeset, _ ->
-        tag = Ash.Changeset.get_argument(changeset, :tag)
-        tags = Ash.Changeset.get_attribute(changeset, :tags)
-        Ash.Changeset.change_attribute(changeset, :tags, Enum.uniq(tags ++ [tag]))
-      end
+      change atomic_update(
+               :tags,
+               expr(
+                 fragment(
+                   "case when ? = any(?) then ? else array_append(?, ?) end",
+                   type(^arg(:tag), :string),
+                   tags,
+                   tags,
+                   tags,
+                   type(^arg(:tag), :string)
+                 )
+               ),
+               cast_atomic?: false
+             )
     end
 
     update :remove_tag do
-      require_atomic? false
       argument :tag, :atom, allow_nil?: false, constraints: [one_of: Flirtual.User.tags()]
 
-      change fn changeset, _ ->
-        tag = Ash.Changeset.get_argument(changeset, :tag)
-        tags = Ash.Changeset.get_attribute(changeset, :tags)
-        Ash.Changeset.change_attribute(changeset, :tags, List.delete(tags, tag))
-      end
+      change atomic_update(
+               :tags,
+               expr(fragment("array_remove(?, ?)", tags, type(^arg(:tag), :string))),
+               cast_atomic?: false
+             )
     end
   end
 

@@ -408,8 +408,6 @@ defmodule Flirtual.Accounts.User do
 
     update :reactivate do
       description "Shows a deactivated user again."
-      require_atomic? false
-
       change set_attribute(:deactivated_at, nil)
       change {Flirtual.Changes.RecomputeVisibility, owner: :id}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
