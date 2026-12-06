@@ -6,7 +6,9 @@ defmodule Flirtual.Accounts.Actions.SignInWithPasskey do
   """
   use Ash.Resource.Actions.Implementation
 
+  alias AshAuthentication.Errors.AuthenticationFailed
   alias AshAuthentication.Strategy
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.Accounts.{Actions.StrategyAction, PasskeyChallenge}
 
   @impl true
@@ -36,6 +38,12 @@ defmodule Flirtual.Accounts.Actions.SignInWithPasskey do
          :device_id,
          Ash.ActionInput.get_argument(input, :device_id)
        )}
+    else
+      {:error, %AuthenticationFailed{}} ->
+        {:error, InvalidInput.exception(field: :signature, code: :passkey_login_failed)}
+
+      error ->
+        error
     end
   end
 end

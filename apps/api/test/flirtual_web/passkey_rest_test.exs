@@ -43,6 +43,8 @@ defmodule FlirtualWeb.PasskeyRestTest do
   defp error_fields(conn),
     do: Enum.flat_map(json_response(conn, conn.status)["errors"], & &1["fields"])
 
+  defp error_code(conn), do: hd(json_response(conn, conn.status)["errors"])["code"]
+
   defp b64(bytes), do: Base.url_encode64(bytes, padding: false)
   defp unb64(text), do: Base.url_decode64!(text, padding: false)
   defp bytes(value), do: %CBOR.Tag{tag: :bytes, value: value}
@@ -175,7 +177,8 @@ defmodule FlirtualWeb.PasskeyRestTest do
       assert {conn.status, error_fields(conn)} == {400, ["challenge"]}
     end
 
-    # Catches: an assertion trusted without checking its signature against the stored key.
+    # Catches: an assertion trusted without checking its signature against the stored key, or
+    # refused without the reason the app shows.
     test "a signature from another key is refused" do
       user = user!()
       key = authenticator()
@@ -186,7 +189,8 @@ defmodule FlirtualWeb.PasskeyRestTest do
       conn =
         post_json("/api/rest/auth/passkey", Map.put(assert_with(forged, options), :challenge, challenge))
 
-      assert {conn.status, signed_in_as(conn)} == {401, nil}
+      assert {conn.status, signed_in_as(conn), error_code(conn)} ==
+               {400, nil, "passkey_login_failed"}
     end
   end
 
