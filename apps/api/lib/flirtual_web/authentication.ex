@@ -5,9 +5,10 @@ defmodule FlirtualWeb.Authentication do
   """
   import Plug.Conn
 
+  alias Flirtual.Accounts
   alias Flirtual.Accounts.Sessions
   alias Flirtual.User
-  alias Flirtual.User.{Login, Session}
+  alias Flirtual.User.Session
   alias Flirtual.Users
 
   # Where AshAuthentication keeps the `user` subject's token in the session.
@@ -39,11 +40,7 @@ defmodule FlirtualWeb.Authentication do
     conn = switch_token(conn, %{__metadata__: %{token: token}})
     %{session: session} = conn.assigns
 
-    Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), user.id, session.id,
-      method: options[:method],
-      device_id: options[:device_id]
-    )
-
+    record_login(conn, user.id, session.id, options[:method], options[:device_id])
     User.update_platforms(user)
     {session, conn}
   end
@@ -65,12 +62,9 @@ defmodule FlirtualWeb.Authentication do
     %{session: session, user: user} = conn.assigns
 
     if login_id = metadata[:login_id] do
-      Login.verify(login_id, session.id)
+      login_id |> Accounts.get_login!() |> Accounts.verify_login!(session.id)
     else
-      Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), user.id, session.id,
-        method: metadata[:method] || method,
-        device_id: metadata[:device_id]
-      )
+      record_login(conn, user.id, session.id, metadata[:method] || method, metadata[:device_id])
     end
 
     User.update_platforms(user)
@@ -114,6 +108,20 @@ defmodule FlirtualWeb.Authentication do
   end
 
   def put_actor(conn), do: conn
+
+  @doc "Records a sign-in attempt for `user_id`, if any, from where `conn` came from."
+  def record_login(conn, user_id, session_id, method, device_id \\ nil) do
+    Accounts.record_login!(
+      %{
+        user_id: user_id,
+        session_id: session_id,
+        status: if(session_id, do: :successful, else: :failed),
+        method: method,
+        device_id: device_id
+      },
+      context: FlirtualWeb.Utilities.origin(conn)
+    )
+  end
 
   defp convert_legacy(conn) do
     case {get_session(conn, @legacy_key), get_session(conn, @token_key)} do

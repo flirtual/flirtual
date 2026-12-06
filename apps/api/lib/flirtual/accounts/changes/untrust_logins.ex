@@ -1,17 +1,17 @@
 defmodule Flirtual.Accounts.Changes.UntrustLogins do
   @moduledoc """
   Forgets the devices the user had signed in from, so each asks for a code again
-  (`Flirtual.User.Login`), and clears their code limits. For a password reset, which may be
+  (`Flirtual.Accounts.Login`), and clears their code limits. For a password reset, which may be
   shutting someone else out.
   """
   use Ash.Resource.Change
 
-  alias Flirtual.User.Login
+  alias Flirtual.Accounts.Actions.SignInWithPassword
 
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.after_action(changeset, fn _changeset, record ->
-      Login.untrust(record.id)
+      SignInWithPassword.untrust(record.id)
       ExRated.delete_bucket("verify:#{record.id}")
       ExRated.delete_bucket("send_verification:#{record.id}")
       {:ok, record}

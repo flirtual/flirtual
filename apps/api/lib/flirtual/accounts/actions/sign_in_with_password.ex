@@ -2,7 +2,7 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   @moduledoc """
   Signs in with a username or email and a password, for someone who passed Turnstile. Five
   tries every fifteen minutes from each network; past that, the account's devices are forgotten
-  (`Flirtual.User.Login.untrust/1`), so its next sign-in from anywhere new needs a code.
+  (`Flirtual.Accounts.Login`), so its next sign-in from anywhere new needs a code.
 
   From somewhere the account hasn't signed in from, it doesn't sign in yet: it emails a code and
   answers with the `verification` to finish with (`verify_sign_in`). Otherwise it answers with
@@ -11,10 +11,10 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   """
   use Ash.Resource.Actions.Implementation
 
-  alias Flirtual.Accounts.{Actions.StrategyAction, Sessions, User}
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.{Actions.StrategyAction, Login, Sessions, User}
   alias Flirtual.Errors.{Failed, InvalidInput}
   alias Flirtual.{Features, IpAddress, LeakedPasswords, Turnstile, Users}
-  alias Flirtual.User.{Login, Verification}
 
   @window :timer.minutes(15)
   @limit 5
@@ -33,7 +33,7 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
          {:ok, user} <- authenticate(login, password, origin, device_id) do
       leaked_password = LeakedPasswords.leaked?(password)
 
-      if Login.needs_verification?(user, origin) do
+      if needs_verification?(user, origin) do
         verification(origin, user, device_id, leaked_password)
       else
         with {:ok, user} <- sign_in(user.id, device_id, leaked_password: leaked_password),
@@ -64,7 +64,7 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
         :ok
 
       {:error, _count} ->
-        if user = find(login), do: Login.untrust(user.id)
+        if user = find(login), do: untrust(user.id)
         {:error, Failed.exception(status: 429, code: :login_rate_limit)}
     end
   end
@@ -83,9 +83,9 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
       _ ->
         user = find(login)
 
-        Login.log_login_attempt(origin, user && user.id, nil,
-          method: :password,
-          device_id: device_id
+        Accounts.record_login!(
+          %{user_id: user && user.id, method: :password, device_id: device_id},
+          context: origin
         )
 
         {:error, Failed.exception(status: 401, code: :invalid_credentials)}
@@ -94,18 +94,38 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
 
   defp find(login), do: Users.get_by_username(login) || Users.get_by_email(login)
 
-  defp verification(origin, user, device_id, leaked_password) do
-    case Verification.send_verification(origin, user, device_id, leaked_password) do
-      {:ok, login_id} ->
-        {:ok, %Ash.Union{type: :verification, value: %{login_id: login_id, email: user.email}}}
+  @doc """
+  Stops trusting where the account signed in from, so each asks for a code again: after too
+  many wrong guesses, or a password reset, either of which may be shutting someone else out.
+  """
+  def untrust(user_id) do
+    Login
+    |> Ash.Query.for_read(:trusted, %{user_id: user_id})
+    |> Accounts.untrust_logins!()
 
-      {:error, code} ->
-        {:error, Failed.exception(status: status(code), code: code)}
-    end
+    :ok
   end
 
-  @doc "The status a code from `Flirtual.User.Verification` answers with."
-  def status(:verification_rate_limit), do: 429
-  def status(:verification_email_failed), do: 502
-  def status(:verification_invalid_code), do: 400
+  # Review accounts sign in without codes.
+  defp needs_verification?(user, origin) do
+    :review not in user.tags and
+      not (Login
+           |> Ash.Query.for_read(:trusted, %{
+             user_id: user.id,
+             ip_address: origin[:ip],
+             ip_region: origin[:region]
+           })
+           |> Ash.exists?())
+  end
+
+  defp verification(origin, user, device_id, leaked_password) do
+    with {:ok, login} <-
+           Accounts.record_login(
+             %{user_id: user.id, status: :unverified, method: :password, device_id: device_id},
+             context: origin
+           ),
+         {:ok, _verification} <- Accounts.issue_sign_in_code(login.id, leaked_password) do
+      {:ok, %Ash.Union{type: :verification, value: %{login_id: login.id, email: user.email}}}
+    end
+  end
 end

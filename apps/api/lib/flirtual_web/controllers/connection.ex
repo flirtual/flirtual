@@ -196,9 +196,7 @@ defmodule FlirtualWeb.ConnectionController do
     if type do
       user_id = if connection && connection.user, do: connection.user.id, else: nil
 
-      Flirtual.User.Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), user_id, nil,
-        method: type
-      )
+      FlirtualWeb.Authentication.record_login(conn, user_id, nil, type)
     end
 
     conn

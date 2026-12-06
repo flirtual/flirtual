@@ -15,7 +15,7 @@ defmodule FlirtualWeb.PhoneLoginTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Accounts.Actions.SignInWithPhoneCode
   alias Flirtual.{Repo, User, Users}
-  alias Flirtual.User.Login
+  alias Flirtual.Accounts.Login
 
   @endpoint FlirtualWeb.Endpoint
 

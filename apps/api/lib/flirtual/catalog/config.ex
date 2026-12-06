@@ -15,7 +15,7 @@ defmodule Flirtual.Catalog.Config do
         {:ok,
          %Info{
            country: context.source_context[:country],
-           login_providers: Flirtual.User.Login.providers(),
+           login_providers: Flirtual.Accounts.Login.providers(),
            support: Flirtual.Support.available?(),
            knowledge_base: Flirtual.Support.knowledge_base?(),
            data_version: Flirtual.Data.version()

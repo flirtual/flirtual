@@ -11,9 +11,9 @@ defmodule FlirtualWeb.AuthRestTest do
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
+  alias Flirtual.Accounts
   alias Flirtual.Accounts.Sessions
   alias Flirtual.{Repo, User, Users}
-  alias Flirtual.User.Login
 
   @endpoint FlirtualWeb.Endpoint
   @password "the old password"
@@ -35,6 +35,9 @@ defmodule FlirtualWeb.AuthRestTest do
   end
 
   # Whom the cookie a response set signs in as, or nil.
+  defp last_login_method(user),
+    do: Accounts.get_user!(user.id, load: :last_login_method, authorize?: false).last_login_method
+
   defp signed_in_as(conn) do
     case conn |> recycle() |> get("/api/rest/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
@@ -76,7 +79,7 @@ defmodule FlirtualWeb.AuthRestTest do
 
       conn = user |> reset_token() |> reset()
 
-      assert {conn.status, signed_in_as(conn), Login.last_method(user.id)} ==
+      assert {conn.status, signed_in_as(conn), last_login_method(user)} ==
                {200, user.id, "password_reset"}
 
       assert {Sessions.active?(elsewhere.id, user.id),
@@ -121,7 +124,7 @@ defmodule FlirtualWeb.AuthRestTest do
 
       conn = confirm(token)
 
-      assert {conn.status, signed_in_as(conn), Login.last_method(user.id),
+      assert {conn.status, signed_in_as(conn), last_login_method(user),
               is_nil(Repo.get!(User, user.id).email_confirmed_at)} ==
                {200, user.id, "email_confirmation", false}
     end
@@ -177,7 +180,7 @@ defmodule FlirtualWeb.AuthRestTest do
       user = user!(password: @password)
       conn = user |> magic_token() |> redeem()
 
-      assert {conn.status, signed_in_as(conn), Login.last_method(user.id)} ==
+      assert {conn.status, signed_in_as(conn), last_login_method(user)} ==
                {200, user.id, "magic"}
     end
 

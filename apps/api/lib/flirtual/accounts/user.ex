@@ -1056,6 +1056,8 @@ defmodule Flirtual.Accounts.User do
     has_many :likes_received, LikesAndPasses do
       destination_attribute :target_id
     end
+
+    has_many :logins, Flirtual.Accounts.Login
   end
 
   calculations do
@@ -1119,11 +1121,16 @@ defmodule Flirtual.Accounts.User do
                     ]
                   ]
     end
-
-    calculate :last_login_method, :string, {Computed, field: :last_login_method}, public?: true
   end
 
   aggregates do
+    first :last_login_method, :logins, :method do
+      public? true
+      description "How they last signed in."
+      filter expr(status in [:successful, :untrusted])
+      sort created_at: :desc
+    end
+
     count :match_count, :likes_sent do
       field :target_id
       uniq? true

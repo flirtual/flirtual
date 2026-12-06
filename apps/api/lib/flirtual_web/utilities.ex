@@ -115,7 +115,7 @@ defmodule FlirtualWeb.Utilities do
     end
   end
 
-  @doc "Where a request comes from, as `Flirtual.User.Login` records it."
+  @doc "Where a request comes from, as `Flirtual.Accounts.Login` records it."
   def origin(conn),
     do: %{ip: get_conn_ip(conn), region: get_conn_region(conn), platform: get_conn_platform(conn)}
 

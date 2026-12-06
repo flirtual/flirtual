@@ -11,7 +11,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Repo
-  alias Flirtual.User.Login
+  alias Flirtual.Accounts.Login
 
   @endpoint FlirtualWeb.Endpoint
   @origin "https://localhost:3000"

@@ -22,7 +22,8 @@ defmodule Flirtual.User do
   alias Flirtual.Data.Locale
 
   alias Flirtual.User.Profile.{Image, LikesAndPasses}
-  alias Flirtual.User.{Login, Profile}
+  alias Flirtual.Accounts.Login
+  alias Flirtual.User.Profile
 
   @tags [
     :admin,

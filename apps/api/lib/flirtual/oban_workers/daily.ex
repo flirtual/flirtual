@@ -5,7 +5,8 @@ defmodule Flirtual.ObanWorkers.Daily do
 
   alias Flirtual.{Connection, Discord, Repo, User}
   alias Flirtual.ObanWorkers.RefreshConnection
-  alias Flirtual.User.{Email, Login, Push, Session, SessionTransfer}
+  alias Flirtual.Accounts.Login
+  alias Flirtual.User.{Email, Push, Session, SessionTransfer}
 
   @reminders [
     {670, :reminder_670},

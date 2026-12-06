@@ -182,6 +182,20 @@ defmodule Flirtual.Accounts do
     end
 
     resource Flirtual.Accounts.ThirdPartySync
+
+    resource Flirtual.Accounts.Login do
+      define :record_login, action: :record
+      define :verify_login, action: :verify, args: [:session_id]
+      define :untrust_logins, action: :untrust
+      define :get_login, action: :read, get_by: [:id], not_found_error?: false
+      define :login_locations, action: :locations, args: [:user_id, :precision]
+    end
+
+    resource Flirtual.Accounts.Verification do
+      define :issue_sign_in_code, action: :issue, args: [:login_id, {:optional, :leaked_password}]
+      define :get_sign_in_code, action: :current, args: [:login_id]
+    end
+
     resource Flirtual.Accounts.Passkey
     resource Flirtual.Accounts.Token
     resource Flirtual.Accounts.Session

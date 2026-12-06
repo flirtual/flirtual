@@ -9,7 +9,7 @@ defmodule Flirtual.Moderation.UserSearch do
 
   alias Flirtual.{Connection, Entitlement, LegacyShortUUID, Repo, User}
   alias Flirtual.Data.Plan
-  alias Flirtual.User.Login
+  alias Flirtual.Accounts.Login
   alias Flirtual.User.Profile.Prompt
 
   # Order determines priority of similarity.

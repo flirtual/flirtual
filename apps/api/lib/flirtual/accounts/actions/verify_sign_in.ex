@@ -7,35 +7,40 @@ defmodule Flirtual.Accounts.Actions.VerifySignIn do
   """
   use Ash.Resource.Actions.Implementation
 
+  alias Flirtual.Accounts
   alias Flirtual.Accounts.Actions.SignInWithPassword
   alias Flirtual.Errors.{Failed, InvalidInput}
-  alias Flirtual.User.{Login, Verification}
+
+  @twelve_hours :timer.hours(12)
 
   @impl true
   def run(input, _options, _context) do
     login_id = Ash.ActionInput.get_argument(input, :login_id)
+    code = Ash.ActionInput.get_argument(input, :code)
 
-    with %Login{user_id: user_id, device_id: device_id} <- Login.get(login_id),
-         {:ok, verification} <-
-           Verification.verify(login_id, Ash.ActionInput.get_argument(input, :code)),
+    with {:ok, %{} = login} <- Accounts.get_login(login_id),
+         :ok <- limit(login.user_id),
+         {:ok, verification} <- Accounts.get_sign_in_code(login_id),
+         true <- Plug.Crypto.secure_compare(code, verification.code),
          {:ok, user} <-
-           SignInWithPassword.sign_in(user_id, device_id,
+           SignInWithPassword.sign_in(login.user_id, login.device_id,
              leaked_password: verification.leaked_password
            ) do
       {:ok, Ash.Resource.put_metadata(user, :login_id, login_id)}
     else
-      nil ->
-        invalid()
+      {:error, error} -> {:error, error}
+      _ -> invalid()
+    end
+  end
 
-      {:error, :verification_rate_limit} ->
-        if login = Login.get(login_id), do: Login.untrust(login.user_id)
+  defp limit(user_id) do
+    case ExRated.check_rate("verify:#{user_id}", @twelve_hours, 10) do
+      {:ok, _count} ->
+        :ok
+
+      {:error, _count} ->
+        SignInWithPassword.untrust(user_id)
         {:error, Failed.exception(status: 429, code: :verification_rate_limit)}
-
-      {:error, code} when is_atom(code) ->
-        invalid()
-
-      {:error, error} ->
-        {:error, error}
     end
   end
 

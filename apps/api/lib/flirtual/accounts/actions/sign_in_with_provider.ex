@@ -7,10 +7,10 @@ defmodule Flirtual.Accounts.Actions.SignInWithProvider do
   """
   use Ash.Resource.Actions.Implementation
 
+  alias Flirtual.Accounts
   alias Flirtual.Accounts.{Actions.StrategyAction, Sessions, User}
   alias Flirtual.Connections.{Grant, NativeToken}
   alias Flirtual.Errors.Failed
-  alias Flirtual.User.Login
 
   @impl true
   def run(input, _options, _context) do
@@ -32,7 +32,9 @@ defmodule Flirtual.Accounts.Actions.SignInWithProvider do
   defp verify(type, argument, origin) do
     with {:error, error} <-
            NativeToken.verify(type, argument.(:id_token), argument.(:authorization_code)) do
-      if NativeToken.refused?(error), do: Login.log_login_attempt(origin, nil, nil, method: type)
+      if NativeToken.refused?(error),
+        do: Accounts.record_login!(%{method: type}, context: origin)
+
       {:error, error}
     end
   end

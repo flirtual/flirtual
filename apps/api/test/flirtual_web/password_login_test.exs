@@ -10,8 +10,8 @@ defmodule FlirtualWeb.PasswordLoginTest do
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Repo
-  alias Flirtual.User.{Login, Verification}
+  alias Flirtual.{Accounts, Repo}
+  alias Flirtual.Accounts.Login
 
   @endpoint FlirtualWeb.Endpoint
   @password "correct horse battery staple"
@@ -66,8 +66,12 @@ defmodule FlirtualWeb.PasswordLoginTest do
   defp error(conn), do: json_response(conn, conn.status)["errors"] |> hd() |> Map.fetch!("code")
 
   # A successful sign-in from `ip` before, so signing in from there again needs no code.
-  defp trusted!(user, ip),
-    do: Login.log_login_attempt(%{ip: ip}, user.id, session!(user).id, method: :password)
+  defp trusted!(user, ip) do
+    Accounts.record_login!(
+      %{user_id: user.id, session_id: session!(user).id, status: :successful, method: :password},
+      context: %{ip: ip}
+    )
+  end
 
   defp login_statuses(user) do
     import Ecto.Query
@@ -111,11 +115,11 @@ defmodule FlirtualWeb.PasswordLoginTest do
     wrong = post_json("/api/rest/auth/password/verify", %{login_id: login_id, code: "000000"}, ip)
     assert {error(wrong), current_session(wrong)} == {"verification_invalid_code", nil}
 
-    code = Verification.get(login_id).code
+    code = Accounts.get_sign_in_code!(login_id).code
     verified = post_json("/api/rest/auth/password/verify", %{login_id: login_id, code: code}, ip)
 
     assert {current_session(verified)["user_id"], login_statuses(user)} ==
-             {user.id, ["successful"]}
+             {user.id, [:successful]}
   end
 
   # Catches: the warning lost, on either way in: the session is all the app has to show it.
@@ -130,7 +134,7 @@ defmodule FlirtualWeb.PasswordLoginTest do
     verified =
       post_json(
         "/api/rest/auth/password/verify",
-        %{login_id: login_id, code: Verification.get(login_id).code},
+        %{login_id: login_id, code: Accounts.get_sign_in_code!(login_id).code},
         ip
       )
 

@@ -1,7 +1,7 @@
-defmodule Flirtual.User.LoginTest do
+defmodule Flirtual.Accounts.LoginTest do
   use ExUnit.Case, async: false
 
-  alias Flirtual.User.Login
+  alias Flirtual.Accounts.Login
 
   @configured %{
     Flirtual.Google => [web_client_id: "google-id", web_client_secret: "google-secret"],
