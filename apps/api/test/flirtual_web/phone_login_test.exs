@@ -62,8 +62,8 @@ defmodule FlirtualWeb.PhoneLoginTest do
   end
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/v1/session") do
-      %{status: 200} = session -> json_response(session, 200)["user"]["id"]
+    case conn |> recycle() |> get("/api/rest/session") do
+      %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end
   end

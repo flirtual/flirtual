@@ -18,13 +18,6 @@ defmodule FlirtualWeb.SignedInReadsTest do
     %{user: user, session: session!(user)}
   end
 
-  # Catches: the user JSON loading something its resources no longer define, which fails the
-  # whole read.
-  test "a user reads their own account", %{user: user, session: session} do
-    assert %{"id" => id} = session |> get_json("/v1/users/#{user.id}") |> json_response(200)
-    assert id == user.id
-  end
-
   # Catches: a generic action's struct result reaching Jason unconverted.
   test "the likes preview answers as plain JSON", %{session: session} do
     assert session |> get_json("/api/rest/likes/preview") |> json_response(200) ==

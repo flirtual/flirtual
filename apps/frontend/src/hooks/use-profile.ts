@@ -27,8 +27,8 @@ export function useOwnProfile(userId: string): LooseIds<Profile> {
 	return useSuspenseQuery(ownProfileOptions(userId)).data;
 }
 
-// Refetches what a profile write changed: the profile, and the session and user, which still
-// read it through `/v1` until accounts move.
+// Refetches what a profile write changed: the profile, and the session and user, which include
+// it.
 export async function profileChanged(userId: string) {
 	await Promise.all([
 		invalidate({ queryKey: ownProfileOptions(userId).queryKey }),

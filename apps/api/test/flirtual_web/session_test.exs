@@ -48,7 +48,7 @@ defmodule FlirtualWeb.SessionTest do
 
     signed_out = request(session.token, :delete, "/api/rest/session")
     assert {signed_out.status, get_session(signed_out, "user_token")} == {204, nil}
-    assert request(session.token, :get, "/v1/session").status == 401
+    assert request(session.token, :get, "/api/rest/session").status == 404
   end
 
   # As the session transfer worker mints one: the cookie alone, no body or content type.
@@ -85,7 +85,7 @@ defmodule FlirtualWeb.SessionTest do
     session = session!(user!())
     expire_at!(session, DateTime.add(DateTime.utc_now(), -60))
 
-    assert request(session.token, :get, "/v1/session").status == 401
+    assert request(session.token, :get, "/api/rest/session").status == 404
   end
 
   # Catches: the expiry never moved, so a user is signed out 45 days after signing in however
@@ -94,7 +94,7 @@ defmodule FlirtualWeb.SessionTest do
     session = session!(user!())
     expire_at!(session, DateTime.add(DateTime.utc_now(), 2, :day))
 
-    assert request(session.token, :get, "/v1/session").status == 200
+    assert request(session.token, :get, "/api/rest/session").status == 200
 
     assert_in_delta DateTime.to_unix(expires_at(session)),
                     DateTime.to_unix(DateTime.add(DateTime.utc_now(), 45, :day)),
@@ -114,7 +114,7 @@ defmodule FlirtualWeb.SessionTest do
     assert {json_response(sudo, 200)["id"], acting["user_id"], acting["sudoer_id"]} ==
              {target.id, target.id, admin.id}
 
-    assert request(session.token, :get, "/v1/session").status == 401
+    assert request(session.token, :get, "/api/rest/session").status == 404
 
     back = request(sudo_token, :delete, "/api/rest/session/impersonation")
     back_token = get_session(back, "user_token")
@@ -122,7 +122,7 @@ defmodule FlirtualWeb.SessionTest do
     assert {json_response(back, 200)["id"], returned["user_id"], returned["sudoer_id"]} ==
              {admin.id, admin.id, nil}
 
-    assert request(sudo_token, :get, "/v1/session").status == 401
+    assert request(sudo_token, :get, "/api/rest/session").status == 404
   end
 
   # Catches: anyone signed in able to act as someone else, and so read their messages.

@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import type { FC } from "react";
 
-import { api } from "~/api/common";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -21,6 +20,7 @@ import {
 	DropdownMenuTrigger
 } from "~/components/dropdown";
 import { Link } from "~/components/link";
+import { apiOrigin } from "~/const";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
@@ -143,7 +143,7 @@ export const ProfileDropdown: FC<ProfileDropdownProps> = ({ userId }) => {
 				<DropdownMenuItem asChild>
 					<Link
 						className="gap-2"
-						href={api.url(`users/${user.id}`)._url}
+						href={`${apiOrigin}/api/rest/users/${user.id}?include=profile`}
 						target="_blank"
 					>
 						<FileJson className="size-5" />

@@ -52,7 +52,7 @@ defmodule FlirtualWeb.LegacySessionTest do
     Oban.Testing.with_testing_mode(:manual, fn ->
       build_conn()
       |> put_req_header("cookie", "session=" <> cookie)
-      |> get("/v1/session")
+      |> get("/api/rest/session")
     end)
   end
 
@@ -63,7 +63,7 @@ defmodule FlirtualWeb.LegacySessionTest do
 
     conn = read_session(@fixture["cookie"])
 
-    assert %{"user" => %{"id" => id}} = json_response(conn, 200)
+    assert %{"user_id" => id} = json_response(conn, 200)
     assert id == user.id
   end
 
@@ -76,7 +76,7 @@ defmodule FlirtualWeb.LegacySessionTest do
     cookie = read_session(@fixture["cookie"]).resp_cookies["session"].value
     Repo.delete!(legacy)
 
-    assert %{"user" => %{"id" => id}} = cookie |> read_session() |> json_response(200)
+    assert %{"user_id" => id} = cookie |> read_session() |> json_response(200)
     assert id == user.id
   end
 
@@ -96,6 +96,6 @@ defmodule FlirtualWeb.LegacySessionTest do
     user = user!()
     legacy_session!(user, expire_at: ~U[2020-01-01 00:00:00Z])
 
-    assert read_session(@fixture["cookie"]).status == 401
+    assert read_session(@fixture["cookie"]).status == 404
   end
 end

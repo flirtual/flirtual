@@ -14,27 +14,6 @@ defmodule FlirtualWeb.Router do
     plug(:accepts, ["json"])
   end
 
-  def require_authenticated_user(conn, _opts) do
-    case conn.assigns[:session] do
-      nil ->
-        conn |> put_error(:unauthorized, :invalid_credentials) |> halt()
-
-      %{user: %Flirtual.User{banned_at: banned_at}} when not is_nil(banned_at) ->
-        conn |> put_error(:forbidden, :account_banned) |> halt()
-
-      _ ->
-        conn
-    end
-  end
-
-  def allow_banned_user(conn, _opts) do
-    if conn.assigns[:session] do
-      conn
-    else
-      conn |> put_error(:unauthorized, :invalid_credentials) |> halt()
-    end
-  end
-
   def fetch_authorization_token(conn, _) do
     with authorization_header when is_list(authorization_header) <-
            get_req_header(conn, "authorization"),
@@ -49,28 +28,6 @@ defmodule FlirtualWeb.Router do
         conn
         |> put_error(:unauthorized, :invalid_credentials)
         |> halt()
-    end
-  end
-
-  def require_valid_user(conn, _opts) do
-    user = conn.assigns[:session].user
-
-    if user.deactivated_at !== nil do
-      conn
-      |> put_error(:forbidden, :account_deactivated)
-      |> halt()
-    else
-      conn
-    end
-  end
-
-  def require_acknowledged_user(conn, _opts) do
-    if conn.assigns[:session].user.moderator_message do
-      conn
-      |> put_error(:forbidden, :warning_unacknowledged)
-      |> halt()
-    else
-      conn
     end
   end
 
@@ -244,18 +201,7 @@ defmodule FlirtualWeb.Router do
       pipe_through([:fetch_session, :fetch_current_session])
 
       scope "/v1/" do
-        scope "/session" do
-          scope "/transfer" do
-            get("/:token", SessionTransferController, :consume)
-          end
-
-          # The watch's, until it moves onto the generated client.
-          scope "/" do
-            pipe_through(:allow_banned_user)
-
-            get("/", SessionController, :get)
-          end
-        end
+        get("/session/transfer/:token", SessionTransferController, :consume)
 
         scope "/connections" do
           get("/authorize", ConnectionController, :authorize)
@@ -264,30 +210,6 @@ defmodule FlirtualWeb.Router do
           post("/grant", ConnectionController, :grant)
           get("/meta/callback", ConnectionController, :meta_callback)
           get("/meta/callback/app", ConnectionController, :meta_callback_app)
-        end
-
-        scope "/conversations" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", ConversationController, :list)
-
-          scope "/:conversation_id" do
-            delete("/unread", ConversationController, :mark_conversation_read)
-            get("/messages", ConversationController, :list_messages)
-
-            scope "/" do
-              pipe_through(:require_acknowledged_user)
-              post("/messages", ConversationController, :send_message)
-            end
-          end
-        end
-
-        # The watch's, until it moves onto the generated client.
-        scope "/users/:user_id" do
-          pipe_through(:require_authenticated_user)
-
-          get("/", UsersController, :get)
-          get("/relationship", UsersController, :get_relationship)
         end
       end
     end
@@ -309,7 +231,7 @@ defmodule FlirtualWeb.Router do
       pipe_through(:browser)
 
       forward("/mailbox", Plug.Swoosh.MailboxPreview)
-      get("/login/:user_id", FlirtualWeb.SessionController, :dev_login)
+      get("/login/:user_id", FlirtualWeb.DevController, :login)
     end
   end
 end

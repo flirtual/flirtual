@@ -39,7 +39,7 @@ mix gettext.extract --merge    # extract translatable strings
 - **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding), never `ShortUUID` or `Ecto.ShortUUID`, which decode existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.
 - **Sessions**: the cookie is `FlirtualWeb.Session`; `FlirtualWeb.Authentication` reads the token in it (`user_token`), converts a pre-token cookie (`token`, a `sessions` row) in place, and slides its 45-day expiry. **Errors**: `FlirtualWeb.ErrorHelpers`.
-- **Native clients**: the watchOS app (`apps/frontend/ios/App/Watch/API.swift`) should be updated with any relevant breaking API changes. Unlike the web frontend, watchOS doesn't get API changes until an App Store update.
+- **Native clients**: the watchOS app (`apps/frontend/ios/App/Watch/API.swift`) isn't kept in step with the API: its `/v1` session, user and conversation routes are gone, and nothing is preserved for it.
 
 ## Matchmaking
 
@@ -119,14 +119,12 @@ covered by `test/flirtual/moderation/policy_test.exs`.
   Queue (`/mod`). Reports aren't duplicated here. A flag identical to one since the user's last
   `warn_acknowledged` is dropped (no event, no Discord) via `Moderation.flag_repeated/3`.
 - **Hashes** (`Flirtual.Hash`): track prior usernames, display names, Discord/VRChat connections, IPv4, IPv6 /48 blocks, devices, etc. to catch duplicates/ban evasion. Dropped when a non-banned account is deleted, kept (with `user_id`, and `suspended_url` pointing at the ban message) when a banned one is — so a `user_id` here need not still resolve.
-- **Banned accounts still sign in.** A ban keeps its sessions. On `/v1`, `require_authenticated_user`
-  answers `account_banned` everywhere except `/v1/session` (`allow_banned_user`). In Ash, every
-  domain but the public `Catalog` and `Support` has a policy (`Checks.ActorNotBanned`) that
-  refuses a banned actor, except for the actions it lists: appealing and verifying their age.
-  It passes no actor and AshOban's jobs, leaving visitors to each resource's own policies;
-  AshRest answers a refusal without an actor 401 `unauthenticated`. Unacknowledged
-  warnings answer `warning_unacknowledged` (`require_acknowledged_user`) on the `/v1` routes that
-  still check it; matchmaking's Ash actions refuse them with a plain `forbidden`. `account_banned` and `warning_unacknowledged` are `Moderation.Errors`, which the frontend intercepts.
+- **Banned accounts still sign in.** A ban keeps its sessions. Every Ash domain but the public
+  `Catalog` and `Support` has a policy (`Checks.ActorNotBanned`) that refuses a banned actor,
+  except for the actions it lists: appealing and verifying their age. It passes no actor and
+  AshOban's jobs, leaving visitors to each resource's own policies; AshRest answers a refusal
+  without an actor 401 `unauthenticated`. Chat refuses unacknowledged warnings with
+  `warning_unacknowledged`; matchmaking's Ash actions refuse them with a plain `forbidden`. `account_banned` and `warning_unacknowledged` are `Moderation.Errors`, which the frontend intercepts.
 - **Appeals** (`Moderation.Appeal`): one per ban, `pending` → `granted` when it's lifted; filed
   as a Freshdesk ticket.
 - **Age verification** (`Moderation.AgeVerification`, `Flirtual.Yoti`): an underage ban gets the

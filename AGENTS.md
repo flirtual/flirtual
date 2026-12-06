@@ -70,9 +70,7 @@ TalkJS-free helpers.
 - **Access**: `Flirtual.Chat`'s actions are the only write path and `Chat.Checks.Reachable` the only
   access rule, for channels and REST alike; channels call the same actions with the socket's user as
   actor. Only participants, and admins while a report between them is unreviewed (read-only), can
-  read a conversation. The watch's four `/v1/conversations` routes (list, messages, send, unread)
-  are thin adapters over these actions, kept out of the OpenAPI spec until the watch moves onto the
-  generated client.
+  read a conversation.
 - **Links**: text is stored as sent and masked when rendered (`Flirtual.Chat.Links`); observers read
   it unmasked. The API alone decides what a link is: each message carries the UTF-16 positions of its
   allowed links in the masked text, and the app links only those. `Flirtual.Chat.Tlds` fetches the
@@ -311,6 +309,6 @@ vars, read separately by each app:
 - **Database**: change an Ash resource and run `mix ash.codegen <name>` for its table, or
   `mix ecto.gen.migration` → edit for a table no resource models yet; then `mix ecto.migrate`
   (no rollbacks).
-- **API contract**: update the API and its callers together, plus `Watch/API.swift` if watchOS uses the endpoint.
+- **API contract**: update the API and its callers together.
   `mix open_api` in `apps/api` rewrites `priv/open_api.json`, and `pnpm generate:api` in
   `packages/api-client` regenerates the client from it (`pnpm install` does too).
