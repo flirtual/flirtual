@@ -271,7 +271,7 @@ defmodule FlirtualWeb.UsersRestTest do
       me = insert_user("me")
       Repo.update_all(Ecto.Query.where(User, id: ^me.id), set: [news: ["a", "b", "c"]])
 
-      assert patch_as(me, "/api/rest/users/#{me.id}/news/remove", %{news: ["b"]}).status == 200
+      assert patch_as(me, "/api/rest/users/#{me.id}/dismiss-news", %{news: ["b"]}).status == 200
       assert Repo.get!(User, me.id).news == ["a", "c"]
     end
 

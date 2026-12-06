@@ -3,7 +3,7 @@ import type { FC } from "react";
 import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { removeUserNews } from "@flirtual/api-client";
+import { dismissUserNews } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -141,7 +141,7 @@ export const NewsDialog: FC<NewsDialogProps> = (props) => {
 
 		const removeNews = async () => {
 			if (!props.news && session) {
-				await removeUserNews({ path: { id: session.user.id }, body: { news } });
+				await dismissUserNews({ path: { id: session.user.id }, body: { news } });
 				await invalidate({ queryKey: sessionKey() });
 			}
 			props.onClose?.();

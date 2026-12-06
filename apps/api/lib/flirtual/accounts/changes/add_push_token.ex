@@ -3,7 +3,7 @@ defmodule Flirtual.Accounts.Changes.AddPushToken do
   Adds the `token` argument to the user's push tokens of its `type` (`apns` or `fcm`), unless
   they have it, in one statement, so two devices signing in at once both keep theirs. A token a
   banned user had is flagged (`Flirtual.Hash.check_hash/3`). While TalkJS runs the chat, it
-  gets the user's tokens from the push notifications' `:sync_to_talkjs` job, which retries on
+  gets the user's tokens from the push notifications' `:sync_talkjs` job, which retries on
   its own rather than failing the save.
   """
   use Ash.Resource.Change
@@ -51,6 +51,6 @@ defmodule Flirtual.Accounts.Changes.AddPushToken do
   defp sync_talkjs(user_id) do
     PushNotifications
     |> Ash.get!(user_id, authorize?: false)
-    |> AshOban.run_trigger(:sync_to_talkjs)
+    |> AshOban.run_trigger(:sync_talkjs)
   end
 end

@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Actions.PasskeySignIn do
+defmodule Flirtual.Accounts.Actions.SignInWithPasskey do
   @moduledoc """
   Signs in with a passkey: the strategy's sign-in, against the challenge the token carries.
   The user comes back as `StrategyAction.signed_in/2` gives them, with the `device_id` they

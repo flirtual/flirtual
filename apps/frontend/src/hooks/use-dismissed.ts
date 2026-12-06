@@ -1,4 +1,4 @@
-import { dismissPreferences } from "@flirtual/api-client";
+import { dismissNotice } from "@flirtual/api-client";
 import type { Session } from "~/api/user";
 import { mutate, sessionKey } from "~/query";
 
@@ -12,7 +12,7 @@ export function useDismissed(key: string): [boolean, () => Promise<void>] {
 	const dismiss = async () => {
 		if (isDismissed) return;
 
-		const { data: preferences } = await dismissPreferences({
+		const { data: preferences } = await dismissNotice({
 			path: { user_id: user.id },
 			body: { key }
 		});

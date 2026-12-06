@@ -73,7 +73,7 @@ defmodule Flirtual.Search.Profile do
 
     action :sync do
       description "Reindexes each changed user, or removes them once they're no longer visible."
-      # `user_changed` and `user_active` signals, both carrying `user_id`.
+      # `user_changed` and `user_returned` signals, both carrying `user_id`.
       argument :signals, {:array, :struct}
 
       run fn input, _context ->
@@ -176,7 +176,7 @@ defmodule Flirtual.Search.Profile do
         batch?: true,
         delivery: {AshOban.Signals, queue: :default}
 
-      on :user_active, :sync_activity,
+      on :user_returned, :sync_activity,
         action: :sync,
         batch?: true,
         delivery: {AshOban.Signals, queue: :default}

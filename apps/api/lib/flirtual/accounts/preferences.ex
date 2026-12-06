@@ -39,7 +39,7 @@ defmodule Flirtual.Accounts.Preferences do
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
-    update :dismiss do
+    update :dismiss_notice do
       description "Marks a notice dismissed, once however often it is sent."
       argument :key, :string, allow_nil?: false, constraints: [max_length: 255]
 

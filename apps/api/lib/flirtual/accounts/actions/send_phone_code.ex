@@ -8,16 +8,16 @@ defmodule Flirtual.Accounts.Actions.SendPhoneCode do
 
   alias AshAuthentication.Errors.SenderFailed
   alias AshAuthentication.Strategy
-  alias Flirtual.Accounts.Actions.PhoneSignIn
+  alias Flirtual.Accounts.Actions.SignInWithPhoneCode
   alias Flirtual.Errors.{Failed, InvalidInput}
   alias Flirtual.Turnstile
 
   @impl true
   def run(input, _options, context) do
-    with :ok <- PhoneSignIn.available(),
+    with :ok <- SignInWithPhoneCode.available(),
          :ok <- human(Ash.ActionInput.get_argument(input, :captcha)),
          {:ok, phone_number} <-
-           PhoneSignIn.parse(Ash.ActionInput.get_argument(input, :phone_number)),
+           SignInWithPhoneCode.parse(Ash.ActionInput.get_argument(input, :phone_number)),
          :ok <- request(phone_number, context) do
       {:ok, %{phone_number: phone_number}}
     end
@@ -31,7 +31,7 @@ defmodule Flirtual.Accounts.Actions.SendPhoneCode do
 
   defp request(phone_number, context) do
     case Strategy.action(
-           PhoneSignIn.strategy(),
+           SignInWithPhoneCode.strategy(),
            :request,
            %{"phone_number" => phone_number},
            Ash.Context.to_opts(context)

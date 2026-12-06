@@ -209,7 +209,7 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.ResolveVRChat
       change Changes.IgnoreDisabled
       validate Flirtual.Validations.Required
-      change Flirtual.Changes.UpdateStatus
+      change Flirtual.Changes.RecomputeVisibility
       change Changes.CheckFlags
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]

@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Actions.ProviderSignIn do
+defmodule Flirtual.Accounts.Actions.SignInWithProvider do
   @moduledoc """
   Signs in with the id token a native sign-in SDK gave (`Flirtual.Connections.NativeToken`), as
   the user its account is linked to; with `signup`, an account it isn't linked to makes them one

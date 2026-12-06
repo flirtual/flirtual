@@ -1,4 +1,4 @@
-defmodule Flirtual.Changes.UpdateStatus do
+defmodule Flirtual.Changes.RecomputeVisibility do
   @moduledoc """
   Recomputes a user's status (registered, onboarded, finished profile, visible) once a change
   that decides it is written, in the same transaction. `owner` names the attribute holding the

@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Changes.CheckHoneypot do
+defmodule Flirtual.Accounts.Changes.FlagHoneypot do
   @moduledoc "Flags the new account for moderators when the hidden `url` field came back filled in."
   use Ash.Resource.Change
 

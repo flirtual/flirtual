@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Changes.CheckNewEmailDomain do
+defmodule Flirtual.Accounts.Changes.FlagNewEmailDomain do
   @moduledoc "Flags the user for moderators when nobody else confirmed has an email at their domain."
   use Ash.Resource.Change
 

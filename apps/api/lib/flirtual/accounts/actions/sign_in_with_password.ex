@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Actions.PasswordSignIn do
+defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   @moduledoc """
   Signs in with a username or email and a password, for someone who passed Turnstile. Five
   tries every fifteen minutes from each network; past that, the account's devices are forgotten

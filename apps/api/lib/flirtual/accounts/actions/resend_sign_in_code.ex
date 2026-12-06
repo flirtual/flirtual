@@ -1,8 +1,8 @@
 defmodule Flirtual.Accounts.Actions.ResendSignInCode do
-  @moduledoc "Emails a new code for a password sign-in waiting on one (`PasswordSignIn`)."
+  @moduledoc "Emails a new code for a password sign-in waiting on one (`SignInWithPassword`)."
   use Ash.Resource.Actions.Implementation
 
-  alias Flirtual.Accounts.Actions.PasswordSignIn
+  alias Flirtual.Accounts.Actions.SignInWithPassword
   alias Flirtual.Errors.Failed
   alias Flirtual.User.Verification
 
@@ -13,7 +13,7 @@ defmodule Flirtual.Accounts.Actions.ResendSignInCode do
         :ok
 
       {:error, code} ->
-        {:error, Failed.exception(status: PasswordSignIn.status(code), code: code)}
+        {:error, Failed.exception(status: SignInWithPassword.status(code), code: code)}
     end
   end
 end

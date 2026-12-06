@@ -59,8 +59,12 @@ defmodule Flirtual.Accounts.ThirdPartySync do
   end
 
   policies do
-    bypass AshOban.Checks.AshObanInteraction do
-      authorize_if always()
+    policy action([:sync_listmonk, :sync_talkjs]) do
+      authorize_if signal_in(Flirtual.Accounts.Signals, :user_changed)
+    end
+
+    policy action([:forget_listmonk, :forget_talkjs]) do
+      authorize_if signal_in(Flirtual.Accounts.Signals, :user_deleted)
     end
   end
 

@@ -15,7 +15,7 @@ defmodule Flirtual.Accounts.SettingsPolicyTest do
 
   @writes [
     {Preferences, :update},
-    {Preferences, :dismiss},
+    {Preferences, :dismiss_notice},
     {Privacy, :update},
     {EmailNotifications, :update},
     {PushNotifications, :update},
@@ -26,7 +26,7 @@ defmodule Flirtual.Accounts.SettingsPolicyTest do
   ]
 
   @inputs %{
-    dismiss: %{key: "notice"},
+    dismiss_notice: %{key: "notice"},
     update_email: %{email: "new@accounts.test"},
     update_password: %{password: @new_password, password_confirmation: @new_password}
   }

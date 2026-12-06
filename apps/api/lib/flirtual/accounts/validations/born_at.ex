@@ -2,7 +2,7 @@ defmodule Flirtual.Accounts.Validations.BornAt do
   @moduledoc """
   A new `born_at`: a real birthday, which moderation hasn't locked, from someone who is either
   clearly 18 or over in every timezone or clearly under it. Someone under 18 is let through, to
-  be banned (`Flirtual.Accounts.Changes.CheckBornAt`), unless they already passed an age check,
+  be banned (`Flirtual.Accounts.Changes.BanOrFlagUnderage`), unless they already passed an age check,
   which makes the birthday the doubtful part.
   """
   use Ash.Resource.Validation

@@ -306,8 +306,8 @@ defmodule Flirtual.Accounts.User do
       change atomic_update(:previous_email, expr(email))
       change set_attribute(:email, arg(:email))
       change set_attribute(:email_confirmed_at, nil)
-      change Changes.CheckEmailHash
-      change {Flirtual.Changes.UpdateStatus, owner: :id}
+      change Changes.RecordEmailHash
+      change {Flirtual.Changes.RecomputeVisibility, owner: :id}
       change {Changes.SendEmail, email: :confirm_email}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
@@ -350,9 +350,9 @@ defmodule Flirtual.Accounts.User do
       validate Slug
       validate BornAt
 
-      change Changes.CheckSlug
-      change Changes.CheckBornAt
-      change {Flirtual.Changes.UpdateStatus, owner: :id}
+      change Changes.FlagSlug
+      change Changes.BanOrFlagUnderage
+      change {Flirtual.Changes.RecomputeVisibility, owner: :id}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :id]
     end
@@ -376,20 +376,22 @@ defmodule Flirtual.Accounts.User do
       accept [:rating_prompts]
     end
 
-    update :remove_news do
+    update :dismiss_news do
       description "Dismisses announcements the user has seen."
-
-      require_atomic? false
-
       argument :news, {:array, :string}, allow_nil?: false
 
-      # Locked, so news sent to the user meanwhile (`Flirtual.Users.add_news/2`) isn't lost.
-      change get_and_lock_for_update()
-
-      change fn changeset, _context ->
-        news = Ash.Changeset.get_argument(changeset, :news)
-        Ash.Changeset.change_attribute(changeset, :news, changeset.data.news -- news)
-      end
+      # In one statement, so news sent to the user meanwhile (`Flirtual.Users.add_news/2`) stays.
+      change atomic_update(
+               :news,
+               expr(
+                 fragment(
+                   "array(select item from unnest(?) with ordinality as news(item, position) where not item = any(?) order by position)",
+                   news,
+                   ^arg(:news)
+                 )
+               ),
+               cast_atomic?: false
+             )
     end
 
     update :deactivate do
@@ -400,7 +402,7 @@ defmodule Flirtual.Accounts.User do
         where attribute_equals(:deactivated_at, nil)
       end
 
-      change {Flirtual.Changes.UpdateStatus, owner: :id}
+      change {Flirtual.Changes.RecomputeVisibility, owner: :id}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
@@ -409,7 +411,7 @@ defmodule Flirtual.Accounts.User do
       require_atomic? false
 
       change set_attribute(:deactivated_at, nil)
-      change {Flirtual.Changes.UpdateStatus, owner: :id}
+      change {Flirtual.Changes.RecomputeVisibility, owner: :id}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :id]
     end
@@ -488,7 +490,7 @@ defmodule Flirtual.Accounts.User do
       argument :client_data_json, :string, allow_nil?: false
       argument :device_id, :string
 
-      run Flirtual.Accounts.Actions.PasskeySignIn
+      run Flirtual.Accounts.Actions.SignInWithPasskey
     end
 
     action :sign_in_with_password, :union do
@@ -520,7 +522,7 @@ defmodule Flirtual.Accounts.User do
       argument :captcha, :string, allow_nil?: false, sensitive?: true
       argument :device_id, :string
 
-      run Flirtual.Accounts.Actions.PasswordSignIn
+      run Flirtual.Accounts.Actions.SignInWithPassword
     end
 
     action :sign_in_with_provider, :struct do
@@ -551,7 +553,7 @@ defmodule Flirtual.Accounts.User do
         default: false,
         description: "Whether to send someone signing up the newsletter."
 
-      run Flirtual.Accounts.Actions.ProviderSignIn
+      run Flirtual.Accounts.Actions.SignInWithProvider
     end
 
     action :verify_sign_in, :struct do
@@ -620,7 +622,7 @@ defmodule Flirtual.Accounts.User do
       argument :signup, :boolean, allow_nil?: false, default: false
       argument :device_id, :string
 
-      run Flirtual.Accounts.Actions.PhoneSignIn
+      run Flirtual.Accounts.Actions.SignInWithPhoneCode
     end
 
     action :passkey_sign_in_options, :map do
@@ -647,9 +649,9 @@ defmodule Flirtual.Accounts.User do
 
       validate ConfirmsCurrentEmail
       change ConfirmChange
-      change {Flirtual.Changes.UpdateStatus, owner: :id}
+      change {Flirtual.Changes.RecomputeVisibility, owner: :id}
       change {Changes.SendEmail, email: :email_changed}
-      change Changes.CheckNewEmailDomain
+      change Changes.FlagNewEmailDomain
       change GenerateTokenChange
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
@@ -752,7 +754,7 @@ defmodule Flirtual.Accounts.User do
       change set_attribute(:email, arg(:email))
       change Changes.HashPassword
       change Changes.SetUpNewUser
-      change Changes.CheckHoneypot
+      change Changes.FlagHoneypot
       change {Changes.SendEmail, email: :confirm_email}
       change {GenerateTokenChange, strategy_name: :password}
     end
@@ -833,36 +835,25 @@ defmodule Flirtual.Accounts.User do
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
-    action :changed do
+    action :user_changed do
       description """
-      Tells listeners that something about a user that other areas keep a copy of has changed:
-      their profile, preferences, visibility or account state. Called by whoever made the change,
-      without authorization.
+      Tells listeners that something about a user that other areas keep a copy of has changed,
+      for code outside Ash; an action emits `user_changed` itself. Called without authorization.
       """
 
       argument :user_id, AshLegacyShortUUID, allow_nil?: false
-
-      emit Flirtual.Accounts.Signals, :user_changed, dynamic?: true
-
-      prepare {Flirtual.Preparations.EmitAfter,
-               signals: Flirtual.Accounts.Signals, signal: :user_changed, payload: [:user_id]}
-
+      emit Flirtual.Accounts.Signals, :user_changed
       run fn _input, _context -> :ok end
     end
 
-    action :active do
+    action :user_returned do
       description """
       Tells listeners the user came back after an hour or more away. Only their last-active time
       moved, so only what reads it listens. Called by session upkeep, without authorization.
       """
 
       argument :user_id, AshLegacyShortUUID, allow_nil?: false
-
-      emit Flirtual.Accounts.Signals, :user_active, dynamic?: true
-
-      prepare {Flirtual.Preparations.EmitAfter,
-               signals: Flirtual.Accounts.Signals, signal: :user_active, payload: [:user_id]}
-
+      emit Flirtual.Accounts.Signals, :user_returned
       run fn _input, _context -> :ok end
     end
   end
@@ -934,7 +925,7 @@ defmodule Flirtual.Accounts.User do
              :add_push_token,
              :reset_push_count,
              :update_rating_prompts,
-             :remove_news,
+             :dismiss_news,
              :update_email,
              :update_password,
              :deactivate,

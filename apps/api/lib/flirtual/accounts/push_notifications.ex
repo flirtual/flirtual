@@ -28,8 +28,8 @@ defmodule Flirtual.Accounts.PushNotifications do
 
   oban do
     triggers do
-      trigger :sync_to_talkjs do
-        action :sync_to_talkjs
+      trigger :sync_talkjs do
+        action :sync_talkjs
         scheduler_cron false
         queue :default
         max_attempts 3
@@ -46,10 +46,10 @@ defmodule Flirtual.Accounts.PushNotifications do
       accept [:matches, :messages, :likes, :reminders, :newsletter]
       # Whether `messages` changes is known only once the row is read.
       require_atomic? false
-      change run_oban_trigger(:sync_to_talkjs), where: changing(:messages)
+      change run_oban_trigger(:sync_talkjs), where: changing(:messages)
     end
 
-    update :sync_to_talkjs do
+    update :sync_talkjs do
       description "Gives TalkJS the user's push tokens while `messages` is on, and takes them back when it's off."
       require_atomic? false
       change Flirtual.Accounts.Changes.SyncPushTokens

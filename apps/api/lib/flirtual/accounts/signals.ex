@@ -11,7 +11,7 @@ defmodule Flirtual.Accounts.Signals do
       argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
     end
 
-    signal :user_active do
+    signal :user_returned do
       description "The user came back after an hour or more away; only their last-active time moved."
       argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
     end

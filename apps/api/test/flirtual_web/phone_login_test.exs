@@ -13,7 +13,7 @@ defmodule FlirtualWeb.PhoneLoginTest do
 
   alias AshAuthentication.Strategy
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Accounts.Actions.PhoneSignIn
+  alias Flirtual.Accounts.Actions.SignInWithPhoneCode
   alias Flirtual.{Repo, User, Users}
   alias Flirtual.User.Login
 
@@ -48,7 +48,7 @@ defmodule FlirtualWeb.PhoneLoginTest do
     log =
       capture_log(fn ->
         :ok =
-          Strategy.action(PhoneSignIn.strategy(), :request, %{"phone_number" => phone_number}, [])
+          Strategy.action(SignInWithPhoneCode.strategy(), :request, %{"phone_number" => phone_number}, [])
       end)
 
     [_, code] = Regex.run(~r/SMS code for \S+: (\d{6})/, log)

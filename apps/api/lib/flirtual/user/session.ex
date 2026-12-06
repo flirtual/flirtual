@@ -97,7 +97,7 @@ defmodule Flirtual.User.Session do
              session.user
              |> change(%{active_at: now, tags: new_tags})
              |> Repo.update(),
-           :ok <- Flirtual.Accounts.user_active(user.id, authorize?: false) do
+           :ok <- Flirtual.Accounts.user_returned(user.id, authorize?: false) do
         {:ok, Map.put(session, :user, user)}
       end
     end

@@ -58,7 +58,7 @@ defmodule Flirtual.Accounts.SettingsTest do
       preferences = get!(Preferences, owner.id)
 
       for key <- ["first", "second", "first"],
-          do: Accounts.dismiss!(preferences, key, actor: owner)
+          do: Accounts.dismiss_notice!(preferences, key, actor: owner)
 
       assert Enum.sort(get!(Preferences, owner.id).dismissed) == ["first", "second"]
     end
@@ -246,7 +246,7 @@ defmodule Flirtual.Accounts.SettingsTest do
       user_id = owner.id
 
       assert_emits_signal(Flirtual.Accounts.Signals, :user_changed, %{user_id: ^user_id}, fn ->
-        manually(fn -> Accounts.deactivate!(get!(User, owner.id), actor: owner) end)
+        manually(fn -> Accounts.deactivate_user!(get!(User, owner.id), actor: owner) end)
       end)
 
       assert get!(User, owner.id).status == :registered
@@ -259,8 +259,10 @@ defmodule Flirtual.Accounts.SettingsTest do
       Repo.update!(Ecto.Changeset.change(owner, deactivated_at: first))
 
       manually(fn ->
-        assert Accounts.deactivate!(get!(User, owner.id), actor: owner).deactivated_at == first
-        assert Accounts.reactivate!(get!(User, owner.id), actor: owner).deactivated_at == nil
+        assert Accounts.deactivate_user!(get!(User, owner.id), actor: owner).deactivated_at ==
+                 first
+
+        assert Accounts.reactivate_user!(get!(User, owner.id), actor: owner).deactivated_at == nil
       end)
 
       assert get!(User, owner.id).deactivated_at == nil

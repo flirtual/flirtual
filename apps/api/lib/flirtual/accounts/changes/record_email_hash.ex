@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Changes.CheckEmailHash do
+defmodule Flirtual.Accounts.Changes.RecordEmailHash do
   @moduledoc """
   Records the new email's hash against the user, and tells moderators when another account,
   or a banned one, has used it (`Flirtual.Hash.check_hash/3`).

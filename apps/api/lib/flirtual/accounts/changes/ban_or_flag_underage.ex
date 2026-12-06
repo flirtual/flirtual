@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Changes.CheckBornAt do
+defmodule Flirtual.Accounts.Changes.BanOrFlagUnderage do
   @moduledoc """
   Acts on a new `born_at` once it's saved: someone it makes under 18 is banned until they verify
   their age, and the action answers `banned_underage`; someone who was under 18 when they signed

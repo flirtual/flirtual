@@ -11,7 +11,7 @@ defmodule Flirtual.Moderation.Changes.Settle do
   def change(changeset, _options, context) do
     changeset
     |> AshStateMachine.transition_state(status(changeset))
-    |> Flirtual.Changes.UpdateStatus.change([owner: :id], context)
+    |> Flirtual.Changes.RecomputeVisibility.change([owner: :id], context)
   end
 
   @doc "The status a standing's bans and shadowbans call for."

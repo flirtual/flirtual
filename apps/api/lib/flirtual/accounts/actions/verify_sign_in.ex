@@ -1,13 +1,13 @@
 defmodule Flirtual.Accounts.Actions.VerifySignIn do
   @moduledoc """
-  Finishes a password sign-in from somewhere new with the code `PasswordSignIn` emailed: signs
-  in, answering as `PasswordSignIn` does, with the `login_id` it finishes in metadata, so the
+  Finishes a password sign-in from somewhere new with the code `SignInWithPassword` emailed: signs
+  in, answering as `SignInWithPassword` does, with the `login_id` it finishes in metadata, so the
   login waiting on the code is recorded as the session's. Ten tries every twelve hours; past
   that, the account's devices are forgotten, as when guessing passwords.
   """
   use Ash.Resource.Actions.Implementation
 
-  alias Flirtual.Accounts.Actions.PasswordSignIn
+  alias Flirtual.Accounts.Actions.SignInWithPassword
   alias Flirtual.Errors.{Failed, InvalidInput}
   alias Flirtual.User.{Login, Verification}
 
@@ -19,7 +19,7 @@ defmodule Flirtual.Accounts.Actions.VerifySignIn do
          {:ok, verification} <-
            Verification.verify(login_id, Ash.ActionInput.get_argument(input, :code)),
          {:ok, user} <-
-           PasswordSignIn.sign_in(user_id, device_id,
+           SignInWithPassword.sign_in(user_id, device_id,
              leaked_password: verification.leaked_password
            ) do
       {:ok, Ash.Resource.put_metadata(user, :login_id, login_id)}

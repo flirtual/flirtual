@@ -1,4 +1,4 @@
-defmodule Flirtual.Accounts.Actions.PhoneSignIn do
+defmodule Flirtual.Accounts.Actions.SignInWithPhoneCode do
   @moduledoc """
   Signs in with a code texted by `SendPhoneCode`: the phone strategy's sign-in, which makes the
   account when the number has none, but only when `signup` says that's wanted. The user comes

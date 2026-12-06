@@ -117,7 +117,7 @@ defmodule Flirtual.Accounts do
         patch :add_push_token, route: "/:id/push-tokens"
         patch :reset_push_count, route: "/:id/push-count/reset"
         patch :update_rating_prompts, route: "/:id/rating-prompts"
-        patch :remove_news, route: "/:id/news/remove"
+        patch :dismiss_news, route: "/:id/dismiss-news"
         patch :update_email, route: "/:id/email"
         patch :update_password, route: "/:id/password"
         patch :deactivate, route: "/:id/deactivate"
@@ -132,7 +132,7 @@ defmodule Flirtual.Accounts do
           include: [:email_notifications, :push_notifications, :privacy]
 
         patch :update, route: "/:user_id"
-        patch :dismiss, route: "/:user_id/dismiss"
+        patch :dismiss_notice, route: "/:user_id/dismiss-notice", operation_id: "dismissNotice"
       end
 
       base_route "/preferences", Privacy do
@@ -157,16 +157,16 @@ defmodule Flirtual.Accounts do
       define :get_user, action: :read, get_by: [:id]
       define :update_email, args: [:email]
       define :update_password, args: [:password, :password_confirmation]
-      define :deactivate
-      define :reactivate
-      define :user_changed, action: :changed, args: [:user_id]
-      define :user_active, action: :active, args: [:user_id]
+      define :deactivate_user, action: :deactivate
+      define :reactivate_user, action: :reactivate
+      define :user_changed, args: [:user_id]
+      define :user_returned, args: [:user_id]
     end
 
     resource Preferences do
       define :get_preferences, action: :read, get_by: [:user_id]
       define :update_preferences, action: :update
-      define :dismiss, args: [:key]
+      define :dismiss_notice, args: [:key]
     end
 
     resource Privacy do
