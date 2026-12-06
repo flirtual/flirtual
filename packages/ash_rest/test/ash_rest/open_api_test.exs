@@ -95,6 +95,7 @@ defmodule AshRest.OpenApiTest do
              "patch /authors/{id}/nickname-from-email" => "nicknameAuthorFromEmail",
              "post /authors/sign-in" => "signAuthorIn",
              "post /authors/find" => "findAuthor",
+             "get /authors/directory" => "getAuthorDirectory",
              "get /posts" => "listPostPaged",
              "post /posts" => "createPost",
              "get /posts/broken" => "getPostBroken",

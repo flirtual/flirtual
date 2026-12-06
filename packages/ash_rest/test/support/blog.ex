@@ -10,6 +10,7 @@ defmodule AshRest.Test.Blog do
         patch(:nickname_from_email, route: "/:id/nickname-from-email")
         post(:sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []})
         post(:find, route: "/find")
+        get :directory, route: "/directory"
       end
 
       base_route "/posts", AshRest.Test.Post do
@@ -133,6 +134,21 @@ defmodule AshRest.Test.Author do
       end
     end
 
+    action :directory, :map do
+      constraints fields: [
+                    authors: [
+                      type: {:array, :struct},
+                      constraints: [items: [instance_of: __MODULE__]],
+                      allow_nil?: false
+                    ],
+                    next: [type: :string]
+                  ]
+
+      run fn _input, _context ->
+        {:ok, %{authors: Ash.read!(__MODULE__, authorize?: false), next: nil}}
+      end
+    end
+
     action :sign_in, :struct do
       constraints instance_of: __MODULE__
       argument :name, :string, allow_nil?: false
@@ -150,7 +166,7 @@ defmodule AshRest.Test.Author do
       authorize_if always()
     end
 
-    policy action([:sign_in, :find]) do
+    policy action([:sign_in, :find, :directory]) do
       authorize_if always()
     end
 

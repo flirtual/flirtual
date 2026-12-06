@@ -110,6 +110,18 @@ defmodule AshRest.RouterTest do
       assert {200, %{"name" => "Cy"}} = send_json(:post, "/authors/find", nil, %{name: "Cy"})
     end
 
+    # Catches: records in a typed map dumped as stored, which sends the fields their field
+    # policies hide and leaves out what the resource loads; or a field without a value sent
+    # as null, where it used to be left out.
+    test "a typed map answers with its records as the resource renders them", %{ada: ada} do
+      assert {200, %{"authors" => authors} = body, _} = get("/authors/directory", nil)
+
+      assert {200, rendered, _} = get("/authors/#{ada.id}", nil)
+
+      assert {Map.keys(body), Enum.find(authors, &(&1["id"] == ada.id)), rendered["email"]} ==
+               {["authors"], rendered, nil}
+    end
+
     test "a create takes its inputs from the body", %{ada: ada} do
       body = %{"title" => "New", "slug" => "new", "summary" => "Short", "author_id" => ada.id}
 

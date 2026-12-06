@@ -305,8 +305,29 @@ defmodule AshRest.Router do
           do: render_loaded(records, include, conn),
           else: dump(action, result)
 
+      %{} = map when not is_struct(map) ->
+        typed_map(action.returns, action.constraints, map, conn)
+
       _ ->
         dump(action, result)
+    end
+  end
+
+  # A map with typed fields answers field by field, so the records among them render as their
+  # resource does; any other field answers as its type stores it. A field is read by its atom
+  # or its string key, as `Ash.Type.Map` takes either, and one without a value is left out.
+  defp typed_map(type, constraints, map, conn) do
+    case constraints[:fields] do
+      nil ->
+        dump(%{returns: type, constraints: constraints}, map)
+
+      fields ->
+        for {name, field} <- fields,
+            (value = Map.get(map, name, Map.get(map, to_string(name)))) != nil,
+            into: %{} do
+          field = %{returns: field[:type], constraints: field[:constraints] || []}
+          {name, rendered_result(field, value, [], conn)}
+        end
     end
   end
 
