@@ -551,9 +551,10 @@ defmodule Flirtual.Accounts.User do
       authorize_if always()
     end
 
+    # A banned user still reads themselves, as the page that tells them why does.
     policy action_type(:read) do
-      forbid_if expr(not is_nil(^actor(:banned_at)))
       authorize_if expr(id == ^actor(:id))
+      forbid_if expr(not is_nil(^actor(:banned_at)))
       authorize_if {Checks.ActorHasTag, tag: :moderator}
       authorize_if expr(status == :visible and not exists(blocks, target_id == ^actor(:id)))
     end

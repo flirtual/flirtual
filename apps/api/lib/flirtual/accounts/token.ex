@@ -14,9 +14,14 @@ defmodule Flirtual.Accounts.Token do
     table "tokens"
     repo Flirtual.Repo
 
+    references do
+      reference :user, on_delete: :delete
+    end
+
     custom_indexes do
       # A user's sessions, to sign them out of the others.
       index [:subject]
+      index [:user_id]
     end
   end
 
@@ -26,6 +31,15 @@ defmodule Flirtual.Accounts.Token do
 
   actions do
     defaults [:read]
+
+    create :store_token do
+      description "Stores a token AshAuthentication issued, and the user it's for, if any."
+      upsert? true
+      accept [:extra_data, :purpose]
+      argument :token, :string, allow_nil?: false, sensitive?: true
+      change AshAuthentication.TokenResource.StoreTokenChange
+      change Flirtual.Accounts.Token.SetUser
+    end
 
     update :slide do
       description "Moves a session's idle expiry."
@@ -38,5 +52,21 @@ defmodule Flirtual.Accounts.Token do
     bypass AshAuthentication.Checks.AshAuthenticationInteraction do
       authorize_if always()
     end
+  end
+
+  attributes do
+    attribute :user_id, Flirtual.AshLegacyShortUUID
+  end
+
+  @doc "The id of the user a token's subject names (`user?id=…`)."
+  def user_id(subject) do
+    with %URI{path: "user", query: query} when is_binary(query) <- URI.parse(subject),
+         %{"id" => user_id} <- URI.decode_query(query),
+         do: {:ok, user_id},
+         else: (_ -> :error)
+  end
+
+  relationships do
+    belongs_to :user, Flirtual.Accounts.User, define_attribute?: false
   end
 end

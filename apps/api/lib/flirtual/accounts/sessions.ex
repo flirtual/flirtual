@@ -63,7 +63,7 @@ defmodule Flirtual.Accounts.Sessions do
   """
   def authenticate(token) do
     with {:ok, %{"sub" => subject, "jti" => jti} = claims, User} <- Jwt.verify(token, User),
-         {:ok, user_id} <- user_id(subject),
+         {:ok, user_id} <- Token.user_id(subject),
          true <- active?(jti, user_id) do
       {:ok, user_id, claims}
     else
@@ -111,7 +111,7 @@ defmodule Flirtual.Accounts.Sessions do
   @doc "Ends the session named, while it lasts, and gives its user's id."
   def take(jti) when is_binary(jti) do
     with {:ok, %Token{subject: subject}} <- active(jti),
-         {:ok, user_id} <- user_id(subject) do
+         {:ok, user_id} <- Token.user_id(subject) do
       revoke_jti!(jti, subject)
       {:ok, user_id}
     else
@@ -159,11 +159,4 @@ defmodule Flirtual.Accounts.Sessions do
   end
 
   defp subject(user_id), do: AshAuthentication.user_to_subject(%User{id: user_id})
-
-  defp user_id(subject) do
-    with %URI{path: "user", query: query} when is_binary(query) <- URI.parse(subject),
-         %{"id" => user_id} <- URI.decode_query(query),
-         do: {:ok, user_id},
-         else: (_ -> :error)
-  end
 end

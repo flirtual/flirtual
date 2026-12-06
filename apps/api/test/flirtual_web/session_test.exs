@@ -89,4 +89,56 @@ defmodule FlirtualWeb.SessionTest do
     assert {body["user"]["id"], body["sudoer_id"]} == {admin.id, nil}
     assert request(sudo_token, :get, "/v1/session").status == 401
   end
+
+  describe "the current session" do
+    defp current(token, query \\ "") do
+      request(token, :get, "/api/rest/session" <> query)
+    end
+
+    # Catches: a session that can't reach its user, as a token stored without one.
+    test "is the request's own, with its user" do
+      user = user!()
+      session = session!(user)
+
+      body = json_response(current(session.token, "?include=user.profile"), 200)
+
+      assert {body["id"], body["user_id"], body["sudoer_id"], body["user"]["id"],
+              is_map(body["user"]["profile"])} ==
+               {session.id, user.id, nil, user.id, true}
+    end
+
+    # Catches: the session picked by its user rather than by the request, so someone signed
+    # in twice sees one of them, or neither.
+    test "is the one the request came in, of several" do
+      user = user!()
+      [first, second] = [session!(user), session!(user)]
+
+      assert {json_response(current(first.token), 200)["id"],
+              json_response(current(second.token), 200)["id"]} == {first.id, second.id}
+    end
+
+    # Catches: losing who is acting as the user, which the app shows and returns them to.
+    test "names the admin acting as its user" do
+      [admin, target] = [user!(tags: [:admin]), user!()]
+      {:ok, token, _claims} = Flirtual.Accounts.Sessions.start(target.id, sudoer_id: admin.id)
+
+      assert json_response(current(token), 200)["sudoer_id"] == admin.id
+    end
+
+    # Catches: a banned user locked out of their own account, and so of why they were banned.
+    test "lets a banned user read themselves" do
+      user = user!() |> ban!()
+
+      body = json_response(current(session!(user).token, "?include=user.profile"), 200)
+
+      assert body["user"]["id"] == user.id
+    end
+
+    # Catches: someone else's session answered to a request that isn't signed in.
+    test "is not found without one" do
+      session!(user!())
+
+      assert current(nil).status == 404
+    end
+  end
 end

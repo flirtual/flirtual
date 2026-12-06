@@ -3452,6 +3452,53 @@
         ],
         "type": "object"
       },
+      "session": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "When it ends unless used again; using it moves this on.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "sudoer_id": {
+            "description": "The moderator signed in as this user, if it's theirs to act as.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/user"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only sent when included."
+          },
+          "user_id": {
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "expires_at",
+          "id",
+          "sudoer_id",
+          "user_id"
+        ],
+        "type": "object"
+      },
       "sexuality": {
         "additionalProperties": false,
         "properties": {
@@ -12219,6 +12266,60 @@
         "summary": "For debugging: the plan for the actor's next queue refill, and whom it finds.",
         "tags": [
           "search_profile"
+        ]
+      }
+    },
+    "/api/rest/session": {
+      "get": {
+        "operationId": "getSession",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: user, user.profile, user.profile.images, user.profile.prompts, user.profile.preferences, user.profile.custom_weights, user.profile.advanced_filters, user.preferences, user.preferences.email_notifications, user.preferences.push_notifications, user.preferences.privacy, user.entitlements, user.connections, user.passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/session"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "The session this request was made in.",
+        "tags": [
+          "session"
         ]
       }
     },

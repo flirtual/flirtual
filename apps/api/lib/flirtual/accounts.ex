@@ -60,6 +60,10 @@ defmodule Flirtual.Accounts do
           on_success: {FlirtualWeb.Authentication, :put_token, [:passkey]}
       end
 
+      base_route "/session", Flirtual.Accounts.Session do
+        get :current, route: "/", operation_id: "getSession"
+      end
+
       base_route "/passkeys", Passkey do
         post :registration_options, route: "/options", operation_id: "passkeyRegistrationOptions"
         post :create, operation_id: "addPasskey"
@@ -132,11 +136,14 @@ defmodule Flirtual.Accounts do
     resource Flirtual.Accounts.ThirdPartySync
     resource Flirtual.Accounts.Passkey
     resource Flirtual.Accounts.Token
+    resource Flirtual.Accounts.Session
   end
 
   policies do
+    # A banned user still reads their session and themselves, to be shown the ban.
     policy always() do
-      authorize_if Flirtual.Checks.ActorNotBanned
+      authorize_if {Flirtual.Checks.ActorNotBanned,
+                    allow_banned: [{Flirtual.Accounts.Session, :current}, {User, :read}]}
     end
   end
 end
