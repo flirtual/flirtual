@@ -6,14 +6,14 @@ defmodule Flirtual.Accounts.Changes.CheckLoginOrigin do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Flag, Hash, User}
+  alias Flirtual.{Flag, Moderation, User}
 
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.after_action(changeset, fn
       _changeset, %{status: :successful, user_id: user_id} = login when not is_nil(user_id) ->
-        with :ok <- Hash.check_hash(user_id, "IP address", login.ip_address),
-             :ok <- Hash.check_hash(user_id, "device ID", login.device_id),
+        with :ok <- Moderation.check_hash(user_id, "IP address", login.ip_address),
+             :ok <- Moderation.check_hash(user_id, "device ID", login.device_id),
              :ok <- lock_born_at(user_id, login.ip_region),
              :ok <- Flag.check_ip_country(user_id, login.ip_region),
              do: {:ok, login}

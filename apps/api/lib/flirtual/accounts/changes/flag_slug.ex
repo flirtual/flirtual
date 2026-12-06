@@ -10,7 +10,7 @@ defmodule Flirtual.Accounts.Changes.FlagSlug do
     if Ash.Changeset.changing_attribute?(changeset, :slug) do
       Ash.Changeset.after_action(changeset, fn _changeset, user ->
         with :ok <- Flirtual.Flag.check_flags(user.id, user.slug),
-             :ok <- Flirtual.Hash.check_hash(user.id, "username", user.slug),
+             :ok <- Flirtual.Moderation.check_hash(user.id, "username", user.slug),
              do: {:ok, user}
       end)
     else

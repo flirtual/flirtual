@@ -13,7 +13,7 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
 
   require Ash.Query
 
-  alias Flirtual.{Chat, Discord, Hash, Media, Moderation, Users}
+  alias Flirtual.{Chat, Discord, Media, Moderation, Users}
   alias Flirtual.Data.DeleteReason
   alias Flirtual.Media.{Image, Storage}
 
@@ -63,11 +63,13 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
   end
 
   defp forget_identity(%{banned_at: nil} = user) do
-    with :ok <- Hash.delete(user.id), do: Moderation.forget_user_events(user.id)
+    with :ok <- Moderation.forget_hashes(user.id), do: Moderation.forget_user_events(user.id)
   end
 
-  defp forget_identity(user),
-    do: Media.retain_user_hashes(user.id, Hash.get_suspended_url(user.id))
+  defp forget_identity(user) do
+    with {:ok, suspension} <- Moderation.get_hash_suspension(user.id),
+         do: Media.retain_user_hashes(user.id, suspension && suspension.suspended_url)
+  end
 
   defp delete_files(user_id) do
     Image

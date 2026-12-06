@@ -4,7 +4,7 @@ defmodule Flirtual.Connections.Screen do
   signup's details are.
   """
   alias Flirtual.Connections.Providers
-  alias Flirtual.{Flag, Hash}
+  alias Flirtual.{Flag, Moderation}
 
   def screen(user_id, type, account) do
     provider = Providers.name!(type)
@@ -15,11 +15,11 @@ defmodule Flirtual.Connections.Screen do
 
     if email do
       Flag.check_email_flags(user_id, email)
-      Hash.check_hash(user_id, "email", email)
+      Moderation.check_hash(user_id, "email", email)
     end
 
-    Hash.check_hash(user_id, "#{provider} ID", account.uid)
-    if display_name, do: Hash.check_hash(user_id, "#{provider} username", display_name)
+    Moderation.check_hash(user_id, "#{provider} ID", account.uid)
+    if display_name, do: Moderation.check_hash(user_id, "#{provider} username", display_name)
 
     :ok
   end

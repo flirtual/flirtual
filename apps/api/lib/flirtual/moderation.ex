@@ -144,6 +144,13 @@ defmodule Flirtual.Moderation do
       define :review_reports_against, action: :review_all_against, args: [:target_id]
     end
 
+    resource Flirtual.Moderation.Hash do
+      define :check_hash, action: :check, args: [:user_id, :type, :text]
+      define :suspend_hashes, action: :suspend, args: [:user_id, :suspended_url]
+      define :forget_hashes, action: :forget, args: [:user_id]
+      define :get_hash_suspension, action: :suspension, args: [:user_id], not_found_error?: false
+    end
+
     resource Flag do
       define :create_flag, action: :create, args: [:type, :flag]
     end

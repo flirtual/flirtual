@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.Changes.SetUp do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Flag, Hash, Talkjs}
+  alias Flirtual.{Flag, Moderation, Talkjs}
 
   @impl true
   def init(options) do
@@ -55,7 +55,7 @@ defmodule Flirtual.Accounts.Changes.SetUp do
     with :ok <- Flag.check_email_flags(user.id, user.email) do
       if Application.get_env(:flirtual, :canary?, false),
         do: :ok,
-        else: Hash.check_hash(user.id, "email", user.email)
+        else: Moderation.check_hash(user.id, "email", user.email)
     end
   end
 end

@@ -14,7 +14,8 @@ defmodule FlirtualWeb.UsersRestTest do
   require Ecto.Query
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Hash, Repo, User, Users}
+  alias Flirtual.{Repo, User, Users}
+  alias Flirtual.Moderation.Hash
   alias Flirtual.Moderation.Event
   alias Flirtual.User.Profile.LikesAndPasses
 
@@ -403,13 +404,13 @@ defmodule FlirtualWeb.UsersRestTest do
       ban!(banned)
 
       for user <- [banned, other] do
-        Repo.insert!(%Hash{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
+        Ash.Seed.seed!(Hash, %{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
 
         conn = delete_as(user, "/api/rest/users/#{user.id}", %{reason: "bad_matches"})
         assert conn.status == 204
       end
 
-      assert Repo.all(Hash) |> Enum.map(& &1.hash) == ["hash-#{banned.id}"]
+      assert Hash |> Ash.read!() |> Enum.map(& &1.hash) == ["hash-#{banned.id}"]
     end
 
     # Catches: anyone able to delete someone else, or an admin's deletion going unrecorded.

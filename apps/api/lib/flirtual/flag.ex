@@ -10,7 +10,6 @@ defmodule Flirtual.Flag do
     Discord,
     Disposable,
     Flag,
-    Hash,
     Moderation,
     Repo,
     User,
@@ -273,7 +272,7 @@ defmodule Flirtual.Flag do
 
   def check_user_slug(user, slug) do
     with :ok <- check_flags(user.id, slug),
-         :ok <- Hash.check_hash(user.id, "username", slug) do
+         :ok <- Moderation.check_hash(user.id, "username", slug) do
       :ok
     end
   end
@@ -284,7 +283,7 @@ defmodule Flirtual.Flag do
   def check_profile_display_name(profile, display_name) do
     with :ok <- check_flags(profile.user_id, display_name),
          :ok <- check_discord_in_display_name(profile, display_name),
-         :ok <- Hash.check_hash(profile.user_id, "display name", display_name) do
+         :ok <- Moderation.check_hash(profile.user_id, "display name", display_name) do
       :ok
     end
   end
@@ -293,7 +292,7 @@ defmodule Flirtual.Flag do
 
   def check_profile_discord(profile, discord) do
     with :ok <- check_flags(profile.user_id, discord),
-         :ok <- Hash.check_hash(profile.user_id, "Discord", discord) do
+         :ok <- Moderation.check_hash(profile.user_id, "Discord", discord) do
       :ok
     end
   end
@@ -306,7 +305,7 @@ defmodule Flirtual.Flag do
     with :ok <- check_flags(profile.user_id, vrchat) do
       if String.downcase(String.trim(vrchat_name || "")) in @placeholder_vrchat_names,
         do: :ok,
-        else: Hash.check_hash(profile.user_id, "VRChat", vrchat)
+        else: Moderation.check_hash(profile.user_id, "VRChat", vrchat)
     end
   end
 
@@ -314,7 +313,7 @@ defmodule Flirtual.Flag do
 
   def check_profile_facetime(profile, facetime) do
     with :ok <- check_flags(profile.user_id, facetime),
-         :ok <- Hash.check_hash(profile.user_id, "FaceTime", facetime) do
+         :ok <- Moderation.check_hash(profile.user_id, "FaceTime", facetime) do
       :ok
     end
   end
