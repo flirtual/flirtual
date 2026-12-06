@@ -185,6 +185,12 @@ defmodule Flirtual.Moderation.ActionsTest do
              {:active, :shadowbanned, :active}
   end
 
+  # Bug: a report with no target saved, then crashed blocking nobody.
+  test "a report names who it reports", %{users: users} do
+    assert {:error, %Ash.Error.Invalid{errors: [%{field: :target_id}]}} =
+             Ash.create(Report, %{reason_id: "spam"}, actor: users.user)
+  end
+
   test "a passed age check lifts an underage ban made before it, and clears the birthday",
        %{users: users} do
     {:ok, _} =

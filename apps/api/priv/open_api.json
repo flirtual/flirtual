@@ -12357,14 +12357,12 @@
                   },
                   "target_id": {
                     "example": "adBxtWMVuzFnCV2onyknAM",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
+                    "type": "string"
                   }
                 },
                 "required": [
-                  "reason_id"
+                  "reason_id",
+                  "target_id"
                 ],
                 "type": "object"
               }

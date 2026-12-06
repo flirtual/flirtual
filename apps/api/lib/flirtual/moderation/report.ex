@@ -78,6 +78,7 @@ defmodule Flirtual.Moderation.Report do
       primary? true
       description "Report a user, which also blocks them."
       accept [:target_id, :reason_id, :message, :images]
+      require_attributes [:target_id]
 
       change relate_actor(:user, allow_nil?: false)
 
