@@ -238,6 +238,34 @@ defmodule FlirtualWeb.UsersRestTest do
       assert Repo.get!(User, me.id).fcm_tokens == ["device-token"]
     end
 
+    # Catches: TalkJS called while adding the token, so its failure answers an error for a token
+    # already saved, and the app's retry, finding the token, never reaches TalkJS.
+    test "a push token reaches TalkJS by a job, whatever TalkJS answers" do
+      me = Flirtual.Test.Accounts.user!()
+      config = Application.get_env(:flirtual, Flirtual.Talkjs)
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.Talkjs, config) end)
+
+      Application.put_env(:flirtual, Flirtual.Talkjs,
+        app_id: "app",
+        access_token: "secret",
+        req_options: [plug: {Req.Test, Flirtual.Talkjs}, retry: false]
+      )
+
+      Req.Test.stub(Flirtual.Talkjs, &Plug.Conn.send_resp(&1, 500, "{}"))
+
+      status =
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          patch_as(me, "/api/rest/users/#{me.id}/push-tokens", %{type: "fcm", token: "device"}).status
+        end)
+
+      assert {status, Repo.get!(User, me.id).fcm_tokens} == {200, ["device"]}
+
+      assert_enqueued(
+        worker: Flirtual.Accounts.PushNotifications.AshOban.Worker.SyncToTalkjs,
+        args: %{"primary_key" => %{"preferences_id" => me.id}}
+      )
+    end
+
     # Catches: dismissing one announcement losing the others, or their order.
     test "removing news keeps the rest, in order" do
       me = insert_user("me")

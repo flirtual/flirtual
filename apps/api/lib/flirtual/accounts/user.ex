@@ -359,7 +359,6 @@ defmodule Flirtual.Accounts.User do
 
     update :add_push_token do
       description "Lets a device the user signed in on receive their push notifications."
-      require_atomic? false
 
       argument :type, :atom, allow_nil?: false, constraints: [one_of: [:apns, :fcm]]
       argument :token, :string, allow_nil?: false, sensitive?: true
