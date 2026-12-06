@@ -208,7 +208,7 @@ defmodule Flirtual.Profiles.Profile do
       change Changes.Timezone
       change Changes.ResolveVRChat
       change Changes.IgnoreDisabled
-      validate Validations.Required
+      validate Flirtual.Validations.Required
       change Flirtual.Changes.UpdateStatus
       change Changes.CheckFlags
 

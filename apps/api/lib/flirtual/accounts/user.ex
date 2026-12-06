@@ -11,7 +11,7 @@ defmodule Flirtual.Accounts.User do
 
   alias Flirtual.Accounts.{Changes, Passkey, Preferences}
   alias Flirtual.Accounts.Actions.StrategyAction
-  alias Flirtual.Accounts.Validations.{ConfirmsCurrentEmail, Email, Password}
+  alias Flirtual.Accounts.Validations.{BornAt, ConfirmsCurrentEmail, Email, Password, Slug}
   alias AshAuthentication.AddOn.Confirmation.ConfirmChange
   alias AshAuthentication.GenerateTokenChange
 
@@ -318,6 +318,68 @@ defmodule Flirtual.Accounts.User do
       change Changes.EndOtherSessions
     end
 
+    update :update do
+      description """
+      Changes the user's birthday, username, and whether their Discord is in their biography.
+      A birthday that makes them under 18 bans them, and answers `banned_underage`.
+      """
+
+      require_atomic? false
+      accept [:born_at, :slug, :tns_discord_in_biography]
+
+      argument :required, {:array, :atom} do
+        description "Fields the form requires, which must have a value afterwards."
+        default []
+        constraints items: [one_of: [:born_at, :slug, :tns_discord_in_biography]]
+      end
+
+      validate Flirtual.Validations.Required
+      validate Slug
+      validate BornAt
+
+      change Changes.CheckSlug
+      change Changes.CheckBornAt
+      change {Flirtual.Changes.UpdateStatus, owner: :id}
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
+      emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :id]
+    end
+
+    update :add_push_token do
+      description "Lets a device the user signed in on receive their push notifications."
+      require_atomic? false
+
+      argument :type, :atom, allow_nil?: false, constraints: [one_of: [:apns, :fcm]]
+      argument :token, :string, allow_nil?: false, sensitive?: true
+
+      change Changes.AddPushToken
+    end
+
+    update :reset_push_count do
+      description "Clears the badge count the user's devices show, once they've caught up."
+      change set_attribute(:push_count, 0)
+    end
+
+    update :update_rating_prompts do
+      description "Records how many times the user has been asked to rate the app."
+      accept [:rating_prompts]
+    end
+
+    update :remove_news do
+      description "Dismisses announcements the user has seen."
+
+      require_atomic? false
+
+      argument :news, {:array, :string}, allow_nil?: false
+
+      # Locked, so news sent to the user meanwhile (`Flirtual.Users.add_news/2`) isn't lost.
+      change get_and_lock_for_update()
+
+      change fn changeset, _context ->
+        news = Ash.Changeset.get_argument(changeset, :news)
+        Ash.Changeset.change_attribute(changeset, :news, changeset.data.news -- news)
+      end
+    end
+
     update :deactivate do
       description "Hides the user from everyone until they reactivate."
       require_atomic? false
@@ -610,7 +672,17 @@ defmodule Flirtual.Accounts.User do
       authorize_if actor_present()
     end
 
-    policy action([:update_email, :update_password, :deactivate, :reactivate]) do
+    policy action([
+             :update,
+             :add_push_token,
+             :reset_push_count,
+             :update_rating_prompts,
+             :remove_news,
+             :update_email,
+             :update_password,
+             :deactivate,
+             :reactivate
+           ]) do
       description "the user, unless banned"
       forbid_if expr(not is_nil(^actor(:banned_at)))
       authorize_if expr(id == ^actor(:id))

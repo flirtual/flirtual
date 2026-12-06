@@ -1,4 +1,4 @@
-defmodule Flirtual.Profiles.Validations.Required do
+defmodule Flirtual.Validations.Required do
   @moduledoc """
   Each field the `required` argument names has a value once the change applies, so the form
   step that sent it can't be saved without them. Blank text counts as no value; an empty list

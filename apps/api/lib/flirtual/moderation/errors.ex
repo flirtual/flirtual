@@ -12,6 +12,13 @@ defmodule Flirtual.Moderation.Errors do
     def message(_), do: "Your account is banned"
   end
 
+  defmodule BannedUnderage do
+    @moduledoc "The birthday the actor gave makes them under 18, so they were just banned."
+    @derive {AshRest.ToRestError, status: 403, code: "banned_underage"}
+    use Splode.Error, class: :forbidden
+    def message(_), do: "You must be at least 18"
+  end
+
   defmodule WarningUnacknowledged do
     @moduledoc "The actor has a warning to acknowledge before they may do this."
     @derive {AshRest.ToRestError, status: 403, code: "warning_unacknowledged"}

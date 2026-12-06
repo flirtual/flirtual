@@ -985,7 +985,7 @@ defmodule Flirtual.Discord do
           fields: [
             %{
               name: "Previous date of birth",
-              value: Date.to_iso8601(previous_born_at),
+              value: if(previous_born_at, do: Date.to_iso8601(previous_born_at), else: "None"),
               inline: true
             },
             %{
