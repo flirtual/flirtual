@@ -89,7 +89,7 @@ defmodule Flirtual.MixProject do
        ref: "35728abf068bfe0c602e0b9d29b6093092473a52",
        sparse: "instrumentation/opentelemetry_finch"},
       {:jason, "~> 1.4"},
-      {:gettext, "~> 1.0.0"},
+      {:gettext, "~> 1.1.0"},
       {:flirtual_data, path: "../../packages/data"},
       {:ex_cldr_collation, "~> 1.1"},
       {:ex_cldr_messages, "~> 2.0"},
