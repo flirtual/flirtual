@@ -384,8 +384,8 @@ importers:
         specifier: ^8.1.1
         version: 8.1.1(@capacitor/core@8.6.3)
       '@capgo/capacitor-inappbrowser':
-        specifier: 8.27.9
-        version: 8.27.9(@capacitor/core@8.6.3)
+        specifier: 8.28.0
+        version: 8.28.0(@capacitor/core@8.6.3)
       '@capgo/capacitor-social-login':
         specifier: ^8.7.5
         version: 8.7.13(@capacitor/core@8.6.3)
@@ -444,8 +444,8 @@ importers:
         specifier: ^8.2.0
         version: 8.5.3(@typescript/typescript6@6.0.2)(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)
       '@revenuecat/purchases-capacitor':
-        specifier: 15.0.0
-        version: 15.0.0(@capacitor/core@8.6.3)
+        specifier: 15.1.0
+        version: 15.1.0(@capacitor/core@8.6.3)
       '@sableclient/twemoji-font':
         specifier: 1.0.4
         version: 1.0.4
@@ -1574,8 +1574,8 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capgo/capacitor-inappbrowser@8.27.9':
-    resolution: {integrity: sha512-Jv+P3/SEPcumVOKKsGZSqeoNmKsaaxWa0PuWEqT21onHo/wxogSXspcP2OBtMzUUAzzq/iuNo8XEywbTxyxasw==}
+  '@capgo/capacitor-inappbrowser@8.28.0':
+    resolution: {integrity: sha512-JCgiIkjzVF7rp0YTXateZZxUc5Q0lL3FhFrmMfMOM8mOfS4zKy/y31fE1Bi7eApFpO9T58s1CZzFUOF/L/vTqA==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
@@ -4127,13 +4127,13 @@ packages:
   '@remix-run/route-pattern@0.22.1':
     resolution: {integrity: sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==}
 
-  '@revenuecat/purchases-capacitor@15.0.0':
-    resolution: {integrity: sha512-UHoLhkBSZvTsr0G4cXTTlLBxu8hAVhp8oavlX2xdqunG8puCTMUguaN52LrQgfYSh/y6+cZvnH187NCRc2ZhFA==}
+  '@revenuecat/purchases-capacitor@15.1.0':
+    resolution: {integrity: sha512-lZ6jVBizri+q1gu7YtjWH/j0rYuwlA2BX2rolGHj0VVZSy9z6ffZxq7nbicVj/RaQiEar3Gj3/Mft/czt9Debg==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@revenuecat/purchases-typescript-internal-esm@21.0.0':
-    resolution: {integrity: sha512-v+oMVu4FeZkS4P8z9lMAgzgHbLMUdF784Otd1vrzl7ky3/A5ho1D3plNhEGwD77N1TJIBPoXURCca4TY0Ib/eQ==}
+  '@revenuecat/purchases-typescript-internal-esm@21.3.0':
+    resolution: {integrity: sha512-8sR6mP2b4XD2528UDktqFm7dCgTqynbhEX9bfSLb2WeL6XEWG4QyDghI/CLnBI64cGjuK4WvJ8jqm7P4InLY+Q==}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
@@ -9726,7 +9726,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.6.3
 
-  '@capgo/capacitor-inappbrowser@8.27.9(@capacitor/core@8.6.3)':
+  '@capgo/capacitor-inappbrowser@8.28.0(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
 
@@ -11912,12 +11912,12 @@ snapshots:
 
   '@remix-run/route-pattern@0.22.1': {}
 
-  '@revenuecat/purchases-capacitor@15.0.0(@capacitor/core@8.6.3)':
+  '@revenuecat/purchases-capacitor@15.1.0(@capacitor/core@8.6.3)':
     dependencies:
       '@capacitor/core': 8.6.3
-      '@revenuecat/purchases-typescript-internal-esm': 21.0.0
+      '@revenuecat/purchases-typescript-internal-esm': 21.3.0
 
-  '@revenuecat/purchases-typescript-internal-esm@21.0.0': {}
+  '@revenuecat/purchases-typescript-internal-esm@21.3.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
