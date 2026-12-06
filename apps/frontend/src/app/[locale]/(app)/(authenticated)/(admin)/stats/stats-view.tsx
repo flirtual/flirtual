@@ -51,7 +51,7 @@ const StatChart: FC<{
 }> = ({ stat, name, title }) => {
 	const data = useQuery({
 		queryKey: statSeriesKey(name),
-		queryFn: ({ queryKey: [, name], signal }) => Stats.get(name, { signal })
+		queryFn: ({ queryKey: [, name], signal }) => Stats.get(name, signal)
 	});
 
 	return (
@@ -72,7 +72,7 @@ const StatsContent: FC = () => {
 
 	const index = useQuery({
 		queryKey: statsIndexKey(),
-		queryFn: ({ signal }) => Stats.index({ signal })
+		queryFn: ({ signal }) => Stats.index(signal)
 	});
 
 	const [selectedKey, setSelectedKey] = useState(index.stats[0]?.key ?? "dau");
@@ -167,7 +167,7 @@ const StatsContent: FC = () => {
 				<span className="text-sm text-black-30 dark:text-white-50">
 					Updated
 					{" "}
-					{index.updatedAt}
+					{index.updated_at}
 				</span>
 			</div>
 		</div>

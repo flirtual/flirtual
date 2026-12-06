@@ -3635,6 +3635,12 @@
         ],
         "type": "object"
       },
+      "stat": {
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
       "support_article": {
         "additionalProperties": false,
         "properties": {
@@ -13867,6 +13873,108 @@
         "summary": "Show the user a message they must acknowledge, optionally hiding them until then.",
         "tags": [
           "standing"
+        ]
+      }
+    },
+    "/api/rest/stats": {
+      "get": {
+        "operationId": "listStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Every stat, as the analytics job's `index.json` lists them: `updated_at`, and `stats`,\neach with how to chart it and the `name` (a template, with `dimensions`) to fetch it by.\n",
+        "tags": [
+          "stat"
+        ]
+      }
+    },
+    "/api/rest/stats/{name}": {
+      "get": {
+        "operationId": "getStat",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "columns": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "rows": {
+                      "items": {
+                        "items": {},
+                        "type": "array"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "columns",
+                    "rows"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "A stat's values: a row for each date, positional under `columns`, dates as strings and\nthe rest as numbers, or null where the job wrote none.\n",
+        "tags": [
+          "stat"
         ]
       }
     },

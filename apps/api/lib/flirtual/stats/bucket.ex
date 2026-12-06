@@ -1,4 +1,10 @@
-defmodule Flirtual.Stats do
+defmodule Flirtual.Stats.Bucket do
+  @moduledoc """
+  The stats bucket, which the analytics job fills: `index.json`, listing each stat, and a CSV
+  for each one.
+  """
+  alias Flirtual.Errors.{Failed, InvalidInput}
+
   # Allowed filename characters.
   @name_pattern ~r/^[a-z0-9_]+$/
 
@@ -10,34 +16,31 @@ defmodule Flirtual.Stats do
 
   def series(name) do
     with {:ok, body} <- csv(name) do
-      {:ok, parse_csv(body)}
+      {:ok, Map.put(parse_csv(body), :name, name)}
     end
   end
 
-  def csv(name) do
-    with :ok <- validate_name(name) do
-      get_object(name <> ".csv")
-    end
+  defp csv(name) do
+    if is_binary(name) and Regex.match?(@name_pattern, name),
+      do: get_object(name <> ".csv"),
+      else: {:error, InvalidInput.exception(field: :name, code: :invalid_stat_name)}
   end
-
-  defp validate_name(name) when is_binary(name) do
-    if Regex.match?(@name_pattern, name),
-      do: :ok,
-      else: {:error, {:bad_request, :invalid_stat_name}}
-  end
-
-  defp validate_name(_), do: {:error, {:bad_request, :invalid_stat_name}}
 
   defp get_object(key) do
     if Application.get_env(:flirtual, :local_uploads?) do
-      {:error, {:service_unavailable, :stats_unavailable}}
+      {:error, Failed.exception(status: 503, code: :stats_unavailable)}
     else
       bucket = Application.fetch_env!(:flirtual, :buckets).stats
 
       case ExAws.S3.get_object(bucket, key) |> ExAws.request() do
-        {:ok, %{body: body}} -> {:ok, body}
-        {:error, {:http_error, 404, _}} -> {:error, {:not_found, :stat_not_found}}
-        {:error, _} -> {:error, {:internal_server_error, :stats_unavailable}}
+        {:ok, %{body: body}} ->
+          {:ok, body}
+
+        {:error, {:http_error, 404, _}} ->
+          {:error, Failed.exception(status: 404, code: :stat_not_found)}
+
+        {:error, _} ->
+          {:error, Failed.exception(status: 502, code: :stats_unavailable)}
       end
     end
   end
@@ -48,9 +51,7 @@ defmodule Flirtual.Stats do
   # which one to plot against.
   @date_columns ["date", "cohort_date"]
 
-  # Rows are positional rather than keyed by column name: the api client
-  # camel-cases every json key it receives, which would rename `cohort_date` out
-  # of step with the column names index.json refers to.
+  # Rows are positional rather than keyed by column name, as the CSV is.
   defp parse_csv(body) do
     case String.split(body, ["\r\n", "\n"], trim: true) do
       [] ->

@@ -274,17 +274,6 @@ defmodule FlirtualWeb.Router do
           get("/meta/callback/app", ConnectionController, :meta_callback_app)
         end
 
-        scope "/stats" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", StatsController, :index)
-
-          scope "/:stat_name" do
-            get("/", StatsController, :get)
-            get("/download", StatsController, :download)
-          end
-        end
-
         scope "/conversations" do
           pipe_through([:require_authenticated_user, :require_valid_user])
 
