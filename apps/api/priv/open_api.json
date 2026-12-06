@@ -5382,6 +5382,105 @@
         ]
       }
     },
+    "/api/rest/auth/provider": {
+      "post": {
+        "operationId": "signInWithProvider",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "authorization_code": {
+                    "description": "Apple's, beside the id token: kept to revoke the link later.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "device_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id_token": {
+                    "description": "What the native sign-in SDK gave.",
+                    "type": "string"
+                  },
+                  "notifications": {
+                    "description": "Whether to send someone signing up the newsletter.",
+                    "type": "boolean"
+                  },
+                  "provider": {
+                    "enum": [
+                      "apple",
+                      "google"
+                    ],
+                    "type": "string"
+                  },
+                  "signup": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id_token",
+                  "provider"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Signs in with the id token a native sign-in SDK gave, as whoever its account is linked to.\nWith `signup`, an account linked to nobody makes them one, as `connection_no_account`\notherwise refuses it.\n",
+        "tags": [
+          "user"
+        ]
+      }
+    },
     "/api/rest/ban-reasons": {
       "get": {
         "operationId": "listBanReasons",
@@ -5884,6 +5983,87 @@
         "summary": "How many accounts exist, for the landing page.",
         "tags": [
           "config"
+        ]
+      }
+    },
+    "/api/rest/connections/native": {
+      "post": {
+        "operationId": "linkConnectionWithToken",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "authorization_code": {
+                    "description": "Apple's, beside the id token: kept to revoke the link later.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id_token": {
+                    "description": "What the native sign-in SDK gave.",
+                    "type": "string"
+                  },
+                  "provider": {
+                    "enum": [
+                      "apple",
+                      "google"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id_token",
+                  "provider"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "enum": [
+                    "linked",
+                    "already_linked"
+                  ],
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Links the account a native sign-in SDK's id token vouches for to the actor.",
+        "tags": [
+          "connection"
         ]
       }
     },

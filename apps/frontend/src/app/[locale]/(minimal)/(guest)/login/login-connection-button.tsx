@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { Authentication } from "~/api/auth";
+import { signInWithProvider } from "@flirtual/api-client";
+import { apiErrorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
 import { Button } from "~/components/button";
 import { ConnectionMetadata } from "~/connections";
@@ -94,23 +95,16 @@ export const LoginConnectionButton: FC<LoginConnectionButtonProps> = ({
 				return;
 			}
 
-			const response = await Authentication.socialLogin({
-				provider: type,
-				idToken,
-				authorizationCode,
-				deviceId,
-				notifications,
-				signup
+			await signInWithProvider({
+				body: {
+					provider: type,
+					id_token: idToken,
+					authorization_code: authorizationCode,
+					device_id: deviceId,
+					notifications,
+					signup
+				}
 			});
-
-			if ("error" in response) {
-				toasts.add({ type: "error", value: t(`errors.${response.error}` as any) });
-				return;
-			}
-
-			if ("status" in response) {
-				return;
-			}
 
 			await succeeded(type);
 			await invalidate({ refetchType: "none" });
@@ -122,8 +116,9 @@ export const LoginConnectionButton: FC<LoginConnectionButtonProps> = ({
 
 			if ((reason as { code?: unknown })?.code === "USER_CANCELLED") return;
 
-			if (isWretchError(reason)) {
-				toasts.add({ type: "error", value: t(`errors.${reason.json?.error}` as any) });
+			const text = apiErrorText(t, reason);
+			if (text) {
+				toasts.add({ type: "error", value: text });
 				return;
 			}
 

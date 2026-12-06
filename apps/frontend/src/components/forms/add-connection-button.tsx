@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { deleteConnection } from "@flirtual/api-client";
-import { Authentication } from "~/api/auth";
+import { deleteConnection, linkConnectionWithToken } from "@flirtual/api-client";
+import { apiErrorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
@@ -41,7 +41,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 	const session = useOptionalSession();
 	const navigate = useNavigate();
 	const toasts = useToast();
-	const { native, id: deviceId } = useDevice();
+	const { native } = useDevice();
 	const { t } = useTranslation();
 	const [isLoading, setIsLoading] = useState(false);
 
@@ -79,21 +79,11 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 				return;
 			}
 
-			const response = await Authentication.socialLogin({
-				provider: type,
-				idToken,
-				authorizationCode,
-				deviceId
+			const { data: status } = await linkConnectionWithToken({
+				body: { provider: type, id_token: idToken, authorization_code: authorizationCode }
 			});
 
-			if ("error" in response) {
-				toasts.add({ type: "error", value: t(`errors.${response.error}` as any) });
-				return;
-			}
-
-			if ("status" in response && response.status === "linked") {
-				toasts.add(t("linked_connection"));
-			}
+			if (status === "linked") toasts.add(t("linked_connection"));
 
 			await invalidate({ queryKey: sessionKey() });
 		}
@@ -102,8 +92,9 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 
 			if ((reason as { code?: unknown })?.code === "USER_CANCELLED") return;
 
-			if (isWretchError(reason)) {
-				toasts.add({ type: "error", value: t(`errors.${reason.json?.error}` as any) });
+			const text = apiErrorText(t, reason);
+			if (text) {
+				toasts.add({ type: "error", value: text });
 				return;
 			}
 

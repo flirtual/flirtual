@@ -12,6 +12,7 @@ defmodule Flirtual.Connections do
   rest do
     routes do
       base_route "/connections", Flirtual.Connections.Connection do
+        post :link_with_token, route: "/native", operation_id: "linkConnectionWithToken"
         delete :unlink, operation_id: "deleteConnection"
       end
 

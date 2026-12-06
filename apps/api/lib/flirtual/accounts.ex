@@ -55,6 +55,11 @@ defmodule Flirtual.Accounts do
           operation_id: "signInWithPassword",
           on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
 
+        post :sign_in_with_provider,
+          route: "/provider",
+          operation_id: "signInWithProvider",
+          on_success: {FlirtualWeb.Authentication, :put_token, [:provider]}
+
         post :verify_sign_in,
           route: "/password/verify",
           operation_id: "verifySignIn",

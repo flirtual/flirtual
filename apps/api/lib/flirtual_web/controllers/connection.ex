@@ -6,10 +6,9 @@ defmodule FlirtualWeb.ConnectionController do
   import Phoenix.Controller
   import Flirtual.Utilities
 
-  alias Flirtual.{Connection, Connections, Jwt, Meta, User, Users}
-  alias Flirtual.Connections.{Providers, Refused}
+  alias Flirtual.{Jwt, Meta, Users}
+  alias Flirtual.Connections.{Grant, Providers}
   alias Flirtual.Errors.InvalidInput
-  alias Flirtual.User.Login
   alias FlirtualWeb.Authentication
 
   action_fallback(FlirtualWeb.FallbackController)
@@ -426,7 +425,6 @@ defmodule FlirtualWeb.ConnectionController do
             end
 
           handle_grant(conn, user, profile, type,
-            response: :redirect,
             redirect_type: redirect_type,
             next: state_data.next,
             notifications: state_data.notifications,
@@ -465,47 +463,6 @@ defmodule FlirtualWeb.ConnectionController do
     end
   end
 
-  # Native SDK flow - verify id_token directly
-  def grant(conn, %{"type" => type, "id_token" => _} = params) do
-    type = to_atom(type)
-
-    with {:ok, _provider} <- Providers.fetch(type),
-         {:ok, profile} <- verify_token(type, params) do
-      user = conn.assigns[:session] && conn.assigns[:session].user
-
-      handle_grant(conn, user, profile, type,
-        response: :json,
-        device_id: params["device_id"],
-        notifications: truthy?(params["notifications"]),
-        register: truthy?(params["signup"])
-      )
-    else
-      {:error, :provider_not_found} ->
-        {:error, {:bad_request, :provider_not_found, %{type: type}}}
-
-      {:error, :not_supported} ->
-        {:error, {:bad_request, :native_login_not_supported, %{type: type}}}
-
-      {:error, :invalid_token} ->
-        Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), nil, nil, method: type)
-        {:error, {:unauthorized, :invalid_token}}
-
-      {:error, :token_expired} ->
-        Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), nil, nil, method: type)
-        {:error, {:unauthorized, :token_expired}}
-
-      {:error, :unverified_email} ->
-        {:error, {:bad_request, :connection_verify_email}}
-
-      {:error, :missing_token} ->
-        {:error, {:bad_request, :missing_token}}
-
-      {:error, reason} when is_atom(reason) ->
-        log(:error, [:grant], reason: reason)
-        {:error, {:unauthorized, reason}}
-    end
-  end
-
   defp apple_android_grant(conn, code, state) do
     case Flirtual.Apple.exchange_code(code, platform: :android) do
       {:ok, tokens} ->
@@ -523,134 +480,35 @@ defmodule FlirtualWeb.ConnectionController do
     end
   end
 
-  # Verify id_token from native SDK (Apple, Google, etc.)
-  defp verify_token(:apple, params) do
-    id_token = params["id_token"]
-
-    if is_nil(id_token) or id_token == "" do
-      {:error, :missing_token}
-    else
-      case Flirtual.Apple.verify_native_token(id_token, params["authorization_code"]) do
-        {:ok, claims} ->
-          {:ok,
-           %{
-             uid: claims["sub"],
-             email: claims["email"],
-             # Apple doesn't provide a display name, use email
-             display_name: claims["email"],
-             avatar: nil
-           }
-           |> Map.merge(apple_native_tokens(params["authorization_code"]))}
-
-        error ->
-          error
-      end
-    end
-  end
-
-  defp verify_token(:google, params) do
-    id_token = params["id_token"]
-
-    if is_nil(id_token) or id_token == "" do
-      {:error, :missing_token}
-    else
-      case Flirtual.Google.verify_native_token(id_token) do
-        {:ok, claims} -> {:ok, Flirtual.Google.profile(claims)}
-        error -> error
-      end
-    end
-  end
-
-  defp verify_token(type, _params) do
-    log(:warning, [:verify_token], "Native login not implemented for #{type}")
-    {:error, :not_supported}
-  end
-
-  defp apple_native_tokens(authorization_code) do
-    case Flirtual.Apple.exchange_native_code(authorization_code) do
-      {:ok, tokens} -> tokens
-      _ -> %{access_token: nil, refresh_token: nil}
-    end
-  end
-
-  # Core grant logic - handles all connection scenarios
+  # Where the redirect flow lands once the provider has vouched for an account.
   defp handle_grant(conn, user, profile, type, options) do
-    connection = Connection.get(uid: profile.uid, type: type)
+    redirect_type = options[:redirect_type]
 
-    case {user, connection} do
-      # Logged in: link the account to them, refreshing or moving it as needed.
-      {%User{} = user, connection} ->
-        link_connection(conn, user, connection, profile, type, options)
+    case Grant.resolve(user, profile, type,
+           signup: options[:register],
+           notifications: options[:notifications]
+         ) do
+      {:ok, status} when status in [:linked, :already_linked] ->
+        grant_next(conn, redirect_type, options[:next])
 
-      # Not logged in, connection exists -> refresh its tokens and log them in.
-      {nil, %Connection{user: %User{} = login_user}} ->
-        Connections.link_connection(type, account(profile), actor: login_user)
-        create_session(conn, login_user, type, options)
+      {:ok, {:signed_in, user}} ->
+        {_session, conn} = Authentication.sign_in(conn, user, method: type)
+        grant_next(conn, redirect_type, options[:next])
 
-      # Not logged in, no connection: register only from the sign-up flow, else reject.
-      {nil, nil} ->
-        if options[:register] do
-          register_user(conn, profile, type, options)
-        else
-          respond_error(conn, :connection_no_account, type, nil, options, options[:error_next])
-        end
+      # New users go directly to onboarding; logins keep their `next`.
+      {:ok, {:signed_up, user}} ->
+        {_session, conn} = Authentication.sign_in(conn, user, method: type)
+        grant_next(conn, redirect_type, onboarding_url())
+
+      {:error, :connection_no_account} ->
+        grant_error(conn, redirect_type, :connection_no_account, type, nil, options[:error_next])
+
+      {:error, {:refused, reason, connection}} ->
+        grant_error(conn, redirect_type, reason, type, connection, options[:next])
+
+      {:error, {:sign_up, reason}} ->
+        grant_error(conn, redirect_type, sign_up_error(reason), type, nil, options[:error_next])
     end
-  end
-
-  defp link_connection(conn, user, connection, profile, type, options) do
-    case Connections.link_connection(type, account(profile), actor: user) do
-      {:ok, :linked} ->
-        respond_success(conn, options, :linked, :created)
-
-      {:ok, :already_linked} ->
-        respond_success(conn, options, :already_linked)
-
-      {:error, error} ->
-        case refusal(error) do
-          nil -> raise error
-          reason -> respond_error(conn, reason, type, connection, options, options[:next])
-        end
-    end
-  end
-
-  # What the provider told us about the account, as `Connections.link_connection/3` takes it.
-  defp account(profile) do
-    Map.take(profile, [
-      :uid,
-      :display_name,
-      :avatar,
-      :email,
-      :access_token,
-      :refresh_token,
-      :scope
-    ])
-  end
-
-  defp refusal(%{errors: errors}),
-    do: Enum.find_value(errors, fn error -> match?(%Refused{}, error) && error.reason end)
-
-  defp refusal(_error), do: nil
-
-  # Create a session for an existing user
-  defp create_session(conn, user, type, options) do
-    {session, conn} =
-      Authentication.sign_in(conn, user,
-        method: type,
-        device_id: options[:device_id]
-      )
-
-    case options[:response] do
-      :redirect ->
-        grant_next(conn, options[:redirect_type], options[:next])
-
-      :json ->
-        conn |> put_status(:ok) |> json(Flirtual.Policy.transform(conn, session))
-    end
-  end
-
-  # Register a new user via connection
-  defp register_user(conn, profile, type, options) do
-    do_register_user(conn, profile, type, options)
   end
 
   defp onboarding_url do
@@ -659,93 +517,19 @@ defmodule FlirtualWeb.ConnectionController do
     |> URI.to_string()
   end
 
-  defp do_register_user(conn, profile, type, options) do
-    case Ash.create(
-           Flirtual.Accounts.User,
-           %{email: profile.email, notifications: options[:notifications] == true},
-           action: :sign_up_with_connection,
-           authorize?: false
-         ) do
-      {:ok, %{id: user_id}} ->
-        user = Users.get(user_id)
-
-        {:ok, :linked} = Connections.link_connection(type, account(profile), actor: user)
-
-        {session, conn} =
-          Authentication.sign_in(conn, user,
-            method: type,
-            device_id: options[:device_id]
-          )
-
-        case options[:response] do
-          # New users go directly to onboarding. Logins (create_session/4) keep
-          # their `next`.
-          :redirect ->
-            grant_next(conn, options[:redirect_type], onboarding_url())
-
-          :json ->
-            conn |> put_status(:created) |> json(Flirtual.Policy.transform(conn, session))
-        end
-
-      {:error, reason} ->
-        {status, message} = registration_error(reason)
-
-        case options[:response] do
-          :redirect ->
-            grant_error(conn, options[:redirect_type], message, type, nil, options[:error_next])
-
-          :json ->
-            {:error, {status, message}}
-        end
-    end
-  end
-
-  defp registration_error(%Ash.Error.Invalid{errors: errors} = error) do
-    email_error =
-      Enum.find_value(errors, fn
-        %InvalidInput{field: :email, code: code} -> code
-        _ -> nil
-      end)
-
-    case email_error do
-      :email_domain_blocked ->
-        {:bad_request, :email_domain_blocked}
-
-      :email_in_use ->
-        {:conflict, :email_in_use}
+  defp sign_up_error(%Ash.Error.Invalid{errors: errors} = error) do
+    Enum.find_value(errors, fn
+      %InvalidInput{field: :email, code: code}
+      when code in [:email_domain_blocked, :email_in_use] ->
+        code
 
       _ ->
-        log(:error, [:grant, :register], reason: error)
-        {:bad_request, :registration_failed}
-    end
+        nil
+    end) || sign_up_error({:unexpected, error})
   end
 
-  defp registration_error(reason) do
+  defp sign_up_error(reason) do
     log(:error, [:grant, :register], reason: reason)
-    {:bad_request, :registration_failed}
-  end
-
-  # Response helpers
-  defp respond_success(conn, options, status, http_status \\ :ok) do
-    case options[:response] do
-      :redirect -> grant_next(conn, options[:redirect_type], options[:next])
-      :json -> conn |> put_status(http_status) |> json(%{status: to_string(status)})
-    end
-  end
-
-  defp respond_error(conn, message, type, connection, options, next) do
-    case options[:response] do
-      :redirect ->
-        grant_error(conn, options[:redirect_type], message, type, connection, next)
-
-      :json ->
-        if connection do
-          Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), connection.user.id, nil,
-            method: type
-          )
-        end
-
-        {:error, {:unauthorized, message}}
-    end
+    :registration_failed
   end
 end

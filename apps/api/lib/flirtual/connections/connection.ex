@@ -53,6 +53,24 @@ defmodule Flirtual.Connections.Connection do
       filter expr(type == ^arg(:type) and uid == ^arg(:uid))
     end
 
+    action :link_with_token, :atom do
+      description "Links the account a native sign-in SDK's id token vouches for to the actor."
+      constraints one_of: [:linked, :already_linked]
+
+      argument :provider, :atom, allow_nil?: false, constraints: [one_of: [:apple, :google]]
+
+      argument :id_token, :string,
+        allow_nil?: false,
+        sensitive?: true,
+        description: "What the native sign-in SDK gave."
+
+      argument :authorization_code, :string,
+        sensitive?: true,
+        description: "Apple's, beside the id token: kept to revoke the link later."
+
+      run Flirtual.Connections.Connection.LinkWithToken
+    end
+
     action :link, :atom do
       description """
       Links an account the provider has just vouched for to the actor: a new one is created, the
@@ -135,7 +153,7 @@ defmodule Flirtual.Connections.Connection do
       authorize_if expr(type in ^Providers.visible_to_matches() and user.matched)
     end
 
-    policy action(:link) do
+    policy action([:link, :link_with_token]) do
       description "a signed-in user links accounts to themselves"
       authorize_if actor_present()
     end

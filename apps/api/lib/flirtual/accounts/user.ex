@@ -524,6 +524,37 @@ defmodule Flirtual.Accounts.User do
       run Flirtual.Accounts.Actions.PasswordSignIn
     end
 
+    action :sign_in_with_provider, :struct do
+      description """
+      Signs in with the id token a native sign-in SDK gave, as whoever its account is linked to.
+      With `signup`, an account linked to nobody makes them one, as `connection_no_account`
+      otherwise refuses it.
+      """
+
+      constraints instance_of: __MODULE__
+
+      argument :provider, :atom, allow_nil?: false, constraints: [one_of: [:apple, :google]]
+
+      argument :id_token, :string,
+        allow_nil?: false,
+        sensitive?: true,
+        description: "What the native sign-in SDK gave."
+
+      argument :authorization_code, :string,
+        sensitive?: true,
+        description: "Apple's, beside the id token: kept to revoke the link later."
+
+      argument :device_id, :string
+      argument :signup, :boolean, allow_nil?: false, default: false
+
+      argument :notifications, :boolean,
+        allow_nil?: false,
+        default: false,
+        description: "Whether to send someone signing up the newsletter."
+
+      run Flirtual.Accounts.Actions.ProviderSignIn
+    end
+
     action :verify_sign_in, :struct do
       description "Finishes a password sign-in with the code emailed for it, and signs in."
       constraints instance_of: __MODULE__
@@ -846,6 +877,7 @@ defmodule Flirtual.Accounts.User do
              :sign_in_with_phone_code,
              :confirm_email_with_token,
              :sign_in_with_password,
+             :sign_in_with_provider,
              :verify_sign_in,
              :resend_sign_in_code
            ]) do

@@ -50,9 +50,9 @@ defmodule FlirtualWeb.Authentication do
 
   @doc """
   Stores the session an action signed its user into, from the `token` in the record's metadata
-  (an `AshRest` route's `on_success`), and records the login by `method`: the one waiting on a
-  code that the record's `login_id` metadata names, or a new one from the device its
-  `device_id` names, if any. Like `switch_token/2`, it ends the old session. An action that may
+  (an `AshRest` route's `on_success`), and records the login: the one waiting on a code that the
+  record's `login_id` metadata names, or a new one by `method` (or the provider its `method`
+  metadata names) from the device its `device_id` names, if any. Like `switch_token/2`, it ends the old session. An action that may
   answer without signing in answers with a union; only its `user` member signs in.
   """
   def put_token(conn, %Ash.Union{type: :user, value: user}, method),
@@ -68,7 +68,7 @@ defmodule FlirtualWeb.Authentication do
       Login.verify(login_id, session.id)
     else
       Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), user.id, session.id,
-        method: method,
+        method: metadata[:method] || method,
         device_id: metadata[:device_id]
       )
     end
