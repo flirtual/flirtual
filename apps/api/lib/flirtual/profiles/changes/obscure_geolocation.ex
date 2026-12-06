@@ -1,4 +1,4 @@
-defmodule Flirtual.Profiles.Changes.Geolocation do
+defmodule Flirtual.Profiles.Changes.ObscureGeolocation do
   @moduledoc """
   Stores a location 5 to 15 km from the one given, in a random direction, so the stored point
   never pins someone down. No location clears it.

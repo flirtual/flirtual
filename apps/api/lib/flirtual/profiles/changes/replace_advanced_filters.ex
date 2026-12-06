@@ -1,4 +1,4 @@
-defmodule Flirtual.Profiles.Changes.AdvancedFilters do
+defmodule Flirtual.Profiles.Changes.ReplaceAdvancedFilters do
   @moduledoc """
   Replaces a profile's advanced filters with the `advanced_filters` argument. Filters in a
   category whose feature is off are left as stored and ignored in the argument, so a save can

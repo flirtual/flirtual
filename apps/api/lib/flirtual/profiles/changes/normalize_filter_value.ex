@@ -1,4 +1,4 @@
-defmodule Flirtual.Profiles.Changes.AdvancedFilterValue do
+defmodule Flirtual.Profiles.Changes.NormalizeFilterValue do
   @moduledoc """
   Lowercases a filter's value, except in the categories whose values are `packages/data` ids,
   which are already stored as written.

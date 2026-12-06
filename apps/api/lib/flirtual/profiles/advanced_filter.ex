@@ -68,7 +68,7 @@ defmodule Flirtual.Profiles.AdvancedFilter do
     create :create do
       description "Run by its profile's `update_advanced_filters`, which authorizes it."
       accept [:profile_id, :kind, :category, :value]
-      change Flirtual.Profiles.Changes.AdvancedFilterValue
+      change Flirtual.Profiles.Changes.NormalizeFilterValue
       change set_attribute(:created_at, &DateTime.utc_now/0)
       validate Flirtual.Profiles.Validations.AdvancedFilter
     end

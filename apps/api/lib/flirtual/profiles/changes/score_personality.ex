@@ -1,4 +1,4 @@
-defmodule Flirtual.Profiles.Changes.PersonalityScores do
+defmodule Flirtual.Profiles.Changes.ScorePersonality do
   @moduledoc """
   Scores openness, conscientiousness and agreeableness from the nine personality answers: three
   questions each, the third counting against the trait. A trait with no answers has no score.

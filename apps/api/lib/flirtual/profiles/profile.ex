@@ -205,12 +205,12 @@ defmodule Flirtual.Profiles.Profile do
       validate Validations.Playlist
       validate one_of(:timezone, TzExtra.time_zone_ids(include_aliases: true))
 
-      change Changes.Timezone
+      change Changes.SetTimezone
       change Changes.ResolveVRChat
       change Changes.IgnoreDisabled
       validate Flirtual.Validations.Required
       change Flirtual.Changes.RecomputeVisibility
-      change Changes.CheckFlags
+      change Changes.FlagProfileChanges
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
@@ -222,7 +222,7 @@ defmodule Flirtual.Profiles.Profile do
       accept @questions
 
       validate Validations.PersonalityEnabled
-      change Changes.PersonalityScores
+      change Changes.ScorePersonality
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
@@ -236,7 +236,7 @@ defmodule Flirtual.Profiles.Profile do
       validate present([:color_1, :color_2])
       validate match(:color_1, ~r/^#[0-9a-f]{6}$/i)
       validate match(:color_2, ~r/^#[0-9a-f]{6}$/i)
-      change Changes.Colors
+      change Changes.NormalizeColors
     end
 
     update :reset_premium_settings do
@@ -265,7 +265,7 @@ defmodule Flirtual.Profiles.Profile do
                argument_does_not_equal(:latitude, nil)
              ]
 
-      change Changes.Geolocation
+      change Changes.ObscureGeolocation
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
@@ -291,7 +291,7 @@ defmodule Flirtual.Profiles.Profile do
       end
 
       validate {Validations.Count, field: :prompts, max: 5}
-      change Changes.Prompts
+      change Changes.ReplacePrompts
     end
 
     update :update_custom_weights do
@@ -339,7 +339,7 @@ defmodule Flirtual.Profiles.Profile do
                     ]
       end
 
-      change Changes.AdvancedFilters
+      change Changes.ReplaceAdvancedFilters
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :filters_changed, fields: [user_id: :user_id]
@@ -353,12 +353,7 @@ defmodule Flirtual.Profiles.Profile do
       """
 
       argument :user_id, AshLegacyShortUUID, allow_nil?: false
-
-      emit Flirtual.Profiles.Signals, :matching_changed, dynamic?: true
-
-      prepare {Flirtual.Preparations.EmitAfter,
-               signals: Flirtual.Profiles.Signals, signal: :matching_changed, payload: [:user_id]}
-
+      emit Flirtual.Profiles.Signals, :matching_changed
       run fn _input, _context -> :ok end
     end
   end

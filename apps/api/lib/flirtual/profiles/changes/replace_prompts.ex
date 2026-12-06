@@ -1,7 +1,7 @@
-defmodule Flirtual.Profiles.Changes.Prompts do
+defmodule Flirtual.Profiles.Changes.ReplacePrompts do
   @moduledoc """
-  Replaces a profile's prompt answers with the `prompts` argument, in its order, then checks
-  the answers against flagged words once the transaction commits.
+  Replaces a profile's prompt answers with the `prompts` argument, in its order, then flags
+  answers that match flagged words in the same transaction.
   """
   use Ash.Resource.Change
 
@@ -20,14 +20,9 @@ defmodule Flirtual.Profiles.Changes.Prompts do
       on_no_match: {:create, :create},
       on_missing: {:destroy, :destroy}
     )
-    |> Ash.Changeset.after_transaction(fn
-      _changeset, {:ok, profile} ->
-        text = Enum.map_join(prompts, " ", & &1.response)
-        :ok = Flirtual.Flag.check_flags(profile.user_id, text)
-        {:ok, profile}
-
-      _changeset, error ->
-        error
+    |> Ash.Changeset.after_action(fn _changeset, profile ->
+      text = Enum.map_join(prompts, " ", & &1.response)
+      with :ok <- Flirtual.Flag.check_flags(profile.user_id, text), do: {:ok, profile}
     end)
   end
 end

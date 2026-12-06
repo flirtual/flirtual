@@ -1,4 +1,4 @@
-defmodule Flirtual.Profiles.Changes.Colors do
+defmodule Flirtual.Profiles.Changes.NormalizeColors do
   @moduledoc """
   Stores profile colours lowercased, and a pair matching either default theme gradient as no
   colours at all, so the profile follows the theme.

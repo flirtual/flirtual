@@ -1,4 +1,4 @@
-defmodule Flirtual.Profiles.Changes.Timezone do
+defmodule Flirtual.Profiles.Changes.SetTimezone do
   @moduledoc "Stores the `timezone` argument when it's given; null clears it."
   use Ash.Resource.Change
 

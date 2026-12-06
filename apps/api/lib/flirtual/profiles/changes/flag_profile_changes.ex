@@ -1,7 +1,8 @@
-defmodule Flirtual.Profiles.Changes.CheckFlags do
+defmodule Flirtual.Profiles.Changes.FlagProfileChanges do
   @moduledoc """
-  Checks what a profile change wrote against moderation's flagged words, hashes and countries,
-  after the transaction, since a hit may notify Discord. Fields left unchanged aren't checked.
+  Flags what a profile change wrote that matches moderation's flagged words, hashes or countries,
+  in the same transaction: a hit records its event and queues its Discord webhook with the save.
+  Fields left unchanged aren't checked.
   """
   use Ash.Resource.Change
 
@@ -20,13 +21,9 @@ defmodule Flirtual.Profiles.Changes.CheckFlags do
 
   @impl true
   def change(changeset, _options, _context) do
-    Ash.Changeset.after_transaction(changeset, fn
-      changeset, {:ok, profile} ->
-        :ok = Flag.check_profile_flags(changeset.data, changed(changeset, profile))
-        {:ok, profile}
-
-      _changeset, error ->
-        error
+    Ash.Changeset.after_action(changeset, fn changeset, profile ->
+      with :ok <- Flag.check_profile_flags(changeset.data, changed(changeset, profile)),
+           do: {:ok, profile}
     end)
   end
 

@@ -40,7 +40,7 @@ defmodule Flirtual.Profiles.ProfilePreferences do
       validate Flirtual.Validations.Required
 
       change {Flirtual.Changes.RecomputeVisibility, owner: :profile_id}
-      change Changes.CheckAgeRange
+      change Changes.FlagNarrowAgeRange
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :profile_id]
       emit Flirtual.Profiles.Signals, :filters_changed, fields: [user_id: :profile_id]
