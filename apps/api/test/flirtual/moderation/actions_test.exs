@@ -144,6 +144,15 @@ defmodule Flirtual.Moderation.ActionsTest do
              Moderation.appeal_ban(String.duplicate("again ", 4), actor: banned)
   end
 
+  # Bans from before moderation events have no `banned` event to tie an appeal to.
+  test "a ban without an event is appealed once too", %{users: users} do
+    banned = Users.get(Flirtual.Test.Accounts.ban!(users.other).id)
+    {:ok, _} = Moderation.appeal_ban(String.duplicate("please ", 4), actor: banned)
+
+    assert {:error, %Ash.Error.Invalid{errors: [%Moderation.Errors.AlreadyAppealed{}]}} =
+             Moderation.appeal_ban(String.duplicate("again ", 4), actor: banned)
+  end
+
   test "a warning that shadowbans hides the user until they acknowledge it", %{users: users} do
     {:ok, warned} =
       Moderation.warn_user(standing(users.other), "spam", "Please stop that", %{shadowban: true},

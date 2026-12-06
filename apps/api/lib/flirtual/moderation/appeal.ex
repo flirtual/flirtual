@@ -137,7 +137,16 @@ defmodule Flirtual.Moderation.Appeal do
     end
   end
 
-  @doc "Whether the user appealed the ban event `ban_id`."
+  @doc """
+  Whether the user appealed the ban event `ban_id`, or, for a ban from before moderation events
+  (`nil`), appealed a ban without an event.
+  """
+  def appealed?(user_id, nil) do
+    __MODULE__
+    |> Ash.Query.filter(user_id == ^user_id and is_nil(ban_id))
+    |> Ash.exists?(authorize?: false)
+  end
+
   def appealed?(user_id, ban_id) do
     __MODULE__
     |> Ash.Query.filter(user_id == ^user_id and ban_id == ^ban_id)
