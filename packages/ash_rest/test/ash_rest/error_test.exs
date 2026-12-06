@@ -17,4 +17,23 @@ defmodule AshRest.ErrorTest do
              }
            ]
   end
+
+  # Catches: a relationship error left unmapped, so it answers as an unexplained error, or sent
+  # with Ash's own message, which can carry the related input it refused.
+  test "a relationship error names the relationship, not the input refused" do
+    error =
+      Ash.Error.Changes.InvalidRelationship.exception(
+        relationship: :author,
+        message: "could not find record with id secret-id"
+      )
+
+    assert AshRest.Error.to_rest_errors(error) == [
+             %AshRest.Error{
+               status: 400,
+               code: "invalid_relationship",
+               message: "Invalid value for author",
+               fields: [:author]
+             }
+           ]
+  end
 end

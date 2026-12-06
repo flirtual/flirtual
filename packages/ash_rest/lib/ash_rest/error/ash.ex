@@ -94,3 +94,15 @@ defimpl AshRest.ToRestError, for: Ash.Error.Query.ReadActionRequiresActor do
   # Raised before any policy runs, by a read whose filter needs the actor.
   def to_rest_error(_error), do: AshRest.Error.unauthenticated()
 end
+
+defimpl AshRest.ToRestError, for: Ash.Error.Changes.InvalidRelationship do
+  # Its own message may carry the related input it refused.
+  def to_rest_error(error) do
+    %AshRest.Error{
+      status: 400,
+      code: "invalid_relationship",
+      message: "Invalid value for #{error.relationship}",
+      fields: List.wrap(error.relationship)
+    }
+  end
+end
