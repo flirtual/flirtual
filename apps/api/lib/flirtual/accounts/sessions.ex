@@ -26,9 +26,18 @@ defmodule Flirtual.Accounts.Sessions do
   # Sliding at most once an hour: the write is skipped while the expiry is that fresh.
   @slide_after 60 * 60
 
-  @doc "Starts a session for the user, as `sudoer_id` acting as them when given."
+  @doc """
+  Starts a session for the user: as `sudoer_id` acting as them, when given; signed in with a
+  leaked password, when `leaked_password` says so, which the session tells them.
+  """
   def start(user_id, options \\ []) do
-    claims = if sudoer_id = options[:sudoer_id], do: %{"sudoer" => sudoer_id}, else: %{}
+    claims =
+      %{
+        "sudoer" => options[:sudoer_id],
+        "leaked_password" => if(options[:leaked_password], do: true)
+      }
+      |> Map.reject(fn {_claim, value} -> is_nil(value) end)
+
     lifetime = Keyword.get(options, :lifetime, @lifetime)
 
     with {:ok, user} <- Ash.get(User, user_id, authorize?: false),

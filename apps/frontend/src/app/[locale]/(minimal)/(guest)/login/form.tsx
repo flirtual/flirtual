@@ -7,9 +7,8 @@ import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { passkeySignInOptions, signInWithPasskey } from "@flirtual/api-client";
+import { apiErrorCode, passkeySignInOptions, signInWithPasskey, signInWithPassword } from "@flirtual/api-client";
 import { apiErrorText } from "~/api-client";
-import { Authentication } from "~/api/auth";
 import { ButtonLink } from "~/components/button";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";
@@ -17,7 +16,6 @@ import { FormInputMessages } from "~/components/forms/input-messages";
 import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputLabelHint, InputText } from "~/components/inputs";
 import { useDevice } from "~/hooks/use-device";
-import { rememberLeakedPassword } from "~/hooks/use-leaked-password";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 import { assertion, requestOptions } from "~/passkeys";
@@ -93,7 +91,7 @@ export const LoginForm: FC = () => {
 	const device = useDevice();
 	const [searchParameters, setSearchParameters] = useSearchParams();
 	const [tokenInvalid, setTokenInvalid] = useState(false);
-	const [verification, setVerification] = useState<{ loginId: string; email: string; leakedPassword?: boolean } | null>(null);
+	const [verification, setVerification] = useState<{ loginId: string; email: string } | null>(null);
 
 	const token = searchParameters.get("token");
 
@@ -139,7 +137,6 @@ export const LoginForm: FC = () => {
 				<ConnectionError />
 				<VerificationForm
 					email={verification.email}
-					leakedPassword={verification.leakedPassword}
 					loginId={verification.loginId}
 					onBack={() => setVerification(null)}
 				/>
@@ -163,14 +160,12 @@ export const LoginForm: FC = () => {
 						formErrorMessages={false}
 						renderCaptcha={false}
 						onSubmit={async (body, { captcha }) => {
-							const value = await Authentication.login({
-								...body,
-								captcha,
-								deviceId: device.id
-							});
+							const { data } = await signInWithPassword({
+								body: { ...body, captcha, device_id: device.id }
+							}).catch((reason) => {
+								const code = apiErrorCode(reason);
 
-							if ("error" in value) {
-								if (value.error === "invalid_credentials")
+								if (code === "invalid_credentials")
 									throw [
 										<Trans
 											key=""
@@ -194,7 +189,7 @@ export const LoginForm: FC = () => {
 										/>
 									];
 
-								if (value.error === "login_rate_limit" || value.error === "verification_rate_limit")
+								if (code === "login_rate_limit" || code === "verification_rate_limit")
 									throw [
 										<Trans
 											key=""
@@ -207,23 +202,19 @@ export const LoginForm: FC = () => {
 													/>
 												)
 											}}
-											i18nKey={`errors.${value.error}`}
+											i18nKey={`errors.${code}`}
 										/>
 									];
 
-								throw [t(`errors.${value.error}` as any)];
-							}
+								const text = apiErrorText(t, reason);
+								if (!text) throw reason;
+								throw [text];
+							});
 
-							if ("loginId" in value) {
-								setVerification({
-									loginId: value.loginId,
-									email: value.email,
-									leakedPassword: value.leakedPassword
-								});
+							if ("login_id" in data) {
+								setVerification({ loginId: data.login_id, email: data.email });
 								return;
 							}
-
-							await rememberLeakedPassword(value.user.id, value.leakedPassword);
 
 							await invalidate({ refetchType: "none" });
 							await invalidate({ queryKey: sessionKey() });

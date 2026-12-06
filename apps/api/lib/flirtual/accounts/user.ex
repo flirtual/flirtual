@@ -199,7 +199,7 @@ defmodule Flirtual.Accounts.User do
       signing_secret(Flirtual.Accounts.Secrets)
     end
 
-    # Signing in with a password still goes through `FlirtualWeb.SessionController`.
+    # Signing in with a password is `sign_in_with_password`, which checks where it's from.
     strategies do
       password :password do
         identity_field(:email)
@@ -490,6 +490,63 @@ defmodule Flirtual.Accounts.User do
       argument :device_id, :string
 
       run Flirtual.Accounts.Actions.PasskeySignIn
+    end
+
+    action :sign_in_with_password, :union do
+      description """
+      Signs in with a username or email and a password. From somewhere the account hasn't
+      signed in from, it emails a code instead, and answers with the sign-in to finish with it
+      (`verifySignIn`).
+      """
+
+      constraints types: [
+                    user: [type: :struct, constraints: [instance_of: __MODULE__]],
+                    verification: [
+                      type: :map,
+                      constraints: [
+                        fields: [
+                          login_id: [type: AshLegacyShortUUID, allow_nil?: false],
+                          email: [
+                            type: :string,
+                            allow_nil?: false,
+                            description: "Where the code was sent."
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+
+      argument :login, :string, allow_nil?: false, description: "A username or email."
+      argument :password, :string, allow_nil?: false, sensitive?: true
+      argument :captcha, :string, allow_nil?: false, sensitive?: true
+      argument :device_id, :string
+
+      run Flirtual.Accounts.Actions.PasswordSignIn
+    end
+
+    action :verify_sign_in, :struct do
+      description "Finishes a password sign-in with the code emailed for it, and signs in."
+      constraints instance_of: __MODULE__
+
+      argument :login_id, AshLegacyShortUUID, allow_nil?: false
+      argument :code, :string, allow_nil?: false, sensitive?: true
+
+      run Flirtual.Accounts.Actions.VerifySignIn
+    end
+
+    action :resend_sign_in_code do
+      description "Emails a new code for a password sign-in waiting on one."
+      argument :login_id, AshLegacyShortUUID, allow_nil?: false
+      run Flirtual.Accounts.Actions.ResendSignInCode
+    end
+
+    action :impersonate, :struct do
+      description "Signs an admin in as someone else, to see the app as they do."
+      constraints instance_of: __MODULE__
+
+      argument :id, AshLegacyShortUUID, allow_nil?: false
+
+      run Flirtual.Accounts.Actions.Impersonate
     end
 
     create :sign_in_with_phone do
@@ -787,9 +844,12 @@ defmodule Flirtual.Accounts.User do
              :sign_in_with_passkey,
              :send_phone_code,
              :sign_in_with_phone_code,
-             :confirm_email_with_token
+             :confirm_email_with_token,
+             :sign_in_with_password,
+             :verify_sign_in,
+             :resend_sign_in_code
            ]) do
-      description "anyone: a link's token, a passkey, a texted code, or nothing at all, is what they act on"
+      description "anyone: a password, a link's token, a passkey, a code, or nothing at all, is what they act on"
       authorize_if always()
     end
 
@@ -804,7 +864,7 @@ defmodule Flirtual.Accounts.User do
       authorize_if expr(id == ^actor(:id))
     end
 
-    policy action(:remove) do
+    policy action([:remove, :impersonate]) do
       description "an admin"
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end

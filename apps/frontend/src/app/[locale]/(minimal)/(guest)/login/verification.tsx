@@ -5,24 +5,23 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { Authentication } from "~/api/auth";
+import { apiErrorCode, resendSignInCode, verifySignIn } from "@flirtual/api-client";
+import { apiErrorText } from "~/api-client";
 import { Button } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormInputMessages } from "~/components/forms/input-messages";
 import { InlineLink } from "~/components/inline-link";
 import { useInterval } from "~/hooks/use-interval";
-import { rememberLeakedPassword } from "~/hooks/use-leaked-password";
 import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 export interface VerificationFormProps {
 	loginId: string;
 	email: string;
-	leakedPassword?: boolean;
 	onBack: () => void;
 }
 
-export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, leakedPassword, onBack }) => {
+export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, onBack }) => {
 	const { t } = useTranslation();
 	const firstInputReference = useRef<HTMLInputElement>(null);
 	const [code, setCode] = useState("");
@@ -48,13 +47,8 @@ export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, le
 			fields={{ code: "" }}
 			formErrorMessages={false}
 			onSubmit={async () => {
-				const value = await Authentication.verify({
-					loginId,
-					code
-				});
-
-				if ("error" in value) {
-					if (value.error === "verification_rate_limit")
+				await verifySignIn({ body: { login_id: loginId, code } }).catch((reason) => {
+					if (apiErrorCode(reason) === "verification_rate_limit")
 						throw [
 							<Trans
 								key=""
@@ -71,10 +65,10 @@ export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, le
 							/>
 						];
 
-					throw [t(`errors.${value.error}` as any)];
-				}
-
-				await rememberLeakedPassword(value.user.id, leakedPassword);
+					const text = apiErrorText(t, reason);
+					if (!text) throw reason;
+					throw [text];
+				});
 
 				await invalidate({ refetchType: "none" });
 				await invalidate({ queryKey: sessionKey() });
@@ -84,10 +78,13 @@ export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, le
 				const handleResendCode = async () => {
 					if (resendCountdown > 0) return;
 
-					const result = await Authentication.resendVerification(loginId);
-
-					if ("error" in result) {
-						setErrors([t(`errors.${result.error}` as any)]);
+					try {
+						await resendSignInCode({ body: { login_id: loginId } });
+					}
+					catch (reason) {
+						const text = apiErrorText(t, reason);
+						if (!text) throw reason;
+						setErrors([text]);
 						return;
 					}
 

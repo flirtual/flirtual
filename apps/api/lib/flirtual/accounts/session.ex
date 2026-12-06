@@ -9,13 +9,13 @@ defmodule Flirtual.Accounts.Session do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.Accounts.User
+  alias Flirtual.Accounts.{Sessions, User}
   alias Flirtual.AshLegacyShortUUID
 
   require Ash.Query
 
   rest do
-    load [:sudoer_id]
+    load [:sudoer_id, :leaked_password]
 
     includes user: [
                profile: [:images, :prompts, :preferences, :custom_weights, :advanced_filters],
@@ -37,6 +37,24 @@ defmodule Flirtual.Accounts.Session do
   end
 
   actions do
+    action :sign_out do
+      description "Ends the session this request was made in."
+
+      run fn input, _context ->
+        with {:ok, _user_id} <- Sessions.take(input.context.session.id), do: :ok
+      end
+    end
+
+    action :stop_impersonating, :struct do
+      description """
+      Ends acting as someone else, signing the admin who was back in as themselves, in a
+      session of their own.
+      """
+
+      constraints instance_of: User
+      run Flirtual.Accounts.Actions.StopImpersonating
+    end
+
     read :current do
       description "The session this request was made in."
       get? true
@@ -53,6 +71,16 @@ defmodule Flirtual.Accounts.Session do
   policies do
     policy action_type(:read) do
       authorize_if expr(user_id == ^actor(:id))
+    end
+
+    policy action(:sign_out) do
+      description "anyone signed in, banned or not"
+      authorize_if actor_present()
+    end
+
+    policy action(:stop_impersonating) do
+      description "an admin acting as someone"
+      authorize_if Flirtual.Checks.Impersonating
     end
   end
 
@@ -80,5 +108,12 @@ defmodule Flirtual.Accounts.Session do
               expr(get_path(extra_data, [:sudoer])),
               public?: true,
               description: "The moderator signed in as this user, if it's theirs to act as."
+
+    calculate :leaked_password,
+              :boolean,
+              expr(not is_nil(get_path(extra_data, [:leaked_password]))),
+              public?: true,
+              description:
+                "Whether it was signed in to with a password Have I Been Pwned lists, to change."
   end
 end

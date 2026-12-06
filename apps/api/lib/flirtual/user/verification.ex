@@ -14,12 +14,14 @@ defmodule Flirtual.User.Verification do
   schema "verifications" do
     belongs_to(:login, Login, references: :id, primary_key: true)
     field(:code, :string)
+    # Whether the password the sign-in was made with is a leaked one, for the session it starts.
+    field(:leaked_password, :boolean, default: false)
     timestamps(updated_at: false)
   end
 
   def changeset(verification, attrs) do
     verification
-    |> cast(attrs, [:login_id, :code])
+    |> cast(attrs, [:login_id, :code, :leaked_password])
     |> validate_required([:login_id, :code])
     |> validate_length(:code, is: 6)
     |> validate_format(:code, ~r/^\d{6}$/)
@@ -40,11 +42,11 @@ defmodule Flirtual.User.Verification do
     end
   end
 
-  def create(login_id) do
+  def create(login_id, leaked_password \\ false) do
     code = generate_code()
 
     %Verification{login_id: login_id}
-    |> changeset(%{login_id: login_id, code: code})
+    |> changeset(%{login_id: login_id, code: code, leaked_password: leaked_password})
     |> Repo.insert(
       on_conflict: [set: [code: code, created_at: DateTime.utc_now()]],
       conflict_target: :login_id
@@ -60,21 +62,21 @@ defmodule Flirtual.User.Verification do
     |> Repo.one()
   end
 
-  def send_verification(conn, user, device_id) do
+  def send_verification(origin, user, device_id, leaked_password) do
     case ExRated.check_rate("send_verification:#{user.id}", @twelve_hours, 10) do
       {:error, _} ->
         {:error, :verification_rate_limit}
 
       {:ok, _} ->
         with {:ok, login} <-
-               Login.log_login_attempt(conn, user.id, nil,
+               Login.log_login_attempt(origin, user.id, nil,
                  method: :password,
                  device_id: device_id,
                  needs_verification: true
                ),
-             {:ok, verification} <- create(login.id),
+             {:ok, verification} <- create(login.id, leaked_password),
              {:ok, _} <- User.Email.deliver(user, :verification_code, verification.code) do
-          login.id
+          {:ok, login.id}
         else
           _ -> {:error, :verification_email_failed}
         end
@@ -101,9 +103,9 @@ defmodule Flirtual.User.Verification do
   def verify(login_id, code) when is_binary(code) do
     with %Login{user_id: user_id} <- Login.get(login_id),
          {:ok, _} <- ExRated.check_rate("verify:#{user_id}", @twelve_hours, 10),
-         %Verification{code: stored_code} <- get(login_id),
+         %Verification{code: stored_code} = verification <- get(login_id),
          true <- Plug.Crypto.secure_compare(code, stored_code) do
-      :ok
+      {:ok, verification}
     else
       nil -> {:error, :verification_invalid_code}
       false -> {:error, :verification_invalid_code}

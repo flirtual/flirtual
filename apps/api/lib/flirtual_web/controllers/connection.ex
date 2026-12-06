@@ -10,7 +10,7 @@ defmodule FlirtualWeb.ConnectionController do
   alias Flirtual.Connections.{Providers, Refused}
   alias Flirtual.Errors.InvalidInput
   alias Flirtual.User.Login
-  alias FlirtualWeb.SessionController
+  alias FlirtualWeb.Authentication
 
   action_fallback(FlirtualWeb.FallbackController)
 
@@ -196,7 +196,10 @@ defmodule FlirtualWeb.ConnectionController do
   defp grant_error(conn, redirect_type, message, type, connection, next) do
     if type do
       user_id = if connection && connection.user, do: connection.user.id, else: nil
-      Flirtual.User.Login.log_login_attempt(conn, user_id, nil, method: type)
+
+      Flirtual.User.Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), user_id, nil,
+        method: type
+      )
     end
 
     conn
@@ -484,11 +487,11 @@ defmodule FlirtualWeb.ConnectionController do
         {:error, {:bad_request, :native_login_not_supported, %{type: type}}}
 
       {:error, :invalid_token} ->
-        Login.log_login_attempt(conn, nil, nil, method: type)
+        Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), nil, nil, method: type)
         {:error, {:unauthorized, :invalid_token}}
 
       {:error, :token_expired} ->
-        Login.log_login_attempt(conn, nil, nil, method: type)
+        Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), nil, nil, method: type)
         {:error, {:unauthorized, :token_expired}}
 
       {:error, :unverified_email} ->
@@ -631,7 +634,7 @@ defmodule FlirtualWeb.ConnectionController do
   # Create a session for an existing user
   defp create_session(conn, user, type, options) do
     {session, conn} =
-      SessionController.create(conn, user,
+      Authentication.sign_in(conn, user,
         method: type,
         device_id: options[:device_id]
       )
@@ -669,7 +672,7 @@ defmodule FlirtualWeb.ConnectionController do
         {:ok, :linked} = Connections.link_connection(type, account(profile), actor: user)
 
         {session, conn} =
-          SessionController.create(conn, user,
+          Authentication.sign_in(conn, user,
             method: type,
             device_id: options[:device_id]
           )
@@ -737,7 +740,9 @@ defmodule FlirtualWeb.ConnectionController do
 
       :json ->
         if connection do
-          Login.log_login_attempt(conn, connection.user.id, nil, method: type)
+          Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), connection.user.id, nil,
+            method: type
+          )
         end
 
         {:error, {:unauthorized, message}}

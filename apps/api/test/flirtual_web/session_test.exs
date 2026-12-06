@@ -46,7 +46,8 @@ defmodule FlirtualWeb.SessionTest do
   test "a session signed out of no longer signs in" do
     session = session!(user!())
 
-    assert request(session.token, :delete, "/v1/session").status == 204
+    signed_out = request(session.token, :delete, "/api/rest/session")
+    assert {signed_out.status, get_session(signed_out, "user_token")} == {204, nil}
     assert request(session.token, :get, "/v1/session").status == 401
   end
 
@@ -78,16 +79,32 @@ defmodule FlirtualWeb.SessionTest do
     target = user!()
     session = session!(admin)
 
-    sudo = request(session.token, :post, "/v1/auth/sudo", %{user_id: target.id})
-    assert %{"user" => %{"id" => acting_as}, "sudoer_id" => sudoer_id} = json_response(sudo, 200)
-    assert {acting_as, sudoer_id} == {target.id, admin.id}
+    sudo = request(session.token, :post, "/api/rest/users/#{target.id}/impersonate")
+    sudo_token = get_session(sudo, "user_token")
+    acting = json_response(request(sudo_token, :get, "/api/rest/session"), 200)
+    assert {json_response(sudo, 200)["id"], acting["user_id"], acting["sudoer_id"]} ==
+             {target.id, target.id, admin.id}
+
     assert request(session.token, :get, "/v1/session").status == 401
 
-    sudo_token = get_session(sudo, "user_token")
-    back = request(sudo_token, :delete, "/v1/auth/sudo")
-    body = json_response(back, 200)
-    assert {body["user"]["id"], body["sudoer_id"]} == {admin.id, nil}
+    back = request(sudo_token, :delete, "/api/rest/session/impersonation")
+    back_token = get_session(back, "user_token")
+    returned = json_response(request(back_token, :get, "/api/rest/session"), 200)
+    assert {json_response(back, 200)["id"], returned["user_id"], returned["sudoer_id"]} ==
+             {admin.id, admin.id, nil}
+
     assert request(sudo_token, :get, "/v1/session").status == 401
+  end
+
+  # Catches: anyone signed in able to act as someone else, and so read their messages.
+  test "only an admin may act as someone else" do
+    [user, target] = [user!(), user!()]
+    session = session!(user)
+
+    assert request(session.token, :post, "/api/rest/users/#{target.id}/impersonate").status ==
+             403
+
+    assert request(session.token, :delete, "/api/rest/session/impersonation").status == 403
   end
 
   describe "the current session" do

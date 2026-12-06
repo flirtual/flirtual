@@ -29,50 +29,78 @@ defmodule FlirtualWeb.Authentication do
     end
   end
 
-  @doc "Signs the user in on this connection, in a session of its own; returns it."
-  def sign_in(conn, user_id, options \\ []) do
-    {:ok, token, claims} = Sessions.start(user_id, options)
-    session = Sessions.to_legacy(claims, Users.get(user_id))
+  @doc """
+  Signs the user in on this connection, in a session of its own, recording the login by
+  `method` from the device `device_id` names, if any; returns the session. Like
+  `switch_token/2`, it ends the old session.
+  """
+  def sign_in(conn, %Flirtual.User{} = user, options) do
+    {:ok, token, _claims} = Sessions.start(user.id)
+    conn = switch_token(conn, %{__metadata__: %{token: token}})
+    %{session: session} = conn.assigns
 
-    conn =
-      conn
-      |> fetch_session()
-      |> configure_session(renew: true)
-      |> clear_session()
-      |> put_session(@token_key, token)
-      |> assign(:session, session)
-      |> assign(:user, session.user)
+    Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), user.id, session.id,
+      method: options[:method],
+      device_id: options[:device_id]
+    )
 
+    User.update_platforms(user)
     {session, conn}
   end
 
   @doc """
   Stores the session an action signed its user into, from the `token` in the record's metadata
-  (an `AshRest` route's `on_success`), and records the login by `method`, from the device the
-  record's `device_id` metadata names, if any. Like `sign_in/3`, it renews the cookie and drops
-  the old session, ending it; the rest of the request, its answer included, is theirs.
+  (an `AshRest` route's `on_success`), and records the login by `method`: the one waiting on a
+  code that the record's `login_id` metadata names, or a new one from the device its
+  `device_id` names, if any. Like `switch_token/2`, it ends the old session. An action that may
+  answer without signing in answers with a union; only its `user` member signs in.
   """
-  def put_token(conn, %{__metadata__: %{token: token} = metadata}, method) do
+  def put_token(conn, %Ash.Union{type: :user, value: user}, method),
+    do: put_token(conn, user, method)
+
+  def put_token(conn, %Ash.Union{}, _method), do: conn
+
+  def put_token(conn, %{__metadata__: metadata} = user, method) do
+    conn = switch_token(conn, user)
+    %{session: session, user: user} = conn.assigns
+
+    if login_id = metadata[:login_id] do
+      Login.verify(login_id, session.id)
+    else
+      Login.log_login_attempt(FlirtualWeb.Utilities.origin(conn), user.id, session.id,
+        method: method,
+        device_id: metadata[:device_id]
+      )
+    end
+
+    User.update_platforms(user)
+    conn
+  end
+
+  @doc """
+  Stores the session an action switched to, from the `token` in the record's metadata, without
+  recording a login: an admin acting as someone isn't them signing in. It renews the cookie and
+  ends the old session; the rest of the request, its answer included, is the new session's.
+  """
+  def switch_token(conn, %{__metadata__: %{token: token}}) do
     conn = fetch_session(conn)
     if old = get_session(conn, @token_key), do: Sessions.finish(old)
 
-    conn =
-      conn
-      |> configure_session(renew: true)
-      |> clear_session()
-      |> put_session(@token_key, token)
-      |> fetch_current_session([])
+    conn
+    |> configure_session(renew: true)
+    |> clear_session()
+    |> put_session(@token_key, token)
+    |> fetch_current_session([])
+    |> put_actor()
+  end
 
-    %{session: session, user: user} = conn.assigns
-
-    Login.log_login_attempt(conn, user.id, session.id,
-      method: method,
-      device_id: metadata[:device_id]
-    )
-
-    User.update_platforms(user)
-
-    put_actor(conn)
+  @doc "Forgets the cookie of a session an action ended (an `AshRest` route's `on_success`)."
+  def drop_token(conn, _result) do
+    conn
+    |> fetch_session()
+    |> clear_session()
+    |> configure_session(drop: true)
+    |> delete_resp_cookie("session")
   end
 
   @doc """
@@ -86,25 +114,6 @@ defmodule FlirtualWeb.Authentication do
   end
 
   def put_actor(conn), do: conn
-
-  @doc "Ends this connection's session and forgets its cookie."
-  def sign_out(conn) do
-    conn = fetch_session(conn)
-    if token = get_session(conn, @token_key), do: Sessions.finish(token)
-
-    conn
-    |> clear_session()
-    |> configure_session(drop: true)
-    |> delete_resp_cookie("session")
-  end
-
-  @doc "Swaps this connection's session for a new one for `user_id`, ending the old one."
-  def replace(conn, user_id, options \\ []) do
-    old = get_session(conn, @token_key)
-    {session, conn} = sign_in(conn, user_id, options)
-    if old, do: Sessions.finish(old)
-    {session, conn}
-  end
 
   defp convert_legacy(conn) do
     case {get_session(conn, @legacy_key), get_session(conn, @token_key)} do

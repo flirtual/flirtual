@@ -142,14 +142,12 @@ defmodule FlirtualWeb.Router do
 
   # Where the request comes from, for actions that record or report it.
   def put_ash_context(conn, _opts) do
-    region = FlirtualWeb.Utilities.get_conn_region(conn)
-    country = FlirtualWeb.Utilities.get_conn_country(conn)
-    ip = FlirtualWeb.Utilities.get_conn_ip(conn)
+    origin =
+      conn
+      |> FlirtualWeb.Utilities.origin()
+      |> Map.put(:country, FlirtualWeb.Utilities.get_conn_country(conn))
 
-    Ash.PlugHelpers.update_context(
-      conn,
-      &Map.merge(&1 || %{}, %{region: region, country: country, ip: ip})
-    )
+    Ash.PlugHelpers.update_context(conn, &Map.merge(&1 || %{}, origin))
   end
 
   scope "/api/rest" do
@@ -250,8 +248,6 @@ defmodule FlirtualWeb.Router do
 
       scope "/v1/" do
         scope "/session" do
-          post("/", SessionController, :login)
-
           scope "/transfer" do
             get("/:token", SessionTransferController, :consume)
 
@@ -262,32 +258,11 @@ defmodule FlirtualWeb.Router do
             end
           end
 
+          # The watch's, until it moves onto the generated client.
           scope "/" do
             pipe_through(:allow_banned_user)
 
             get("/", SessionController, :get)
-            delete("/", SessionController, :delete)
-          end
-        end
-
-        scope "/auth" do
-          scope "/sudo" do
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              post("/", SessionController, :sudo)
-            end
-
-            scope "/" do
-              pipe_through(:allow_banned_user)
-
-              delete("/", SessionController, :revoke_sudo)
-            end
-          end
-
-          scope "/verification" do
-            post("/", SessionController, :verify)
-            post("/resend", SessionController, :resend_verification)
           end
         end
 

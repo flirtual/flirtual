@@ -4,6 +4,7 @@ import type { FC, PropsWithChildren, ReactNode, RefAttributes } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
+import type { Session } from "~/api/user";
 import { InlineLink } from "~/components/inline-link";
 import type { InlineLinkProps } from "~/components/inline-link";
 import { TranslationPreviewSelect } from "~/components/translation-preview-select";
@@ -81,8 +82,8 @@ export function Banner({ children, className, ref, icon = defaultBannerIcon, onD
 	);
 }
 
-const LeakedPasswordBanner: FC<{ userId: string }> = ({ userId }) => {
-	const [leaked, dismiss] = useLeakedPassword(userId);
+const LeakedPasswordBanner: FC<{ session: Session }> = ({ session }) => {
+	const [leaked, dismiss] = useLeakedPassword(session);
 	if (!leaked) return null;
 
 	return (
@@ -151,5 +152,5 @@ export const AppBanner: FC = () => {
 		);
 	}
 
-	return <LeakedPasswordBanner userId={session.user.id} />;
+	return <LeakedPasswordBanner session={session} />;
 };

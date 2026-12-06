@@ -17,7 +17,7 @@ export const PasswordChangeForm: React.FC = () => {
 	const session = useSession();
 	const toasts = useToast();
 	const { t } = useTranslation();
-	const [, forgetLeakedPassword] = useLeakedPassword(session.user.id);
+	const [, forgetLeakedPassword] = useLeakedPassword(session);
 	const { mutateAsync: updatePassword } = useMutation(updateUserPasswordMutation());
 
 	const [locale] = useLocale();

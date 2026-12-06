@@ -7,7 +7,7 @@ defmodule FlirtualWeb.SessionTransferController do
   alias Flirtual.Accounts.Sessions
   alias Flirtual.{User, Users}
   alias Flirtual.User.{Session, SessionTransfer}
-  alias FlirtualWeb.SessionController
+  alias FlirtualWeb.Authentication
 
   action_fallback(FlirtualWeb.FallbackController)
 
@@ -33,7 +33,7 @@ defmodule FlirtualWeb.SessionTransferController do
     with session_id when is_binary(session_id) <- SessionTransfer.consume(token),
          {:ok, user_id} <- Sessions.take(session_id),
          %User{banned_at: nil} = user <- Users.get(user_id) do
-      {_, conn} = SessionController.create(conn, user, method: :transfer)
+      {_session, conn} = Authentication.sign_in(conn, user, method: :transfer)
       redirect(conn, external: next)
     else
       _ -> redirect(conn, external: next)

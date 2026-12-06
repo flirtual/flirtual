@@ -3,7 +3,6 @@ defmodule Flirtual.User.Login do
 
   import Ecto.Changeset
   import Ecto.Query
-  import FlirtualWeb.Utilities
 
   alias Flirtual.Connections.Providers
   alias Flirtual.{Features, Flag, Hash, Notify, Repo, User}
@@ -59,10 +58,14 @@ defmodule Flirtual.User.Login do
     Repo.get(Login, login_id)
   end
 
-  def log_login_attempt(conn, user_id, session_id, opts \\ []) do
-    ip_address = get_conn_ip(conn)
-    ip_region = get_conn_region(conn)
-    platform = get_conn_platform(conn)
+  @doc """
+  Records a sign-in attempt from `origin`: where it came from, as `FlirtualWeb.Utilities.origin/1`
+  gives it (`ip`, `region`, `platform`), which a REST action has in its context.
+  """
+  def log_login_attempt(origin, user_id, session_id, opts \\ []) do
+    ip_address = origin[:ip]
+    ip_region = origin[:region]
+    platform = origin[:platform]
 
     method = Keyword.get(opts, :method)
     method = if method, do: Atom.to_string(method), else: nil
@@ -175,13 +178,13 @@ defmodule Flirtual.User.Login do
   end
 
   # Review accounts bypass login verification.
-  def needs_verification?(%User{} = user, conn) do
-    :review not in user.tags and suspicious?(user.id, conn)
+  def needs_verification?(%User{} = user, origin) do
+    :review not in user.tags and suspicious?(user.id, origin)
   end
 
-  def suspicious?(user_id, conn) do
-    ip_address = get_conn_ip(conn)
-    ip_region = get_conn_region(conn)
+  def suspicious?(user_id, origin) do
+    ip_address = origin[:ip]
+    ip_region = origin[:region]
 
     trusted_login =
       Login

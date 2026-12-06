@@ -3,7 +3,7 @@ import ms from "ms" with { type: "macro" };
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
-import { Authentication } from "~/api/auth";
+import { impersonateUser, signOut, stopImpersonating } from "@flirtual/api-client";
 import type { Session, UserBan } from "~/api/user";
 import type {
 	MinimalQueryOptions
@@ -29,7 +29,7 @@ export async function logout() {
 
 	await Promise.all([
 		native && PushNotifications.unregister(),
-		Authentication.logout().catch(() => null)
+		signOut().catch(() => null)
 	]);
 
 	await evictQueries();
@@ -39,12 +39,12 @@ export async function logout() {
 }
 
 export async function impersonate(userId: string) {
-	await Authentication.impersonate(userId);
+	await impersonateUser({ path: { id: userId } });
 	window.location.reload();
 }
 
 export async function revokeImpersonate() {
-	await Authentication.revokeImpersonate();
+	await stopImpersonating();
 	window.location.reload();
 }
 

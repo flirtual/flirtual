@@ -50,6 +50,18 @@ defmodule Flirtual.Accounts do
           operation_id: "signInWithPhone",
           on_success: {FlirtualWeb.Authentication, :put_token, [:phone]}
 
+        post :sign_in_with_password,
+          route: "/password",
+          operation_id: "signInWithPassword",
+          on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
+
+        post :verify_sign_in,
+          route: "/password/verify",
+          operation_id: "verifySignIn",
+          on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
+
+        post :resend_sign_in_code, route: "/password/resend", operation_id: "resendSignInCode"
+
         post :passkey_sign_in_options,
           route: "/passkey/options",
           operation_id: "passkeySignInOptions"
@@ -62,6 +74,16 @@ defmodule Flirtual.Accounts do
 
       base_route "/session", Flirtual.Accounts.Session do
         get :current, route: "/", operation_id: "getSession"
+
+        delete :sign_out,
+          route: "/",
+          operation_id: "signOut",
+          on_success: {FlirtualWeb.Authentication, :drop_token, []}
+
+        delete :stop_impersonating,
+          route: "/impersonation",
+          operation_id: "stopImpersonating",
+          on_success: {FlirtualWeb.Authentication, :switch_token, []}
       end
 
       base_route "/passkeys", Passkey do
@@ -78,6 +100,11 @@ defmodule Flirtual.Accounts do
         get :read
         get :read, route: "/by-slug/:slug", operation_id: "getUserBySlug"
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
+
+        post :impersonate,
+          route: "/:id/impersonate",
+          on_success: {FlirtualWeb.Authentication, :switch_token, []}
+
         patch :update, operation_id: "updateUser"
         patch :add_push_token, route: "/:id/push-tokens"
         patch :reset_push_count, route: "/:id/push-count/reset"

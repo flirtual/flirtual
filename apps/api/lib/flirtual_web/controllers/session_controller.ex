@@ -1,15 +1,13 @@
 defmodule FlirtualWeb.SessionController do
+  @moduledoc """
+  `GET /v1/session`, the session as the watch decodes it, until it moves onto the generated
+  client; and, in dev only, signing in as anyone.
+  """
   use FlirtualWeb, :controller
-  require Logger
 
-  import Plug.Conn
-  import Phoenix.Controller
-  import Ecto.Changeset
   import FlirtualWeb.Utilities
-  import Flirtual.Utilities.Changeset
 
-  alias Flirtual.{Features, IpAddress, Policy, Turnstile, User, Users}
-  alias Flirtual.User.{Login, Verification}
+  alias Flirtual.{Policy, User, Users}
   alias FlirtualWeb.Authentication
 
   action_fallback(FlirtualWeb.FallbackController)
@@ -20,128 +18,11 @@ defmodule FlirtualWeb.SessionController do
     end
   end
 
-  @fifteen_minutes 900_000
-
-  def login(%Plug.Conn{} = conn, params) do
-    if Features.login?(:email),
-      do: password_login(conn, params),
-      else: {:error, {:forbidden, :email_login_disabled}}
-  end
-
-  defp password_login(conn, params) do
-    ip = get_conn_ip(conn)
-
-    case ExRated.check_rate("login:#{IpAddress.normalize(ip)}", @fifteen_minutes, 5) do
-      {:ok, _} ->
-        with true <- Turnstile.valid?(params["captcha"]),
-             {:ok, attrs} <-
-               cast_arbitrary(
-                 %{
-                   login: :string,
-                   password: :string,
-                   device_id: :string
-                 },
-                 params
-               )
-               |> validate_required([:login, :password])
-               |> update_change(:login, &String.trim/1)
-               |> apply_action(:update),
-             %User{} = user <-
-               Users.get_by_login_and_password(
-                 attrs[:login],
-                 attrs[:password]
-               ) do
-          leaked_password = Flirtual.LeakedPasswords.leaked?(attrs[:password])
-
-          if Login.needs_verification?(user, conn) do
-            with login_id when is_binary(login_id) <-
-                   Verification.send_verification(conn, user, attrs[:device_id]) do
-              conn
-              |> put_status(:accepted)
-              |> json(%{
-                login_id: login_id,
-                email: user.email,
-                leaked_password: leaked_password
-              })
-            else
-              {:error, code} ->
-                {:error, {:unauthorized, code}}
-            end
-          else
-            {session, conn} = create(conn, user, method: :password, device_id: attrs[:device_id])
-
-            conn
-            |> put_status(:created)
-            |> json(Policy.transform(conn, %{session | leaked_password: leaked_password}))
-          end
-        else
-          false ->
-            {:error, {:unauthorized, :turnstile_invalid}}
-
-          _ ->
-            login = String.trim(params["login"] || "")
-            user = Users.get_by_username(login) || Users.get_by_email(login)
-
-            Login.log_login_attempt(conn, user && user.id, nil,
-              method: :password,
-              device_id: params["device_id"]
-            )
-
-            {:error, {:unauthorized, :invalid_credentials}}
-        end
-
-      {:error, _} ->
-        login = String.trim(params["login"] || "")
-        user = Users.get_by_email(login) || Users.get_by_username(login)
-        if user, do: Login.untrust(user.id)
-        {:error, {:unauthorized, :login_rate_limit}}
-    end
-  end
-
-  def resend_verification(conn, %{"login_id" => login_id}) do
-    with {:ok, login_id} <- Verification.resend_verification(login_id) do
-      conn
-      |> put_status(:ok)
-      |> json(%{login_id: login_id})
-    else
-      {:error, code} ->
-        {:error, {:unauthorized, code}}
-    end
-  end
-
-  def verify(conn, %{"login_id" => login_id, "code" => code}) do
-    with %Login{user_id: user_id} <- Login.get(login_id),
-         %User{} = user <- Users.get(user_id),
-         :ok <- Verification.verify(login_id, code) do
-      {session, conn} = Authentication.sign_in(conn, user.id)
-
-      Login.verify(login_id, session.id)
-      User.update_platforms(user)
-
-      conn
-      |> put_status(:created)
-      |> json(Policy.transform(conn, session))
-    else
-      nil ->
-        {:error, {:unauthorized, :verification_invalid_code}}
-
-      {:error, :verification_rate_limit} ->
-        with %Login{user_id: user_id} <- Login.get(login_id) do
-          Login.untrust(user_id)
-        end
-
-        {:error, {:unauthorized, :verification_rate_limit}}
-
-      {:error, _} ->
-        {:error, {:unauthorized, :verification_invalid_code}}
-    end
-  end
-
   # Routed only in dev: signs in as anyone, then follows `next` (a path on this API).
   def dev_login(conn, %{"user_id" => user_id} = params) do
     case Users.get(user_id) do
       %User{} = user ->
-        {_, conn} = create(conn, user, method: :magic)
+        {_session, conn} = Authentication.sign_in(conn, user, method: :magic)
 
         next =
           case params["next"] do
@@ -154,50 +35,5 @@ defmodule FlirtualWeb.SessionController do
       nil ->
         {:error, {:not_found, :user_not_found, %{user_id: user_id}}}
     end
-  end
-
-  def sudo(conn, %{"user_id" => user_id}) do
-    session = conn.assigns[:session]
-
-    user =
-      if(session.user.id === user_id,
-        do: session.user,
-        else: Users.get(user_id)
-      )
-
-    sudoer_id = session.sudoer_id || session.user_id
-
-    if is_nil(user) or user.id == sudoer_id or Policy.cannot?(conn, :sudo, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      {session, conn} =
-        Authentication.replace(conn, user.id, sudoer_id: sudoer_id)
-
-      json(conn, Policy.transform(conn, session))
-    end
-  end
-
-  def revoke_sudo(conn, _) do
-    session = conn.assigns[:session]
-
-    if is_nil(session.sudoer_id) do
-      {:error, {:bad_request, :missing_permission}}
-    else
-      {session, conn} = Authentication.replace(conn, session.sudoer_id)
-      json(conn, Policy.transform(conn, session))
-    end
-  end
-
-  def create(%Plug.Conn{} = conn, %User{} = user, opts \\ []) do
-    {session, conn} = Authentication.sign_in(conn, user.id)
-
-    Login.log_login_attempt(conn, user.id, session.id, opts)
-    User.update_platforms(user)
-
-    {session, conn}
-  end
-
-  def delete(%Plug.Conn{} = conn, _params) do
-    conn |> Authentication.sign_out() |> resp(:no_content, "") |> halt()
   end
 end

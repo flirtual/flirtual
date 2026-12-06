@@ -3467,6 +3467,13 @@
           "id": {
             "type": "string"
           },
+          "leaked_password": {
+            "description": "Whether it was signed in to with a password Have I Been Pwned lists, to change.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "sudoer_id": {
             "description": "The moderator signed in as this user, if it's theirs to act as.",
             "type": [
@@ -3494,6 +3501,7 @@
           "created_at",
           "expires_at",
           "id",
+          "leaked_password",
           "sudoer_id",
           "user_id"
         ],
@@ -4854,6 +4862,102 @@
         ]
       }
     },
+    "/api/rest/auth/password": {
+      "post": {
+        "operationId": "signInWithPassword",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "captcha": {
+                    "type": "string"
+                  },
+                  "device_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "login": {
+                    "description": "A username or email.",
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "captcha",
+                  "login",
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/user"
+                    },
+                    {
+                      "properties": {
+                        "email": {
+                          "type": "string"
+                        },
+                        "login_id": {
+                          "example": "adBxtWMVuzFnCV2onyknAM",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "login_id",
+                        "email"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Signs in with a username or email and a password. From somewhere the account hasn't\nsigned in from, it emails a code instead, and answers with the sign-in to finish with it\n(`verifySignIn`).\n",
+        "tags": [
+          "user"
+        ]
+      }
+    },
     "/api/rest/auth/password-reset": {
       "post": {
         "operationId": "requestPasswordReset",
@@ -4981,6 +5085,136 @@
           }
         },
         "summary": "Sets a new password from a reset link's token, and signs the user in.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/auth/password/resend": {
+      "post": {
+        "operationId": "resendSignInCode",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "login_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "login_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Emails a new code for a password sign-in waiting on one.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/auth/password/verify": {
+      "post": {
+        "operationId": "verifySignIn",
+        "parameters": [
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "login_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code",
+                  "login_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Finishes a password sign-in with the code emailed for it, and signs in.",
         "tags": [
           "user"
         ]
@@ -12360,6 +12594,39 @@
       }
     },
     "/api/rest/session": {
+      "delete": {
+        "operationId": "signOut",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Ends the session this request was made in.",
+        "tags": [
+          "session"
+        ]
+      },
       "get": {
         "operationId": "getSession",
         "parameters": [
@@ -12408,6 +12675,48 @@
           }
         },
         "summary": "The session this request was made in.",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/rest/session/impersonation": {
+      "delete": {
+        "operationId": "stopImpersonating",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Ends acting as someone else, signing the admin who was back in as themselves, in a\nsession of their own.\n",
         "tags": [
           "session"
         ]
@@ -14463,6 +14772,66 @@
           }
         },
         "summary": "Changes the user's email, which they then confirm from the link sent to it.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/rest/users/{id}/impersonate": {
+      "post": {
+        "operationId": "impersonateUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Signs an admin in as someone else, to see the app as they do.",
         "tags": [
           "user"
         ]
