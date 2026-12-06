@@ -267,5 +267,14 @@ defmodule Flirtual.Accounts.SettingsTest do
 
       assert get!(User, owner.id).deactivated_at == nil
     end
+
+    # Bug: the "not already deactivated" guard skipping a first deactivation too.
+    test "a first deactivation records when", %{owner: owner} do
+      Repo.update!(Ecto.Changeset.change(owner, deactivated_at: nil))
+
+      manually(fn -> Accounts.deactivate_user!(get!(User, owner.id), actor: owner) end)
+
+      assert %DateTime{} = get!(User, owner.id).deactivated_at
+    end
   end
 end
