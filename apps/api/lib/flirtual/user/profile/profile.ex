@@ -1,6 +1,5 @@
 defmodule Flirtual.User.Profile do
   use Flirtual.Schema, primary_key: false
-  use Flirtual.Policy.Target, policy: Flirtual.User.Profile.Policy
 
   import Ecto.Schema
   import Ecto.Changeset
@@ -215,44 +214,4 @@ defmodule Flirtual.User.Profile do
       scores -> Enum.sum(scores)
     end
   end
-end
-
-defimpl Jason.Encoder, for: Flirtual.User.Profile do
-  use Flirtual.Encoder,
-    only: [
-      :display_name,
-      :biography,
-      :new,
-      :domsub,
-      :monopoly,
-      :country,
-      :relationships,
-      :openness,
-      :conscientiousness,
-      :agreeableness,
-      :genders,
-      :sexualities,
-      :interests,
-      :games,
-      :platforms,
-      :kinks,
-      :languages,
-      :timezone,
-      :longitude,
-      :latitude,
-      :custom_interests,
-      :preferences,
-      :custom_weights,
-      :advanced_filters,
-      :vrchat,
-      :vrchat_name,
-      :discord,
-      :facetime,
-      :playlist,
-      :images,
-      :prompts,
-      :color_1,
-      :color_2,
-      :updated_at
-    ]
 end

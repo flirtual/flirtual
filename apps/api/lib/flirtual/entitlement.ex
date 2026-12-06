@@ -1,6 +1,5 @@
 defmodule Flirtual.Entitlement do
   use Flirtual.Schema
-  use Flirtual.Policy.Target, policy: Flirtual.Entitlement.Policy
 
   alias Flirtual.{Entitlement, User}
   alias Flirtual.Data.Plan
@@ -59,16 +58,4 @@ defimpl Jason.Encoder, for: Flirtual.Entitlement do
 
   defp plan(nil), do: nil
   defp plan(plan), do: FlirtualWeb.DataJSON.entry(plan, nil)
-end
-
-defmodule Flirtual.Entitlement.Policy do
-  use Flirtual.Policy
-
-  alias Flirtual.Entitlement
-
-  def authorize(:read, _, _), do: false
-  def authorize(_, _, _), do: false
-
-  def transform(:active, _, %Entitlement{} = entitlement),
-    do: Flirtual.Billing.Entitlement.active?(entitlement)
 end

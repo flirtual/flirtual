@@ -1,8 +1,7 @@
 defmodule Flirtual.Accounts.SettingsPolicyTest do
-  # Who may change account settings, from the Bodyguard rules they replace: preferences,
-  # privacy and notifications were the profile's `:update` (its owner only), and email,
-  # password and deactivation the user's `:update` (its owner, unless banned). Neither let
-  # moderators or admins in, and a deactivated account could still reach all of them.
+  # Who may change account settings: preferences, privacy and notifications only their owner;
+  # email, password and deactivation their owner, unless banned. Moderators and admins can't,
+  # and a deactivated account still reaches all of them.
   use ExUnit.Case, async: false
 
   alias Ecto.Adapters.SQL.Sandbox

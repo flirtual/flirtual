@@ -175,18 +175,4 @@ defmodule Flirtual.User.Profile.LikesAndPasses do
       end
     )
   end
-
-  defimpl Jason.Encoder do
-    use Flirtual.Encoder,
-      only: [
-        :id,
-        :profile_id,
-        :target_id,
-        :type,
-        :opposite,
-        :kind,
-        :match,
-        :created_at
-      ]
-  end
 end

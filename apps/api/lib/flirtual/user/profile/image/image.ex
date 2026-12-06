@@ -4,7 +4,6 @@ defmodule Flirtual.User.Profile.Image do
   Ecto. `Flirtual.Media.Image` owns the table and every write to it.
   """
   use Flirtual.Schema
-  use Flirtual.Policy.Target, policy: Flirtual.User.Profile.Image.Policy
 
   alias Flirtual.Media.Storage
   alias Flirtual.User.Profile
@@ -30,21 +29,4 @@ defmodule Flirtual.User.Profile.Image do
 
   @doc "See `Flirtual.Media.Storage.url/2`."
   def url(image, variant \\ "full"), do: Storage.url(image, variant)
-
-  defimpl Jason.Encoder do
-    use Flirtual.Encoder,
-      only: [
-        :id,
-        :original_file,
-        :external_id,
-        :blur_hash,
-        :spatial_id,
-        :updated_at,
-        :created_at,
-        :author_id,
-        :author_name,
-        :world_id,
-        :world_name
-      ]
-  end
 end

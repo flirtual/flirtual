@@ -140,9 +140,6 @@ config :elixir, :time_zone_database, Tz.TimeZoneDatabase
 
 config :floki, :html_parser, Floki.HTMLParser.FastHtml
 
-config :bodyguard,
-  default_error: {:unauthorized, "Unauthorized"}
-
 config :sentry,
   enable_source_code_context: true,
   root_source_code_paths: [File.cwd!()],

@@ -1,8 +1,6 @@
 defmodule Flirtual.User.Profile.Preferences do
   use Flirtual.Schema, primary_key: false
 
-  use Flirtual.Policy.Target, policy: Flirtual.User.Profile.Preferences.Policy
-
   import Ecto.Changeset
 
   alias Flirtual.User.Profile
@@ -35,14 +33,4 @@ defmodule Flirtual.User.Profile.Preferences do
     |> validate_number(:agemax, greater_than_or_equal_to: 18, less_than_or_equal_to: 128)
     |> validate_length(:genders, min: 1, max: 3)
   end
-end
-
-defimpl Jason.Encoder, for: Flirtual.User.Profile.Preferences do
-  use Flirtual.Encoder,
-    only: [
-      :agemin,
-      :agemax,
-      :genders,
-      :kinks
-    ]
 end

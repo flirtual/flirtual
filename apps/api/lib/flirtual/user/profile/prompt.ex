@@ -14,12 +14,4 @@ defmodule Flirtual.User.Profile.Prompt do
   def default_assoc do
     []
   end
-
-  defimpl Jason.Encoder do
-    use Flirtual.Encoder,
-      only: [
-        :prompt,
-        :response
-      ]
-  end
 end

@@ -1,7 +1,5 @@
 defmodule Flirtual.Media.ImagePolicyTest do
-  # Who may do what with an image, written from the Bodyguard rules
-  # (`Flirtual.User.Profile.Image.Policy`, `ImageController`, `ProfileController`) before
-  # they were deleted: viewer × image → the literal answer.
+  # Who may do what with an image: viewer × image → the literal answer.
   use ExUnit.Case, async: false
 
   alias Ecto.Adapters.SQL.Sandbox

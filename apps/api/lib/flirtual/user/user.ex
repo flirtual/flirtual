@@ -1,6 +1,5 @@
 defmodule Flirtual.User do
   use Flirtual.Schema
-  use Flirtual.Policy.Target, policy: Flirtual.User.Policy
 
   import Flirtual.Utilities
 
@@ -638,62 +637,6 @@ defmodule Flirtual.User do
       changeset
     end
   end
-end
-
-defimpl Jason.Encoder, for: Flirtual.User do
-  use Flirtual.Encoder,
-    only: [
-      :id,
-      :email,
-      :previous_email,
-      :phone_number,
-      :phone_confirmed_at,
-      :slug,
-      :age,
-      :born_at,
-      :has_password,
-      :moderator_message,
-      :moderator_note,
-      :talkjs_signature,
-      :apns_tokens,
-      :fcm_tokens,
-      :platforms,
-      :push_count,
-      :rating_prompts,
-      :news,
-      :talkjs_id,
-      :talkjs_token,
-      :stripe_id,
-      :chargebee_id,
-      :revenuecat_id,
-      :banned_at,
-      :ban,
-      :login_locations,
-      :age_verifications,
-      :last_login_method,
-      :match_count,
-      :blocked_by_count,
-      :auto_shadowbanned_at,
-      :indef_shadowbanned_at,
-      :warn_shadowbanned_at,
-      :payments_banned_at,
-      :email_confirmed_at,
-      :deactivated_at,
-      :active_at,
-      :tags,
-      :status,
-      # :relationship,
-      # :matched,
-      # :blocked,
-      :entitlements,
-      :tns_discord_in_biography,
-      :preferences,
-      :profile,
-      :connections,
-      :passkeys,
-      :updated_at,
-      :created_at
-    ]
 end
 
 defimpl Swoosh.Email.Recipient, for: Flirtual.User do

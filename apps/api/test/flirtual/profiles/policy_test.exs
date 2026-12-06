@@ -1,7 +1,6 @@
 defmodule Flirtual.Profiles.PolicyTest do
   @moduledoc """
-  Who may read and change a profile, from the Bodyguard rules in `Flirtual.User.Profile.Policy`
-  these policies replace: viewer × target → what the viewer gets.
+  Who may read and change a profile: viewer × target → what the viewer gets.
   """
   use ExUnit.Case, async: false
 

@@ -1,8 +1,7 @@
 defmodule Flirtual.Moderation.PolicyTest do
   @moduledoc """
-  Who may do what in moderation, viewer by target, against the rules the Bodyguard policies and
-  controllers enforced before: moderators moderate, admins also lift bans, run payments bans
-  and tag accounts, nobody moderates themselves, review accounts can't be banned, and nobody
+  Who may do what in moderation, viewer by target: moderators moderate, admins also lift bans,
+  run payments bans and tag accounts, nobody moderates themselves, review accounts can't be banned, and nobody
   sees or reviews a report against themselves.
   """
   use ExUnit.Case, async: false

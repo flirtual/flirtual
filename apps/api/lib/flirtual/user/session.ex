@@ -6,7 +6,6 @@ defmodule Flirtual.User.Session do
   (`Flirtual.Accounts.Sessions.to_legacy/2`).
   """
   use Flirtual.Schema
-  use Flirtual.Policy.Target, policy: Flirtual.User.Session.Policy
 
   import Ecto.Query
   import Ecto.Changeset
@@ -118,39 +117,4 @@ defmodule Flirtual.User.Session do
   def hash_token(token) do
     :crypto.hash(@hash_algorithm, token)
   end
-end
-
-defimpl Jason.Encoder, for: Flirtual.User.Session do
-  use Flirtual.Encoder,
-    only: [
-      :user,
-      :sudoer_id,
-      :leaked_password,
-      :updated_at,
-      :created_at
-    ]
-end
-
-defmodule Flirtual.User.Session.Policy do
-  use Flirtual.Policy
-
-  alias Flirtual.User
-  alias Flirtual.User.Session
-
-  def authorize(
-        :read,
-        %Plug.Conn{
-          assigns: %{
-            session: %Session{
-              id: id
-            }
-          }
-        },
-        %Session{
-          id: id
-        }
-      ),
-      do: true
-
-  def authorize(_, _, _), do: false
 end

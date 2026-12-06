@@ -34,7 +34,7 @@ mix gettext.extract --merge    # extract translatable strings
 ## Patterns
 
 - **Utilities**: check `lib/flirtual/utilities.ex` (domain) and `lib/flirtual_web/utilities.ex` (web/HTTP) before adding one; put reusable helpers there.
-- **Authorization**: Ash policies for Ash resources; Bodyguard policies (e.g. `Flirtual.User.Profile.Policy`) for the rest; always check them. Rate-limit spam/security-risk endpoints: an Ash action with a `rate_limit` block (`AshRateLimiter`, backend `Flirtual.RateLimiter`, key `&Flirtual.RateLimiter.per_actor/2`), which answers 429 `rate_limited`; a controller with `ExRated` directly (by IP or user id).
+- **Authorization**: Ash policies decide who may do what; don't decide it in action code, changes or controllers. Rate-limit spam/security-risk endpoints: an Ash action with a `rate_limit` block (`AshRateLimiter`, backend `Flirtual.RateLimiter`, key `&Flirtual.RateLimiter.per_actor/2`), which answers 429 `rate_limited`; a controller with `ExRated` directly (by IP or user id).
 - **Changesets**: Ecto changesets validate and transform.
 - **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding), never `ShortUUID` or `Ecto.ShortUUID`, which decode existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.

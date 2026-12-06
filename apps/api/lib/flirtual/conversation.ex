@@ -1,6 +1,5 @@
 defmodule Flirtual.Conversation do
   use Flirtual.Schema, primary_key: :id
-  use Flirtual.Policy.Target, policy: Flirtual.Conversation.Policy
   use Flirtual.Logger, :conversation
 
   require Flirtual.Utilities
@@ -241,72 +240,8 @@ defmodule Flirtual.Conversation do
     end
   end
 
-  defimpl Jason.Encoder do
-    use Flirtual.Encoder,
-      only: [
-        :id,
-        :subject,
-        :kind,
-        :user_id,
-        :participants,
-        :last_message,
-        :is_unread,
-        :created_at
-      ]
-  end
-
-  defmodule Policy do
-    use Flirtual.Policy
-
-    alias Flirtual.Policy
-    alias Flirtual.User
-    alias Flirtual.User.Session
-    alias Flirtual.Users
-
-    def authorize(
-          action,
-          %Plug.Conn{
-            assigns: %{
-              session: %Session{
-                user_id: user_id,
-                user: %User{}
-              }
-            }
-          } = conn,
-          %Conversation{participants: participants}
-        )
-        when action in [:read, :send_message] do
-      with true <- user_id in participants,
-           [other_id] <- Enum.reject(participants, &(&1 === user_id)),
-           %User{} = target <- Users.get(other_id, []) do
-        Policy.can?(conn, :read, target)
-      else
-        _ -> false
-      end
-    end
-
-    def authorize(_, _, _), do: false
-
-    def transform(
-          :user_id,
-          %Plug.Conn{
-            assigns: %{
-              session: %Session{
-                user_id: user_id
-              }
-            }
-          },
-          %Conversation{participants: participants}
-        ) do
-      participants
-      |> Enum.reject(&(&1 === user_id))
-      |> List.first()
-    end
-  end
-
   defmodule Message do
     use Flirtual.Schema, primary_key: :id
-    use Flirtual.Policy.Target, policy: __MODULE__.Policy
 
     embedded_schema do
       field :content, :string
@@ -347,54 +282,5 @@ defmodule Flirtual.Conversation do
     end
 
     def decode(_), do: nil
-
-    defimpl Jason.Encoder do
-      use Flirtual.Encoder,
-        only: [
-          :id,
-          :content,
-          :sender_id,
-          :viewed,
-          :system,
-          :kind,
-          :created_at
-        ]
-    end
-
-    defmodule Policy do
-      alias Flirtual.User.Session
-      use Flirtual.Policy
-
-      def authorize(:read, _, _), do: false
-      def authorize(_, _, _), do: false
-
-      def transform(
-            :viewed,
-            %Plug.Conn{
-              assigns: %{
-                session: %Session{
-                  user_id: user_id
-                }
-              }
-            },
-            %Message{sender_id: user_id}
-          ),
-          do: true
-
-      def transform(
-            :viewed,
-            %Plug.Conn{
-              assigns: %{
-                session: %Session{
-                  user_id: user_id
-                }
-              }
-            },
-            %Message{seen_by: seen_by}
-          ) do
-        seen_by
-        |> Enum.member?(user_id)
-      end
-    end
   end
 end

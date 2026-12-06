@@ -1,6 +1,5 @@
 defmodule Flirtual.Matchmaking.PolicyTest do
-  # Who may call each matchmaking and search action, from the rules the old router pipelines
-  # and Bodyguard policies enforced. Each row names the bug it catches. Reads answer with
+  # Who may call each matchmaking and search action. Each row names the bug it catches. Reads answer with
   # nothing rather than refusing, so the likes list is covered in `Flirtual.MatchmakingTest`.
   use ExUnit.Case, async: true
 

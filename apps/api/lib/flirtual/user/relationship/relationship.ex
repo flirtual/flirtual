@@ -1,12 +1,10 @@
 defmodule Flirtual.User.Relationship do
   use Flirtual.Schema, primary_key: :id
-  use Flirtual.Policy.Target, policy: __MODULE__.Policy
 
   alias Flirtual.Features
   alias Flirtual.Matchmaking
   alias Flirtual.Talkjs
   alias Flirtual.User.Profile.LikesAndPasses
-  alias Flirtual.User.Relationship
   alias Flirtual.User
 
   embedded_schema do
@@ -76,57 +74,5 @@ defmodule Flirtual.User.Relationship do
       time_diff: if(Features.timezones?(), do: User.time_diff(user, target)),
       distance: User.distance(user, target)
     }
-  end
-
-  defimpl Jason.Encoder do
-    use Flirtual.Encoder,
-      only: [
-        :blocked,
-        :matched,
-        :type,
-        :kind,
-        :liked_me,
-        :prefers_my_gender,
-        :conversation_id,
-        :time_diff,
-        :distance
-      ]
-  end
-
-  defmodule Policy do
-    use Flirtual.Policy
-
-    alias Flirtual.Billing.Entitlement
-
-    def authorize(_, _, _), do: false
-
-    @liked_property_keys [:liked_me]
-
-    def transform(
-          :liked_me,
-          _,
-          %Relationship{
-            liked_me: nil
-          }
-        ),
-        do: nil
-
-    def transform(
-          key,
-          %Plug.Conn{
-            assigns: %{
-              session: %{
-                user: %User{
-                  entitlements: entitlements
-                }
-              }
-            }
-          },
-          %Relationship{} = item
-        )
-        when key in @liked_property_keys,
-        do: if(Entitlement.premium?(entitlements), do: item[key], else: nil)
-
-    def transform(key, _, _) when key in @liked_property_keys, do: nil
   end
 end

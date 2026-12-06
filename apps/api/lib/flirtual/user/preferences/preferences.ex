@@ -1,6 +1,5 @@
 defmodule Flirtual.User.Preferences do
   use Flirtual.Schema, primary_key: false
-  use Flirtual.Policy.Target, policy: Flirtual.User.Preferences.Policy
 
   alias Flirtual.Data.Locale
   alias Flirtual.User
@@ -34,17 +33,4 @@ defmodule Flirtual.User.Preferences do
       :privacy
     ]
   end
-end
-
-defimpl Jason.Encoder, for: Flirtual.User.Preferences do
-  use Flirtual.Encoder,
-    only: [
-      :nsfw,
-      :theme,
-      :language,
-      :dismissed,
-      :email_notifications,
-      :push_notifications,
-      :privacy
-    ]
 end
