@@ -5,8 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import type { Session } from "~/api/auth";
-import { User } from "~/api/user";
+import { signUp } from "@flirtual/api-client";
 import { ButtonLink } from "~/components/button";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";
@@ -18,9 +17,8 @@ import {
 	InputLabelHint,
 	InputText
 } from "~/components/inputs";
-import { useLocale } from "~/i18n";
 import { useOptimisticRoute } from "~/preload";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 import { useEmailLogin, useLoginConnectionTypes, usePhoneLogin } from "../login/last-connection";
@@ -29,7 +27,6 @@ import { PhoneLogin, PhoneLoginButton } from "../login/phone-login";
 
 export const SignUpForm: FC = () => {
 	const { t } = useTranslation();
-	const [locale] = useLocale();
 
 	const [searchParameters] = useSearchParams();
 	const agreedOnWelcome = searchParameters.has("agreed");
@@ -70,15 +67,9 @@ export const SignUpForm: FC = () => {
 			renderCaptcha={false}
 			requireChange={false}
 			withCaptcha={emailLogin}
-			onSubmit={async ({ ...values }, { captcha }) => {
-				const now = new Date().toISOString();
-				const user = await User.create({
-					...values,
-					captcha,
-					language: locale
-				});
-
-				await mutate<Session>(sessionKey(), { user, updatedAt: now, createdAt: now });
+			onSubmit={async ({ serviceAgreement, ...values }, { captcha }) => {
+				await signUp({ body: { ...values, service_agreement: serviceAgreement, captcha } });
+				await invalidate({ queryKey: sessionKey() });
 			}}
 		>
 			{({ errors, fields, setFieldErrors, captchaWidget, FormField }) => {

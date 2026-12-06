@@ -39,6 +39,9 @@ config :flirtual, Oban, testing: :inline
 # Chargebee and RevenueCat answer from `Req.Test` stubs, never for real.
 config :flirtual, :billing_req_options, plug: {Req.Test, Flirtual.Billing}
 
+# Turnstile answers from a `Req.Test` stub, never Cloudflare.
+config :flirtual, :turnstile_req_options, plug: {Req.Test, Flirtual.Turnstile}
+
 # Tests rank on demand, inside their sandbox.
 config :flirtual, Flirtual.Popularity, refresh: false
 

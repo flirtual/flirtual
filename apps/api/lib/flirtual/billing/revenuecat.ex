@@ -10,8 +10,10 @@ defmodule Flirtual.Billing.RevenueCat do
 
   defp config(key), do: Application.get_env(:flirtual, __MODULE__, [])[key]
 
+  def configured?, do: not is_nil(config(:api_key))
+
   @doc "The stores it reports for: none, unless it is configured."
-  def stores, do: if(config(:api_key), do: [:app_store, :play_store], else: [])
+  def stores, do: if(configured?(), do: [:app_store, :play_store], else: [])
 
   def customer_url(revenuecat_id),
     do:

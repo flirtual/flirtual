@@ -12,10 +12,6 @@ defmodule FlirtualWeb.UsersController do
 
   alias Flirtual.{
     Accounts,
-    Discord,
-    Features,
-    IpAddress,
-    Moderation,
     Policy,
     Repo,
     User,
@@ -24,36 +20,7 @@ defmodule FlirtualWeb.UsersController do
 
   alias FlirtualWeb.AshJSON
 
-  alias FlirtualWeb.SessionController
-
-  @one_hour 3_600_000
-
   action_fallback(FlirtualWeb.FallbackController)
-
-  def create(conn, params) do
-    if Features.login?(:email),
-      do: create_with_password(conn, params),
-      else: {:error, {:forbidden, :email_login_disabled}}
-  end
-
-  defp create_with_password(conn, params) do
-    bucket = "create_user:#{IpAddress.normalize(get_conn_ip(conn))}"
-
-    {_, remaining, _, _, _} = ExRated.inspect_bucket(bucket, @one_hour, 3)
-
-    if remaining <= 0 do
-      {:error, {:unauthorized, :registration_rate_limit}}
-    else
-      with {:ok, user} <- Users.create(params),
-           {_, conn} = SessionController.create(conn, user, method: :password) do
-        ExRated.check_rate(bucket, @one_hour, 3)
-
-        conn
-        |> put_status(:created)
-        |> json(Policy.transform(conn, user))
-      end
-    end
-  end
 
   def get(conn, %{"user_id" => user_id}) do
     case Accounts.get_user(user_id,
@@ -119,14 +86,6 @@ defmodule FlirtualWeb.UsersController do
     end
   end
 
-  def delete(conn, attrs) do
-    user = conn.assigns[:session].user
-
-    with {:ok, _} <- Users.delete(user, attrs) do
-      conn |> json(%{deleted: true})
-    end
-  end
-
   def add_push_token(conn, %{"user_id" => user_id, "type" => type, "token" => token}) do
     type = to_atom(type)
 
@@ -189,27 +148,6 @@ defmodule FlirtualWeb.UsersController do
     else
       with {:ok, user} <- Users.remove_news(user, news) do
         conn |> json(Policy.transform(conn, user))
-      end
-    end
-  end
-
-  def admin_delete(conn, %{"user_id" => user_id}) do
-    user = Users.get(user_id)
-
-    if is_nil(user) or Policy.cannot?(conn, :delete, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      moderator = conn.assigns[:session].user
-
-      with {:ok, _} <- Users.admin_delete(user),
-           {:ok, _} <-
-             Moderation.record_event(:deleted, %{user_id: user.id, moderator_id: moderator.id}) do
-        Discord.deliver_webhook(:admin_deleted,
-          user: user,
-          moderator: moderator
-        )
-
-        conn |> json(%{deleted: true})
       end
     end
   end

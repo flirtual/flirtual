@@ -10,7 +10,7 @@ defmodule Flirtual.Turnstile do
 
   def validate(token) do
     with {:ok, response} <-
-           Req.request(
+           [
              method: :post,
              url: "https://challenges.cloudflare.com/turnstile/v0/siteverify",
              body:
@@ -24,7 +24,9 @@ defmodule Flirtual.Turnstile do
              decode_body: false,
              retry: false,
              finch: [name: Flirtual.Finch]
-           ),
+           ]
+           |> Keyword.merge(Application.get_env(:flirtual, :turnstile_req_options, []))
+           |> Req.request(),
          {:ok, body} <- Jason.decode(response.body) do
       body
     else

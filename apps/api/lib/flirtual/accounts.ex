@@ -71,6 +71,10 @@ defmodule Flirtual.Accounts do
       end
 
       base_route "/users", User do
+        post :sign_up,
+          operation_id: "signUp",
+          on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
+
         get :read
         get :read, route: "/by-slug/:slug", operation_id: "getUserBySlug"
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
@@ -83,6 +87,8 @@ defmodule Flirtual.Accounts do
         patch :update_password, route: "/:id/password"
         patch :deactivate, route: "/:id/deactivate"
         patch :reactivate, route: "/:id/reactivate"
+        delete :destroy, operation_id: "deleteUser"
+        delete :remove, route: "/:id/remove", operation_id: "removeUser"
       end
 
       base_route "/preferences", Preferences do
@@ -147,10 +153,15 @@ defmodule Flirtual.Accounts do
   end
 
   policies do
-    # A banned user still reads their session and themselves, to be shown the ban.
+    # A banned user still reads their session and themselves, to be shown the ban, and may
+    # delete their account.
     policy always() do
       authorize_if {Flirtual.Checks.ActorNotBanned,
-                    allow_banned: [{Flirtual.Accounts.Session, :current}, {User, :read}]}
+                    allow_banned: [
+                      {Flirtual.Accounts.Session, :current},
+                      {User, :read},
+                      {User, :destroy}
+                    ]}
     end
   end
 end

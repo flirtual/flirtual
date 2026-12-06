@@ -55,7 +55,9 @@ defmodule Flirtual.Accounts.User.Computed do
     }
   end
 
-  # Admins see regions, moderators only countries.
+  # Admins see regions, moderators only countries; nobody else, nor a read without an actor.
+  defp compute(:login_locations, _user, nil), do: nil
+
   defp compute(:login_locations, user, actor) do
     cond do
       :admin in actor.tags -> Login.locations(user.id, :region)

@@ -1,13 +1,15 @@
 defmodule Flirtual.Accounts.ThirdPartySync do
   @moduledoc """
   Keeps the copies of a user that other services hold current: their Listmonk subscriber and,
-  while TalkJS runs the chat, their TalkJS user. Both listen for `user_changed`.
+  while TalkJS runs the chat, their TalkJS user. Both listen for `user_changed`, and forget the
+  user on `user_deleted`, retried until the service answers.
   """
   use Ash.Resource,
     domain: Flirtual.Accounts,
     authorizers: [Ash.Policy.Authorizer]
 
-  alias Flirtual.Accounts.Signals.UserChanged
+  alias Flirtual.Accounts.Signals.{UserChanged, UserDeleted}
+  alias Flirtual.Errors.Failed
 
   actions do
     action :sync_listmonk do
@@ -33,6 +35,28 @@ defmodule Flirtual.Accounts.ThirdPartySync do
         :ok
       end
     end
+
+    action :forget_listmonk do
+      description "Deletes a deleted user's Listmonk subscriber."
+      argument :signal, :struct, allow_nil?: false, constraints: [instance_of: UserDeleted]
+
+      run fn input, _context ->
+        if Flirtual.Listmonk.configured?(),
+          do: input.arguments.signal |> Flirtual.Listmonk.delete_subscriber() |> answered(),
+          else: :ok
+      end
+    end
+
+    action :forget_talkjs do
+      description "Anonymises a deleted user's TalkJS user and deletes their conversations."
+      argument :signal, :struct, allow_nil?: false, constraints: [instance_of: UserDeleted]
+
+      run fn input, _context ->
+        if Flirtual.Talkjs.configured?(),
+          do: input.arguments.signal.user_id |> Flirtual.Talkjs.delete_user() |> answered(),
+          else: :ok
+      end
+    end
   end
 
   policies do
@@ -45,8 +69,13 @@ defmodule Flirtual.Accounts.ThirdPartySync do
     from Flirtual.Accounts.Signals do
       on :user_changed, :sync_listmonk, batch?: true, delivery: {AshOban.Signals, queue: :default}
       on :user_changed, :sync_talkjs, batch?: true, delivery: {AshOban.Signals, queue: :default}
+      on :user_deleted, :forget_listmonk, delivery: {AshOban.Signals, queue: :default}
+      on :user_deleted, :forget_talkjs, delivery: {AshOban.Signals, queue: :default}
     end
   end
+
+  defp answered({:ok, _}), do: :ok
+  defp answered(_), do: {:error, Failed.exception(status: 502, code: :service_unavailable)}
 
   defp user_ids(signals), do: signals |> Enum.map(& &1.user_id) |> Enum.uniq()
 end

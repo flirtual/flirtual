@@ -206,20 +206,23 @@ defmodule Flirtual.Listmonk do
     end
   end
 
-  def delete_subscriber(%User{listmonk_id: nil}) do
+  @doc "Deletes the subscriber of a user, or of one who was deleted: anything with `listmonk_id` and `email`."
+  def delete_subscriber(%{listmonk_id: nil}) do
     {:ok, nil}
   end
 
-  def delete_subscriber(%User{listmonk_id: listmonk_id} = user) when is_integer(listmonk_id) do
+  def delete_subscriber(%{listmonk_id: listmonk_id, email: email}) when is_integer(listmonk_id) do
     with :error <- delete_subscriber_by_id(listmonk_id) do
-      delete_subscriber_by_email(user)
+      delete_subscriber_by_email(email)
     end
   end
 
   # Listmonk returns 400 when a subscriber isn't found. If the id is stale, the
   # address may still resolve to a different one. Delete it if so, otherwise the
   # subscriber has already been deleted.
-  defp delete_subscriber_by_email(%User{email: email}) do
+  defp delete_subscriber_by_email(nil), do: {:ok, nil}
+
+  defp delete_subscriber_by_email(email) do
     case get_subscriber_by_email(email) do
       {:ok, nil} -> {:ok, nil}
       {:ok, %{"id" => listmonk_id}} -> delete_subscriber_by_id(listmonk_id)

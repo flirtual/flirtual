@@ -8,6 +8,7 @@ defmodule FlirtualWeb.ConnectionController do
 
   alias Flirtual.{Connection, Connections, Jwt, Meta, User, Users}
   alias Flirtual.Connections.{Providers, Refused}
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.User.Login
   alias FlirtualWeb.SessionController
 
@@ -656,8 +657,15 @@ defmodule FlirtualWeb.ConnectionController do
   end
 
   defp do_register_user(conn, profile, type, options) do
-    case Users.create_from_connection(profile.email, notifications: options[:notifications]) do
-      {:ok, user} ->
+    case Ash.create(
+           Flirtual.Accounts.User,
+           %{email: profile.email, notifications: options[:notifications] == true},
+           action: :sign_up_with_connection,
+           authorize?: false
+         ) do
+      {:ok, %{id: user_id}} ->
+        user = Users.get(user_id)
+
         {:ok, :linked} = Connections.link_connection(type, account(profile), actor: user)
 
         {session, conn} =
@@ -689,21 +697,22 @@ defmodule FlirtualWeb.ConnectionController do
     end
   end
 
-  defp registration_error(%Ecto.Changeset{} = changeset) do
-    case changeset.errors[:email] do
-      {"email_domain_blocked", _} ->
+  defp registration_error(%Ash.Error.Invalid{errors: errors} = error) do
+    email_error =
+      Enum.find_value(errors, fn
+        %InvalidInput{field: :email, code: code} -> code
+        _ -> nil
+      end)
+
+    case email_error do
+      :email_domain_blocked ->
         {:bad_request, :email_domain_blocked}
 
-      {_message, options} ->
-        if options[:validation] == :unsafe_unique or options[:constraint] == :unique do
-          {:conflict, :email_in_use}
-        else
-          log(:error, [:grant, :register], changeset: changeset)
-          {:bad_request, :registration_failed}
-        end
+      :email_in_use ->
+        {:conflict, :email_in_use}
 
-      nil ->
-        log(:error, [:grant, :register], changeset: changeset)
+      _ ->
+        log(:error, [:grant, :register], reason: error)
         {:bad_request, :registration_failed}
     end
   end

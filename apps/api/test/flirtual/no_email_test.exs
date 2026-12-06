@@ -3,7 +3,7 @@ defmodule Flirtual.NoEmailTest do
 
   import Ecto.Changeset
 
-  alias Flirtual.{Flag, Repo, User, Users}
+  alias Flirtual.{Flag, Repo, User}
   alias Flirtual.ObanWorkers
 
   setup do
@@ -13,7 +13,7 @@ defmodule Flirtual.NoEmailTest do
   end
 
   test "an email to an account without email is cancelled, not retried" do
-    {:ok, user} = Users.create_from_connection(nil)
+    user = Flirtual.Test.Accounts.user!(email: nil)
 
     job = %Oban.Job{
       args: %{

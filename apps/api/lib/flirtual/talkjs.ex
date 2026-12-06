@@ -243,20 +243,21 @@ defmodule Flirtual.Talkjs do
     end
   end
 
-  def delete_user(%User{} = user) do
+  @doc "Anonymises a deleted user's TalkJS user and deletes their conversations."
+  def delete_user(user_id) when is_uid(user_id) do
     with {:ok, talkjs_user} <-
-           update_user(user.id, %{
-             name: User.display_name(user, deleted: true),
+           update_user(user_id, %{
+             name: User.display_name(%User{id: user_id}, deleted: true),
              email: nil,
              photoUrl: nil,
              role: nil,
              pushTokens: nil
            }),
-         {:ok, _} <- delete_user_conversations(user.id) do
+         {:ok, _} <- delete_user_conversations(user_id) do
       {:ok, talkjs_user}
     else
       reason ->
-        log(:error, [:delete_user, user.id], reason)
+        log(:error, [:delete_user, user_id], reason)
         reason
     end
   end

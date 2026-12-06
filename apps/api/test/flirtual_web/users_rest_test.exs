@@ -1,8 +1,12 @@
 defmodule FlirtualWeb.UsersRestTest do
-  @moduledoc "Users over HTTP: finding one, where the signed-in user stands with them, and their own account."
+  @moduledoc """
+  Users over HTTP: signing up, finding one, where the signed-in user stands with them, their
+  own account, and deleting it. Turnstile and the stores answer from `Req.Test` stubs.
+  """
   use ExUnit.Case, async: false
+  use Oban.Testing, repo: Flirtual.Repo
 
-  import Flirtual.Test.Accounts, only: [session!: 1]
+  import Flirtual.Test.Accounts, only: [ban!: 1, session!: 1, user!: 1]
   import Flirtual.Test.Profiles
   import Phoenix.ConnTest
   import Plug.Conn
@@ -10,7 +14,7 @@ defmodule FlirtualWeb.UsersRestTest do
   require Ecto.Query
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Repo, User}
+  alias Flirtual.{Hash, Repo, User, Users}
   alias Flirtual.Moderation.Event
   alias Flirtual.User.Profile.LikesAndPasses
 
@@ -19,7 +23,60 @@ defmodule FlirtualWeb.UsersRestTest do
   setup do
     :ok = Sandbox.checkout(Repo)
     Sandbox.mode(Repo, {:shared, self()})
-    :ok
+
+    features = Application.get_env(:flirtual, :features)
+    on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
+    Application.put_env(:flirtual, :features, Keyword.put(features, :login, ["email"]))
+
+    # Cloudflare passes only the token "human".
+    Req.Test.stub(Flirtual.Turnstile, fn conn ->
+      {:ok, body, conn} = Plug.Conn.read_body(conn)
+      Req.Test.json(conn, %{"success" => URI.decode_query(body)["response"] == "human"})
+    end)
+
+    # The stores know nobody, and tell the test what they were asked.
+    test = self()
+
+    Req.Test.stub(Flirtual.Billing, fn conn ->
+      send(test, {:store, conn.method, conn.request_path})
+      conn |> Plug.Conn.put_status(404) |> Req.Test.json(%{})
+    end)
+
+    # Sign-ups are limited per network, so each test signs up from its own.
+    %{ip: "198.51.100.#{rem(System.unique_integer([:positive]), 250)}"}
+  end
+
+  defp sign_up(ip, body) do
+    body =
+      Map.merge(
+        %{
+          email: "new#{System.unique_integer([:positive])}@users.test",
+          password: "a long enough password",
+          service_agreement: true,
+          notifications: false,
+          captcha: "human"
+        },
+        body
+      )
+
+    build_conn()
+    |> put_req_header("cf-connecting-ip", ip)
+    |> put_req_header("content-type", "application/json")
+    |> post("/api/rest/users", Jason.encode!(body))
+  end
+
+  defp signed_in_as(conn) do
+    case conn |> recycle() |> get("/api/rest/session") do
+      %{status: 200} = session -> json_response(session, 200)["user_id"]
+      _ -> nil
+    end
+  end
+
+  defp delete_as(user, path, body) do
+    build_conn()
+    |> init_test_session(user_token: session!(user).token)
+    |> put_req_header("content-type", "application/json")
+    |> delete(path, Jason.encode!(body))
   end
 
   defp get_as(user, path) do
@@ -186,6 +243,144 @@ defmodule FlirtualWeb.UsersRestTest do
 
       assert patch_as(me, "/api/rest/users/#{me.id}/push-count/reset", %{}).status == 200
       assert Repo.get!(User, me.id).push_count == 0
+    end
+  end
+
+  describe "signing up" do
+    # Catches: a bare user row without the preferences and profile every account has, a sign-up
+    # that doesn't sign in, or an address nobody is asked to confirm.
+    test "makes a whole account, signs in to it, and asks to confirm the email", %{ip: ip} do
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        conn = sign_up(ip, %{email: "whole@users.test"})
+        user = Users.get_by_email("whole@users.test")
+
+        assert {conn.status, signed_in_as(conn)} == {201, user.id}
+
+        assert {is_nil(user.slug), is_nil(user.preferences), is_nil(user.profile),
+                is_nil(user.email_confirmed_at)} == {false, false, false, true}
+
+        assert_enqueued(
+          worker: Flirtual.ObanWorkers.Email,
+          args: %{"user_id" => user.id, "kind" => "confirm_email"}
+        )
+      end)
+    end
+
+    # Catches: an account made for a taken address, a weak password, terms nobody accepted,
+    # or a bot.
+    test "refuses what it shouldn't make an account from", %{ip: ip} do
+      insert_user("taken")
+
+      for {body, error} <- [
+            {%{email: "taken@profiles.test"}, %{"code" => "email_in_use", "fields" => ["email"]}},
+            {%{password: "short"}, %{"code" => "password_too_short", "fields" => ["password"]}},
+            {%{service_agreement: false},
+             %{"code" => "invalid_attribute", "fields" => ["service_agreement"]}},
+            {%{captcha: "robot"}, %{"code" => "turnstile_invalid", "fields" => ["captcha"]}}
+          ] do
+        conn = sign_up(ip, body)
+        assert {body, conn.status, error(conn)} == {body, 400, error}
+      end
+
+      assert Repo.aggregate(User, :count) == 1
+    end
+
+    # Catches: accounts made without limit, or a refused form using one up.
+    test "makes three accounts an hour from a network, counting only those made", %{ip: ip} do
+      assert sign_up(ip, %{password: "short"}).status == 400
+      for _ <- 1..3, do: assert(sign_up(ip, %{}).status == 201)
+
+      conn = sign_up(ip, %{})
+      assert {conn.status, error(conn)["code"]} == {429, "rate_limited"}
+    end
+
+    # Catches: the field only bots fill in going unread.
+    test "flags an account whose hidden field came back filled in", %{ip: ip} do
+      assert sign_up(ip, %{email: "bot@users.test", url: "https://spam.test"}).status == 201
+      user = Users.get_by_email("bot@users.test")
+
+      assert Repo.get_by!(Event, user_id: user.id).type == :flagged_honeypot
+    end
+
+    # Catches: password sign-up reachable on a deployment that doesn't offer it.
+    test "is refused while email login isn't offered", %{ip: ip} do
+      features = Application.get_env(:flirtual, :features)
+      Application.put_env(:flirtual, :features, Keyword.put(features, :login, ["google"]))
+
+      conn = sign_up(ip, %{})
+      assert {conn.status, error(conn)["code"]} == {403, "email_login_disabled"}
+    end
+  end
+
+  describe "deleting" do
+    # Catches: the account left behind, no record of why they left, or the stores asked about
+    # a customer by an id read after the row holding it was gone.
+    test "deletes your account, recording why, and deletes its store customer" do
+      saved = Flirtual.Test.Billing.configure!("chargebee-secret", "revenuecat-secret")
+      on_exit(fn -> Flirtual.Test.Billing.restore!(saved) end)
+
+      me = user!(password: "current password")
+      revenuecat_id = Flirtual.LegacyShortUUID.encode!(Ecto.UUID.generate())
+      Repo.update_all(Ecto.Query.where(User, id: ^me.id), set: [revenuecat_id: revenuecat_id])
+
+      conn =
+        delete_as(me, "/api/rest/users/#{me.id}", %{
+          reason: "bad_matches",
+          comment: "Nobody near me",
+          current_password: "current password"
+        })
+
+      survey = Repo.get_by!(Event, type: :exit_survey)
+
+      assert {conn.status, Repo.get(User, me.id), survey.reason_id, survey.message} ==
+               {204, nil, "bad_matches", "Nobody near me"}
+
+      assert_received {:store, "DELETE", "/v1/subscribers/" <> ^revenuecat_id}
+    end
+
+    # Catches: anyone at an unlocked phone deleting the account without its password.
+    test "refuses a wrong current password, keeping the account" do
+      me = user!(password: "current password")
+
+      conn =
+        delete_as(me, "/api/rest/users/#{me.id}", %{
+          reason: "bad_matches",
+          current_password: "guess"
+        })
+
+      assert {conn.status, error(conn), is_nil(Repo.get(User, me.id))} ==
+               {400, %{"code" => "invalid_password", "fields" => ["current_password"]}, false}
+    end
+
+    # Catches: a banned user erasing what would recognise them, by deleting their account to
+    # sign up again.
+    test "a banned account's hashes outlive it, and anyone else's go with it" do
+      [banned, other] = [user!([]), user!([])]
+      ban!(banned)
+
+      for user <- [banned, other] do
+        Repo.insert!(%Hash{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
+
+        conn = delete_as(user, "/api/rest/users/#{user.id}", %{reason: "bad_matches"})
+        assert conn.status == 204
+      end
+
+      assert Repo.all(Hash) |> Enum.map(& &1.hash) == ["hash-#{banned.id}"]
+    end
+
+    # Catches: anyone able to delete someone else, or an admin's deletion going unrecorded.
+    test "removes someone else's account only for an admin, recording who" do
+      [them, me, admin] = [
+        user!(status: :visible),
+        user!([]),
+        user!(tags: [:admin, :moderator])
+      ]
+
+      assert delete_as(me, "/api/rest/users/#{them.id}/remove", %{}).status in [403, 404]
+      assert delete_as(admin, "/api/rest/users/#{them.id}/remove", %{}).status == 204
+
+      assert {Repo.get(User, them.id), Repo.get_by!(Event, type: :deleted).moderator_id} ==
+               {nil, admin.id}
     end
   end
 end

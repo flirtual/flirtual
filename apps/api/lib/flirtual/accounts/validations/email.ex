@@ -54,7 +54,8 @@ defmodule Flirtual.Accounts.Validations.Email do
 
   defp passes?(:available, email, changeset) do
     not (User
-         |> Ash.Query.filter(email == ^email and id != ^changeset.data.id)
+         |> Ash.Query.filter(email == ^email)
+         |> then(&if(id = changeset.data.id, do: Ash.Query.filter(&1, id != ^id), else: &1))
          |> Ash.exists?(authorize?: false))
   end
 

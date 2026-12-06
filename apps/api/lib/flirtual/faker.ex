@@ -9,7 +9,6 @@ defmodule Flirtual.Faker do
   alias Flirtual.Accounts
   alias Flirtual.Matchmaking
   alias Flirtual.Profiles
-  alias Flirtual.Users
   alias Flirtual.Repo
 
   alias Flirtual.Data.{
@@ -113,19 +112,15 @@ defmodule Flirtual.Faker do
     interests = Interest.all()
 
     Repo.transaction(fn ->
-      with {:ok, user} <-
-             Users.create(
-               %{
-                 email: email,
-                 password: :crypto.strong_rand_bytes(24) |> Base.url_encode64(),
-                 service_agreement: true,
-                 notifications: false
-               },
-               captcha: false,
-               email_confirmed: true
+      with {:ok, %{id: user_id}} <-
+             Ash.create(Accounts.User, %{email: email},
+               action: :sign_up_with_connection,
+               authorize?: false
              ),
            {:ok, user} <-
-             change(user, %{
+             User
+             |> Repo.get!(user_id)
+             |> change(%{
                slug: slug,
                born_at: born_at,
                active_at: now

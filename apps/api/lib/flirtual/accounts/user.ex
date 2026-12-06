@@ -11,7 +11,17 @@ defmodule Flirtual.Accounts.User do
 
   alias Flirtual.Accounts.{Changes, Passkey, Preferences}
   alias Flirtual.Accounts.Actions.StrategyAction
-  alias Flirtual.Accounts.Validations.{BornAt, ConfirmsCurrentEmail, Email, Password, Slug}
+
+  alias Flirtual.Accounts.Validations.{
+    BornAt,
+    ConfirmsCurrentEmail,
+    Email,
+    EmailLogin,
+    Human,
+    Password,
+    Slug
+  }
+
   alias AshAuthentication.AddOn.Confirmation.ConfirmChange
   alias AshAuthentication.GenerateTokenChange
 
@@ -23,6 +33,7 @@ defmodule Flirtual.Accounts.User do
 
   alias Flirtual.Billing.Entitlement
   alias Flirtual.Checks
+  alias Flirtual.Data.DeleteReason
   alias Flirtual.Connections.Connection
   alias Flirtual.Matchmaking.{Block, LikesAndPasses}
   alias Flirtual.Profiles.Profile
@@ -490,7 +501,7 @@ defmodule Flirtual.Accounts.User do
       metadata :token, :string, allow_nil?: false
 
       change AshAuthentication.Strategy.Otp.SignInChange
-      change Changes.SetUpNewUser
+      change {Changes.SetUpNewUser, confirmed: :phone}
     end
 
     action :send_phone_code, :map do
@@ -601,6 +612,124 @@ defmodule Flirtual.Accounts.User do
       run Flirtual.Accounts.Actions.Relationship
     end
 
+    create :sign_up do
+      description """
+      Makes an account with an email and password, and signs in to it. Three accounts an hour
+      are made from each network.
+      """
+
+      argument :email, :string, allow_nil?: false
+      argument :password, :string, allow_nil?: false, sensitive?: true
+
+      argument :service_agreement, :boolean,
+        allow_nil?: false,
+        description: "That they accept the terms of service and privacy policy; must be true."
+
+      argument :notifications, :boolean,
+        allow_nil?: false,
+        description: "Whether to send them the newsletter."
+
+      argument :captcha, :string, allow_nil?: false, sensitive?: true
+
+      argument :url, :string,
+        description: "Hidden from people, so only a bot fills it in; flags the account if set."
+
+      metadata :token, :string, allow_nil?: false
+
+      validate EmailLogin
+      validate Human
+      validate argument_equals(:service_agreement, true), message: "must be accepted"
+      validate {Email, rule: :format}
+      validate {Email, rule: :allowed}
+      validate {Email, rule: :available}, only_when_valid?: true
+      validate {Password, rule: :length}
+      validate {Password, rule: :not_leaked}, only_when_valid?: true
+
+      change Changes.LimitSignUps
+      change set_attribute(:email, arg(:email))
+      change Changes.HashPassword
+      change Changes.SetUpNewUser
+      change Changes.CheckHoneypot
+      change {Changes.SendEmail, email: :confirm_email}
+      change {GenerateTokenChange, strategy_name: :password}
+    end
+
+    create :sign_up_with_connection do
+      description """
+      Makes an account for someone signing up with a connection, with the email it gave, which
+      counts as confirmed; without one, they're asked for it later. Signing in to it is the
+      caller's.
+      """
+
+      argument :email, :string
+      argument :notifications, :boolean, allow_nil?: false, default: false
+
+      validate {Email, rule: :allowed}
+      validate {Email, rule: :available}
+
+      change set_attribute(:email, arg(:email))
+      change {Changes.SetUpNewUser, confirmed: :email}
+    end
+
+    destroy :destroy do
+      description """
+      Deletes the user's own account, saying why they're leaving. A banned account's image
+      hashes outlive it, and its moderation history stays.
+      """
+
+      require_atomic? false
+
+      argument :reason, :string,
+        allow_nil?: false,
+        description: "Why they're leaving: a `delete-reasons` id."
+
+      argument :comment, :string,
+        default: "",
+        constraints: [max_length: 1_000, allow_empty?: true]
+
+      argument :current_password, :string, sensitive?: true
+
+      validate {Flirtual.Moderation.Validations.Entry, argument: :reason, of: DeleteReason}
+      validate {Password, rule: :current}
+
+      change set_context(%{data_layer: %{repo_opts: [timeout: :timer.minutes(2)]}})
+      change {Changes.DeleteAccount, by: :user}
+      # From the data, not the record: field policies hide its store ids from its own user.
+      emit Flirtual.Accounts.Signals, :user_deleted,
+        fields: [user_id: :id],
+        values: [
+          email: previous(:email),
+          listmonk_id: previous(:listmonk_id),
+          chargebee_id: previous(:chargebee_id),
+          revenuecat_id: previous(:revenuecat_id)
+        ]
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
+    end
+
+    destroy :remove do
+      description """
+      Deletes someone's account, as an admin, or as account pruning without an actor. A banned
+      account's image hashes outlive it, and its moderation history stays.
+      """
+
+      require_atomic? false
+
+      change set_context(%{data_layer: %{repo_opts: [timeout: :timer.minutes(2)]}})
+      change {Changes.DeleteAccount, by: :admin}
+      # From the data, not the record: field policies hide its store ids from its own user.
+      emit Flirtual.Accounts.Signals, :user_deleted,
+        fields: [user_id: :id],
+        values: [
+          email: previous(:email),
+          listmonk_id: previous(:listmonk_id),
+          chargebee_id: previous(:chargebee_id),
+          revenuecat_id: previous(:revenuecat_id)
+        ]
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
+    end
+
     action :changed do
       description """
       Tells listeners that something about a user that other areas keep a copy of has changed:
@@ -660,6 +789,22 @@ defmodule Flirtual.Accounts.User do
            ]) do
       description "anyone: a link's token, a passkey, a texted code, or nothing at all, is what they act on"
       authorize_if always()
+    end
+
+    policy action(:sign_up) do
+      description "anyone not signed in"
+      forbid_if actor_present()
+      authorize_if always()
+    end
+
+    policy action(:destroy) do
+      description "the user, banned or not"
+      authorize_if expr(id == ^actor(:id))
+    end
+
+    policy action(:remove) do
+      description "an admin"
+      authorize_if {Checks.ActorHasTag, tag: :admin}
     end
 
     policy action(:relationship) do

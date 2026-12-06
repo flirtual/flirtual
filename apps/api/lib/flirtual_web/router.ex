@@ -337,14 +337,6 @@ defmodule FlirtualWeb.Router do
         end
 
         scope "/users" do
-          post("/", UsersController, :create)
-
-          scope "/" do
-            pipe_through(:require_authenticated_user)
-
-            delete("/", UsersController, :delete)
-          end
-
           scope "/:slug/name" do
             pipe_through([:require_authenticated_user, :require_valid_user])
 
@@ -357,8 +349,6 @@ defmodule FlirtualWeb.Router do
             get("/", UsersController, :get)
             get("/relationship", UsersController, :get_relationship)
             post("/", UsersController, :update)
-
-            delete("/", UsersController, :admin_delete)
 
             post("/push-token", UsersController, :add_push_token)
             delete("/push-count", UsersController, :reset_push_count)

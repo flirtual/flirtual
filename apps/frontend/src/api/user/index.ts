@@ -1,4 +1,3 @@
-import ms from "ms" with { type: "macro" };
 import { toSnakeCase } from "remeda";
 import type { WretchOptions } from "wretch";
 
@@ -9,7 +8,6 @@ import { isUid } from "~/utilities";
 
 import { api } from "../common";
 import type { DatedModel, UpdatedAtModel, UuidModel } from "../common";
-import { timeout } from "../middleware";
 import type { Profile } from "./profile";
 import type { Relationship } from "./relationship";
 
@@ -192,16 +190,6 @@ export type UpdateUserOptions = Partial<
 
 export const User = {
 	api: api.url("users"),
-	create(options: {
-		email: string;
-		password: string;
-		notifications: boolean;
-		serviceAgreement: boolean;
-		captcha: string;
-		language: Locale;
-	}) {
-		return this.api.json(options).post().json<User>();
-	},
 	get(userId: string | null, options: WretchOptions = {}) {
 		if (!userId || !isUid(userId)) return Promise.resolve(null);
 
@@ -273,20 +261,6 @@ export const User = {
 	},
 	removeNews(userId: string, news: Array<string>) {
 		return this.api.url(`/${userId}/news`).json({ news }).delete().json<User>();
-	},
-	deleteSelf(options: {
-		reasonId: string;
-		comment: string;
-		currentPassword?: string;
-	}) {
-		return this.api
-			.middlewares([timeout(ms("3m"))], true)
-			.json(options)
-			.delete()
-			.json<User>();
-	},
-	delete(userId: string) {
-		return this.api.url(`/${userId}`).delete().json<User>();
 	}
 };
 
