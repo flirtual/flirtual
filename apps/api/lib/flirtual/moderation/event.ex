@@ -16,7 +16,7 @@ defmodule Flirtual.Moderation.Event do
   alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Media.Image
-  alias Flirtual.Moderation.Event.{ForgetUser, Queue, Related, Repeated, ReviewImageFlags}
+  alias Flirtual.Moderation.Event.{ForgetUser, Queue, Related, Repeated, ReviewImageFlagsSilently}
 
   @types [
     :banned,
@@ -193,8 +193,8 @@ defmodule Flirtual.Moderation.Event do
       change set_attribute(:reviewed_by, actor(:id))
     end
 
-    update :settle_review do
-      description "Mark as reviewed by moderation itself, when an action settles it."
+    update :review_silently do
+      description "Mark reviewed without telling anyone, when a moderation action takes care of it."
       argument :reviewer_id, AshLegacyShortUUID
       filter expr(is_nil(reviewed_at))
       change set_attribute(:reviewed_at, &Flirtual.Moderation.Standing.now/0)
@@ -219,11 +219,11 @@ defmodule Flirtual.Moderation.Event do
       run Repeated
     end
 
-    action :review_image_flags do
-      description "Settle an image's flags once a moderator removes or quarantines it."
+    action :review_image_flags_silently do
+      description "Mark an image's flags reviewed without telling anyone, once a moderator removes or quarantines it."
       argument :image_id, AshLegacyShortUUID, allow_nil?: false
       argument :reviewer_id, AshLegacyShortUUID
-      run ReviewImageFlags
+      run ReviewImageFlagsSilently
     end
 
     action :forget_user do
@@ -249,9 +249,9 @@ defmodule Flirtual.Moderation.Event do
              :record,
              :revoke,
              :acknowledge,
-             :settle_review,
+             :review_silently,
              :repeated,
-             :review_image_flags,
+             :review_image_flags_silently,
              :forget_user,
              :destroy
            ]) do

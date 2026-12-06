@@ -63,7 +63,7 @@ defmodule Flirtual.Moderation do
       end
 
       base_route "/flags", Flag do
-        index :search, route: "/", operation_id: "listFlags"
+        index :search, route: "/", operation_id: "searchFlags"
         post :create
         delete :destroy
       end
@@ -73,7 +73,7 @@ defmodule Flirtual.Moderation do
       end
 
       base_route "/translations", Translation do
-        post :translate, route: "/", operation_id: "translate"
+        post :translate, route: "/", operation_id: "translateText"
       end
 
       base_route "/age-verifications", AgeVerification do
@@ -111,13 +111,13 @@ defmodule Flirtual.Moderation do
 
       define :review_event, action: :review
 
-      define :active_event,
+      define :get_active_event,
         action: :active,
         args: [:user_id, :type],
         get?: true,
         not_found_error?: false
 
-      define :removed_images,
+      define :list_removed_images,
         action: :removed_images,
         args: [:user_id],
         default_options: [authorize?: false]
@@ -127,8 +127,8 @@ defmodule Flirtual.Moderation do
         args: [:user_id, :type, :identity],
         default_options: [authorize?: false]
 
-      define :review_image_flags,
-        action: :review_image_flags,
+      define :review_image_flags_silently,
+        action: :review_image_flags_silently,
         args: [:image_id, :reviewer_id],
         default_options: [authorize?: false]
 
@@ -149,7 +149,7 @@ defmodule Flirtual.Moderation do
     end
 
     resource Appeal do
-      define :appeal, action: :create, args: [:message]
+      define :appeal_ban, action: :create, args: [:message]
     end
 
     resource Announcements
@@ -158,7 +158,7 @@ defmodule Flirtual.Moderation do
 
     resource AgeVerification do
       define :start_age_verification, action: :start
-      define :current_age_verification, action: :current, not_found_error?: false
+      define :get_age_verification, action: :current, not_found_error?: false
       define :refresh_age_verification, action: :refresh
     end
   end

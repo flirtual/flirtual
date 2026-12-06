@@ -9,8 +9,6 @@ defmodule Flirtual.Matchmaking.Prospect do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  require Ash.Query
-
   alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Matchmaking.Prospect
 
@@ -87,21 +85,9 @@ defmodule Flirtual.Matchmaking.Prospect do
       run Prospect.Skip
     end
 
-    action :forget_hidden do
-      description "Drops people who are no longer visible from everyone's queues."
-
-      argument :signals, {:array, :struct},
-        constraints: [items: [instance_of: Flirtual.Accounts.Signals.UserChanged]]
-
-      run fn input, _context ->
-        user_ids = Enum.map(input.arguments.signals, & &1.user_id)
-
-        Prospect
-        |> Ash.Query.filter(target_id in ^user_ids and target.user.status != :visible)
-        |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
-
-        :ok
-      end
+    read :of_hidden_users do
+      description "Prospects of people who are no longer visible."
+      filter expr(target.user.status != :visible)
     end
   end
 
@@ -148,7 +134,9 @@ defmodule Flirtual.Matchmaking.Prospect do
   signals_in do
     from Flirtual.Accounts.Signals do
       on :user_changed, :forget_hidden,
-        batch?: true,
+        action: :destroy,
+        read_action: :of_hidden_users,
+        get_by: [target_id: :user_id],
         delivery: {AshOban.Signals, queue: :default}
     end
   end

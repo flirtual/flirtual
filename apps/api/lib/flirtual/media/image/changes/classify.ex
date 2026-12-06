@@ -57,7 +57,7 @@ defmodule Flirtual.Media.Image.Changes.Classify do
       %{
         removals:
           image.profile_id
-          |> Moderation.removed_images!()
+          |> Moderation.list_removed_images!()
           |> Enum.map(&{&1, distance(query_hashes, &1.details["hash"])})
           |> Enum.filter(fn {_, distance} -> distance <= Classification.duplicate_threshold() end),
         matches: matches,

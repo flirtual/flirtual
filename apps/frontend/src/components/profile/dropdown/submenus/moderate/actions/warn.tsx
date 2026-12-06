@@ -5,7 +5,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import { revokeWarning, translate, warnUser } from "@flirtual/api-client";
+import { revokeWarning, translateText, warnUser } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -195,7 +195,7 @@ export const WarnDialog: FC<{
 											Icon={Languages}
 											size="sm"
 											onClick={async () => {
-												const { data: text } = await translate({
+												const { data: text } = await translateText({
 													body: {
 														language: user.preferences?.language ?? defaultLocale,
 														text: message.props.value

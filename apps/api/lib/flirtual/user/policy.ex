@@ -345,7 +345,7 @@ defmodule Flirtual.User.Policy do
         } = user
       )
       when not is_nil(banned_at) do
-    event = Moderation.active_event!(user.id, :banned, authorize?: false)
+    event = Moderation.get_active_event!(user.id, :banned, authorize?: false)
 
     %{
       at: banned_at,

@@ -6,7 +6,7 @@ defmodule Flirtual.Moderation.Standing do
   `moderation_status` is the lifecycle: `active`, `shadowbanned` (hidden from everyone else, by
   any of the three shadowbans) or `banned`. A ban outranks shadowbans, and lifting it lifts them
   too. The timestamps say which kinds of shadowban hold, and since when; a check constraint keeps
-  the status in step with them, and `Flirtual.Moderation.Changes.Settle` moves it.
+  the status in step with them, and `Flirtual.Moderation.Changes.RecomputeModerationStatus` moves it.
   """
   use Ash.Resource,
     domain: Flirtual.Moderation,
@@ -90,7 +90,7 @@ defmodule Flirtual.Moderation.Standing do
   actions do
     defaults [:read]
 
-    action :unban_on_age_verification do
+    action :unban_age_verified_user do
       description "Lift an underage ban once its user passes an age check made after it."
       argument :signal, Signals.AgeVerificationPassed, allow_nil?: false
 
@@ -170,8 +170,8 @@ defmodule Flirtual.Moderation.Standing do
 
       change set_attribute(:banned_at, &Flirtual.Moderation.Standing.now/0)
       change set_attribute(:auto_shadowbanned_at, nil)
-      change Changes.Settle
-      change Changes.ReviewReports
+      change Changes.RecomputeModerationStatus
+      change Changes.ReviewReportsSilently
       emit Signals, :standing_changed, dynamic?: true
 
       change {Changes.Record, type: :banned, event: &__MODULE__.ban_event/1, reviews: :ban}
@@ -185,8 +185,8 @@ defmodule Flirtual.Moderation.Standing do
 
       change set_attribute(:banned_at, &Flirtual.Moderation.Standing.now/0)
       change set_attribute(:auto_shadowbanned_at, nil)
-      change Changes.Settle
-      change Changes.ReviewReports
+      change Changes.RecomputeModerationStatus
+      change Changes.ReviewReportsSilently
       emit Signals, :standing_changed, dynamic?: true
 
       change {Changes.Record,
@@ -200,7 +200,7 @@ defmodule Flirtual.Moderation.Standing do
       change set_attribute(:auto_shadowbanned_at, nil)
       change set_attribute(:indef_shadowbanned_at, nil)
       change set_attribute(:warn_shadowbanned_at, nil)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
       emit Signals, :standing_changed, dynamic?: true
       change {Changes.Record, type: :unbanned, revokes: [:banned, :indef_shadowbanned]}
     end
@@ -218,7 +218,7 @@ defmodule Flirtual.Moderation.Standing do
       change set_attribute(:auto_shadowbanned_at, nil)
       change set_attribute(:indef_shadowbanned_at, nil)
       change set_attribute(:warn_shadowbanned_at, nil)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
       emit Signals, :standing_changed, dynamic?: true
 
       change {Changes.Record,
@@ -232,7 +232,7 @@ defmodule Flirtual.Moderation.Standing do
       require_atomic? false
 
       change set_attribute(:indef_shadowbanned_at, &Flirtual.Moderation.Standing.now/0)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
       emit Signals, :standing_changed, dynamic?: true
       change {Changes.Record, type: :indef_shadowbanned}
     end
@@ -244,7 +244,7 @@ defmodule Flirtual.Moderation.Standing do
       change set_attribute(:auto_shadowbanned_at, nil)
       change set_attribute(:indef_shadowbanned_at, nil)
       change set_attribute(:warn_shadowbanned_at, nil)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
       emit Signals, :standing_changed, dynamic?: true
       change {Changes.Record, type: :unindef_shadowbanned, revokes: [:indef_shadowbanned]}
     end
@@ -254,14 +254,14 @@ defmodule Flirtual.Moderation.Standing do
       require_atomic? false
 
       change set_attribute(:auto_shadowbanned_at, &Flirtual.Moderation.Standing.now/0)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
     end
 
     update :lift_auto_shadowban do
       require_atomic? false
 
       change set_attribute(:auto_shadowbanned_at, nil)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
     end
 
     update :warn do
@@ -280,7 +280,7 @@ defmodule Flirtual.Moderation.Standing do
 
       change set_attribute(:moderator_message, arg(:message))
       change Changes.WarnShadowban
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
       emit Signals, :standing_changed, dynamic?: true
 
       change {Changes.Record, type: :warned, event: &__MODULE__.warn_event/1, reviews: :warn}
@@ -291,7 +291,7 @@ defmodule Flirtual.Moderation.Standing do
 
       change set_attribute(:moderator_message, nil)
       change set_attribute(:warn_shadowbanned_at, nil)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
       emit Signals, :standing_changed, dynamic?: true
       change {Changes.Record, type: :warn_revoked, revokes: [:warned]}
     end
@@ -308,7 +308,7 @@ defmodule Flirtual.Moderation.Standing do
 
       change set_attribute(:moderator_message, nil)
       change set_attribute(:warn_shadowbanned_at, nil)
-      change Changes.Settle
+      change Changes.RecomputeModerationStatus
       emit Signals, :standing_changed, dynamic?: true
     end
 
@@ -394,7 +394,7 @@ defmodule Flirtual.Moderation.Standing do
       authorize_if expr(id == ^actor(:id))
     end
 
-    policy action(:unban_on_age_verification) do
+    policy action(:unban_age_verified_user) do
       authorize_if Ash.Policy.Check.Builtins.signal_in(Signals, :age_verification_passed)
     end
 
@@ -431,7 +431,7 @@ defmodule Flirtual.Moderation.Standing do
 
   signals_in do
     from Signals do
-      on :age_verification_passed, :unban_on_age_verification
+      on :age_verification_passed, :unban_age_verified_user
     end
   end
 

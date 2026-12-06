@@ -2,7 +2,7 @@ import { Plus } from "lucide-react";
 
 import { createFlag } from "@flirtual/api-client";
 import type { Flag } from "@flirtual/api-client";
-import { listFlagsQueryKey } from "@flirtual/api-client/react-query";
+import { searchFlagsQueryKey } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputText } from "~/components/inputs";
@@ -38,7 +38,7 @@ export const AddFlagForm: React.FC<{ type: Flag["type"] }> = ({ type }) => {
 				onSubmit={async (body) => {
 					await createFlag({ body: { type, flag: body.flag } });
 					toasts.add(type === "email" ? "Blocked domain" : "Added flag");
-					invalidate({ queryKey: listFlagsQueryKey() });
+					invalidate({ queryKey: searchFlagsQueryKey() });
 				}}
 			>
 				{({ FormField }) => (

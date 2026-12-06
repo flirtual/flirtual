@@ -1,4 +1,4 @@
-defmodule Flirtual.Moderation.Changes.Settle do
+defmodule Flirtual.Moderation.Changes.RecomputeModerationStatus do
   @moduledoc """
   Moves a standing to the status its bans and shadowbans now call for, and recomputes whether
   the user is visible to others.

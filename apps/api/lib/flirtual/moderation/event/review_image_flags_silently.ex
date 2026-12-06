@@ -1,7 +1,7 @@
-defmodule Flirtual.Moderation.Event.ReviewImageFlags do
+defmodule Flirtual.Moderation.Event.ReviewImageFlagsSilently do
   @moduledoc """
-  Settles the flags on an image once a moderator removes or quarantines it. Backfilled flags
-  hold the image's id as a plain UUID.
+  Marks the flags on an image reviewed once a moderator removes or quarantines it.
+  Backfilled flags hold the image's id as a plain UUID.
   """
   use Ash.Resource.Actions.Implementation
 
@@ -20,7 +20,7 @@ defmodule Flirtual.Moderation.Event.ReviewImageFlags do
     |> Ash.Query.filter(
       type == :flagged_image and fragment("?->>'image_id'", details) in ^image_ids
     )
-    |> Ash.bulk_update(:settle_review, %{reviewer_id: input.arguments[:reviewer_id]},
+    |> Ash.bulk_update(:review_silently, %{reviewer_id: input.arguments[:reviewer_id]},
       authorize?: false,
       strategy: [:atomic, :stream],
       return_errors?: true

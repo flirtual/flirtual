@@ -14,7 +14,7 @@ defmodule Flirtual.Moderation.Changes.VerifiedAfterBan do
     Ash.Changeset.before_action(changeset, fn changeset ->
       user_id = changeset.data.id
       id = Ash.Changeset.get_argument(changeset, :age_verification_id)
-      ban = Moderation.active_event!(user_id, :banned, authorize?: false)
+      ban = Moderation.get_active_event!(user_id, :banned, authorize?: false)
 
       with %{reason_id: "underage", created_at: banned_at} <- ban,
            {:ok, %AgeVerification{user_id: ^user_id, status: :complete} = verification} <-

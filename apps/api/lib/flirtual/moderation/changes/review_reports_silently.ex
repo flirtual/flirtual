@@ -1,5 +1,5 @@
-defmodule Flirtual.Moderation.Changes.ReviewReports do
-  @moduledoc "A ban settles the open reports against the user, without telling anyone."
+defmodule Flirtual.Moderation.Changes.ReviewReportsSilently do
+  @moduledoc "A ban marks the open reports against the user reviewed, without telling anyone."
   use Ash.Resource.Change
 
   require Ash.Query

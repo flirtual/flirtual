@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { withSuspense } from "with-suspense";
 
-import { banUser, translate } from "@flirtual/api-client";
+import { banUser, translateText } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -170,7 +170,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 											Icon={Languages}
 											size="sm"
 											onClick={async () => {
-												const { data: text } = await translate({
+												const { data: text } = await translateText({
 													body: {
 														language: user.preferences?.language ?? defaultLocale,
 														text: message.props.value

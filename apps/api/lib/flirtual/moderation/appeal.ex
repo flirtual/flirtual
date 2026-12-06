@@ -66,31 +66,13 @@ defmodule Flirtual.Moderation.Appeal do
       change transition_state(:granted)
     end
 
-    action :grant_on_unban do
-      description "Grant a user's pending appeals once their ban is lifted."
-      argument :signal, Signals.StandingChanged, allow_nil?: false
+    read :pending_after_unban do
+      description "A user's pending appeals, when the event lifted their ban."
+      argument :event_id, AshLegacyShortUUID, allow_nil?: false
 
-      run fn input, _context ->
-        signal = input.arguments.signal
-
-        with {:ok, %Event{type: :unbanned}} <-
-               Ash.get(Event, signal.event_id, authorize?: false) do
-          __MODULE__
-          |> Ash.Query.filter(user_id == ^signal.user_id and status == :pending)
-          |> Ash.bulk_update(:grant, %{},
-            authorize?: false,
-            strategy: [:atomic, :stream],
-            return_errors?: true
-          )
-          |> case do
-            %Ash.BulkResult{status: :success} -> :ok
-            %Ash.BulkResult{errors: errors} -> {:error, errors}
-          end
-        else
-          {:ok, _} -> :ok
-          error -> error
-        end
-      end
+      filter expr(
+               status == :pending and exists(Event, id == ^arg(:event_id) and type == :unbanned)
+             )
     end
   end
 
@@ -100,12 +82,12 @@ defmodule Flirtual.Moderation.Appeal do
       authorize_if expr(not is_nil(^actor(:banned_at)))
     end
 
-    policy action_type(:read) do
+    policy action(:read) do
       authorize_if expr(user_id == ^actor(:id))
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end
 
-    policy action([:grant, :grant_on_unban]) do
+    policy action([:grant, :pending_after_unban]) do
       description "only when a ban is lifted"
       authorize_if Ash.Policy.Check.Builtins.signal_in(Signals, :standing_changed)
     end
@@ -147,7 +129,11 @@ defmodule Flirtual.Moderation.Appeal do
 
   signals_in do
     from Signals do
-      on :standing_changed, :grant_on_unban, action: :grant_on_unban
+      on :standing_changed, :grant_pending,
+        action: :grant,
+        read_action: :pending_after_unban,
+        args: [:event_id],
+        get_by: [:user_id]
     end
   end
 

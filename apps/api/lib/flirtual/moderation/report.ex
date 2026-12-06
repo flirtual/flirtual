@@ -159,7 +159,7 @@ defmodule Flirtual.Moderation.Report do
     end
 
     policy action(:review_silently) do
-      description "only moderation itself, when a ban settles the reports"
+      description "only moderation itself, when a ban marks the reports reviewed"
       forbid_if always()
     end
   end

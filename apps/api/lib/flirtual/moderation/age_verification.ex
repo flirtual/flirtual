@@ -260,7 +260,7 @@ defmodule Flirtual.Moderation.AgeVerification do
 
   @doc "Whether the user must pass a check to lift their ban."
   def required?(user_id) do
-    case Flirtual.Moderation.active_event!(user_id, :banned, authorize?: false) do
+    case Flirtual.Moderation.get_active_event!(user_id, :banned, authorize?: false) do
       %{reason_id: "underage"} -> not passed?(user_id)
       _ -> false
     end

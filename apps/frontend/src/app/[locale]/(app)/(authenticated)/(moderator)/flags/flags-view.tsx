@@ -10,7 +10,7 @@ import type { FC } from "react";
 
 import { deleteFlag } from "@flirtual/api-client";
 import type { Flag as FlagModel } from "@flirtual/api-client";
-import { listFlagsOptions, listFlagsQueryKey } from "@flirtual/api-client/react-query";
+import { searchFlagsOptions, searchFlagsQueryKey } from "@flirtual/api-client/react-query";
 import { Button } from "~/components/button";
 import { InputSelect, InputSwitch, InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
@@ -46,7 +46,7 @@ const ColumnActions: FC<{ flag: FlagModel; type: FlagType }> = ({ flag, type }) 
 		},
 		onSuccess: () => {
 			toasts.add(domain ? "Unblocked domain" : "Deleted flag");
-			invalidate({ queryKey: listFlagsQueryKey() });
+			invalidate({ queryKey: searchFlagsQueryKey() });
 		},
 		onError: () => {
 			toasts.add(domain ? "Couldn't unblock domain" : "Couldn't delete flag");
@@ -225,7 +225,7 @@ export const FlagsView: React.FC = () => {
 	}
 
 	const data = useQuery({
-		...listFlagsOptions({
+		...searchFlagsOptions({
 			query: {
 				...deferredOptions,
 				type: activeTab,

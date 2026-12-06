@@ -11,7 +11,7 @@ defmodule Flirtual.Moderation.Appeal.Changes.File do
 
   @impl true
   def change(changeset, _options, context) do
-    ban = Moderation.active_event!(context.actor.id, :banned, authorize?: false)
+    ban = Moderation.get_active_event!(context.actor.id, :banned, authorize?: false)
     ban_id = ban && ban.id
 
     changeset

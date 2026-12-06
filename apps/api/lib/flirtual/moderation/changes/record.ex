@@ -12,7 +12,7 @@ defmodule Flirtual.Moderation.Changes.Record do
       `message`, `automatic`, `details`). A non-automatic event names the actor as moderator.
     * `revokes`: types of the user's standing events this one lifts.
     * `acknowledges`: types of the user's standing events this one acknowledges.
-    * `reviews`: `:ban` or `:warn`, for the flags the action settles.
+    * `reviews`: `:ban` or `:warn`, for the flags the action marks reviewed.
   """
   use Ash.Resource.Change
 
@@ -58,15 +58,15 @@ defmodule Flirtual.Moderation.Changes.Record do
     |> bulk(action, input)
   end
 
-  # A warning settles the user's keyword and bio flags.
+  # A warning marks the user's keyword and bio flags reviewed.
   defp review(:warn, user_id, _reason_id, reviewer_id) do
     Event
     |> Ash.Query.filter(user_id == ^user_id and type in [:flagged_keyword, :flagged_bio])
-    |> bulk(:settle_review, %{reviewer_id: reviewer_id})
+    |> bulk(:review_silently, %{reviewer_id: reviewer_id})
   end
 
-  # A ban settles all the user's flags except domain ones. Duplicate flags on either account
-  # are settled by a duplicate ban, or by any other ban once every account named is banned.
+  # A ban marks all the user's flags reviewed except domain ones. Duplicate flags on either
+  # account are marked by a duplicate ban, or by any other ban once every account named is banned.
   @duplicate_types [:flagged_duplicate, :flagged_duplicate_image, :subscription_transferred]
 
   defp review(:ban, user_id, reason_id, reviewer_id) do
@@ -75,7 +75,7 @@ defmodule Flirtual.Moderation.Changes.Record do
     with :ok <-
            Event
            |> Ash.Query.filter(user_id == ^user_id and type in ^own)
-           |> bulk(:settle_review, %{reviewer_id: reviewer_id}) do
+           |> bulk(:review_silently, %{reviewer_id: reviewer_id}) do
       duplicates =
         Event
         |> Ash.Query.filter(
@@ -88,7 +88,7 @@ defmodule Flirtual.Moderation.Changes.Record do
 
       Event
       |> Ash.Query.filter(id in ^Enum.map(duplicates, & &1.id))
-      |> bulk(:settle_review, %{reviewer_id: reviewer_id})
+      |> bulk(:review_silently, %{reviewer_id: reviewer_id})
     end
   end
 

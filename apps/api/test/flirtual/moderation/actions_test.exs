@@ -105,7 +105,7 @@ defmodule Flirtual.Moderation.ActionsTest do
     {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
 
     {:ok, appeal} =
-      Moderation.appeal(String.duplicate("please ", 4), actor: Users.get(users.other.id))
+      Moderation.appeal_ban(String.duplicate("please ", 4), actor: Users.get(users.other.id))
 
     {:ok, unbanned} = Moderation.unban_user(standing(users.other), actor: users.admin)
 
@@ -125,10 +125,10 @@ defmodule Flirtual.Moderation.ActionsTest do
   test "a banned user appeals a ban once", %{users: users} do
     {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
     banned = Users.get(users.other.id)
-    {:ok, _} = Moderation.appeal(String.duplicate("please ", 4), actor: banned)
+    {:ok, _} = Moderation.appeal_ban(String.duplicate("please ", 4), actor: banned)
 
     assert {:error, %Ash.Error.Invalid{errors: [%Moderation.Errors.AlreadyAppealed{}]}} =
-             Moderation.appeal(String.duplicate("again ", 4), actor: banned)
+             Moderation.appeal_ban(String.duplicate("again ", 4), actor: banned)
   end
 
   test "a warning that shadowbans hides the user until they acknowledge it", %{users: users} do
