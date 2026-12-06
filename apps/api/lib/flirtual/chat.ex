@@ -10,7 +10,7 @@ defmodule Flirtual.Chat do
     backwards_compatible_interface?: false,
     extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
-  alias Flirtual.Chat.{Broadcast, Conversation, Message, Participant}
+  alias Flirtual.Chat.{Broadcast, Conversation, Message, Participant, TalkjsConversation}
 
   rest do
     routes do
@@ -20,6 +20,14 @@ defmodule Flirtual.Chat do
         post :socket_token, route: "/token", operation_id: "getChatToken"
         post :observe, route: "/observe"
         delete :leave
+      end
+
+      base_route "/talkjs/conversations", TalkjsConversation do
+        get :list, route: "/", operation_id: "listTalkjsConversations"
+        get :get, route: "/:id", operation_id: "getTalkjsConversation"
+        post :observe, route: "/observe", operation_id: "observeTalkjsConversation"
+        post :mark_all_read, route: "/read", operation_id: "markTalkjsConversationsRead"
+        delete :leave, route: "/:id", operation_id: "leaveTalkjsConversation"
       end
 
       base_route "/conversations", Participant do
@@ -84,6 +92,7 @@ defmodule Flirtual.Chat do
     end
 
     resource Flirtual.Chat.Reaction
+    resource TalkjsConversation
   end
 
   policies do

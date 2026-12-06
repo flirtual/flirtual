@@ -111,7 +111,7 @@ defmodule Flirtual.Talkjs do
         url = new_url(pathname, Keyword.get(options, :query))
         log(:debug, [method, url], body)
 
-        Req.request(
+        [
           method: method,
           url: url,
           body: raw_body,
@@ -124,7 +124,9 @@ defmodule Flirtual.Talkjs do
           max_retries: 1,
           retry_delay: 0,
           finch: [name: Flirtual.Finch]
-        )
+        ]
+        |> Keyword.merge(config(:req_options) || [])
+        |> Req.request()
     end
   end
 

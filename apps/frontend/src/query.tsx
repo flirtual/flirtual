@@ -111,8 +111,6 @@ export const likesYouKey = (filters?: { kind?: string; gender?: string }) => ["l
 
 export const conversationsKey = () => ["conversations"] as const;
 
-export const conversationKey = (conversationId: string) => ["conversation", conversationId] as const;
-
 export const preferencesKey = (key: string) => ["preferences", key] as const;
 export function preferencesFetcher<T>({ queryKey: [, key] }: QueryFunctionContext<ReturnType<typeof preferencesKey>>) {
 	return getPreferences<T>(key);

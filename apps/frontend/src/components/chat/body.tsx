@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useTranslation } from "react-i18next";
 
 import type { User } from "~/api/user";
-import { chatConversationKey } from "~/hooks/use-conversations";
+import { conversationKey } from "~/hooks/use-conversations";
 import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useToast } from "~/hooks/use-toast";
@@ -74,7 +74,7 @@ const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind })
 	}, [store, t, toasts]);
 
 	useEffect(() => {
-		if (state.status === "closed") void invalidate({ queryKey: chatConversationKey(conversationId) });
+		if (state.status === "closed") void invalidate({ queryKey: conversationKey(conversationId) });
 	}, [state.status, conversationId]);
 
 	const focusField = useCallback(() => field.current?.focus(), []);

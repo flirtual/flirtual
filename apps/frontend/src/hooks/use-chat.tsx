@@ -8,7 +8,7 @@ import { getChatToken } from "@flirtual/api-client";
 import { apiOrigin } from "~/const";
 import { conversationsKey, invalidate } from "~/query";
 
-import { chatConversationKey } from "./use-conversations";
+import { conversationKey } from "./use-conversations";
 import { useOptionalSession } from "./use-session";
 import { UnreadConversationContext } from "./use-unread-conversations";
 import type { UnreadConversation } from "./use-unread-conversations";
@@ -81,7 +81,7 @@ export const ChatProvider: FC<PropsWithChildren> = ({ children }) => {
 				return unread ? [{ id }, ...without] : without;
 			});
 			void invalidate({ queryKey: conversationsKey() });
-			void invalidate({ queryKey: chatConversationKey(id) });
+			void invalidate({ queryKey: conversationKey(id) });
 		});
 
 		channel.join().receive("ok", ({ unread, complete }: { unread: Array<string>; complete: boolean }) => {

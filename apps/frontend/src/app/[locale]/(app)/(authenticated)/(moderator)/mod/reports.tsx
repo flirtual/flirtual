@@ -21,10 +21,9 @@ import { entries, groupBy, prop, sortBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
+import { observeTalkjsConversation, reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
 import type { ListReportsData, Report } from "@flirtual/api-client";
 import { listReportsOptions, listReportsQueryKey, observeConversationMutation } from "@flirtual/api-client/react-query";
-import { Conversation } from "~/api/conversations";
 import { Chat } from "~/components/chat";
 import { ConversationChatbox } from "~/components/conversation-chatbox";
 import { DateTimeRelative } from "~/components/datetime-relative";
@@ -302,9 +301,8 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 																		type="button"
 																		onClick={async () => {
 																			await (talkjsAppId
-																				? Conversation.observe({
-																						userId: report.user_id!,
-																						targetId: report.target_id!
+																				? observeTalkjsConversation({
+																						body: { user_id: report.user_id!, target_id: report.target_id! }
 																					})
 																				: observeChat({
 																						body: { user_id: report.user_id!, target_id: report.target_id! }

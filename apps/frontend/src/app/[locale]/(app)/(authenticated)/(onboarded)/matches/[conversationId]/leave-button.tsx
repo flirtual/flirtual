@@ -2,8 +2,8 @@ import { Trash2 } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+import { leaveTalkjsConversation } from "@flirtual/api-client";
 import { leaveConversationMutation } from "@flirtual/api-client/react-query";
-import { Conversation } from "~/api/conversations";
 import { talkjsAppId } from "~/const";
 import { unmatched } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
@@ -29,7 +29,7 @@ export const LeaveButton: FC<LeaveButtonProps> = (props) => {
 			type="button"
 			onClick={async () => {
 				const request: Promise<unknown> = talkjsAppId
-					? Conversation.leave(conversationId)
+					? leaveTalkjsConversation({ path: { id: conversationId } })
 					: leaveChat({ path: { id: conversationId } });
 				await request.catch(toasts.addError);
 

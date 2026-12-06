@@ -270,12 +270,8 @@ defmodule FlirtualWeb.Router do
           pipe_through([:require_authenticated_user, :require_valid_user])
 
           get("/", ConversationController, :list)
-          delete("/unread", ConversationController, :mark_read)
-          post("/observe", ConversationController, :observe)
 
           scope "/:conversation_id" do
-            get("/", ConversationController, :get)
-            delete("/", ConversationController, :leave)
             delete("/unread", ConversationController, :mark_conversation_read)
             get("/messages", ConversationController, :list_messages)
 

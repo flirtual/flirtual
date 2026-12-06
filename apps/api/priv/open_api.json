@@ -3668,6 +3668,98 @@
         "required": [],
         "type": "object"
       },
+      "talkjs_conversation": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "love",
+              "friend"
+            ],
+            "type": "string"
+          },
+          "last_message": {
+            "properties": {
+              "created_at": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "match",
+                  null
+                ],
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "masked_text": {
+                "type": "string"
+              },
+              "sender_id": {
+                "example": "adBxtWMVuzFnCV2onyknAM",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "system": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "masked_text",
+              "system",
+              "created_at"
+            ],
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "participant_ids": {
+            "description": "Who is talking, without anyone observing.",
+            "items": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "user_id": {
+            "description": "Who the actor is talking to.",
+            "example": "adBxtWMVuzFnCV2onyknAM",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "created_at",
+          "id",
+          "kind",
+          "last_message",
+          "participant_ids",
+          "unread",
+          "user_id"
+        ],
+        "type": "object"
+      },
       "timezone": {
         "additionalProperties": false,
         "properties": {
@@ -14418,6 +14510,248 @@
         "summary": "File a ticket. Files up to 15 MB in all.",
         "tags": [
           "support_ticket"
+        ]
+      }
+    },
+    "/api/rest/talkjs/conversations": {
+      "get": {
+        "operationId": "listTalkjsConversations",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/talkjs_conversation"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "results"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "A page of the actor's conversations, latest message first, with whoever they're with\nstill readable to them; `next` is the cursor for the page after it.\n",
+        "tags": [
+          "talkjs_conversation"
+        ]
+      }
+    },
+    "/api/rest/talkjs/conversations/observe": {
+      "post": {
+        "operationId": "observeTalkjsConversation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "target_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target_id",
+                  "user_id"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Adds the actor, an admin, to the conversation between two people as a read-only\nobserver while `user_id`'s report of `target_id` is unreviewed, for five minutes.\n",
+        "tags": [
+          "talkjs_conversation"
+        ]
+      }
+    },
+    "/api/rest/talkjs/conversations/read": {
+      "post": {
+        "operationId": "markTalkjsConversationsRead",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Marks up to 100 of the actor's unread conversations read.",
+        "tags": [
+          "talkjs_conversation"
+        ]
+      }
+    },
+    "/api/rest/talkjs/conversations/{id}": {
+      "delete": {
+        "operationId": "leaveTalkjsConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Takes the actor out of a conversation on TalkJS. Unmatching is the client's to do as\nwell, with `forgetAnswers`.\n",
+        "tags": [
+          "talkjs_conversation"
+        ]
+      },
+      "get": {
+        "operationId": "getTalkjsConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/talkjs_conversation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "One of the actor's conversations, with someone still readable to them.",
+        "tags": [
+          "talkjs_conversation"
         ]
       }
     },

@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useInView } from "react-intersection-observer";
 import { twMerge } from "tailwind-merge";
 
+import { markTalkjsConversationsRead } from "@flirtual/api-client";
 import { markConversationsReadMutation } from "@flirtual/api-client/react-query";
-import { Conversation } from "~/api/conversations";
 import { Button } from "~/components/button";
 import { preloadChat } from "~/components/chat";
 import { talkjsAppId } from "~/const";
@@ -76,7 +76,7 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 								size="sm"
 								onClick={async () => {
 									setMarkingRead(true);
-									const request: Promise<unknown> = talkjsAppId ? Conversation.markRead() : markChatRead({});
+									const request: Promise<unknown> = talkjsAppId ? markTalkjsConversationsRead() : markChatRead({});
 									await request
 										.catch(toasts.addError)
 										.finally(() => {

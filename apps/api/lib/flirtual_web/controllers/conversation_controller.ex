@@ -1,10 +1,9 @@
 defmodule FlirtualWeb.ConversationController do
   @moduledoc """
-  `/v1/conversations`: conversations held by TalkJS, while it is configured. The built-in chat
-  is served by `Flirtual.Chat`'s REST routes and channels instead, except for the four routes
-  the watch calls (`list`, `list_messages`, `send_message`, `mark_conversation_read`), which
-  answer from `Flirtual.Chat` in the shape the watch decodes until it moves onto the generated
-  client.
+  `/v1/conversations`: the four routes the watch calls (`list`, `list_messages`,
+  `send_message`, `mark_conversation_read`), in the shape it decodes until it moves onto the
+  generated client; from TalkJS while it is configured, else from `Flirtual.Chat`. The app
+  reads TalkJS's through `Flirtual.Chat.TalkjsConversation` instead.
   """
   use FlirtualWeb, :controller
 
@@ -17,17 +16,6 @@ defmodule FlirtualWeb.ConversationController do
   alias Flirtual.Chat.{Links, Render}
 
   action_fallback(FlirtualWeb.FallbackController)
-
-  def get(conn, %{"conversation_id" => conversation_id}) do
-    with :ok <- talkjs(),
-         {:ok, conversation} <- Conversation.get(conversation_id),
-         :ok <- Policy.can(conn, :read, conversation),
-         conversation <- Policy.transform(conn, conversation) do
-      json_with_etag(conn, conversation)
-    else
-      error -> conversation_error(error)
-    end
-  end
 
   def list(conn, params) do
     user = conn.assigns[:session].user
@@ -90,13 +78,6 @@ defmodule FlirtualWeb.ConversationController do
 
   def send_message(_conn, _params), do: {:error, {:bad_request, :missing_text}}
 
-  def mark_read(conn, _) do
-    with :ok <- talkjs(),
-         {:ok, _} <- Talkjs.mark_conversations_read(conn.assigns[:session].user.id) do
-      json(conn, %{success: true})
-    end
-  end
-
   def mark_conversation_read(conn, %{"conversation_id" => conversation_id}) do
     user = conn.assigns[:session].user
 
@@ -115,43 +96,6 @@ defmodule FlirtualWeb.ConversationController do
       end
     end
   end
-
-  def leave(conn, %{"conversation_id" => conversation_id}) do
-    user = conn.assigns[:session].user
-
-    with :ok <- talkjs(),
-         {:ok, conversation} <- Conversation.get(conversation_id),
-         true <- user.id in conversation.participants,
-         {:ok, _} <- Talkjs.delete_participant(conversation_id, user.id) do
-      json(conn, %{success: true})
-    else
-      false -> {:error, {:not_found, :conversation_not_found}}
-      error -> conversation_error(error)
-    end
-  end
-
-  def observe(conn, %{"user_id" => user_id, "target_id" => target_id}) do
-    user = conn.assigns[:session].user
-    conversation_id = Talkjs.new_conversation_id(user_id, target_id)
-
-    with :ok <- talkjs(),
-         true <- :admin in user.tags,
-         true <- Flirtual.Moderation.Report.open?(user_id, target_id),
-         {:ok, _} <-
-           %{"conversation_id" => conversation_id, "user_id" => user.id}
-           |> Flirtual.ObanWorkers.Unobserve.new(schedule_in: 300)
-           |> Oban.insert(),
-         {:ok, _} <- Talkjs.add_participant(conversation_id, user.id, true) do
-      json(conn, %{success: true})
-    else
-      _ ->
-        {:error, {:forbidden, :missing_permission, %{user_id: user_id, target_id: target_id}}}
-    end
-  end
-
-  defp talkjs, do: if(Chat.enabled?(), do: {:error, {:not_found, :chat_disabled}}, else: :ok)
-
-  defp conversation_error({:error, {:not_found, :chat_disabled}} = error), do: error
 
   defp conversation_error({:error, :not_found}),
     do: {:error, {:not_found, :conversation_not_found}}
