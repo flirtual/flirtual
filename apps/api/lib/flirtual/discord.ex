@@ -5,10 +5,8 @@ defmodule Flirtual.Discord do
   import Flirtual.Utilities
 
   alias Flirtual.ObanWorkers
-  alias Flirtual.Billing
-  alias Flirtual.Billing.RevenueCat
-  alias Flirtual.Entitlement
-  alias Flirtual.User
+  alias Flirtual.Accounts.User
+  alias Flirtual.Billing.{Entitlement, RevenueCat}
   alias Flirtual.Media.{Classification, Storage}
   alias Flirtual.Data.{BanReason, Country, DeleteReason, ReportReason, WarnReason}
 
@@ -389,7 +387,7 @@ defmodule Flirtual.Discord do
     do: md_display_name(user, true)
 
   def md_display_name(%User{} = user, false),
-    do: "#{User.display_name(user)} (#{user.id})"
+    do: "#{load(user, [:display_name]).display_name} (#{user.id})"
 
   def md_display_name(%User{} = user, true),
     do: "[#{md_display_name(user, false)}](#{User.url(user)})"
@@ -397,20 +395,26 @@ defmodule Flirtual.Discord do
   def webhook_author(%User{} = user),
     do: %{
       name: md_display_name(user, false),
-      url: User.url(user) |> URI.to_string(),
-      icon_url: User.avatar_url(user, "icon")
+      url: User.url(user),
+      icon_url: avatar_url(user)
     }
 
   def webhook_author_footer(%User{} = user),
     do: %{
       text: md_display_name(user, false),
-      icon_url: User.avatar_url(user, "icon")
+      icon_url: avatar_url(user)
     }
+
+  defp load(user, fields), do: Ash.load!(user, fields, lazy?: true, authorize?: false)
+
+  defp avatar_url(user), do: load(user, avatar_url: %{variant: "icon"}).avatar_url
+
+  defp premium?(user), do: load(user, [:premium]).premium
 
   defp entitlement_link(%User{} = user, chargebee_label, play_label, fallback) do
     entitlement =
-      user.entitlements
-      |> Enum.filter(&Billing.Entitlement.active?/1)
+      load(user, [:entitlements]).entitlements
+      |> Enum.filter(&Entitlement.active?/1)
       |> Enum.find(&(&1.store not in [:promotional, :stripe]))
 
     case entitlement do
@@ -496,7 +500,7 @@ defmodule Flirtual.Discord do
       :moderation_actions,
       %{
         content:
-          if(Billing.Entitlement.premium?(user.entitlements),
+          if(premium?(user),
             do: "<@&458465845887369243>",
             else: ""
           ),
@@ -514,7 +518,7 @@ defmodule Flirtual.Discord do
                 }
               ] ++
                 autoban_fields(automatic) ++
-                if(Billing.Entitlement.premium?(user.entitlements),
+                if(premium?(user),
                   do: [
                     %{
                       name: "Active subscription",
@@ -546,7 +550,7 @@ defmodule Flirtual.Discord do
                 type: 2,
                 label: "View profile",
                 style: 5,
-                url: User.url(user) |> URI.to_string()
+                url: User.url(user)
               }
             ]
           }
@@ -581,7 +585,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -595,7 +599,7 @@ defmodule Flirtual.Discord do
       ) do
     webhook(:moderation_actions, %{
       content:
-        if(Billing.Entitlement.premium?(user.entitlements),
+        if(premium?(user),
           do: "<@&458465845887369243>",
           else: ""
         ),
@@ -604,7 +608,7 @@ defmodule Flirtual.Discord do
           author: webhook_author(user),
           title: "User indefinitely shadowbanned",
           fields:
-            if(Billing.Entitlement.premium?(user.entitlements),
+            if(premium?(user),
               do: [
                 %{
                   name: "Active subscription",
@@ -632,7 +636,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -691,7 +695,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -740,7 +744,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -891,7 +895,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(report.target) |> URI.to_string()
+              url: User.url(report.target)
             }
           ]
         }
@@ -963,7 +967,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -1011,7 +1015,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -1037,7 +1041,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -1064,7 +1068,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -1104,7 +1108,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -1131,7 +1135,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             },
             %{
               type: 2,
@@ -1201,7 +1205,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -1219,7 +1223,7 @@ defmodule Flirtual.Discord do
       when is_list(matches) do
     color = if distance == 0, do: @destructive_color, else: @warn_color
     image_url = Storage.url(image)
-    user_url = User.url(user) |> URI.to_string()
+    user_url = User.url(user)
 
     webhook(:moderation_duplicates, %{
       embeds: [
@@ -1249,7 +1253,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
             | reverse_image_search_buttons(image_url)
           ]
@@ -1266,7 +1270,7 @@ defmodule Flirtual.Discord do
         store: store
       ) do
     format_user = fn
-      %User{} = user -> "[#{user.id}](#{User.url(user) |> URI.to_string()})"
+      %User{} = user -> "[#{user.id}](#{User.url(user)})"
       _ -> "Not found"
     end
 
@@ -1357,7 +1361,7 @@ defmodule Flirtual.Discord do
               type: 2,
               label: "View profile",
               style: 5,
-              url: User.url(user) |> URI.to_string()
+              url: User.url(user)
             }
           ]
         }
@@ -1370,6 +1374,8 @@ defmodule Flirtual.Discord do
         reason: %DeleteReason{} = reason,
         comment: comment
       ) do
+    user = load(user, preferences: :privacy, profile: :preferences)
+
     webhook(:admin, %{
       embeds: [
         %{

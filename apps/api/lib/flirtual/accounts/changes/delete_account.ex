@@ -13,7 +13,7 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
 
   require Ash.Query
 
-  alias Flirtual.{Chat, Discord, Media, Moderation, Users}
+  alias Flirtual.{Chat, Discord, Media, Moderation}
   alias Flirtual.Data.DeleteReason
   alias Flirtual.Media.{Image, Storage}
 
@@ -29,7 +29,8 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
   @impl true
   def change(changeset, options, context) do
     # Read before the row goes: the survey and the announcements describe who it was.
-    user = Users.get(changeset.data.id)
+    user =
+      Ash.load!(changeset.data, [preferences: :privacy, profile: :preferences], authorize?: false)
 
     changeset
     |> Ash.Changeset.before_action(fn changeset ->
@@ -104,9 +105,7 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
 
   defp record(:admin, _user, _changeset, nil), do: :ok
 
-  defp record(:admin, user, _changeset, actor) do
-    moderator = Users.get(actor.id)
-
+  defp record(:admin, user, _changeset, moderator) do
     with {:ok, _} <-
            Moderation.record_event(:deleted, %{user_id: user.id, moderator_id: moderator.id}),
          do: Discord.deliver_webhook(:admin_deleted, user: user, moderator: moderator)

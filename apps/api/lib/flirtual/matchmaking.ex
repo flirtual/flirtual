@@ -13,7 +13,7 @@ defmodule Flirtual.Matchmaking do
 
   alias Flirtual.Billing.Entitlement
   alias Flirtual.Matchmaking.{Block, LikesAndPasses, Prospect, Queue}
-  alias Flirtual.{User, Users}
+  alias Flirtual.Accounts
 
   rest do
     routes do
@@ -338,6 +338,11 @@ defmodule Flirtual.Matchmaking do
   def deliver_match_notification(user, target_user, match_kind) do
     conversation_id = Flirtual.Talkjs.new_conversation_id(user, target_user)
 
+    user =
+      Ash.load!(user, [preferences: [:email_notifications, :push_notifications]],
+        authorize?: false
+      )
+
     send_email =
       user.preferences.email_notifications.matches and is_nil(user.banned_at) and
         is_nil(user.deactivated_at)
@@ -350,9 +355,9 @@ defmodule Flirtual.Matchmaking do
 
     with true <- target_user.status == :visible,
          {:ok, _} <-
-           if(send_email, do: User.Email.deliver(user, :new_match, options), else: {:ok, nil}),
+           if(send_email, do: Accounts.Email.deliver(user, :new_match, options), else: {:ok, nil}),
          {:ok, _} <-
-           if(send_push, do: User.Push.deliver(user, :new_match, options), else: {:ok, nil}) do
+           if(send_push, do: Accounts.Push.deliver(user, :new_match, options), else: {:ok, nil}) do
       :ok
     else
       false -> :ok
@@ -362,11 +367,12 @@ defmodule Flirtual.Matchmaking do
 
   @doc "Reminds someone out of likes or browses when they reset, if they've asked to be."
   def schedule_reset_notification(%{id: user_id}, reset_at) do
-    user = Users.get(user_id)
+    user =
+      Accounts.get_user!(user_id, load: [preferences: :push_notifications], authorize?: false)
 
     if user.preferences.push_notifications.reminders and
          (user.apns_tokens != [] or user.fcm_tokens != []) do
-      User.Push.deliver(user, :daily_profiles_ready, reset_at)
+      Accounts.Push.deliver(user, :daily_profiles_ready, reset_at)
     else
       {:ok, :disabled}
     end

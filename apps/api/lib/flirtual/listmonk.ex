@@ -1,12 +1,10 @@
 defmodule Flirtual.Listmonk do
   use Flirtual.Logger, :listmonk
 
-  alias Flirtual.Repo
-  alias Flirtual.User
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.User
 
-  require Ecto.Query
-
-  import Ecto.Changeset
+  require Ash.Query
 
   defp config(key) do
     Application.get_env(:flirtual, Flirtual.Listmonk)[key]
@@ -16,10 +14,9 @@ defmodule Flirtual.Listmonk do
 
   @doc "Brings each user's Listmonk subscriber in line with their account: `:ok`, or the first error."
   def sync_users(user_ids) do
-    Flirtual.User
-    |> Ecto.Query.where([user], user.id in ^user_ids)
-    |> Ecto.Query.preload(^Flirtual.User.default_assoc())
-    |> Flirtual.Repo.all()
+    User
+    |> Ash.Query.filter(id in ^user_ids)
+    |> Ash.read!(load: [:profile, preferences: :email_notifications], authorize?: false)
     |> Enum.map(&update_subscriber/1)
     |> Enum.find(:ok, &match?({:error, _}, &1))
   end
@@ -104,7 +101,7 @@ defmodule Flirtual.Listmonk do
   def create_subscriber(%User{} = user) do
     body = %{
       "email" => user.email,
-      "name" => user.profile[:display_name] || "_",
+      "name" => display_name(user),
       "status" => "enabled",
       "preconfirm_subscriptions" => true,
       "lists" => get_subscriber_lists(user)
@@ -114,20 +111,13 @@ defmodule Flirtual.Listmonk do
       {:ok, %Req.Response{status: 200, body: body}} ->
         data = Jason.decode!(body)["data"]
 
-        with {:ok, _} <-
-               change(user, %{listmonk_id: data["id"]})
-               |> Repo.update() do
-          {:ok, data}
-        end
+        with {:ok, _} <- Accounts.record_listmonk_subscriber(user, data["id"]), do: {:ok, data}
 
       {:ok, %Req.Response{status: 409, body: "{\"message\":\"E-mail already exists.\"}\n"}} ->
         case get_subscriber_by_email(user.email) do
           {:ok, %{"id" => listmonk_id} = subscriber} ->
-            with {:ok, _} <-
-                   change(user, %{listmonk_id: listmonk_id})
-                   |> Repo.update() do
-              {:ok, subscriber}
-            end
+            with {:ok, _} <- Accounts.record_listmonk_subscriber(user, listmonk_id),
+                 do: {:ok, subscriber}
 
           _ ->
             :error
@@ -147,10 +137,8 @@ defmodule Flirtual.Listmonk do
   end
 
   def update_subscriber(%User{email_confirmed_at: nil} = user) do
-    with {:ok, _} <- delete_subscriber(user) do
-      change(user, %{listmonk_id: nil})
-      |> Repo.update()
-    end
+    with {:ok, _} <- delete_subscriber(user),
+         do: Accounts.record_listmonk_subscriber(user, nil)
   end
 
   # User isn't an existing Listmonk subscriber, create one.
@@ -171,11 +159,8 @@ defmodule Flirtual.Listmonk do
 
         case get_subscriber_by_email(user.email) do
           {:ok, %{"id" => listmonk_id} = subscriber} ->
-            with {:ok, user} <-
-                   change(user, %{listmonk_id: listmonk_id})
-                   |> Repo.update() do
-              put_subscriber(user, listmonk_id, subscriber)
-            end
+            with {:ok, user} <- Accounts.record_listmonk_subscriber(user, listmonk_id),
+                 do: put_subscriber(user, listmonk_id, subscriber)
 
           {:ok, nil} ->
             create_subscriber(user)
@@ -191,7 +176,7 @@ defmodule Flirtual.Listmonk do
 
     body = %{
       "email" => user.email,
-      "name" => user.profile[:display_name] || "_",
+      "name" => display_name(user),
       "status" => status,
       "preconfirm_subscriptions" => true,
       "lists" => get_subscriber_lists(user)
@@ -206,6 +191,9 @@ defmodule Flirtual.Listmonk do
         :error
     end
   end
+
+  defp display_name(%{profile: %{display_name: name}}) when is_binary(name), do: name
+  defp display_name(_), do: "_"
 
   @doc "Deletes the subscriber of a user, or of one who was deleted: anything with `listmonk_id` and `email`."
   def delete_subscriber(%{listmonk_id: nil}) do

@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.Changes.SendEmail do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.Users
+  alias Flirtual.Accounts.{Email, Senders}
 
   @emails [:confirm_email, :email_changed, :password_changed]
 
@@ -21,11 +21,11 @@ defmodule Flirtual.Accounts.Changes.SendEmail do
   @impl true
   def change(changeset, options, _context) do
     Ash.Changeset.after_action(changeset, fn _changeset, record ->
-      with {:ok, _} <- deliver(options[:email], Users.get(record.id)), do: {:ok, record}
+      with {:ok, _} <- deliver(options[:email], record), do: {:ok, record}
     end)
   end
 
-  defp deliver(:confirm_email, user), do: Users.deliver_email_confirmation(user)
-  defp deliver(:email_changed, user), do: Flirtual.User.Email.deliver(user, :email_changed)
-  defp deliver(:password_changed, user), do: Flirtual.User.Email.deliver(user, :password_changed)
+  defp deliver(:confirm_email, user), do: Senders.ConfirmEmail.deliver(user)
+  defp deliver(:email_changed, user), do: Email.deliver(user, :email_changed)
+  defp deliver(:password_changed, user), do: Email.deliver(user, :password_changed)
 end

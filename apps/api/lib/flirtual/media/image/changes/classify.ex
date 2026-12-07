@@ -10,7 +10,8 @@ defmodule Flirtual.Media.Image.Changes.Classify do
 
   require Ash.Query
 
-  alias Flirtual.{Discord, Moderation, User, Users}
+  alias Flirtual.{Accounts, Discord, Moderation}
+  alias Flirtual.Accounts.User
   alias Flirtual.Media.{Classification, Errors, Image, Storage}
 
   @impl true
@@ -107,7 +108,7 @@ defmodule Flirtual.Media.Image.Changes.Classify do
   end
 
   defp perform(%{classification: classification}, image) do
-    case Users.get(image.profile_id) do
+    case Accounts.get_user!(image.profile_id, authorize?: false, not_found_error?: false) do
       %User{} = owner -> perform(classification, image, owner)
       # The profile went away meanwhile, and the image with it.
       nil -> {:ok, image}
@@ -230,7 +231,7 @@ defmodule Flirtual.Media.Image.Changes.Classify do
       |> Enum.uniq()
       |> Enum.map(fn
         {:user, id} ->
-          case Users.get(id) do
+          case Accounts.get_user!(id, authorize?: false, not_found_error?: false) do
             %User{} = user ->
               Discord.md_display_name(user)
 

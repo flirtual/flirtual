@@ -167,6 +167,18 @@ defmodule Flirtual.Accounts do
         default_options: [authorize?: false, not_found_error?: false]
 
       define :rehash_password, args: [:password], default_options: [authorize?: false]
+      define :count_push, default_options: [authorize?: false]
+
+      define :record_discord_listing, args: [:listed], default_options: [authorize?: false]
+
+      define :record_listmonk_subscriber,
+        args: [:listmonk_id],
+        default_options: [authorize?: false]
+
+      define :remove_push_token,
+        args: [:type, :token],
+        default_options: [authorize?: false]
+
       define :update_email, args: [:email]
       define :update_password, args: [:password, :password_confirmation]
       define :deactivate_user, action: :deactivate

@@ -6,15 +6,20 @@ defmodule Flirtual.Connections.Connection.FlagDuplicate do
   use Ash.Resource.Change
 
   alias Flirtual.Connections.Providers
-  alias Flirtual.{Discord, Moderation, User, Users}
+  alias Flirtual.{Accounts, Discord, Moderation}
+  alias Flirtual.Accounts.User
 
   @impl true
   def change(changeset, _options, %{actor: %Flirtual.Accounts.User{id: actor_id}}) do
     previous_id = changeset.data.user_id
 
     Ash.Changeset.after_action(changeset, fn _changeset, connection ->
-      # Loaded here, with what moderators' messages show of each user.
-      flag(Users.get(actor_id), Users.get(previous_id), connection)
+      flag(
+        Accounts.get_user!(actor_id, authorize?: false),
+        Accounts.get_user!(previous_id, authorize?: false),
+        connection
+      )
+
       {:ok, connection}
     end)
   end
@@ -36,7 +41,7 @@ defmodule Flirtual.Connections.Connection.FlagDuplicate do
 
       Discord.deliver_webhook(:flagged_duplicate,
         user: actor,
-        duplicates: [previous |> User.url() |> URI.to_string()],
+        duplicates: [User.url(previous)],
         type: "#{Providers.name!(connection.type)} (connection updated)",
         text: details.text
       )

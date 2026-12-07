@@ -5,23 +5,21 @@ defmodule Flirtual.PushNotification do
 
   use Gettext, backend: Flirtual.Gettext
 
-  alias Flirtual.{APNS, Chat, FCM, User}
+  alias Flirtual.{Accounts, APNS, Chat, FCM}
   alias Pigeon.APNS.Notification, as: APNSNotification
   alias Pigeon.FCM.Notification, as: FCMNotification
 
   defp handle_response(%_{response: :success}, _, _), do: :ok
 
   defp handle_response(%APNSNotification{response: error}, user, token)
-       when error in [:unregistered, :expired_token] do
-    User.remove_push_token(user, :apns, token)
-  end
+       when error in [:unregistered, :expired_token],
+       do: Accounts.remove_push_token(user, :apns, token)
 
   defp handle_response(%APNSNotification{response: error}, _, _),
     do: log(:error, [:apns], error)
 
-  defp handle_response(%FCMNotification{response: :unregistered}, user, token) do
-    User.remove_push_token(user, :fcm, token)
-  end
+  defp handle_response(%FCMNotification{response: :unregistered}, user, token),
+    do: Accounts.remove_push_token(user, :fcm, token)
 
   defp handle_response(%FCMNotification{response: error}, _, _),
     do: log(:error, [:fcm], error)
@@ -69,14 +67,15 @@ defmodule Flirtual.PushNotification do
   @max_body_bytes 1000
 
   def send_message(
-        %User{} = user,
-        %User{} = sender,
+        %Accounts.User{} = user,
+        %Accounts.User{} = sender,
         %Chat.Message{} = message,
         gif_preview \\ nil
       ) do
-    {:ok, user} = User.increment_push_count(user)
+    user = Accounts.count_push!(user, load: [:locale])
+    sender = Ash.load!(sender, [:display_name, avatar_url: %{variant: "icon"}], authorize?: false)
 
-    language = user.preferences.language || "en"
+    language = user.locale
     text = Chat.Links.mask(message.text)
     gif? = String.match?(text, @klipy_media)
     gif = if gif?, do: gif_preview || text
@@ -86,8 +85,8 @@ defmodule Flirtual.PushNotification do
         do: Gettext.with_locale(language, fn -> dgettext("notifications", "gif") end),
         else: Flirtual.Utilities.truncate_bytes(text, @max_body_bytes)
 
-    name = User.display_name(sender)
-    avatar = User.avatar_url(sender, "icon")
+    name = sender.display_name
+    avatar = sender.avatar_url
     url = Flirtual.Brand.app_url("matches/" <> message.conversation_id)
 
     Enum.each(user.apns_tokens, fn token ->
@@ -142,8 +141,8 @@ defmodule Flirtual.PushNotification do
     :ok
   end
 
-  def send(user, title, message, url) do
-    {:ok, user} = User.increment_push_count(user)
+  def send(%Accounts.User{} = user, title, message, url) do
+    user = Accounts.count_push!(user)
 
     Enum.each(user.apns_tokens, fn token ->
       apns_push(user, token, %{

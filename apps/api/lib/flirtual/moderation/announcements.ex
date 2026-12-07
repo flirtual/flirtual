@@ -8,7 +8,8 @@ defmodule Flirtual.Moderation.Announcements do
     domain: Flirtual.Moderation,
     authorizers: [Ash.Policy.Authorizer]
 
-  alias Flirtual.{Accounts, Discord, Freshdesk, ObanWorkers, Profiles, Repo, User}
+  alias Flirtual.{Accounts, Discord, Freshdesk, ObanWorkers, Profiles}
+  alias Flirtual.Accounts.{Email, User}
   alias Flirtual.Data.{BanReason, WarnReason}
   alias Flirtual.Moderation.{Appeal, Event, Report, Signals}
 
@@ -73,12 +74,12 @@ defmodule Flirtual.Moderation.Announcements do
         reason = BanReason.get(event.reason_id)
 
         with :ok <- changed(user.id),
-             {:ok, _} <- User.Email.deliver(user, :suspended, reason, event.message) do
+             {:ok, _} <- Email.deliver(user, :suspended, reason, event.message) do
           Discord.deliver_webhook(:suspended,
             user: user,
             moderator: moderator,
             reason: reason,
-            message: event.message || User.Email.ban_reason_details(reason, nil),
+            message: event.message || Email.ban_reason_details(reason, nil),
             automatic: if(event.automatic, do: event.details)
           )
         end
@@ -176,9 +177,9 @@ defmodule Flirtual.Moderation.Announcements do
   defp file_appeal_ticket(%{appeal_id: appeal_id}) do
     if Freshdesk.configured?() do
       appeal = Ash.get!(Appeal, appeal_id, authorize?: false)
-      user = user(appeal.user_id)
+      user = Accounts.get_user!(appeal.user_id, load: [:display_name], authorize?: false)
       ban = appeal.ban_id && Ash.get!(Event, appeal.ban_id, authorize?: false)
-      name = User.display_name(user)
+      name = user.display_name
       fields = Freshdesk.config(:appeal_fields)
 
       Freshdesk.ticket(%{
@@ -189,7 +190,7 @@ defmodule Flirtual.Moderation.Announcements do
         phone: user.phone_number,
         group_id: Freshdesk.config(:moderation_group_id),
         custom_fields: %{
-          fields.profile => User.url(user, :id) |> URI.to_string(),
+          fields.profile => User.url(user),
           fields.date => ban && ban.created_at |> DateTime.to_date() |> Date.to_iso8601(),
           fields.moderator => moderator_name(ban),
           fields.reason => ban && ban.reason_id && reason_name(ban.reason_id),
@@ -209,7 +210,7 @@ defmodule Flirtual.Moderation.Announcements do
   end
 
   defp moderator_name(%Event{moderator_id: id}) when is_binary(id),
-    do: User.display_name(user(id))
+    do: Accounts.get_user!(id, load: [:display_name], authorize?: false).display_name
 
   defp moderator_name(%Event{automatic: true}), do: "Automatic"
   defp moderator_name(_), do: nil
@@ -221,7 +222,7 @@ defmodule Flirtual.Moderation.Announcements do
     end
   end
 
-  defp user(id), do: User |> Repo.get!(id) |> Repo.preload(User.default_assoc())
+  defp user(id), do: Accounts.get_user!(id, authorize?: false)
 
   # Showing someone again also changes who their own queues may hold.
   defp changed(user_id, opts \\ []) do

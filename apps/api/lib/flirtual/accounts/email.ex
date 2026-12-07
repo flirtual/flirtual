@@ -1,12 +1,17 @@
-defmodule Flirtual.User.Email do
+defmodule Flirtual.Accounts.Email do
+  @moduledoc "The emails a user is sent, each queued as a `Flirtual.ObanWorkers.Email` job."
   use Gettext, backend: Flirtual.Gettext
 
-  alias Flirtual.Billing.Entitlement
-  alias Flirtual.{Brand, User}
+  alias Flirtual.{Accounts, Brand}
+  alias Flirtual.Accounts.User
   alias Flirtual.Data.{BanReason, Locale}
 
+  defp load(user, fields), do: Ash.load!(user, fields, lazy?: true, authorize?: false)
+
+  defp locale(user), do: load(user, [:locale]).locale
+
   def deliver(%User{} = user, :suspended, %BanReason{} = reason, message) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       message = (message || ban_reason_details(reason, language)) |> Plug.HTML.html_escape()
@@ -41,7 +46,7 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :confirm_email, token) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       action_url =
@@ -87,7 +92,7 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :reset_password, token) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       action_url =
@@ -134,7 +139,7 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :verification_code, code) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       %{
@@ -153,15 +158,19 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :new_match, options) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       conversation_id = Keyword.fetch!(options, :conversation_id)
       match_kind = Keyword.fetch!(options, :match_kind)
 
-      target_user = Keyword.fetch!(options, :target_user)
-      target_thumbnail = User.avatar_url(target_user, "icon")
-      target_display_name = User.display_name(target_user) |> Plug.HTML.html_escape()
+      target_user =
+        options
+        |> Keyword.fetch!(:target_user)
+        |> load([:display_name, avatar_url: %{variant: "icon"}])
+
+      target_thumbnail = target_user.avatar_url
+      target_display_name = target_user.display_name |> Plug.HTML.html_escape()
 
       action_url =
         Application.fetch_env!(:flirtual, :frontend_origin)
@@ -226,15 +235,20 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :new_message, options) do
-    language = user.preferences.language || "en"
+    user = load(user, [:locale, :display_name])
 
-    Gettext.with_locale(language, fn ->
+    Gettext.with_locale(user.locale, fn ->
       conversation_id = Keyword.fetch!(options, :conversation_id)
-      sender = Keyword.fetch!(options, :sender)
-      sender_thumbnail = User.avatar_url(sender, "icon")
-      sender_name = User.display_name(sender)
+
+      sender =
+        options
+        |> Keyword.fetch!(:sender)
+        |> load([:display_name, avatar_url: %{variant: "icon"}])
+
+      sender_thumbnail = sender.avatar_url
+      sender_name = sender.display_name
       sender_name_html = sender_name |> Plug.HTML.html_escape()
-      name_html = User.display_name(user) |> Plug.HTML.html_escape()
+      name_html = user.display_name |> Plug.HTML.html_escape()
 
       action_url =
         Application.fetch_env!(:flirtual, :frontend_origin)
@@ -249,7 +263,7 @@ defmodule Flirtual.User.Email do
           dgettext("notifications", "new_message.subject", name: sender_name, app: Brand.name()),
         "action_url" => action_url,
         "body_text" => """
-        #{dgettext("notifications", "new_message.body", name: User.display_name(user), sender: sender_name, app: Brand.name())}
+        #{dgettext("notifications", "new_message.body", name: user.display_name, sender: sender_name, app: Brand.name())}
 
         #{action_url}
         """,
@@ -270,13 +284,13 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :like_digest, options) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       likes = Keyword.fetch!(options, :likes)
       like_count = length(likes)
 
-      is_premium? = Entitlement.premium?(user.entitlements)
+      is_premium? = load(user, [:premium]).premium
 
       action_url =
         if(is_premium?,
@@ -300,15 +314,12 @@ defmodule Flirtual.User.Email do
         |> Enum.take(3)
         |> Enum.reverse()
         |> Enum.map(fn user_id ->
-          if is_premium? do
-            user_id
-            |> Flirtual.Users.get()
-            |> User.avatar_url("icon")
-          else
-            user_id
-            |> Flirtual.Users.get()
-            |> User.avatar_url("blur")
-          end
+          variant = if is_premium?, do: "icon", else: "blur"
+
+          Accounts.get_user!(user_id,
+            load: [avatar_url: %{variant: variant}],
+            authorize?: false
+          ).avatar_url
         end)
 
       %{
@@ -369,14 +380,12 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :deletion_reminder, days: days) do
-    language = User.locale(user)
+    language = locale(user)
 
     {:ok, token} =
-      Flirtual.Accounts.User
+      User
       |> AshAuthentication.Info.strategy!(:magic_link)
-      |> AshAuthentication.Strategy.MagicLink.request_token_for(
-        Ash.get!(Flirtual.Accounts.User, user.id, authorize?: false)
-      )
+      |> AshAuthentication.Strategy.MagicLink.request_token_for(user)
 
     Gettext.with_locale(language, fn ->
       action_url =
@@ -402,7 +411,7 @@ defmodule Flirtual.User.Email do
   end
 
   def deliver(%User{} = user, :password_changed) do
-    language = User.locale(user)
+    language = locale(user)
 
     action_url =
       Application.fetch_env!(:flirtual, :frontend_origin)
@@ -431,7 +440,7 @@ defmodule Flirtual.User.Email do
   def deliver(%User{previous_email: nil}, :email_changed), do: {:ok, nil}
 
   def deliver(%User{} = user, :email_changed) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       %{

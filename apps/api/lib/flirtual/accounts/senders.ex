@@ -4,9 +4,7 @@ defmodule Flirtual.Accounts.Senders.ResetPassword do
 
   @impl true
   def send(user, token, _options) do
-    with {:ok, _} <-
-           Flirtual.User.Email.deliver(Flirtual.Users.get(user.id), :reset_password, token),
-         do: :ok
+    with {:ok, _} <- Flirtual.Accounts.Email.deliver(user, :reset_password, token), do: :ok
   end
 end
 
@@ -16,16 +14,37 @@ defmodule Flirtual.Accounts.Senders.ConfirmEmail do
 
   @impl true
   def send(user, token, _options) do
-    with {:ok, _} <-
-           Flirtual.User.Email.deliver(Flirtual.Users.get(user.id), :confirm_email, token),
-         do: :ok
+    with {:ok, _} <- Flirtual.Accounts.Email.deliver(user, :confirm_email, token), do: :ok
+  end
+
+  @doc """
+  Emails the user a link that confirms their current email. The token holds that email
+  (`Flirtual.Accounts.Validations.ConfirmsCurrentEmail`), so it can't confirm a later one.
+  """
+  def deliver(%{id: user_id}) do
+    user = Ash.get!(Flirtual.Accounts.User, user_id, authorize?: false)
+    strategy = AshAuthentication.Info.strategy!(Flirtual.Accounts.User, :confirm_email)
+    {sender, options} = strategy.sender
+
+    # The token keeps the fields a changeset changes, and setting the email it already has
+    # changes nothing, so it is set from none.
+    changeset =
+      %{user | email: nil}
+      |> Ash.Changeset.new()
+      |> Ash.Changeset.force_change_attribute(:email, user.email)
+
+    with {:ok, token} <-
+           AshAuthentication.AddOn.Confirmation.confirmation_token(strategy, changeset, user),
+         :ok <- sender.send(user, token, options) do
+      {:ok, token}
+    end
   end
 end
 
 defmodule Flirtual.Accounts.Senders.MagicLink do
   @moduledoc """
   AshAuthentication's magic link strategy needs a sender, but nobody asks for a link: the only
-  ones are minted into deletion reminders (`Flirtual.User.Email`), and its request action is
+  ones are minted into deletion reminders (`Flirtual.Accounts.Email`), and its request action is
   never routed.
   """
   use AshAuthentication.Sender

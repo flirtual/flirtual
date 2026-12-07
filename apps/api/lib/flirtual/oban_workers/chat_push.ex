@@ -5,7 +5,8 @@ defmodule Flirtual.ObanWorkers.ChatPush do
 
   alias Flirtual.Chat
   alias Flirtual.Chat.{Message, Participant}
-  alias Flirtual.{PushNotification, Repo, User, Users}
+  alias Flirtual.{Accounts, PushNotification, Repo}
+  alias Flirtual.Accounts.User
 
   @impl Oban.Worker
   def perform(%Oban.Job{
@@ -19,19 +20,15 @@ defmodule Flirtual.ObanWorkers.ChatPush do
            |> Repo.one(),
          true <- participant.last_read_seq < message.seq,
          %User{banned_at: nil, deactivated_at: nil} = recipient <-
-           Users.get(recipient_id, preferences: [:push_notifications]),
+           Accounts.get_actor!(recipient_id, load: [preferences: :push_notifications]),
          true <- recipient.preferences.push_notifications.messages,
          true <- recipient.apns_tokens != [] or recipient.fcm_tokens != [],
          true <-
            match?({:ok, _}, Chat.get_conversation(message.conversation_id, actor: recipient)),
-         %User{} = sender <- Users.get(sender_id, sender_assoc()) do
+         %User{} = sender <- Accounts.get_actor!(sender_id) do
       PushNotification.send_message(recipient, sender, message, args["gif_preview"])
     else
       _ -> :ok
     end
   end
-
-  @doc "What a notification shows of its sender: their profile and its images, in order."
-  def sender_assoc,
-    do: [profile: [images: from(image in User.Profile.Image, order_by: image.order)]]
 end

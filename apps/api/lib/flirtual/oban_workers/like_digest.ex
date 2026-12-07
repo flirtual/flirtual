@@ -2,32 +2,36 @@ defmodule Flirtual.ObanWorkers.LikeDigest do
   @six_days 60 * 60 * 24 * 6
   use Oban.Worker, priority: 1, unique: [period: @six_days, keys: [:user_id]]
 
-  alias Flirtual.User
-  alias Flirtual.User.Profile.LikesAndPasses
+  require Ash.Query
+
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.{Email, Push, User}
+  alias Flirtual.Matchmaking.LikesAndPasses
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"user_id" => user_id, "cutoff" => cutoff}}) do
-    user = Flirtual.Users.get(user_id)
-
-    likes =
-      LikesAndPasses.list_unrequited(
-        profile_id: user_id,
-        since: cutoff
-      )
-
-    like_count = length(likes)
-
-    if like_count !== 0 and is_nil(user.banned_at) and is_nil(user.deactivated_at) do
-      if user.preferences.email_notifications.likes do
-        User.Email.deliver(user, :like_digest, likes: likes)
-      end
+    with %User{banned_at: nil, deactivated_at: nil} = user <-
+           Accounts.get_actor!(user_id,
+             load: [preferences: [:email_notifications, :push_notifications]]
+           ),
+         [_ | _] = likes <- likes(user, cutoff) do
+      if user.preferences.email_notifications.likes,
+        do: Email.deliver(user, :like_digest, likes: likes)
 
       if user.preferences.push_notifications.likes and
-           (user.apns_tokens != [] or user.fcm_tokens != []) do
-        User.Push.deliver(user, :like_digest, like_count: like_count)
-      end
+           (user.apns_tokens != [] or user.fcm_tokens != []),
+         do: Push.deliver(user, :like_digest, like_count: length(likes))
     end
 
     :ok
+  end
+
+  # Who liked them since the cutoff and is still waiting on an answer, newest first.
+  defp likes(user, cutoff) do
+    LikesAndPasses
+    |> Ash.Query.for_read(:received, %{}, actor: user)
+    |> Ash.Query.filter(created_at >= ^cutoff)
+    |> Ash.read!()
+    |> Enum.map(& &1.profile_id)
   end
 end

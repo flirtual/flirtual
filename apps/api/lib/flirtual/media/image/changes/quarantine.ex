@@ -6,7 +6,7 @@ defmodule Flirtual.Media.Image.Changes.Quarantine do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Discord, Moderation, Users}
+  alias Flirtual.{Accounts, Discord, Moderation}
   alias Flirtual.Media.{Errors, Storage}
 
   @impl true
@@ -25,7 +25,7 @@ defmodule Flirtual.Media.Image.Changes.Quarantine do
       end
     end)
     |> Ash.Changeset.after_action(fn changeset, image ->
-      owner = Users.get(image.profile_id)
+      owner = Accounts.get_user!(image.profile_id, authorize?: false)
       key = changeset.context.quarantine_key
 
       with {:ok, _} <-
@@ -38,7 +38,7 @@ defmodule Flirtual.Media.Image.Changes.Quarantine do
            :ok <-
              Discord.deliver_webhook(:illegal_image,
                user: owner,
-               moderator: Users.get(moderator.id),
+               moderator: moderator,
                key: key
              ) do
         {:ok, image}

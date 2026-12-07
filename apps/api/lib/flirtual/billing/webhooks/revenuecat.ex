@@ -8,7 +8,7 @@ defmodule Flirtual.Billing.Webhooks.RevenueCat do
 
   alias Flirtual.Billing
   alias Flirtual.Billing.{Customer, RevenueCat, WebhookReceipt, Webhooks}
-  alias Flirtual.{Discord, Moderation, Users}
+  alias Flirtual.{Accounts, Discord, Moderation}
 
   # Deliveries of one event, after which an unclaimed anonymous purchase is reported instead of
   # retried.
@@ -96,8 +96,8 @@ defmodule Flirtual.Billing.Webhooks.RevenueCat do
     store = event["store"]
     from_customer = customer(from_id)
     to_customer = customer(to_id)
-    from_user = from_customer && Users.get(from_customer.id)
-    to_user = to_customer && Users.get(to_customer.id)
+    from_user = from_customer && user(from_customer.id)
+    to_user = to_customer && user(to_customer.id)
 
     with {:ok, _} <-
            Moderation.record_event(:subscription_transferred, %{
@@ -180,4 +180,6 @@ defmodule Flirtual.Billing.Webhooks.RevenueCat do
 
     {:ok, :unclaimed}
   end
+
+  defp user(id), do: Accounts.get_user!(id, authorize?: false, not_found_error?: false)
 end

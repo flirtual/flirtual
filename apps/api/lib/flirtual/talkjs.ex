@@ -4,11 +4,11 @@ defmodule Flirtual.Talkjs do
   require Flirtual.Utilities
   import Flirtual.Utilities
 
+  alias Flirtual.Accounts.User
   alias Flirtual.LegacyShortUUID
   alias Flirtual.ObanWorkers
-  alias Flirtual.User
 
-  require Ecto.Query
+  require Ash.Query
 
   defp config(key) do
     Application.get_env(:flirtual, Flirtual.Talkjs)[key]
@@ -20,10 +20,9 @@ defmodule Flirtual.Talkjs do
 
   @doc "Brings each user's TalkJS user in line with their account: `:ok`, or the first error."
   def sync_users(user_ids) do
-    Flirtual.User
-    |> Ecto.Query.where([user], user.id in ^user_ids)
-    |> Ecto.Query.preload(^Flirtual.User.default_assoc())
-    |> Flirtual.Repo.all()
+    User
+    |> Ash.Query.filter(id in ^user_ids)
+    |> Ash.read!(authorize?: false)
     |> Enum.map(&update_user/1)
     |> Enum.find(:ok, &match?({:error, _}, &1))
   end
@@ -34,8 +33,8 @@ defmodule Flirtual.Talkjs do
     |> URI.to_string()
   end
 
-  def new_conversation_id(%User{} = user_a, %User{} = user_b),
-    do: new_conversation_id(user_a.id, user_b.id)
+  def new_conversation_id(%{id: user_id}, %{id: target_user_id}),
+    do: new_conversation_id(user_id, target_user_id)
 
   def new_conversation_id(user_id, target_user_id)
       when is_binary(user_id) and is_binary(target_user_id) do
@@ -176,30 +175,32 @@ defmodule Flirtual.Talkjs do
   end
 
   def update_user(%User{} = user) do
+    user =
+      Ash.load!(
+        user,
+        [
+          :display_name,
+          :locale,
+          avatar_url: %{variant: "icon"},
+          preferences: :email_notifications
+        ],
+        authorize?: false
+      )
+
     update_user(user.id, %{
-      name: User.display_name(user),
+      name: user.display_name,
       email:
         if(user.email && user.preferences.email_notifications.messages,
           do: [user.email],
           else: []
         ),
-      photoUrl: User.avatar_url(user, "icon"),
-      locale: User.locale(user),
+      photoUrl: user.avatar_url,
+      locale: user.locale,
       role: "user"
     })
   end
 
-  def add_push_token(%User{} = user, type, token) do
-    push_key = "#{type}:#{token}"
-
-    update_user(user.id, %{
-      pushTokens: %{
-        push_key => true
-      }
-    })
-  end
-
-  def remove_push_token(%User{} = user, type, token) do
+  def remove_push_token(%{id: _} = user, type, token) do
     push_key = "#{type}:#{token}"
 
     update_user(user.id, %{
@@ -209,7 +210,7 @@ defmodule Flirtual.Talkjs do
     })
   end
 
-  def remove_push_tokens(%User{} = user) do
+  def remove_push_tokens(%{id: _} = user) do
     update_user(user.id, %{
       pushTokens: nil
     })
@@ -246,11 +247,17 @@ defmodule Flirtual.Talkjs do
     end
   end
 
+  # What a deleted user is called in conversations they were in: stable, and not their name.
+  defp deleted_name(user_id),
+    do:
+      "Deleted " <>
+        (:crypto.hash(:sha, user_id) |> Base.encode16(case: :lower) |> String.slice(0..8))
+
   @doc "Anonymises a deleted user's TalkJS user and deletes their conversations."
   def delete_user(user_id) when is_uid(user_id) do
     with {:ok, talkjs_user} <-
            update_user(user_id, %{
-             name: User.display_name(%User{id: user_id}, deleted: true),
+             name: deleted_name(user_id),
              email: nil,
              photoUrl: nil,
              role: nil,

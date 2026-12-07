@@ -72,29 +72,6 @@ defmodule Flirtual.Users do
     |> Repo.one()
   end
 
-  @doc """
-  Emails the user a link that confirms their current email. The token holds that email
-  (`Flirtual.Accounts.Validations.ConfirmsCurrentEmail`), so it can't confirm a later one.
-  """
-  def deliver_email_confirmation(%{id: user_id}) do
-    user = Ash.get!(Flirtual.Accounts.User, user_id, authorize?: false)
-    strategy = AshAuthentication.Info.strategy!(Flirtual.Accounts.User, :confirm_email)
-    {sender, options} = strategy.sender
-
-    # The token keeps the fields a changeset changes, and setting the email it already has
-    # changes nothing, so it is set from none.
-    changeset =
-      %{user | email: nil}
-      |> Ash.Changeset.new()
-      |> Ash.Changeset.force_change_attribute(:email, user.email)
-
-    with {:ok, token} <-
-           AshAuthentication.AddOn.Confirmation.confirmation_token(strategy, changeset, user),
-         :ok <- sender.send(user, token, options) do
-      {:ok, token}
-    end
-  end
-
   def add_news(user_ids, news) when is_list(user_ids) and is_binary(news) do
     {count, _} =
       User

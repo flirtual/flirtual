@@ -12,7 +12,8 @@ defmodule Flirtual.Accounts.Changes.SyncPushTokens do
   def change(changeset, _options, _context) do
     Ash.Changeset.after_transaction(changeset, fn
       _changeset, {:ok, push_notifications} ->
-        user = Flirtual.Users.get(push_notifications.preferences_id)
+        user =
+          Flirtual.Accounts.get_user!(push_notifications.preferences_id, authorize?: false)
 
         result =
           if push_notifications.messages,

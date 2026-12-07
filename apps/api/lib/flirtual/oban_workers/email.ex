@@ -4,9 +4,9 @@ defmodule Flirtual.ObanWorkers.Email do
     priority: 1,
     unique: [period: :infinity, states: :incomplete]
 
-  alias Flirtual.{Mailer, User}
+  alias Flirtual.{Accounts, Mailer, User}
 
-  defp send_email(%User{email: nil}, _), do: {:cancel, :no_email}
+  defp send_email(%Accounts.User{email: nil}, _), do: {:cancel, :no_email}
 
   defp send_email(recipient, options) do
     with {:ok, _} <-
@@ -17,13 +17,13 @@ defmodule Flirtual.ObanWorkers.Email do
            ),
          address <-
            (case recipient do
-              %User{email: address} -> address
+              %Accounts.User{email: address} -> address
               address when is_binary(address) -> address
             end),
          {:ok, tokens, _} <- :smtp_rfc5322_scan.string(String.to_charlist(address)),
          {:ok, _} <- :smtp_rfc5322_parse.parse(tokens),
          :ok <- User.validate_idn(address),
-         {:ok, email} <- Mailer.send(recipient, options) do
+         {:ok, email} <- Mailer.send(to(recipient), options) do
       {:ok, email}
     else
       {:error, limit} when is_integer(limit) ->
@@ -46,6 +46,13 @@ defmodule Flirtual.ObanWorkers.Email do
     end
   end
 
+  # Addressed by their display name, when they have one.
+  defp to(%Accounts.User{profile: %{display_name: name}, email: address}) when is_binary(name),
+    do: {name, address}
+
+  defp to(%Accounts.User{email: address}), do: {"", address}
+  defp to(address) when is_binary(address), do: address
+
   @impl Oban.Worker
   def perform(%Oban.Job{
         args:
@@ -57,24 +64,34 @@ defmodule Flirtual.ObanWorkers.Email do
             "body_html" => body_html
           } = args
       }) do
-    user = Flirtual.Users.get(user_id)
-
-    if Map.get(args, "reminder") == "true" and
-         not user.preferences.email_notifications.reminders do
-      :ok
-    else
-      send_email(
-        user,
-        reply_to: Map.get(args, "reply_to"),
-        type: type,
-        kind: Map.get(args, "kind"),
-        language: Map.get(args, "language", User.locale(user)),
-        subject: subject,
-        action_url: Map.get(args, "action_url"),
-        unsubscribe_token: if(type == "marketing", do: user.unsubscribe_token),
-        body_text: body_text,
-        body_html: body_html
+    user =
+      Accounts.get_user!(user_id,
+        load: [:locale, :profile, preferences: :email_notifications],
+        authorize?: false,
+        not_found_error?: false
       )
+
+    cond do
+      is_nil(user) ->
+        {:cancel, "deleted"}
+
+      Map.get(args, "reminder") == "true" and
+          not user.preferences.email_notifications.reminders ->
+        :ok
+
+      true ->
+        send_email(
+          user,
+          reply_to: Map.get(args, "reply_to"),
+          type: type,
+          kind: Map.get(args, "kind"),
+          language: Map.get(args, "language", user.locale),
+          subject: subject,
+          action_url: Map.get(args, "action_url"),
+          unsubscribe_token: if(type == "marketing", do: user.unsubscribe_token),
+          body_text: body_text,
+          body_html: body_html
+        )
     end
   end
 

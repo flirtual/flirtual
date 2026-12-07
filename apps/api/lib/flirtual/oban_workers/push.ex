@@ -4,7 +4,8 @@ defmodule Flirtual.ObanWorkers.Push do
     priority: 1,
     unique: [period: :infinity, states: :incomplete]
 
-  alias Flirtual.{PushNotification, User}
+  alias Flirtual.{Accounts, PushNotification}
+  alias Flirtual.Accounts.User
 
   @impl Oban.Worker
   def perform(%Oban.Job{
@@ -17,7 +18,11 @@ defmodule Flirtual.ObanWorkers.Push do
           } = args,
         scheduled_at: scheduled_at
       }) do
-    case Flirtual.Users.get(user_id) do
+    case Accounts.get_user!(user_id,
+           load: [preferences: :push_notifications],
+           authorize?: false,
+           not_found_error?: false
+         ) do
       nil ->
         {:cancel, "deleted"}
 
@@ -34,8 +39,8 @@ defmodule Flirtual.ObanWorkers.Push do
         is_reminder_notification? = Map.get(args, "reminder") == "true"
 
         cond do
-          is_daily_profiles_ready_notification? and
-              DateTime.after?(user.active_at, DateTime.add(scheduled_at, -7 * 60 * 60)) ->
+          is_daily_profiles_ready_notification? and is_struct(user.exact_active_at, DateTime) and
+              DateTime.after?(user.exact_active_at, DateTime.add(scheduled_at, -7 * 60 * 60)) ->
             {:cancel, "seen"}
 
           is_reminder_notification? and not user.preferences.push_notifications.reminders ->

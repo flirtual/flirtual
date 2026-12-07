@@ -6,7 +6,7 @@ defmodule Flirtual.Accounts.Changes.BanOrFlagUnderage do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Discord, Moderation, Users}
+  alias Flirtual.{Discord, Moderation}
   alias Flirtual.Moderation.Errors.BannedUnderage
 
   @impl true
@@ -51,7 +51,7 @@ defmodule Flirtual.Accounts.Changes.BanOrFlagUnderage do
         })
 
       Discord.deliver_webhook(:flagged_registered_underage,
-        user: Users.get(user.id),
+        user: user,
         previous_born_at: previous_born_at,
         born_at: born_at,
         created_at: user.created_at

@@ -1,12 +1,16 @@
-defmodule Flirtual.User.Push do
+defmodule Flirtual.Accounts.Push do
+  @moduledoc "The push notifications a user is sent, each queued as a `Flirtual.ObanWorkers.Push` job."
   use Gettext, backend: Flirtual.Gettext
 
+  alias Flirtual.Accounts.User
   alias Flirtual.Brand
-  alias Flirtual.Billing.Entitlement
-  alias Flirtual.User
+
+  defp load(user, fields), do: Ash.load!(user, fields, lazy?: true, authorize?: false)
+
+  defp locale(user), do: load(user, [:locale]).locale
 
   def deliver(%User{} = user, :daily_profiles_ready, reset_at) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       %{
@@ -27,14 +31,17 @@ defmodule Flirtual.User.Push do
   end
 
   def deliver(%User{} = user, :new_match, options) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       conversation_id = Keyword.fetch!(options, :conversation_id)
       match_kind = Keyword.fetch!(options, :match_kind)
 
-      target_user = Keyword.fetch!(options, :target_user)
-      target_display_name = User.display_name(target_user)
+      target_display_name =
+        options
+        |> Keyword.fetch!(:target_user)
+        |> load([:display_name])
+        |> Map.fetch!(:display_name)
 
       %{
         "user_id" => user.id,
@@ -57,11 +64,11 @@ defmodule Flirtual.User.Push do
   end
 
   def deliver(%User{} = user, :like_digest, options) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       like_count = Keyword.fetch!(options, :like_count)
-      is_premium? = Entitlement.premium?(user.entitlements)
+      is_premium? = load(user, [:premium]).premium
 
       %{
         "user_id" => user.id,
@@ -84,7 +91,7 @@ defmodule Flirtual.User.Push do
   end
 
   def deliver(%User{} = user, :deletion_reminder, days: days) do
-    language = User.locale(user)
+    language = locale(user)
 
     Gettext.with_locale(language, fn ->
       {title, message} = get_reminder(days)

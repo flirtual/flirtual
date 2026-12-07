@@ -3,10 +3,13 @@ defmodule Flirtual.ObanWorkers.Daily do
 
   import Ecto.Query
 
+  require Ash.Query
+
   alias Flirtual.{Connection, Discord, Repo, User}
   alias Flirtual.ObanWorkers.RefreshConnection
-  alias Flirtual.Accounts.Login
-  alias Flirtual.User.{Email, Push, Session}
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.{Email, Login, Push}
+  alias Flirtual.User.Session
 
   @reminders [
     {670, :reminder_670},
@@ -135,10 +138,9 @@ defmodule Flirtual.ObanWorkers.Daily do
   end
 
   defp queue_reminders(user_ids, days) do
-    User
-    |> where([u], u.id in ^user_ids)
-    |> preload(^User.default_assoc())
-    |> Repo.all()
+    Accounts.User
+    |> Ash.Query.filter(id in ^user_ids)
+    |> Ash.read!(authorize?: false)
     |> Enum.each(fn user ->
       Email.deliver(user, :deletion_reminder, days: days)
       Push.deliver(user, :deletion_reminder, days: days)

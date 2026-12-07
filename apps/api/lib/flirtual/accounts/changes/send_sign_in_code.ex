@@ -7,8 +7,8 @@ defmodule Flirtual.Accounts.Changes.SendSignInCode do
 
   alias Flirtual.Accounts.Login
   alias Flirtual.Errors.Failed
-  alias Flirtual.User.Email
-  alias Flirtual.Users
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.Email
 
   @twelve_hours :timer.hours(12)
 
@@ -17,7 +17,11 @@ defmodule Flirtual.Accounts.Changes.SendSignInCode do
     changeset
     |> Ash.Changeset.before_action(&limit/1)
     |> Ash.Changeset.after_action(fn changeset, verification ->
-      with %Flirtual.User{} = user <- Users.get(changeset.context.user_id),
+      with %Accounts.User{} = user <-
+             Accounts.get_user!(changeset.context.user_id,
+               authorize?: false,
+               not_found_error?: false
+             ),
            {:ok, _} <- Email.deliver(user, :verification_code, verification.code) do
         {:ok, verification}
       else

@@ -5,14 +5,14 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.NotifyMatch do
   """
   use Ash.Resource.Actions.Implementation
 
-  alias Flirtual.{Matchmaking, Users}
+  alias Flirtual.{Accounts, Matchmaking}
 
   @impl true
   def run(input, _opts, _context) do
     %{user_id: user_id, target_id: target_id, kind: kind} = input.arguments.signal
 
-    with %{} = user <- Users.get(user_id),
-         %{} = target <- Users.get(target_id),
+    with %{} = user <- Accounts.get_user!(user_id, authorize?: false, not_found_error?: false),
+         %{} = target <- Accounts.get_user!(target_id, authorize?: false, not_found_error?: false),
          {:ok, _} <- Matchmaking.create_match_conversation(user, target, kind) do
       Matchmaking.deliver_match_notification(target, user, kind)
     else

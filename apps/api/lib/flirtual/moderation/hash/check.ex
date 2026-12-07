@@ -7,7 +7,8 @@ defmodule Flirtual.Moderation.Hash.Check do
   """
   use Ash.Resource.Actions.Implementation
 
-  alias Flirtual.{Discord, IpAddress, Moderation, User, Users}
+  alias Flirtual.{Accounts, Discord, IpAddress, Moderation}
+  alias Flirtual.Accounts.User
   alias Flirtual.Moderation.Hash
 
   @impl true
@@ -58,7 +59,7 @@ defmodule Flirtual.Moderation.Hash.Check do
 
     named =
       Enum.map(named, fn hash ->
-        case hash.user_id && Users.get(hash.user_id) do
+        case hash.user_id && user(hash.user_id) do
           %User{} = user -> Discord.md_display_name(user)
           _ -> departed(hash)
         end
@@ -74,7 +75,7 @@ defmodule Flirtual.Moderation.Hash.Check do
     Moderation.record_event(:flagged_duplicate, %{user_id: user_id, details: details})
 
     Discord.deliver_webhook(:flagged_duplicate,
-      user: Users.get(user_id),
+      user: user(user_id),
       duplicates: named ++ anonymous,
       type: type,
       text: text
@@ -82,6 +83,8 @@ defmodule Flirtual.Moderation.Hash.Check do
 
     :ok
   end
+
+  defp user(id), do: Accounts.get_user!(id, authorize?: false, not_found_error?: false)
 
   defp departed(%{suspended_url: url}) when is_binary(url), do: "[Banned user](#{url})"
 

@@ -13,7 +13,7 @@ defmodule FlirtualWeb.AuthRestTest do
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Accounts
   alias Flirtual.Accounts.Sessions
-  alias Flirtual.{Repo, User, Users}
+  alias Flirtual.Repo
 
   @endpoint FlirtualWeb.Endpoint
   @password "the old password"
@@ -55,6 +55,8 @@ defmodule FlirtualWeb.AuthRestTest do
     url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.fetch!("")
   end
 
+  defp stored(user), do: Accounts.get_user!(user.id, authorize?: false)
+
   defp error_fields(conn), do: Enum.flat_map(json_response(conn, conn.status)["errors"], & &1["fields"])
 
   describe "password reset" do
@@ -83,7 +85,7 @@ defmodule FlirtualWeb.AuthRestTest do
                {200, user.id, "password_reset"}
 
       assert {Sessions.active?(elsewhere.id, user.id),
-              User.valid_password?(Repo.get!(User, user.id), @new_password)} == {false, true}
+              Accounts.PasswordHash.valid?(@new_password, stored(user).password_hash)} == {false, true}
     end
 
     # Catches: a reset link that works twice, so a leaked email keeps working.
@@ -120,22 +122,22 @@ defmodule FlirtualWeb.AuthRestTest do
     # Catches: a link that doesn't confirm, or doesn't sign in and record the login.
     test "confirms the email and signs in" do
       user = user!(password: @password, email_confirmed_at: nil)
-      {:ok, token} = Users.deliver_email_confirmation(user)
+      {:ok, token} = Flirtual.Accounts.Senders.ConfirmEmail.deliver(user)
 
       conn = confirm(token)
 
       assert {conn.status, signed_in_as(conn), last_login_method(user),
-              is_nil(Repo.get!(User, user.id).email_confirmed_at)} ==
+              is_nil(stored(user).email_confirmed_at)} ==
                {200, user.id, "email_confirmation", false}
     end
 
     # Catches: a link sent to an earlier address confirming the one that replaced it.
     test "a link for an earlier email doesn't confirm the current one" do
       user = user!(password: @password, email_confirmed_at: nil)
-      {:ok, token} = Users.deliver_email_confirmation(user)
-      Repo.update!(Ecto.Changeset.change(user, email: "elsewhere#{user.id}@accounts.test"))
+      {:ok, token} = Flirtual.Accounts.Senders.ConfirmEmail.deliver(user)
+      Ash.Seed.update!(user, %{email: "elsewhere#{user.id}@accounts.test"})
 
-      assert {confirm(token).status, Repo.get!(User, user.id).email_confirmed_at} == {400, nil}
+      assert {confirm(token).status, stored(user).email_confirmed_at} == {400, nil}
     end
 
     # Catches: anyone able to mail a confirmation link to any account.
@@ -160,7 +162,7 @@ defmodule FlirtualWeb.AuthRestTest do
   describe "magic link" do
     defp magic_token(user) do
       :ok = Oban.Testing.with_testing_mode(:manual, fn ->
-        {:ok, _} = User.Email.deliver(Flirtual.Users.get(user.id), :deletion_reminder, days: 700)
+        {:ok, _} = Flirtual.Accounts.Email.deliver(user, :deletion_reminder, days: 700)
         :ok
       end)
 

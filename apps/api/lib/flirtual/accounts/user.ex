@@ -55,6 +55,10 @@ defmodule Flirtual.Accounts.User do
   @doc "What policies read of an actor besides its attributes, loaded wherever a user becomes one."
   def actor_load, do: @actor_load
 
+  @doc "The user's profile in the app, by `:id` or by `:slug`."
+  def url(user, by \\ :id) when by in [:id, :slug],
+    do: Flirtual.Brand.frontend_url("/" <> Map.fetch!(user, by))
+
   rest do
     load [
       :has_password,
@@ -412,6 +416,39 @@ defmodule Flirtual.Accounts.User do
       change set_attribute(:push_count, 0)
     end
 
+    update :record_discord_listing do
+      description "Records whether the user's profile names their Discord, for trust and safety."
+      argument :listed, :boolean, allow_nil?: false
+      require_atomic? false
+
+      change fn changeset, _context ->
+        listed_at =
+          if Ash.Changeset.get_argument(changeset, :listed),
+            do: DateTime.truncate(DateTime.utc_now(), :second)
+
+        Ash.Changeset.force_change_attribute(changeset, :tns_discord_in_biography, listed_at)
+      end
+    end
+
+    update :record_listmonk_subscriber do
+      description "Remembers which Listmonk subscriber holds the user, or that none does."
+      accept [:listmonk_id]
+    end
+
+    update :count_push do
+      description "Counts one more notification toward the badge their devices show."
+      change atomic_update(:push_count, expr(push_count + 1))
+    end
+
+    update :remove_push_token do
+      description "Stops sending to a device whose push service no longer takes its token."
+
+      argument :type, :atom, allow_nil?: false, constraints: [one_of: [:apns, :fcm]]
+      argument :token, :string, allow_nil?: false, sensitive?: true
+
+      change Changes.RemovePushToken
+    end
+
     update :update_rating_prompts do
       description "Records how many times the user has been asked to rate the app."
       accept [:rating_prompts]
@@ -711,7 +748,7 @@ defmodule Flirtual.Accounts.User do
                limit: 5, per: :timer.hours(1), key: &Flirtual.RateLimiter.per_actor/2}
 
       run fn _input, context ->
-        with {:ok, _} <- Flirtual.Users.deliver_email_confirmation(context.actor), do: :ok
+        with {:ok, _} <- Flirtual.Accounts.Senders.ConfirmEmail.deliver(context.actor), do: :ok
       end
     end
 
@@ -1129,6 +1166,17 @@ defmodule Flirtual.Accounts.User do
       public?: true,
       allow_nil?: false,
       description: "Whether they hold an active Premium plan."
+
+    calculate :display_name, :string, expr(profile.display_name || slug),
+      description: "What notifications call them: their display name, else their slug."
+
+    calculate :avatar_url, :string, Flirtual.Accounts.User.AvatarUrl do
+      description "Their first profile image in `variant`, as notifications show it."
+      argument :variant, :string, allow_nil?: false, default: "profile"
+    end
+
+    calculate :locale, :string, Flirtual.Accounts.User.Locale,
+      description: "The locale notifications are written in for them."
 
     calculate :age, :integer, {Computed, field: :age}, public?: true
     calculate :active_at, :utc_datetime, {Computed, field: :active_at}, public?: true

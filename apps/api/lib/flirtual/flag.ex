@@ -1,17 +1,8 @@
 defmodule Flirtual.Flag do
-  import Ecto.Query
+  require Ash.Query
 
-  alias Flirtual.{
-    Brand,
-    Connection,
-    Discord,
-    Disposable,
-    Moderation,
-    Repo,
-    User,
-    Users
-  }
-
+  alias Flirtual.{Accounts, Brand, Discord, Disposable, Moderation}
+  alias Flirtual.Connections.Connection
   alias Flirtual.Data.Country
 
   @country_codes Country.ids()
@@ -30,14 +21,12 @@ defmodule Flirtual.Flag do
 
   def check_honeypot(user_id, _) do
     Moderation.record_event(:flagged_honeypot, %{user_id: user_id})
-    Discord.deliver_webhook(:honeypot, user: Users.get(user_id))
+    Discord.deliver_webhook(:honeypot, user: user(user_id))
   end
 
   def check_flags(_, nil), do: :ok
 
   def check_flags(user_id, text) do
-    user = Users.get(user_id)
-
     flags = text |> Moderation.flags_in_text!() |> Enum.map(&to_string(&1.flag))
 
     if flags != [] and not Moderation.flag_repeated!(user_id, :flagged_keyword, %{flags: flags}) do
@@ -48,7 +37,7 @@ defmodule Flirtual.Flag do
         details: %{flags: flags, context: flags_with_context}
       })
 
-      Discord.deliver_webhook(:flagged_keyword, user: user, flags: flags_with_context)
+      Discord.deliver_webhook(:flagged_keyword, user: user(user_id), flags: flags_with_context)
     end
 
     :ok
@@ -132,8 +121,7 @@ defmodule Flirtual.Flag do
         },
         biography
       ) do
-    discord_connection = Connection.get(user_id, :discord)
-    discord_display_name = discord_connection[:display_name] || discord
+    discord_display_name = discord_display_name(user_id) || discord
     text = biography_text(biography)
 
     listed? =
@@ -141,19 +129,21 @@ defmodule Flirtual.Flag do
         do: lists_discord_username?(text),
         else: contains_word?(text, discord_display_name)
 
-    if listed? do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
+    record_discord_listing(user_id, listed?)
+  end
 
-      User
-      |> where(id: ^user_id)
-      |> Repo.update_all(set: [tns_discord_in_biography: now])
-    else
-      User
-      |> where(id: ^user_id)
-      |> Repo.update_all(set: [tns_discord_in_biography: nil])
+  defp discord_display_name(user_id) do
+    Connection
+    |> Ash.Query.filter(user_id == ^user_id and type == :discord)
+    |> Ash.read_one!(authorize?: false)
+    |> case do
+      %Connection{display_name: display_name} -> display_name
+      nil -> nil
     end
+  end
 
-    :ok
+  defp record_discord_listing(user_id, listed?) do
+    with {:ok, _} <- Accounts.record_discord_listing(user(user_id), listed?), do: :ok
   end
 
   defp contains_word?(text, word) do
@@ -201,32 +191,9 @@ defmodule Flirtual.Flag do
         display_name
       ) do
     display_name_downcased = String.downcase(display_name)
-    discord_connection = Connection.get(user_id, :discord)
-    discord_display_name = discord_connection[:display_name] || discord
+    discord_display_name = discord_display_name(user_id) || discord
 
-    if discord_display_name == display_name_downcased do
-      now = DateTime.utc_now() |> DateTime.truncate(:second)
-
-      User
-      |> where(id: ^user_id)
-      |> Repo.update_all(set: [tns_discord_in_biography: now])
-    else
-      User
-      |> where(id: ^user_id)
-      |> Repo.update_all(set: [tns_discord_in_biography: nil])
-    end
-
-    :ok
-  end
-
-  def check_user_slug(_, nil), do: :ok
-  def check_user_slug(%User{slug: slug}, slug), do: :ok
-
-  def check_user_slug(user, slug) do
-    with :ok <- check_flags(user.id, slug),
-         :ok <- Moderation.check_hash(user.id, "username", slug) do
-      :ok
-    end
+    record_discord_listing(user_id, discord_display_name == display_name_downcased)
   end
 
   def check_profile_display_name(_, nil), do: :ok
@@ -343,7 +310,7 @@ defmodule Flirtual.Flag do
            country: country,
            source: source
          }) do
-      user = Users.get(user_id)
+      user = user(user_id)
 
       Moderation.record_event(:flagged_country, %{
         user_id: user_id,
@@ -360,7 +327,7 @@ defmodule Flirtual.Flag do
 
   def check_age_range(_, %{agemin: 18, agemax: 18, profile_id: user_id}) do
     if not Moderation.flag_repeated!(user_id, :flagged_age_range, %{}) do
-      user = Users.get(user_id)
+      user = user(user_id)
 
       Moderation.record_event(:flagged_age_range, %{
         user_id: user_id,
@@ -378,7 +345,7 @@ defmodule Flirtual.Flag do
   def check_email_flags(_, nil), do: :ok
 
   def check_email_flags(user_id, email) do
-    user = Users.get(user_id)
+    user = user(user_id)
     domain_flags = [email |> String.split("@") |> List.last()]
     local_flags = [email |> String.split("@") |> List.first()]
 
@@ -423,15 +390,15 @@ defmodule Flirtual.Flag do
     domain = email |> String.split("@") |> List.last()
 
     existing_domain? =
-      User
-      |> where([user], user.id != ^user_id)
-      |> where([user], not is_nil(user.email_confirmed_at))
-      |> where([user], ilike(user.email, ^"%@#{domain}"))
-      |> Repo.exists?()
+      Accounts.User
+      |> Ash.Query.filter(
+        id != ^user_id and not is_nil(email_confirmed_at) and ilike(email, ^"%@#{domain}")
+      )
+      |> Ash.exists?(authorize?: false)
 
     if not existing_domain? and
          not Moderation.flag_repeated!(user_id, :flagged_domain, %{domain: domain}) do
-      user = Users.get(user_id)
+      user = user(user_id)
 
       Moderation.record_event(:flagged_domain, %{user_id: user_id, details: %{domain: domain}})
       Discord.deliver_webhook(:flagged_domain, user: user, domain: domain)
@@ -439,4 +406,6 @@ defmodule Flirtual.Flag do
 
     :ok
   end
+
+  defp user(id), do: Accounts.get_user!(id, authorize?: false)
 end
