@@ -43,7 +43,7 @@ defmodule Flirtual.Chat.ConversationSummary do
     action :get, :struct do
       description "One of the actor's conversations, with someone still readable to them."
       constraints instance_of: __MODULE__
-      argument :id, :string, allow_nil?: false
+      argument :conversation_id, :string, allow_nil?: false
       run Summaries
     end
 

@@ -154,9 +154,11 @@ defmodule Flirtual.Profiles.Profile do
 
     read :by_reference do
       description "The profile an id or slug names, or the signed-in user's for `me`."
-      argument :id, Flirtual.Profiles.ProfileReference, allow_nil?: false
+      argument :profile_id, Flirtual.Profiles.ProfileReference, allow_nil?: false
       get? true
-      prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :id, field: :user_id}
+
+      prepare {Flirtual.Accounts.Preparations.FilterByReference,
+               argument: :profile_id, field: :user_id}
     end
 
     update :update do

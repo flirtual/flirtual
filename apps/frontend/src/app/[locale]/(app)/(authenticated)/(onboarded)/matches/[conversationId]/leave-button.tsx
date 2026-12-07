@@ -24,7 +24,7 @@ export const LeaveButton: FC<LeaveButtonProps> = ({ userId }) => {
 			className="-m-3 mr-0 p-4 text-white-20 outline-hidden transition-opacity hover:opacity-80 focus:opacity-80"
 			type="button"
 			onClick={async () => {
-				await unmatch({ path: { target_id: userId } }).catch(toasts.addError);
+				await unmatch({ path: { user_id: userId } }).catch(toasts.addError);
 
 				await unmatched(userId);
 				await navigate(urls.conversations.list());

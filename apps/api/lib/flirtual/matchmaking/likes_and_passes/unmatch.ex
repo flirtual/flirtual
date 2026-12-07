@@ -7,7 +7,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Unmatch do
 
   @impl true
   def run(input, _opts, %{actor: user}) do
-    target_id = input.arguments.target_id
+    target_id = input.arguments.user_id
 
     case Ash.get(Flirtual.Accounts.User, target_id, actor: user, error?: false) do
       {:ok, %{}} ->
@@ -20,5 +20,5 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Unmatch do
 
   @doc "The `users_unmatched` signal, always: its listener checks whether they still match."
   def users_unmatched(input, _result, actor),
-    do: %{user_id: actor.id, target_id: input.arguments.target_id}
+    do: %{user_id: actor.id, target_id: input.arguments.user_id}
 end

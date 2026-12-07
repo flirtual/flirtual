@@ -8,7 +8,7 @@ defmodule Flirtual.Matchmaking.Block.Unblock do
 
   @impl true
   def run(input, _opts, %{actor: actor}) do
-    target_id = input.arguments.target_id
+    target_id = input.arguments.user_id
 
     case Block
          |> Ash.Query.filter(profile_id == ^actor.id and target_id == ^target_id)

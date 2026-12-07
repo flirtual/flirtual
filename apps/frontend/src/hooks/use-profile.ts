@@ -19,7 +19,7 @@ export type LooseIds<T> = T extends string
 const include = "prompts,preferences,custom_weights,advanced_filters";
 
 export function ownProfileOptions(userId: string) {
-	return getProfileOptions({ path: { id: userId }, query: { include } });
+	return getProfileOptions({ path: { profile_id: userId }, query: { include } });
 }
 
 // The profile as its owner edits it, from the generated client.

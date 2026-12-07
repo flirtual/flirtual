@@ -13,7 +13,7 @@ defmodule Flirtual.Matchmaking.Block.Create do
 
   @impl true
   def change(changeset, opts, %{actor: actor}) do
-    target_id = Ash.Changeset.get_argument(changeset, :target_id)
+    target_id = Ash.Changeset.get_argument(changeset, :user_id)
     check_visible? = Keyword.get(opts, :check_visible?, true)
 
     changeset

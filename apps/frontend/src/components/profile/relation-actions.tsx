@@ -50,7 +50,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					size="sm"
 					type="button"
 					onClick={async () => {
-						await unmatchUser({ path: { target_id: user.id } })
+						await unmatchUser({ path: { user_id: user.id } })
 							.then(() => toasts.add(t("unmatched_name", { name: user.profile.display_name || t("unnamed_user") })))
 							.catch(toasts.addError);
 
@@ -81,7 +81,7 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					kind="secondary"
 					size="sm"
 					onClick={async () => {
-						await unmatchUser({ path: { target_id: user.id } }).catch(toasts.addError);
+						await unmatchUser({ path: { user_id: user.id } }).catch(toasts.addError);
 						await unmatched(user.id);
 					}}
 				>

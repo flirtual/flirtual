@@ -53,7 +53,7 @@ export const PersonalActions: React.FC<{ user: User }> = ({ user }) => {
 								}}
 								className="flex flex-col gap-4"
 								onSubmit={async ({ slug }) => {
-									await updateProfile({ path: { id: user.id }, body: { slug } })
+									await updateProfile({ path: { profile_id: user.id }, body: { slug } })
 										.then(async () => {
 											setProfileLink(slug);
 

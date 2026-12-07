@@ -12,7 +12,7 @@ defmodule Flirtual.Matchmaking.Prospect.Skip do
 
   @impl true
   def run(input, _opts, %{actor: actor}) do
-    target_id = input.arguments.target_id
+    target_id = input.arguments.user_id
 
     if visible?(target_id, actor) do
       {:error, Refused.exception(code: :prospect_visible)}

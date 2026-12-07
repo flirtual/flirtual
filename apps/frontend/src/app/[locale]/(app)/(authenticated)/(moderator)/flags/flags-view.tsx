@@ -42,7 +42,7 @@ const ColumnActions: FC<{ flag: FlagModel; type: FlagType }> = ({ flag, type }) 
 
 	const deletion = useMutation({
 		mutationFn: async (flagId: string) => {
-			await deleteFlag({ path: { id: flagId } });
+			await deleteFlag({ path: { flag_id: flagId } });
 		},
 		onSuccess: () => {
 			toasts.add(domain ? "Unblocked domain" : "Deleted flag");

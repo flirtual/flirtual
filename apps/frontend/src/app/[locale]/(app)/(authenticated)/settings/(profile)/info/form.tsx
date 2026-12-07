@@ -63,11 +63,11 @@ export const InfoForm: FC = () => {
 			onSubmit={async ({ bornAt, country, timezone, ...values }) => {
 				const result = await Promise.all([
 					updateUser({
-						path: { id: user.id },
+						path: { user_id: user.id },
 						body: { born_at: toLocalDateString(bornAt) }
 					}),
 					updateProfile.mutateAsync({
-						path: { id: user.id },
+						path: { profile_id: user.id },
 						body: {
 							required: ["new"],
 							country: country ?? null,

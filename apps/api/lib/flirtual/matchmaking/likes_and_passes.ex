@@ -109,7 +109,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
     action :unmatch do
       description "Takes back the actor's answers to someone, ending a match."
-      argument :target_id, LegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
 
       emit Flirtual.Matchmaking.Signals, :users_unmatched,
         dynamic?: true,

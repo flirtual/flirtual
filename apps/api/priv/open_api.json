@@ -7473,6 +7473,50 @@
         ]
       }
     },
+    "/v2/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "getConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/conversation"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "One of the actor's conversations, with someone still readable to them.",
+        "tags": [
+          "conversation"
+        ]
+      }
+    },
     "/v2/conversations/{conversation_id}/messages": {
       "post": {
         "operationId": "sendMessage",
@@ -7604,50 +7648,6 @@
         ]
       }
     },
-    "/v2/conversations/{id}": {
-      "get": {
-        "operationId": "getConversation",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/conversation"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "One of the actor's conversations, with someone still readable to them.",
-        "tags": [
-          "conversation"
-        ]
-      }
-    },
     "/v2/matchmaking/documents/{user_id}": {
       "get": {
         "operationId": "getSearchDocument",
@@ -7692,13 +7692,13 @@
         ]
       }
     },
-    "/v2/matchmaking/prospects/{target_id}": {
+    "/v2/matchmaking/prospects/{user_id}": {
       "delete": {
         "operationId": "skipProspect",
         "parameters": [
           {
             "in": "path",
-            "name": "target_id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -8183,13 +8183,13 @@
         ]
       }
     },
-    "/v2/media/images/{id}": {
+    "/v2/media/images/{image_id}": {
       "get": {
         "operationId": "getImage",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "image_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -8608,13 +8608,13 @@
         ]
       }
     },
-    "/v2/moderation/events/{id}": {
+    "/v2/moderation/events/{event_id}": {
       "patch": {
         "operationId": "reviewModerationEvent",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "event_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -8851,13 +8851,13 @@
         ]
       }
     },
-    "/v2/moderation/flags/{id}": {
+    "/v2/moderation/flags/{flag_id}": {
       "delete": {
         "operationId": "deleteFlag",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "flag_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -8975,13 +8975,13 @@
         ]
       }
     },
-    "/v2/moderation/images/{id}": {
+    "/v2/moderation/images/{image_id}": {
       "delete": {
         "operationId": "quarantineImage",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "image_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -9356,13 +9356,13 @@
         ]
       }
     },
-    "/v2/moderation/reports/{id}": {
+    "/v2/moderation/reports/{report_id}": {
       "get": {
         "operationId": "getReport",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "report_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -9414,7 +9414,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "report_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -9658,13 +9658,13 @@
         ]
       }
     },
-    "/v2/moderation/standings/{id}": {
+    "/v2/moderation/standings/{user_id}": {
       "get": {
         "operationId": "getStanding",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -9712,13 +9712,13 @@
         ]
       }
     },
-    "/v2/moderation/standings/{id}/ban": {
+    "/v2/moderation/standings/{user_id}/ban": {
       "delete": {
         "operationId": "unbanUser",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -9777,7 +9777,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -9858,13 +9858,61 @@
         ]
       }
     },
-    "/v2/moderation/standings/{id}/note": {
+    "/v2/moderation/standings/{user_id}/events": {
+      "get": {
+        "operationId": "listUserModerationEvents",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/moderation_event"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "A user's moderation history, newest first.",
+        "tags": [
+          "moderation_event"
+        ]
+      }
+    },
+    "/v2/moderation/standings/{user_id}/note": {
       "put": {
         "operationId": "updateNote",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -9939,13 +9987,13 @@
         ]
       }
     },
-    "/v2/moderation/standings/{id}/payments-ban": {
+    "/v2/moderation/standings/{user_id}/payments-ban": {
       "delete": {
         "operationId": "unbanPayments",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -10004,7 +10052,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -10059,13 +10107,13 @@
         ]
       }
     },
-    "/v2/moderation/standings/{id}/shadowban": {
+    "/v2/moderation/standings/{user_id}/shadowban": {
       "delete": {
         "operationId": "unshadowbanUser",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -10125,7 +10173,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -10181,13 +10229,13 @@
         ]
       }
     },
-    "/v2/moderation/standings/{id}/warning": {
+    "/v2/moderation/standings/{user_id}/warning": {
       "delete": {
         "operationId": "revokeWarning",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -10246,7 +10294,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -10305,7 +10353,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -10390,54 +10438,6 @@
         ]
       }
     },
-    "/v2/moderation/standings/{user_id}/events": {
-      "get": {
-        "operationId": "listUserModerationEvents",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/moderation_event"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "A user's moderation history, newest first.",
-        "tags": [
-          "moderation_event"
-        ]
-      }
-    },
     "/v2/moderation/translations": {
       "post": {
         "operationId": "translateText",
@@ -10504,13 +10504,13 @@
         ]
       }
     },
-    "/v2/profiles/{id}": {
+    "/v2/profiles/{profile_id}": {
       "get": {
         "operationId": "getProfile",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "profile_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -10584,7 +10584,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "profile_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -11794,13 +11794,13 @@
         ]
       }
     },
-    "/v2/profiles/{id}/advanced-filters": {
+    "/v2/profiles/{profile_id}/advanced-filters": {
       "patch": {
         "operationId": "updateProfileAdvancedFilters",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "profile_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -11933,13 +11933,13 @@
         ]
       }
     },
-    "/v2/profiles/{id}/colors": {
+    "/v2/profiles/{profile_id}/colors": {
       "patch": {
         "operationId": "updateProfileColors",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "profile_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -12041,13 +12041,13 @@
         ]
       }
     },
-    "/v2/profiles/{id}/custom-weights": {
+    "/v2/profiles/{profile_id}/custom-weights": {
       "patch": {
         "operationId": "updateProfileCustomWeights",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "profile_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -12212,13 +12212,89 @@
         ]
       }
     },
-    "/v2/profiles/{id}/geolocation": {
+    "/v2/profiles/{profile_id}/feedback": {
+      "get": {
+        "operationId": "getFeedbackProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "bio": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "image_count": {
+                      "type": "integer"
+                    },
+                    "image_url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "image_count",
+                    "image_url"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "What the feedback bot shows of a visible user: their bio and first image.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/v2/profiles/{profile_id}/geolocation": {
       "patch": {
         "operationId": "updateProfileGeolocation",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "profile_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -12320,13 +12396,211 @@
         ]
       }
     },
-    "/v2/profiles/{id}/personality": {
+    "/v2/profiles/{profile_id}/images": {
+      "put": {
+        "operationId": "setProfileImages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "images": {
+                    "items": {
+                      "properties": {
+                        "author_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "author_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "id": {
+                          "example": "adBxtWMVuzFnCV2onyknAM",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "original_file": {
+                          "format": "uuid",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "stereo": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "world_id": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "world_name": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "images"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/image"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Sets the actor's profile images, in order: each item keeps an image by `id`, or attaches\nan upload by its `original_file`. Images left out are deleted, and so are ids no longer\non the profile, as when another device deleted them meanwhile.\n",
+        "tags": [
+          "image"
+        ]
+      }
+    },
+    "/v2/profiles/{profile_id}/images/{image_id}": {
+      "delete": {
+        "operationId": "deleteImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Destroyed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Deletes an image. A moderator deleting someone else's keeps a copy for the record, so a\nre-upload is caught.\n",
+        "tags": [
+          "image"
+        ]
+      }
+    },
+    "/v2/profiles/{profile_id}/personality": {
       "patch": {
         "operationId": "updateProfilePersonality",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "profile_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -12470,321 +12744,6 @@
         ]
       }
     },
-    "/v2/profiles/{id}/prompts": {
-      "patch": {
-        "operationId": "updateProfilePrompts",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: images, prompts, preferences, custom_weights, advanced_filters.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "prompts": {
-                    "items": {
-                      "properties": {
-                        "prompt": {
-                          "type": "string"
-                        },
-                        "response": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "prompt",
-                        "response"
-                      ],
-                      "type": "object"
-                    },
-                    "type": "array"
-                  }
-                },
-                "required": [
-                  "prompts"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/profile"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Replace the profile's prompt answers, in order.",
-        "tags": [
-          "profile"
-        ]
-      }
-    },
-    "/v2/profiles/{profile_id}/images": {
-      "put": {
-        "operationId": "setProfileImages",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "images": {
-                    "items": {
-                      "properties": {
-                        "author_id": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "author_name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "id": {
-                          "example": "adBxtWMVuzFnCV2onyknAM",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "original_file": {
-                          "format": "uuid",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "stereo": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "world_id": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "world_name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [],
-                      "type": "object"
-                    },
-                    "type": "array"
-                  }
-                },
-                "required": [
-                  "images"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/image"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Sets the actor's profile images, in order: each item keeps an image by `id`, or attaches\nan upload by its `original_file`. Images left out are deleted, and so are ids no longer\non the profile, as when another device deleted them meanwhile.\n",
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/profiles/{profile_id}/images/{id}": {
-      "delete": {
-        "operationId": "deleteImage",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "profile_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Destroyed."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Deletes an image. A moderator deleting someone else's keeps a copy for the record, so a\nre-upload is caught.\n",
-        "tags": [
-          "image"
-        ]
-      }
-    },
     "/v2/profiles/{profile_id}/preferences": {
       "patch": {
         "operationId": "updateProfilePreferences",
@@ -12919,50 +12878,85 @@
         ]
       }
     },
-    "/v2/profiles/{slug}/feedback": {
-      "get": {
-        "operationId": "getFeedbackProfile",
+    "/v2/profiles/{profile_id}/prompts": {
+      "patch": {
+        "operationId": "updateProfilePrompts",
         "parameters": [
           {
             "in": "path",
-            "name": "slug",
+            "name": "profile_id",
             "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: images, prompts, preferences, custom_weights, advanced_filters.",
+            "in": "query",
+            "name": "include",
             "schema": {
               "type": "string"
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "prompts": {
+                    "items": {
+                      "properties": {
+                        "prompt": {
+                          "type": "string"
+                        },
+                        "response": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "prompt",
+                        "response"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "prompts"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "properties": {
-                    "bio": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "image_count": {
-                      "type": "integer"
-                    },
-                    "image_url": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "image_count",
-                    "image_url"
-                  ],
-                  "type": "object"
+                  "$ref": "#/components/schemas/profile"
                 }
               }
             },
             "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
           },
           "400": {
             "content": {
@@ -12973,11 +12967,31 @@
               }
             },
             "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "What the feedback bot shows of a visible user: their bio and first image.",
+        "summary": "Replace the profile's prompt answers, in order.",
         "tags": [
-          "user"
+          "profile"
         ]
       }
     },
@@ -13210,13 +13224,13 @@
         ]
       }
     },
-    "/v2/relationships/{target_id}": {
+    "/v2/relationships/{user_id}": {
       "get": {
         "operationId": "getRelationship",
         "parameters": [
           {
             "in": "path",
-            "name": "target_id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -13324,13 +13338,13 @@
         ]
       }
     },
-    "/v2/relationships/{target_id}/block": {
+    "/v2/relationships/{user_id}/block": {
       "delete": {
         "operationId": "unblockUser",
         "parameters": [
           {
             "in": "path",
-            "name": "target_id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -13373,7 +13387,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "target_id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -13419,13 +13433,13 @@
         ]
       }
     },
-    "/v2/relationships/{target_id}/match": {
+    "/v2/relationships/{user_id}/match": {
       "delete": {
         "operationId": "unmatchUser",
         "parameters": [
           {
             "in": "path",
-            "name": "target_id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -13629,13 +13643,13 @@
         ]
       }
     },
-    "/v2/support/articles/{id}": {
+    "/v2/support/articles/{article_id}": {
       "get": {
         "operationId": "getSupportArticle",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "article_id",
             "required": true,
             "schema": {
               "type": "integer"
@@ -13779,13 +13793,13 @@
         ]
       }
     },
-    "/v2/users/{id}": {
+    "/v2/users/{user_id}": {
       "delete": {
         "operationId": "deleteUser",
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -13880,7 +13894,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -13951,7 +13965,7 @@
         "parameters": [
           {
             "in": "path",
-            "name": "id",
+            "name": "user_id",
             "required": true,
             "schema": {
               "oneOf": [
@@ -14063,834 +14077,6 @@
         "summary": "Changes the user's birthday, and whether their Discord is in their biography.\nA birthday that makes them under 18 bans them, and answers `banned_underage`.\n",
         "tags": [
           "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/deactivation": {
-      "delete": {
-        "operationId": "reactivateUser",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Shows a deactivated user again.",
-        "tags": [
-          "user"
-        ]
-      },
-      "put": {
-        "operationId": "deactivateUser",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Hides the user from everyone until they reactivate.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/email": {
-      "patch": {
-        "operationId": "updateUserEmail",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "current_password": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "email": {
-                    "type": "string"
-                  },
-                  "email_confirmation": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "email"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Changes the user's email, which they then confirm from the link sent to it.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/notifications": {
-      "delete": {
-        "operationId": "resetUserPushCount",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Clears the badge count the user's devices show, once they've caught up.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/password": {
-      "patch": {
-        "operationId": "updateUserPassword",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "current_password": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "password": {
-                    "type": "string"
-                  },
-                  "password_confirmation": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "password",
-                  "password_confirmation"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Sets the user's password, signing them out everywhere else.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/push-tokens": {
-      "post": {
-        "operationId": "addUserPushToken",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "token": {
-                    "type": "string"
-                  },
-                  "type": {
-                    "enum": [
-                      "apns",
-                      "fcm"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "token",
-                  "type"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Lets a device the user signed in on receive their push notifications.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/rating-prompts": {
-      "patch": {
-        "operationId": "updateUserRatingPrompts",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "rating_prompts": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Records how many times the user has been asked to rate the app.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/tags/{tag}": {
-      "delete": {
-        "operationId": "removeUserTag",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "tag",
-            "required": true,
-            "schema": {
-              "enum": [
-                "admin",
-                "moderator",
-                "beta_tester",
-                "debugger",
-                "verified",
-                "legacy_vrlfp",
-                "official",
-                "review",
-                "dob_locked",
-                "reminder_670",
-                "reminder_700",
-                "reminder_723"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/standing"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "standing"
-        ]
-      },
-      "put": {
-        "operationId": "addUserTag",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "tag",
-            "required": true,
-            "schema": {
-              "enum": [
-                "admin",
-                "moderator",
-                "beta_tester",
-                "debugger",
-                "verified",
-                "legacy_vrlfp",
-                "official",
-                "review",
-                "dob_locked",
-                "reminder_670",
-                "reminder_700",
-                "reminder_723"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/standing"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "standing"
         ]
       }
     },
@@ -15330,6 +14516,275 @@
         ]
       }
     },
+    "/v2/users/{user_id}/deactivation": {
+      "delete": {
+        "operationId": "reactivateUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Shows a deactivated user again.",
+        "tags": [
+          "user"
+        ]
+      },
+      "put": {
+        "operationId": "deactivateUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Hides the user from everyone until they reactivate.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/email": {
+      "patch": {
+        "operationId": "updateUserEmail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "current_password": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "email_confirmation": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Changes the user's email, which they then confirm from the link sent to it.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
     "/v2/users/{user_id}/notices/{key}": {
       "delete": {
         "operationId": "dismissNotice",
@@ -15415,6 +14870,86 @@
         "summary": "Marks a notice dismissed, once however often it is sent, and takes it off the user's news.",
         "tags": [
           "preferences"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/notifications": {
+      "delete": {
+        "operationId": "resetUserPushCount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Clears the badge count the user's devices show, once they've caught up.",
+        "tags": [
+          "user"
         ]
       }
     },
@@ -15581,7 +15116,7 @@
         ]
       }
     },
-    "/v2/users/{user_id}/passkeys/{id}": {
+    "/v2/users/{user_id}/passkeys/{passkey_id}": {
       "delete": {
         "operationId": "removePasskey",
         "parameters": [
@@ -15606,7 +15141,7 @@
           },
           {
             "in": "path",
-            "name": "id",
+            "name": "passkey_id",
             "required": true,
             "schema": {
               "example": "adBxtWMVuzFnCV2onyknAM",
@@ -15651,6 +15186,115 @@
         },
         "tags": [
           "passkey"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/password": {
+      "patch": {
+        "operationId": "updateUserPassword",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "current_password": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "password_confirmation": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "password",
+                  "password_confirmation"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Sets the user's password, signing them out everywhere else.",
+        "tags": [
+          "user"
         ]
       }
     },
@@ -15949,6 +15593,376 @@
         "summary": "Changes the user's preferences, and any of their privacy and notification settings.",
         "tags": [
           "preferences"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/push-tokens": {
+      "post": {
+        "operationId": "addUserPushToken",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "token": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "apns",
+                      "fcm"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "token",
+                  "type"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Lets a device the user signed in on receive their push notifications.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/rating-prompts": {
+      "patch": {
+        "operationId": "updateUserRatingPrompts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "rating_prompts": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Records how many times the user has been asked to rate the app.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/tags/{tag}": {
+      "delete": {
+        "operationId": "removeUserTag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tag",
+            "required": true,
+            "schema": {
+              "enum": [
+                "admin",
+                "moderator",
+                "beta_tester",
+                "debugger",
+                "verified",
+                "legacy_vrlfp",
+                "official",
+                "review",
+                "dob_locked",
+                "reminder_670",
+                "reminder_700",
+                "reminder_723"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      },
+      "put": {
+        "operationId": "addUserTag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tag",
+            "required": true,
+            "schema": {
+              "enum": [
+                "admin",
+                "moderator",
+                "beta_tester",
+                "debugger",
+                "verified",
+                "legacy_vrlfp",
+                "official",
+                "review",
+                "dob_locked",
+                "reminder_670",
+                "reminder_700",
+                "reminder_723"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
         ]
       }
     },

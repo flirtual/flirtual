@@ -133,7 +133,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 
 			try {
 				if (action === "undo") {
-					await unmatchUser({ path: { target_id: userId } });
+					await unmatchUser({ path: { user_id: userId } });
 					void invalidateMatch(userId);
 					return;
 				}

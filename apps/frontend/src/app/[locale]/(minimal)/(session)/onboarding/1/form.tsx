@@ -59,11 +59,11 @@ export const Onboarding1Form: FC = () => {
 			onSubmit={async ({ bornAt, geolocation, ...values }) => {
 				await Promise.all([
 					updateUser({
-						path: { id: user.id },
+						path: { user_id: user.id },
 						body: { born_at: toLocalDateString(bornAt), required: ["born_at"] }
 					}),
 					updateProfile.mutateAsync({
-						path: { id: user.id },
+						path: { profile_id: user.id },
 						body: {
 							country: values.country ?? null,
 							timezone: values.timezone ?? null,

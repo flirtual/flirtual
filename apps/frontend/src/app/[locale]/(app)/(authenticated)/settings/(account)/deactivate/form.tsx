@@ -36,7 +36,7 @@ export const DeactivationForm: React.FC = () => {
 				fields={{}}
 				requireChange={false}
 				onSubmit={async () => {
-					await deactivateUser({ path: { id: user.id } });
+					await deactivateUser({ path: { user_id: user.id } });
 					await invalidate({ queryKey: sessionKey() });
 
 					toasts.add(t("deactivated_account"));

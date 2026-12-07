@@ -29,7 +29,7 @@ defmodule Flirtual.Billing do
       end
 
       base_route "/billing/promotional-premium/:user_id", Customer do
-        put(:grant_promotional_premium, route: "/", operation_id: "grantPromotionalPremium")
+        put :grant_promotional_premium, route: "/", operation_id: "grantPromotionalPremium"
 
         delete :revoke_promotional_premium,
           route: "/",

@@ -32,7 +32,7 @@ export const CatchUp2025: FC<{ onSaved?: () => void }> = () => {
 						className="mb-2 flex flex-col gap-6"
 						onSubmit={async (values) => {
 							await updateProfile.mutateAsync({
-								path: { id: user.id },
+								path: { profile_id: user.id },
 								body: {
 									required: ["relationship_types"],
 									relationship_types: values.relationship_types

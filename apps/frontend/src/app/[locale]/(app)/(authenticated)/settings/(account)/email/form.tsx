@@ -27,7 +27,7 @@ export const EmailForm: React.FC = () => {
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async (body) => {
-				await updateEmail({ path: { id: user.id }, body });
+				await updateEmail({ path: { user_id: user.id }, body });
 				await invalidate({ queryKey: sessionKey() });
 
 				navigate(urls.confirmEmail({ to: urls.settings.list() }));

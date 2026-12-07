@@ -325,9 +325,9 @@ defmodule Flirtual.Accounts.User do
 
     read :by_reference do
       description "The user an id names, or the signed-in user for `me`."
-      argument :id, Flirtual.Accounts.UserReference, allow_nil?: false
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
       get? true
-      prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :id}
+      prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :user_id}
     end
 
     read :actor do
@@ -839,7 +839,7 @@ defmodule Flirtual.Accounts.User do
                     image_url: [type: :string, allow_nil?: false]
                   ]
 
-      argument :slug, :string, allow_nil?: false
+      argument :profile_id, Flirtual.Profiles.ProfileReference, allow_nil?: false
 
       run Flirtual.Accounts.Actions.Feedback
     end
@@ -866,7 +866,7 @@ defmodule Flirtual.Accounts.User do
                     distance: [type: :string]
                   ]
 
-      argument :target_id, LegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
 
       run Flirtual.Accounts.Actions.Relationship
     end

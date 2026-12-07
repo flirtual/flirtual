@@ -28,7 +28,7 @@ defmodule Flirtual.Matchmaking do
       end
 
       base_route "/matchmaking/prospects", Prospect do
-        delete :skip, route: "/:target_id", operation_id: "skipProspect"
+        delete :skip, route: "/:user_id", operation_id: "skipProspect"
       end
 
       base_route "/relationships", LikesAndPasses do
@@ -36,10 +36,10 @@ defmodule Flirtual.Matchmaking do
         get :preview, route: "/likes/summary", operation_id: "getLikesSummary"
         delete :reset_likes, route: "/likes", operation_id: "resetLikes"
         delete :reset_passes, route: "/passes", operation_id: "resetPasses"
-        delete :unmatch, route: "/:target_id/match", operation_id: "unmatchUser"
+        delete :unmatch, route: "/:user_id/match", operation_id: "unmatchUser"
       end
 
-      base_route "/relationships/:target_id/block", Block do
+      base_route "/relationships/:user_id/block", Block do
         post :create, route: "/", operation_id: "blockUser"
         delete :unblock, route: "/", operation_id: "unblockUser"
       end
@@ -48,15 +48,15 @@ defmodule Flirtual.Matchmaking do
 
   resources do
     resource Block do
-      define :block, action: :create, args: [:target_id]
-      define :block_reported, action: :create_from_report, args: [:target_id]
-      define :unblock, action: :unblock, args: [:target_id]
+      define :block, action: :create, args: [:user_id]
+      define :block_reported, action: :create_from_report, args: [:user_id]
+      define :unblock, action: :unblock, args: [:user_id]
     end
 
     resource LikesAndPasses do
       define :respond, action: :respond, args: [:target_id, :type, :kind]
       define :undo, action: :undo, args: [:kind]
-      define :unmatch, action: :unmatch, args: [:target_id]
+      define :unmatch, action: :unmatch, args: [:user_id]
     end
 
     resource Prospect

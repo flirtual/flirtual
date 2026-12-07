@@ -82,7 +82,7 @@ export const WarnDialog: FC<{
 						requireChange={false}
 						onSubmit={async ({ targetId, message, reasonId, shadowban }) => {
 							if (!message) {
-								await revokeWarning({ path: { id: targetId } });
+								await revokeWarning({ path: { user_id: targetId } });
 								await standingChanged(user.id);
 
 								toasts.add(t("account_warning_removed"));
@@ -100,7 +100,7 @@ export const WarnDialog: FC<{
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							await warnUser({ path: { id: targetId }, body: { reason_id: reasonId, message, shadowban } });
+							await warnUser({ path: { user_id: targetId }, body: { reason_id: reasonId, message, shadowban } });
 							await standingChanged(user.id);
 							await onWarn?.();
 

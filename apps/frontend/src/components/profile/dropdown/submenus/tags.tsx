@@ -35,8 +35,8 @@ export const ProfileDropdownTagsSubmenu: FC<
 							checked={active}
 							onCheckedChange={async () => {
 								await (active
-									? removeUserTag({ path: { id: user.id, tag } })
-									: addUserTag({ path: { id: user.id, tag } })
+									? removeUserTag({ path: { user_id: user.id, tag } })
+									: addUserTag({ path: { user_id: user.id, tag } })
 								).catch(toasts.addError);
 
 								await standingChanged(user.id);

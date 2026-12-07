@@ -1,5 +1,5 @@
 defmodule FlirtualWeb.FeedbackRestTest do
-  @moduledoc "The feedback bot reading a user by slug, with its access token as a bearer token."
+  @moduledoc "The feedback bot reading a user by slug or id, with its access token as a bearer token."
   use ExUnit.Case, async: false
 
   import Flirtual.Test.Accounts, only: [session!: 1, user!: 1]
@@ -21,7 +21,7 @@ defmodule FlirtualWeb.FeedbackRestTest do
     :ok
   end
 
-  defp feedback(conn, slug), do: get(conn, "/v2/profiles/#{slug}/feedback")
+  defp feedback(conn, reference), do: get(conn, "/v2/profiles/#{reference}/feedback")
 
   defp bot do
     token = Application.fetch_env!(:flirtual, :feedback_access_token)
@@ -31,18 +31,21 @@ defmodule FlirtualWeb.FeedbackRestTest do
   defp image!(user, external_id, order),
     do: Flirtual.Test.Media.image(profile_id: user.id, external_id: external_id, order: order)
 
-  # Catches: the first image picked by insertion rather than order, or the bio and count
-  # read from the wrong place.
-  test "the bot reads a visible user's bio and first image" do
+  # Catches: the first image picked by insertion rather than order, the bio and count read
+  # from the wrong place, or a profile named by its id rather than its slug not found.
+  test "the bot reads a visible user's bio and first image, by slug or id" do
     user = user!(slug: "elias", status: :visible, profile: %{biography: "<p>Hi</p>"})
     image!(user, "second", 1)
     image!(user, "first", 0)
 
-    assert bot() |> feedback("elias") |> json_response(200) == %{
-             "bio" => "<p>Hi</p>",
-             "image_count" => 2,
-             "image_url" => "https://content.test/first/profile"
-           }
+    expected = %{
+      "bio" => "<p>Hi</p>",
+      "image_count" => 2,
+      "image_url" => "https://content.test/first/profile"
+    }
+
+    assert {bot() |> feedback("elias") |> json_response(200),
+            bot() |> feedback(user.id) |> json_response(200)} == {expected, expected}
   end
 
   # Catches: a user who isn't visible shown to the bot, or the route open to anyone without

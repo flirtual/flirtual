@@ -14,7 +14,7 @@ import { useMutation } from "~/query";
 
 async function setGeolocation(userId: string, coordinates: { longitude: number; latitude: number } | null) {
 	await updateProfileGeolocation({
-		path: { id: userId },
+		path: { profile_id: userId },
 		body: coordinates ?? { longitude: null, latitude: null }
 	});
 	await profileChanged(userId);

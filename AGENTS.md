@@ -57,7 +57,7 @@ TalkJS-free helpers.
   `message_reactions`, as Ash resources in the `Flirtual.Chat` domain, served under
   `/v2/conversations`. A conversation only ever closes for both people
   (`Chat.close_conversation/1`): leaving one is unmatching
-  (`DELETE /v2/relationships/:target_id/match`). A match lists once it has a conversation row:
+  (`DELETE /v2/relationships/:user_id/match`). A match lists once it has a conversation row:
   new matches and the faker create one, nothing backfills older ones. The API hands out every
   conversation id clients need (on a match, an undone match and a report), so clients never
   derive one.

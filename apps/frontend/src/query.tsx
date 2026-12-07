@@ -68,14 +68,14 @@ export async function userFetcher({ queryKey: [, userId], signal }: QueryFunctio
 	const id = isUid(userId) ? userId : await profileUserId(userId, signal);
 	if (!id) return null;
 
-	const { data, error, response } = await getUser({ path: { id }, query: { include: userInclude }, signal, throwOnError: false });
+	const { data, error, response } = await getUser({ path: { user_id: id }, query: { include: userInclude }, signal, throwOnError: false });
 	if (response?.status === 404 || response?.status === 400) return null;
 	if (!data) throw error;
 	return data as User;
 }
 
 async function profileUserId(slug: string, signal: AbortSignal) {
-	const { data, error, response } = await getProfile({ path: { id: slug }, signal, throwOnError: false });
+	const { data, error, response } = await getProfile({ path: { profile_id: slug }, signal, throwOnError: false });
 	if (response?.status === 404 || response?.status === 400) return null;
 	if (!data) throw error;
 	return data.user_id;
@@ -84,7 +84,7 @@ async function profileUserId(slug: string, signal: AbortSignal) {
 export const relationshipKey = (userId: string) => ["relationship", userId] as const;
 export async function relationshipFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof relationshipKey>>) {
 	if (!isUid(userId)) return null;
-	const { data } = await getRelationship({ path: { target_id: userId }, signal });
+	const { data } = await getRelationship({ path: { user_id: userId }, signal });
 	return data;
 }
 

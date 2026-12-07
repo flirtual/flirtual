@@ -39,18 +39,18 @@ defmodule Flirtual.Matchmaking.PolicyTest do
     # Bug: someone with a moderator warning waiting keeps liking without reading it.
     {:warned, LikesAndPasses, :respond, %{target_id: @other, type: :like, kind: :love}, false},
     {:warned, LikesAndPasses, :undo, %{kind: :love}, false},
-    {:warned, Prospect, :skip, %{target_id: @other}, false},
+    {:warned, Prospect, :skip, %{user_id: @other}, false},
     {:free, LikesAndPasses, :respond, %{target_id: @other, type: :like, kind: :love}, true},
     {:deactivated, LikesAndPasses, :respond, %{target_id: @other, type: :like, kind: :love},
      false},
     # A warning doesn't keep anyone from reading their queue or leaving a match.
     {:warned, Queue, :current, %{kind: :love}, true},
-    {:warned, LikesAndPasses, :unmatch, %{target_id: @other}, true},
+    {:warned, LikesAndPasses, :unmatch, %{user_id: @other}, true},
     # Free accounts see how many and a blurred few.
     {:free, LikesAndPasses, :preview, %{}, true},
     {:anonymous, LikesAndPasses, :preview, %{}, false},
-    {:anonymous, Block, :create, %{target_id: @other}, false},
-    {:free, Block, :create, %{target_id: @other}, true},
+    {:anonymous, Block, :create, %{user_id: @other}, false},
+    {:free, Block, :create, %{user_id: @other}, true},
     # Bug: anyone reads how a viewer's search is planned and scored.
     {:free, Profile, :explain, %{kind: :love}, false},
     {:debugger, Profile, :explain, %{kind: :love}, true},

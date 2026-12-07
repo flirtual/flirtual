@@ -143,7 +143,7 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 	const { mutateAsync: observeConversation } = useMutation(observeConversationMutation());
 
 	const { mutateAsync: clear } = useMutation({
-		mutationFn: (reportId: string) => reviewReport({ path: { id: reportId } }),
+		mutationFn: (reportId: string) => reviewReport({ path: { report_id: reportId } }),
 		onSuccess: () => toasts.add(t("cleared_single_report")),
 		onError: toasts.addError,
 		onSettled: () => invalidate({ queryKey: listReportsQueryKey() })

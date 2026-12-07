@@ -53,7 +53,7 @@ export const DeleteForm: FC = () => {
 			className="flex flex-col gap-8"
 			onSubmit={async ({ currentPassword, ...body }) => {
 				await deleteUser({
-					path: { id: user.id },
+					path: { user_id: user.id },
 					body: { ...body, current_password: currentPassword }
 				});
 				await invalidate({ queryKey: sessionKey() });

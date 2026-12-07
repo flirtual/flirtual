@@ -55,7 +55,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 									asChild
 									className="text-red-500"
 									onClick={async () => {
-										await unshadowbanUser({ path: { id: user.id } })
+										await unshadowbanUser({ path: { user_id: user.id } })
 											.then(() => toasts.add(t("user_unshadowbanned")))
 											.catch(toasts.addError);
 
@@ -73,7 +73,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 									asChild
 									className="text-red-500"
 									onClick={async () => {
-										await shadowbanUser({ path: { id: user.id } })
+										await shadowbanUser({ path: { user_id: user.id } })
 											.then(() => toasts.add(t("user_indefinitely_shadowbanned")))
 											.catch(toasts.addError);
 
@@ -94,7 +94,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 								className="text-green-500"
 								disabled={!user.banned_at}
 								onClick={async () => {
-									await unbanUser({ path: { id: user.id } })
+									await unbanUser({ path: { user_id: user.id } })
 										.then(() => toasts.add(t("user_unbanned")))
 										.catch(toasts.addError);
 
@@ -112,7 +112,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											asChild
 											className="text-red-500"
 											onClick={async () => {
-												await unbanPayments({ path: { id: user.id } })
+												await unbanPayments({ path: { user_id: user.id } })
 													.then(() => toasts.add(t("user_payments_unbanned")))
 													.catch(toasts.addError);
 
@@ -130,7 +130,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											asChild
 											className="text-red-500"
 											onClick={async () => {
-												await banPayments({ path: { id: user.id } })
+												await banPayments({ path: { user_id: user.id } })
 													.then(() => toasts.add(t("user_payments_banned")))
 													.catch(toasts.addError);
 
@@ -177,7 +177,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											<Button
 												size="sm"
 												onClick={async () => {
-													await deleteUser({ path: { id: user.id } })
+													await deleteUser({ path: { user_id: user.id } })
 														.then(() => toasts.add(t("user_deleted")))
 														.catch(toasts.addError);
 												}}

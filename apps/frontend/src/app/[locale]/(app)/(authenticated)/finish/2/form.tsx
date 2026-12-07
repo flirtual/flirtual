@@ -45,7 +45,7 @@ export const Finish2Form: FC = () => {
 			requireChange={false}
 			onSubmit={async (values) => {
 				await updateProfile.mutateAsync({
-					path: { id: user.id },
+					path: { profile_id: user.id },
 					body: {
 						relationship_types: values.relationshipTypes,
 						monopoly: values.monopoly ?? null,

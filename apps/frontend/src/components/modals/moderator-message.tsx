@@ -41,7 +41,7 @@ export const ModerationMessageDialog: FC = withSuspense(() => {
 					return;
 				}
 
-				await acknowledgeWarning({ path: { id: session.user.id } })
+				await acknowledgeWarning({ path: { user_id: session.user.id } })
 					.then(async ({ data: standing }) => {
 						await toasts.add(t("message_acknowledged"));
 						await mutate<Session>(sessionKey(), (session) => ({
@@ -77,7 +77,7 @@ export const DiscordSpamDialog: FC = withSuspense(() => {
 		if (!session) return;
 
 		const tns_discord_in_biography = new Date(Date.now() + ms("30d")).toISOString();
-		await updateUser({ path: { id: session.user.id }, body: { tns_discord_in_biography } });
+		await updateUser({ path: { user_id: session.user.id }, body: { tns_discord_in_biography } });
 
 		if (!quiet) toasts.add(t("you_will_be_reminded_in_number_days", { number: 30 }));
 		await mutate<Session>(sessionKey(), (session) => ({ ...session, user: { ...session.user, tns_discord_in_biography } }));

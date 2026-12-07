@@ -8,14 +8,20 @@ defmodule Flirtual.Profiles do
   rest do
     routes do
       base_route "/profiles", Flirtual.Profiles.Profile do
-        get :by_reference, route: "/:id", operation_id: "getProfile"
-        patch :update, route: "/:id", read_action: :by_reference
-        patch :update_personality, route: "/:id/personality", read_action: :by_reference
-        patch :update_colors, route: "/:id/colors", read_action: :by_reference
-        patch :update_geolocation, route: "/:id/geolocation", read_action: :by_reference
-        patch :update_prompts, route: "/:id/prompts", read_action: :by_reference
-        patch :update_custom_weights, route: "/:id/custom-weights", read_action: :by_reference
-        patch :update_advanced_filters, route: "/:id/advanced-filters", read_action: :by_reference
+        get :by_reference, route: "/:profile_id", operation_id: "getProfile"
+        patch :update, route: "/:profile_id", read_action: :by_reference
+        patch :update_personality, route: "/:profile_id/personality", read_action: :by_reference
+        patch :update_colors, route: "/:profile_id/colors", read_action: :by_reference
+        patch :update_geolocation, route: "/:profile_id/geolocation", read_action: :by_reference
+        patch :update_prompts, route: "/:profile_id/prompts", read_action: :by_reference
+
+        patch :update_custom_weights,
+          route: "/:profile_id/custom-weights",
+          read_action: :by_reference
+
+        patch :update_advanced_filters,
+          route: "/:profile_id/advanced-filters",
+          read_action: :by_reference
       end
 
       base_route "/profiles", Flirtual.Profiles.ProfilePreferences do

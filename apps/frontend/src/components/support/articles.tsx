@@ -113,7 +113,7 @@ const ArticleBody: FC<SupportArticleViewProps> = ({ id, onArticle, onContact, on
 		queryKey: ["support", "article", id],
 		queryFn: async ({ signal }) => {
 			try {
-				return (await getSupportArticle({ path: { id }, signal })).data;
+				return (await getSupportArticle({ path: { article_id: id }, signal })).data;
 			}
 			catch (reason) {
 				if (apiErrorCode(reason) === "not_found") return null;

@@ -25,26 +25,32 @@ defmodule Flirtual.Moderation do
   rest do
     routes do
       base_route "/moderation/standings", Standing do
+        param :user_id
+
         get :read, operation_id: "getStanding"
         post :search, route: "/search", operation_id: "searchUsers"
-        put(:update_note, route: "/:id/note", operation_id: "updateNote")
-        put(:ban, route: "/:id/ban", operation_id: "banUser")
-        delete :unban, route: "/:id/ban", operation_id: "unbanUser"
-        put(:shadowban, route: "/:id/shadowban", operation_id: "shadowbanUser")
-        delete :unshadowban, route: "/:id/shadowban", operation_id: "unshadowbanUser"
-        put(:ban_payments, route: "/:id/payments-ban", operation_id: "banPayments")
-        delete :unban_payments, route: "/:id/payments-ban", operation_id: "unbanPayments"
-        put(:warn, route: "/:id/warning", operation_id: "warnUser")
-        patch :acknowledge_warning, route: "/:id/warning", operation_id: "acknowledgeWarning"
-        delete :revoke_warning, route: "/:id/warning", operation_id: "revokeWarning"
+        put :update_note, route: "/:user_id/note", operation_id: "updateNote"
+        put :ban, route: "/:user_id/ban", operation_id: "banUser"
+        delete :unban, route: "/:user_id/ban", operation_id: "unbanUser"
+        put :shadowban, route: "/:user_id/shadowban", operation_id: "shadowbanUser"
+        delete :unshadowban, route: "/:user_id/shadowban", operation_id: "unshadowbanUser"
+        put :ban_payments, route: "/:user_id/payments-ban", operation_id: "banPayments"
+        delete :unban_payments, route: "/:user_id/payments-ban", operation_id: "unbanPayments"
+        put :warn, route: "/:user_id/warning", operation_id: "warnUser"
+        patch :acknowledge_warning, route: "/:user_id/warning", operation_id: "acknowledgeWarning"
+        delete :revoke_warning, route: "/:user_id/warning", operation_id: "revokeWarning"
       end
 
       base_route "/users", Standing do
-        put(:add_tag, route: "/:id/tags/:tag", operation_id: "addUserTag")
-        delete :remove_tag, route: "/:id/tags/:tag", operation_id: "removeUserTag"
+        param :user_id
+
+        put :add_tag, route: "/:user_id/tags/:tag", operation_id: "addUserTag"
+        delete :remove_tag, route: "/:user_id/tags/:tag", operation_id: "removeUserTag"
       end
 
       base_route "/moderation/events", Event do
+        param :event_id
+
         index :queue, route: "/", operation_id: "listModerationEvents"
         patch :review, operation_id: "reviewModerationEvent"
       end
@@ -55,6 +61,8 @@ defmodule Flirtual.Moderation do
       end
 
       base_route "/moderation/reports", Report do
+        param :report_id
+
         index :queue, route: "/", operation_id: "listReports"
         post :create, operation_id: "createReport"
         post :review_all_against, route: "/review-all", operation_id: "reviewReportsAgainst"
@@ -63,6 +71,8 @@ defmodule Flirtual.Moderation do
       end
 
       base_route "/moderation/flags", Flag do
+        param :flag_id
+
         index :search, route: "/", operation_id: "searchFlags"
         post :create, operation_id: "createFlag"
         delete :destroy, operation_id: "deleteFlag"

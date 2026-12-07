@@ -29,7 +29,7 @@ export const UserForms: React.FC = () => {
 				fields={{ email: "" }}
 				requireChange={["email"]}
 				onSubmit={async (body) => {
-					await updateEmail({ path: { id: user.id }, body });
+					await updateEmail({ path: { user_id: user.id }, body });
 					toasts.add(t("confirmation_email_resent"));
 
 					await invalidate({ queryKey: sessionKey() });
@@ -98,7 +98,7 @@ export const UserForms: React.FC = () => {
 				className="mt-8"
 				requireChange={["email", "email_confirmation", "current_password"]}
 				onSubmit={async (body) => {
-					await updateEmail({ path: { id: user.id }, body });
+					await updateEmail({ path: { user_id: user.id }, body });
 					toasts.add(t("email_changed"));
 
 					await invalidate({ queryKey: sessionKey() });

@@ -26,7 +26,7 @@ export function useRatingPrompt() {
 		) {
 			void InAppReview.requestReview();
 			void updateUserRatingPrompts({
-				path: { id },
+				path: { user_id: id },
 				body: { rating_prompts: monthsRegistered >= 6 ? 3 : monthsRegistered >= 3 ? 2 : 1 }
 			});
 		}

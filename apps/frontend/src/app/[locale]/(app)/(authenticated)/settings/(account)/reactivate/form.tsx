@@ -39,7 +39,7 @@ export const ReactivationForm: React.FC = () => {
 				fields={{}}
 				requireChange={false}
 				onSubmit={async () => {
-					await reactivateUser({ path: { id: user.id } });
+					await reactivateUser({ path: { user_id: user.id } });
 					await invalidate({ queryKey: sessionKey() });
 
 					toasts.add(t("reactivated_account"));

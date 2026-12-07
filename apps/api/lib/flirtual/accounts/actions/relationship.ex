@@ -15,7 +15,7 @@ defmodule Flirtual.Accounts.Actions.Relationship do
 
   @impl true
   def run(input, _options, %{actor: actor}) do
-    target_id = Ash.ActionInput.get_argument(input, :target_id)
+    target_id = Ash.ActionInput.get_argument(input, :user_id)
     answers = answers_between(actor.id, target_id)
     mine = first_answer(answers, actor.id)
     theirs = first_answer(answers, target_id)

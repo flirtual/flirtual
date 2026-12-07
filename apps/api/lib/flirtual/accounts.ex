@@ -25,11 +25,10 @@ defmodule Flirtual.Accounts do
           operation_id: "signUp",
           on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
 
-        put(:impersonate,
+        put :impersonate,
           route: "/session/impersonation",
           operation_id: "impersonateUser",
           on_success: {FlirtualWeb.Authentication, :switch_token, []}
-        )
 
         post :redeem_magic_link,
           route: "/magic-link",
@@ -105,31 +104,40 @@ defmodule Flirtual.Accounts do
       end
 
       base_route "/users/:user_id/passkeys", Passkey do
+        param :passkey_id
+
         post :registration_options, route: "/options", operation_id: "passkeyRegistrationOptions"
         post :create, operation_id: "addPasskey"
+
         delete :destroy, operation_id: "removePasskey", read_action: :for_user
       end
 
       base_route "/users", User do
-        get :by_reference, route: "/:id", operation_id: "getUser"
+        param :user_id
 
+        get :by_reference, operation_id: "getUser"
         patch :update, operation_id: "updateUser", read_action: :by_reference
-        post :add_push_token, route: "/:id/push-tokens", read_action: :by_reference
-        delete :reset_push_count, route: "/:id/notifications", read_action: :by_reference
-        patch :update_rating_prompts, route: "/:id/rating-prompts", read_action: :by_reference
-        patch :update_email, route: "/:id/email", read_action: :by_reference
-        patch :update_password, route: "/:id/password", read_action: :by_reference
-        put(:deactivate, route: "/:id/deactivation", read_action: :by_reference)
-        delete :reactivate, route: "/:id/deactivation", read_action: :by_reference
+        post :add_push_token, route: "/:user_id/push-tokens", read_action: :by_reference
+        delete :reset_push_count, route: "/:user_id/notifications", read_action: :by_reference
+
+        patch :update_rating_prompts,
+          route: "/:user_id/rating-prompts",
+          read_action: :by_reference
+
+        patch :update_email, route: "/:user_id/email", read_action: :by_reference
+        patch :update_password, route: "/:user_id/password", read_action: :by_reference
+        put :deactivate, route: "/:user_id/deactivation", read_action: :by_reference
+        delete :reactivate, route: "/:user_id/deactivation", read_action: :by_reference
+
         delete :destroy, operation_id: "deleteUser", read_action: :by_reference
       end
 
       base_route "/relationships", User do
-        get :relationship, route: "/:target_id", operation_id: "getRelationship"
+        get :relationship, route: "/:user_id", operation_id: "getRelationship"
       end
 
       base_route "/profiles", User do
-        get :feedback, route: "/:slug/feedback", operation_id: "getFeedbackProfile"
+        get :feedback, route: "/:profile_id/feedback", operation_id: "getFeedbackProfile"
       end
 
       base_route "/users", Preferences do

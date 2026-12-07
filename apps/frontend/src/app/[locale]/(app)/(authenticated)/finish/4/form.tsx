@@ -31,7 +31,7 @@ export const Finish4Form: React.FC = () => {
 			fields={personality}
 			requireChange={false}
 			onSubmit={async (body) => {
-				await updatePersonality.mutateAsync({ path: { id: user.id }, body });
+				await updatePersonality.mutateAsync({ path: { profile_id: user.id }, body });
 				await navigate(nextFinishStepUrl("personality", user));
 			}}
 		>

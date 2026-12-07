@@ -50,7 +50,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 						requireChange={false}
 						onSubmit={async ({ targetId, message }) => {
 							if (!message && !!user.moderator_note) {
-								await updateNote({ path: { id: targetId }, body: { moderator_note: null } })
+								await updateNote({ path: { user_id: targetId }, body: { moderator_note: null } })
 									.then(() => toasts.add(t("note_deleted")))
 									.catch(toasts.addError);
 
@@ -59,7 +59,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 								return;
 							}
 
-							await updateNote({ path: { id: targetId }, body: { moderator_note: message.trim() } })
+							await updateNote({ path: { user_id: targetId }, body: { moderator_note: message.trim() } })
 								.then(() => toasts.add(t("note_updated")))
 								.catch(toasts.addError);
 

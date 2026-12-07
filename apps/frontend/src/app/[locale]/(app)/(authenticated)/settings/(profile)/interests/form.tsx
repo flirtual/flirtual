@@ -239,7 +239,7 @@ export const InterestsForm: FC = () => {
 			className="flex flex-col gap-8"
 			onSubmit={async ({ defaultInterests, customInterests }) => {
 				await updateProfile.mutateAsync({
-					path: { id: user.id },
+					path: { profile_id: user.id },
 					body: { custom_interests: customInterests, interests: defaultInterests }
 				});
 

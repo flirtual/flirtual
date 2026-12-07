@@ -41,7 +41,7 @@ export const PasswordChangeForm: React.FC = () => {
 			className="flex flex-col gap-8"
 			fields={initialValues}
 			onSubmit={async (body, { reset }) => {
-				await updatePassword({ path: { id: session.user.id }, body });
+				await updatePassword({ path: { user_id: session.user.id }, body });
 				reset(initialValues);
 
 				await forgetLeakedPassword();

@@ -230,7 +230,7 @@ export const ImageToolbar: React.FC<{
 										<Button
 											size="sm"
 											onClick={async () => {
-												await quarantineImage({ path: { id: image.id } })
+												await quarantineImage({ path: { image_id: image.id } })
 													.then(() => toasts.add(t("image_deleted")))
 													.catch(toasts.addError);
 
@@ -249,7 +249,7 @@ export const ImageToolbar: React.FC<{
 									<button
 										type="button"
 										onClick={async () => {
-											await deleteImage({ path: { profile_id: image.profile_id!, id: image.id } })
+											await deleteImage({ path: { profile_id: image.profile_id!, image_id: image.id } })
 												.then(() => toasts.add(t("image_deleted")))
 												.catch(toasts.addError);
 

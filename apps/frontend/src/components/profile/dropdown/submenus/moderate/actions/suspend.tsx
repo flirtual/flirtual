@@ -91,7 +91,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							await banUser({ path: { id: targetId }, body: { reason_id: reasonId, message } });
+							await banUser({ path: { user_id: targetId }, body: { reason_id: reasonId, message } });
 
 							await standingChanged(user.id);
 							await forwardQueue();

@@ -42,7 +42,7 @@ export const NsfwForm: React.FC = () => {
 			onSubmit={async ({ domsub, kinks, kinksPrivacy, nsfw }) => {
 				await Promise.all([
 					updateProfile.mutateAsync({
-						path: { id: user.id },
+						path: { profile_id: user.id },
 						body: { domsub: domsub ?? null, kinks }
 					}),
 					updatePreferences({ path: { user_id: user.id }, body: { nsfw, privacy: { kinks: kinksPrivacy } } })

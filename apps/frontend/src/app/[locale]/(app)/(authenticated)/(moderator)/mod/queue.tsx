@@ -251,8 +251,8 @@ const QueueList: FC<{ options: QueueOptions }> = ({ options }) => {
 
 	const review = async (entry: ModerationEntry) => {
 		try {
-			if (entry.kind === "event") await reviewModerationEvent({ path: { id: entry.id } });
-			else await reviewReport({ path: { id: entry.id } });
+			if (entry.kind === "event") await reviewModerationEvent({ path: { event_id: entry.id } });
+			else await reviewReport({ path: { report_id: entry.id } });
 		}
 		catch (reason) {
 			toasts.addError(reason);

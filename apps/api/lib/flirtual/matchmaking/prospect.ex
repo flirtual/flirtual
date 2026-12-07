@@ -81,7 +81,7 @@ defmodule Flirtual.Matchmaking.Prospect do
 
     action :skip do
       description "Drops someone from the actor's queues once they can no longer be seen."
-      argument :target_id, LegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       run Prospect.Skip
     end
 

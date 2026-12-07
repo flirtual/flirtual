@@ -15,20 +15,26 @@ defmodule Flirtual.Media do
   rest do
     routes do
       base_route "/profiles/:profile_id/images", Image do
-        put(:set_profile_images, route: "/", operation_id: "setProfileImages")
+        param :image_id
+
+        put :set_profile_images, route: "/", operation_id: "setProfileImages"
         delete :destroy, operation_id: "deleteImage"
       end
 
       base_route "/media", Image do
+        param :image_id
+
         post :create_upload, route: "/uploads", operation_id: "createImageUpload"
         post :record_variants, route: "/variants", operation_id: "recordImageVariants"
-        get :read, route: "/images/:id", operation_id: "getImage"
+        get :read, route: "/images/:image_id", operation_id: "getImage"
       end
 
       base_route "/moderation/images", Image do
+        param :image_id
+
         post :search, route: "/search", operation_id: "searchImages"
         index :similar, route: "/:image_id/similar", operation_id: "listSimilarImages"
-        delete :quarantine, route: "/:id", operation_id: "quarantineImage"
+        delete :quarantine, operation_id: "quarantineImage"
       end
 
       base_route "/vrchat/worlds/:world_id/images", Image do

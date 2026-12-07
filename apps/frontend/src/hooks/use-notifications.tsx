@@ -98,7 +98,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 			)
 				return null;
 
-			await resetUserPushCount({ path: { id: session.user.id } });
+			await resetUserPushCount({ path: { user_id: session.user.id } });
 			return null;
 		},
 		placeholderData: null,
@@ -199,7 +199,7 @@ export function NotificationProvider({ children }: PropsWithChildren) {
 					]);
 
 					await addUserPushToken({
-						path: { id: session.user.id },
+						path: { user_id: session.user.id },
 						body: {
 							type: platform === "apple" ? "apns" : "fcm",
 							token: newPushRegistrationId

@@ -59,7 +59,7 @@ export const Finish1Form: FC = () => {
 			onSubmit={async (values) => {
 				await Promise.all([
 					updateProfile.mutateAsync({
-						path: { id: user.id },
+						path: { profile_id: user.id },
 						body: {
 							biography: html(values.biography),
 							display_name: values.displayName,
@@ -68,7 +68,7 @@ export const Finish1Form: FC = () => {
 					}),
 					saveProfileImages(values.images),
 					updatePrompts.mutateAsync({
-						path: { id: user.id },
+						path: { profile_id: user.id },
 						body: { prompts: values.prompts }
 					})
 				]);

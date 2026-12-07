@@ -75,14 +75,14 @@ export function useHasConversations({ enabled = true }: { enabled?: boolean } = 
 
 // The conversation, or null when the viewer can't read it.
 export function conversationKey(conversationId: string) {
-	return getConversationQueryKey({ path: { id: conversationId } });
+	return getConversationQueryKey({ path: { conversation_id: conversationId } });
 }
 
 function conversationOptions(conversationId: string): UseQueryOptions<Conversation | null> {
 	return {
 		queryKey: conversationKey(conversationId),
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
-			const { data, response } = await getConversation({ path: { id: conversationId }, signal, throwOnError: false });
+			const { data, response } = await getConversation({ path: { conversation_id: conversationId }, signal, throwOnError: false });
 			if (response?.status === 404) return null;
 			if (!data) throw new Error(`Conversation ${conversationId} failed to load (${response?.status ?? "no response"})`);
 			return fromSummary(data);

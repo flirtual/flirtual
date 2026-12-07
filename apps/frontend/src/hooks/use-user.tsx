@@ -34,7 +34,7 @@ export function useUser(userId?: string | null): User | null {
 
 // Someone's active entitlements, which only they and moderators may read; undefined until loaded.
 export function userEntitlementsOptions(userId: string) {
-	return getUserOptions({ path: { id: userId }, query: { include: "entitlements" } });
+	return getUserOptions({ path: { user_id: userId }, query: { include: "entitlements" } });
 }
 
 export function useActiveEntitlements(userId: string) {

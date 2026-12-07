@@ -14,8 +14,10 @@ defmodule Flirtual.Support do
   rest do
     routes do
       base_route "/support/articles", Article do
+        param :article_id
+
         get :search, route: "/", operation_id: "searchSupportArticles"
-        get :read, route: "/:id", operation_id: "getSupportArticle"
+        get :read, operation_id: "getSupportArticle"
       end
 
       base_route "/support/tickets", Ticket do

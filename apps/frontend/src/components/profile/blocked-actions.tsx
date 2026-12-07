@@ -20,7 +20,7 @@ export const BlockedActions: React.FC<{ user: User }> = ({ user }) => {
 				className="w-fit"
 				size="sm"
 				onClick={async () => {
-					await unblockUser({ path: { target_id: user.id } })
+					await unblockUser({ path: { user_id: user.id } })
 						.then(() => toasts.add(t("unblocked_name", { name: user.profile.display_name || t("unnamed_user") })))
 						.catch(toasts.addError);
 

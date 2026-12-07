@@ -12,7 +12,7 @@ defmodule Flirtual.Connections do
   rest do
     routes do
       base_route "/users/:user_id/connections", Flirtual.Connections.Connection do
-        put(:link_with_token, route: "/:type", operation_id: "linkConnectionWithToken")
+        put :link_with_token, route: "/:type", operation_id: "linkConnectionWithToken"
         delete :unlink, route: "/:type", operation_id: "unlinkConnection", read_action: :for_user
       end
 
