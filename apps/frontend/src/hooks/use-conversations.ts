@@ -1,22 +1,14 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import type { UseQueryOptions } from "@tanstack/react-query";
 
-import {
-	getConversation,
-	getTalkjsConversation,
-	listConversations,
-	listTalkjsConversations
-} from "@flirtual/api-client";
-import type { Conversation as ChatConversation, TalkjsConversation } from "@flirtual/api-client";
-import { getConversationQueryKey, getTalkjsConversationQueryKey } from "@flirtual/api-client/react-query";
+import { getConversation, listConversations } from "@flirtual/api-client";
+import type { Conversation as ConversationSummary } from "@flirtual/api-client";
+import { getConversationQueryKey } from "@flirtual/api-client/react-query";
 import type { Conversation, ConversationList } from "~/api/conversations";
-import { talkjsAppId } from "~/const";
 import { conversationsKey, invalidate, queryClient, useInfiniteQuery, useQuery } from "~/query";
 
-const pageSize = 10;
-
-// A conversation of the built-in chat's or TalkJS's, in the shape the matches list takes.
-function fromChat(conversation: ChatConversation | TalkjsConversation): Conversation {
+// A conversation in the shape the matches list takes.
+function fromSummary(conversation: ConversationSummary): Conversation {
 	const message = conversation.last_message;
 
 	return {
@@ -39,25 +31,12 @@ function fromChat(conversation: ChatConversation | TalkjsConversation): Conversa
 	};
 }
 
-async function listTalkjs({ pageParam, signal }: { pageParam: string; signal: AbortSignal }): Promise<ConversationList> {
-	const { data } = await listTalkjsConversations({ query: { cursor: pageParam }, signal });
+async function list({ pageParam, signal }: { pageParam: string; signal: AbortSignal }): Promise<ConversationList> {
+	const { data } = await listConversations({ query: { cursor: pageParam }, signal });
 
 	return {
-		data: data.results.map(fromChat),
+		data: data.results.map(fromSummary),
 		metadata: { next: data.next ?? undefined }
-	};
-}
-
-async function listChatConversations({ pageParam, signal }: { pageParam: string; signal: AbortSignal }): Promise<ConversationList> {
-	const offset = Number(pageParam ?? 0);
-	const { data } = await listConversations({ query: { limit: pageSize, offset }, signal });
-
-	return {
-		data: data.results.map(fromChat),
-		metadata: {
-			page: offset / pageSize,
-			next: data.has_more ? String(offset + pageSize) : undefined
-		}
 	};
 }
 
@@ -72,7 +51,7 @@ export function preloadConversations() {
 function conversationsOptions() {
 	return {
 		queryKey: conversationsKey(),
-		queryFn: talkjsAppId ? listTalkjs : listChatConversations,
+		queryFn: list,
 		initialPageParam: undefined as unknown as string,
 		getNextPageParam: ({ metadata: { next } }: ConversationList) => next,
 		getPreviousPageParam: ({ metadata: { previous } }: ConversationList) => previous
@@ -96,21 +75,17 @@ export function useHasConversations({ enabled = true }: { enabled?: boolean } = 
 
 // The conversation, or null when the viewer can't read it.
 export function conversationKey(conversationId: string) {
-	return talkjsAppId
-		? getTalkjsConversationQueryKey({ path: { id: conversationId } })
-		: getConversationQueryKey({ path: { id: conversationId } });
+	return getConversationQueryKey({ path: { id: conversationId } });
 }
 
 function conversationOptions(conversationId: string): UseQueryOptions<Conversation | null> {
-	const get = talkjsAppId ? getTalkjsConversation : getConversation;
-
 	return {
 		queryKey: conversationKey(conversationId),
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
-			const { data, response } = await get({ path: { id: conversationId }, signal, throwOnError: false });
+			const { data, response } = await getConversation({ path: { id: conversationId }, signal, throwOnError: false });
 			if (response?.status === 404) return null;
 			if (!data) throw new Error(`Conversation ${conversationId} failed to load (${response?.status ?? "no response"})`);
-			return fromChat(data);
+			return fromSummary(data);
 		}
 	};
 }

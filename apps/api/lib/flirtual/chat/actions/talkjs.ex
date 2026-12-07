@@ -1,26 +1,24 @@
 defmodule Flirtual.Chat.Actions.Talkjs do
   @moduledoc """
-  `Flirtual.Chat.TalkjsConversation`'s actions, on TalkJS through `Flirtual.Conversation` and
+  `Flirtual.Chat.ConversationSummary`'s actions on TalkJS, through `Flirtual.Conversation` and
   `Flirtual.Talkjs`. A conversation is the actor's when they take part in it and can still
   read whoever they're with, as a `Flirtual.Accounts.User`; anything else is not found.
   """
   require Ash.Query
 
   alias Ash.Error.Query.NotFound
-  alias Flirtual.{Accounts, Chat, Conversation, Moderation, ObanWorkers, Talkjs}
-  alias Flirtual.Chat.{Links, TalkjsConversation}
+  alias Flirtual.{Accounts, Conversation, Moderation, ObanWorkers, Talkjs}
+  alias Flirtual.Chat.{ConversationSummary, Links}
   alias Flirtual.Errors.Failed
 
   def list(actor, cursor) do
-    with :ok <- talkjs(),
-         {:ok, {conversations, metadata}} <- upstream(Conversation.list(actor.id, cursor)) do
+    with {:ok, {conversations, metadata}} <- upstream(Conversation.list(actor.id, cursor)) do
       {:ok, %{results: readable(conversations, actor), next: metadata[:next]}}
     end
   end
 
   def get(actor, conversation_id) do
-    with :ok <- talkjs(),
-         {:ok, conversation} <- upstream(Conversation.get(conversation_id)),
+    with {:ok, conversation} <- upstream(Conversation.get(conversation_id)),
          [conversation] <- readable([conversation], actor) do
       {:ok, conversation}
     else
@@ -30,22 +28,20 @@ defmodule Flirtual.Chat.Actions.Talkjs do
   end
 
   def leave(actor, conversation_id) do
-    with {:ok, %TalkjsConversation{}} <- get(actor, conversation_id),
+    with {:ok, %ConversationSummary{}} <- get(actor, conversation_id),
          {:ok, _} <- Talkjs.delete_participant(conversation_id, actor.id),
          do: :ok
   end
 
   def mark_all_read(actor) do
-    with :ok <- talkjs(),
-         {:ok, _} <- Talkjs.mark_conversations_read(actor.id),
+    with {:ok, _} <- Talkjs.mark_conversations_read(actor.id),
          do: :ok
   end
 
   def observe(actor, user_id, target_id) do
     conversation_id = Talkjs.new_conversation_id(user_id, target_id)
 
-    with :ok <- talkjs(),
-         true <- Moderation.Report.open?(user_id, target_id),
+    with true <- Moderation.Report.open?(user_id, target_id),
          {:ok, _} <-
            %{"conversation_id" => conversation_id, "user_id" => actor.id}
            |> ObanWorkers.Unobserve.new(schedule_in: 300)
@@ -58,9 +54,7 @@ defmodule Flirtual.Chat.Actions.Talkjs do
     end
   end
 
-  defp talkjs, do: if(Chat.enabled?(), do: not_found(), else: :ok)
-
-  defp not_found, do: {:error, NotFound.exception(resource: TalkjsConversation)}
+  defp not_found, do: {:error, NotFound.exception(resource: ConversationSummary)}
 
   defp upstream({:ok, _} = result), do: result
   defp upstream({:error, :not_found}), do: not_found()
@@ -90,7 +84,7 @@ defmodule Flirtual.Chat.Actions.Talkjs do
     do: Enum.find(conversation.participants, &(&1 != actor_id))
 
   defp render(conversation, actor_id) do
-    %TalkjsConversation{
+    %ConversationSummary{
       id: conversation.id,
       kind: conversation.kind,
       user_id: other(conversation, actor_id),

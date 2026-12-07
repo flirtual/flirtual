@@ -1,11 +1,10 @@
 import { CheckCheck } from "lucide-react";
-import { Fragment, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useInView } from "react-intersection-observer";
 import { twMerge } from "tailwind-merge";
 
-import { markTalkjsConversationsRead } from "@flirtual/api-client";
 import { markConversationsReadMutation } from "@flirtual/api-client/react-query";
 import { Button } from "~/components/button";
 import { preloadChat } from "~/components/chat";
@@ -32,11 +31,12 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 	const { activeConversationId } = props;
 
 	const { data, invalidate, loadMore } = useConversations();
+	const conversations = data.flatMap((page) => page.data);
 	const [loadMoreReference, loadMoreInView] = useInView();
 
 	const { unreadConversations } = useUnreadConversations();
 	const [markingRead, setMarkingRead] = useState(false);
-	const { mutateAsync: markChatRead } = useMutation(markConversationsReadMutation());
+	const { mutateAsync: markRead } = useMutation(markConversationsReadMutation());
 
 	useEffect(() => {
 		if (!talkjsAppId) preloadChat();
@@ -76,8 +76,7 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 								size="sm"
 								onClick={async () => {
 									setMarkingRead(true);
-									const request: Promise<unknown> = talkjsAppId ? markTalkjsConversationsRead() : markChatRead({});
-									await request
+									await markRead({})
 										.catch(toasts.addError)
 										.finally(() => {
 											setMarkingRead(false);
@@ -90,24 +89,17 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 						)}
 					</div>
 					<div className="flex flex-col gap-2">
-						{data.map(({ data: conversations, metadata }, dataIndex) => (
-							<Fragment key={metadata.page}>
-								{conversations.map((conversation, conversationIndex) => (
-									<Suspense
-										key={conversation.id}
-										fallback={<ConversationListItemSkeleton />}
-									>
-										<ConversationListItem
-											{...conversation}
-											lastItem={
-												dataIndex === data.length - 1
-												&& conversationIndex === conversations.length - 1
-											}
-											active={activeConversationId === conversation.id}
-										/>
-									</Suspense>
-								))}
-							</Fragment>
+						{conversations.map((conversation, index) => (
+							<Suspense
+								key={conversation.id}
+								fallback={<ConversationListItemSkeleton />}
+							>
+								<ConversationListItem
+									{...conversation}
+									active={activeConversationId === conversation.id}
+									lastItem={index === conversations.length - 1}
+								/>
+							</Suspense>
 						))}
 					</div>
 				</div>

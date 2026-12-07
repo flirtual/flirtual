@@ -14,8 +14,7 @@ defmodule Flirtual.Chat.Conversation do
   alias Flirtual.Chat.{Actions, Checks, Message, Participant}
 
   rest do
-    load [:user_id, :participant_ids, :unread, :active_at]
-    includes last_message: []
+    type "chat_conversation"
   end
 
   postgres do

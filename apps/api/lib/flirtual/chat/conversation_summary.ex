@@ -1,9 +1,10 @@
-defmodule Flirtual.Chat.TalkjsConversation do
+defmodule Flirtual.Chat.ConversationSummary do
   @moduledoc """
-  A conversation held by TalkJS, while it is configured (`Flirtual.Chat.enabled?/0` is false),
-  in the fields the built-in chat's `Flirtual.Chat.Conversation` answers with. Read from and
-  changed on TalkJS by `Flirtual.Chat.Actions.Talkjs`; nothing is stored here. Every action
-  is not found while the built-in chat is on.
+  A conversation as the actor's matches list shows it, from whichever chat serves
+  conversations (`Flirtual.Chat.enabled?/0`): the built-in one, through
+  `Flirtual.Chat.Actions.Builtin`, or TalkJS, through `Flirtual.Chat.Actions.Talkjs`. Nothing
+  is stored here, so a client reads and changes conversations the same way whichever chat
+  holds them.
   """
   use Ash.Resource,
     domain: Flirtual.Chat,
@@ -11,11 +12,11 @@ defmodule Flirtual.Chat.TalkjsConversation do
     extensions: [AshRest.Resource]
 
   alias Flirtual.LegacyShortUUID
-  alias Flirtual.Chat.Actions.Talkjs
+  alias Flirtual.Chat.Actions.Summaries
   alias Flirtual.Checks
 
   rest do
-    type "talkjs_conversation"
+    type "conversation"
   end
 
   actions do
@@ -36,43 +37,41 @@ defmodule Flirtual.Chat.TalkjsConversation do
 
       argument :cursor, :string
 
-      run fn input, context -> Talkjs.list(context.actor, input.arguments[:cursor]) end
+      run Summaries
     end
 
     action :get, :struct do
       description "One of the actor's conversations, with someone still readable to them."
       constraints instance_of: __MODULE__
       argument :id, :string, allow_nil?: false
-      run fn input, context -> Talkjs.get(context.actor, input.arguments.id) end
+      run Summaries
     end
 
     action :leave do
       description """
-      Takes the actor out of a conversation on TalkJS. Unmatching is the client's to do as
-      well, with `forgetAnswers`.
+      Takes the actor out of a conversation. On the built-in chat that unmatches, closing it
+      for both people; on TalkJS it only takes the actor out.
       """
 
       argument :id, :string, allow_nil?: false
-      run fn input, context -> Talkjs.leave(context.actor, input.arguments.id) end
+      run Summaries
     end
 
     action :mark_all_read do
-      description "Marks up to 100 of the actor's unread conversations read."
-      run fn _input, context -> Talkjs.mark_all_read(context.actor) end
+      description "Marks the actor's conversations read: every one, or up to 100 on TalkJS."
+      run Summaries
     end
 
     action :observe do
       description """
-      Adds the actor, an admin, to the conversation between two people as a read-only
-      observer while `user_id`'s report of `target_id` is unreviewed, for five minutes.
+      Lets the actor, an admin, read the conversation between two people while `user_id`'s
+      report of `target_id` is unreviewed: on TalkJS as an observer, for five minutes.
       """
 
       argument :user_id, LegacyShortUUID, allow_nil?: false
       argument :target_id, LegacyShortUUID, allow_nil?: false
 
-      run fn input, context ->
-        Talkjs.observe(context.actor, input.arguments.user_id, input.arguments.target_id)
-      end
+      run Summaries
     end
   end
 

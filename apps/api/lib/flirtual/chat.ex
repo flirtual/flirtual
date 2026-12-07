@@ -10,24 +10,21 @@ defmodule Flirtual.Chat do
     backwards_compatible_interface?: false,
     extensions: [AshRest.Domain, Ash.Policy.Authorizer]
 
-  alias Flirtual.Chat.{Broadcast, Conversation, Message, Participant, TalkjsConversation}
+  alias Flirtual.Chat.{Broadcast, Conversation, ConversationSummary, Message, Participant}
 
   rest do
     routes do
       base_route "/conversations", Conversation do
-        index :list, operation_id: "listConversations", include: [:last_message]
-        get :read, include: [:last_message]
         post :create_chat_token, route: "/token", operation_id: "createChatToken"
-        post :observe, route: "/observe"
-        delete :leave
       end
 
-      base_route "/talkjs/conversations", TalkjsConversation do
-        get :list, route: "/", operation_id: "listTalkjsConversations"
-        get :get, route: "/:id", operation_id: "getTalkjsConversation"
-        post :observe, route: "/observe", operation_id: "observeTalkjsConversation"
-        post :mark_all_read, route: "/read", operation_id: "markTalkjsConversationsRead"
-        delete :leave, route: "/:id", operation_id: "leaveTalkjsConversation"
+      # Whichever chat serves conversations, the built-in one or TalkJS.
+      base_route "/conversations", ConversationSummary do
+        get :list, route: "/", operation_id: "listConversations"
+        post :observe, route: "/observe", operation_id: "observeConversation"
+        post :mark_all_read, route: "/read", operation_id: "markConversationsRead"
+        get :get, route: "/:id", operation_id: "getConversation"
+        delete :leave, route: "/:id", operation_id: "leaveConversation"
       end
 
       base_route "/conversations", Message do
@@ -36,7 +33,6 @@ defmodule Flirtual.Chat do
       end
 
       base_route "/conversations", Participant do
-        post :mark_conversations_read, route: "/read", operation_id: "markConversationsRead"
         post :mark_read, route: "/:conversation_id/read", operation_id: "markConversationRead"
       end
     end
@@ -104,7 +100,7 @@ defmodule Flirtual.Chat do
     end
 
     resource Flirtual.Chat.Reaction
-    resource TalkjsConversation
+    resource ConversationSummary
   end
 
   policies do

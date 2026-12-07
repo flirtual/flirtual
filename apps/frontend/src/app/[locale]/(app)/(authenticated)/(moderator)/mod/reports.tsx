@@ -21,7 +21,7 @@ import { entries, groupBy, prop, sortBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { observeTalkjsConversation, reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
+import { reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
 import type { ListReportsData, Report } from "@flirtual/api-client";
 import { listReportsOptions, listReportsQueryKey, observeConversationMutation } from "@flirtual/api-client/react-query";
 import { Chat } from "~/components/chat";
@@ -141,7 +141,7 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 		onSettled: () => invalidate({ queryKey: listReportsQueryKey() })
 	});
 
-	const { mutateAsync: observeChat } = useMutation(observeConversationMutation());
+	const { mutateAsync: observeConversation } = useMutation(observeConversationMutation());
 
 	const { mutateAsync: clear } = useMutation({
 		mutationFn: (reportId: string) => reviewReport({ path: { id: reportId } }),
@@ -300,13 +300,9 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 																	<button
 																		type="button"
 																		onClick={async () => {
-																			await (talkjsAppId
-																				? observeTalkjsConversation({
-																						body: { user_id: report.user_id!, target_id: report.target_id! }
-																					})
-																				: observeChat({
-																						body: { user_id: report.user_id!, target_id: report.target_id! }
-																					}));
+																			await observeConversation({
+																				body: { user_id: report.user_id!, target_id: report.target_id! }
+																			});
 
 																			const conversationId
 																				= await newConversationId(
