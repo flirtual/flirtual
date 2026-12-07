@@ -7,9 +7,11 @@ defmodule AshRest.OpenApi do
   may have no value or sits behind a field policy, which it then describes; a relationship is
   optional and sent only when included. So a generated client never promises a value the
   viewer can't see. A custom type documents itself by exporting `json_schema/1`, which takes
-  its constraints, as for AshJsonApi.
+  its constraints, as for AshJsonApi. A map argument that `manage_relationship` passes on is
+  described as the inputs of the action it reaches.
   """
 
+  alias Ash.Changeset.ManagedRelationshipHelpers
   alias Ash.Info.Manifest
   alias AshRest.{Audience, Includes, Route}
   alias AshRest.Resource.Info
@@ -231,9 +233,37 @@ defmodule AshRest.OpenApi do
   end
 
   defp entrypoints(%Route{resource: resource, action: name} = route) do
-    case Route.finding_read(route, Ash.Resource.Info.action(resource, name)) do
-      nil -> [{resource, name}]
-      read -> [{resource, name}, {resource, read.name}]
+    action = Ash.Resource.Info.action(resource, name)
+
+    finding =
+      case Route.finding_read(route, action) do
+        nil -> []
+        read -> [{resource, read.name}]
+      end
+
+    [{resource, name} | finding] ++ Map.values(managed(resource, action))
+  end
+
+  # The action each argument a `manage_relationship` change passes on reaches: the one that
+  # updates what it matches, or else the one that creates what it doesn't.
+  defp managed(resource, action) do
+    for %{change: {Ash.Resource.Change.ManageRelationship, change}} <-
+          Map.get(action, :changes, []),
+        relationship = Ash.Resource.Info.relationship(resource, change[:relationship]),
+        options = manage_options(change[:opts] || []),
+        [{:destination, name} | _] <- [
+          ManagedRelationshipHelpers.on_match_destination_actions(options, relationship) ||
+            ManagedRelationshipHelpers.on_no_match_destination_actions(options, relationship) ||
+            []
+        ],
+        into: %{},
+        do: {change[:argument], {relationship.destination, name}}
+  end
+
+  defp manage_options(options) do
+    case options[:type] do
+      nil -> options
+      type -> Keyword.merge(Ash.Changeset.manage_relationship_opts(type), options)
     end
   end
 
@@ -260,7 +290,7 @@ defmodule AshRest.OpenApi do
         path_parameters(route, action, path_params, path_inputs, context) ++
           query_parameters(route, other_inputs, context) ++
           include_parameter(route, action, context) ++ page_parameters(route, action),
-      requestBody: request_body(route, other_inputs, context),
+      requestBody: request_body(route, other_inputs, managed(resource, action), context),
       responses:
         Map.merge(
           responses(route, action, %{context | answer?: true}),
@@ -324,44 +354,63 @@ defmodule AshRest.OpenApi do
 
   defp query_parameters(_route, _inputs, _context), do: []
 
-  defp request_body(%Route{type: type}, _inputs, _context)
+  defp request_body(%Route{type: type}, _inputs, _managed, _context)
        when type in [:get, :index],
        do: nil
 
-  defp request_body(_route, [], _context), do: nil
+  defp request_body(_route, [], _managed, _context), do: nil
 
-  defp request_body(_route, inputs, context) do
+  defp request_body(_route, inputs, managed, context) do
     %{
       required: Enum.any?(inputs, & &1.required?),
-      content: %{
-        media_type(inputs) => %{
-          schema:
-            %{
-              type: :object,
-              properties:
-                Map.new(inputs, fn input ->
-                  {input.name,
-                   input.type
-                   |> type_schema(context)
-                   |> nullable(input.allow_nil?)
-                   |> describe([input.description])}
-                end),
-              required:
-                case for(
-                       input <- inputs,
-                       input.required?,
-                       do: input.name
-                     ) do
-                  [] -> nil
-                  required -> Enum.sort(required)
-                end,
-              additionalProperties: false
-            }
-            |> compact()
-        }
-      }
+      content: %{media_type(inputs) => %{schema: inputs_schema(inputs, managed, context)}}
     }
   end
+
+  defp inputs_schema(inputs, managed, context) do
+    %{
+      type: :object,
+      properties:
+        Map.new(inputs, fn input ->
+          {input.name,
+           input
+           |> input_schema(managed, context)
+           |> nullable(input.allow_nil?)
+           |> describe([input.description])}
+        end),
+      required:
+        case for(input <- inputs, input.required?, do: input.name) do
+          [] -> nil
+          required -> Enum.sort(required)
+        end,
+      additionalProperties: false
+    }
+    |> compact()
+  end
+
+  # A free-form map that a relationship is managed with takes the inputs of the action it
+  # reaches, one map or a list of them.
+  defp input_schema(%{name: name, type: type}, managed, context) do
+    with {:ok, action} <- Map.fetch(managed, name),
+         {:ok, wrap} <- free_form(type) do
+      context.actions
+      |> Map.fetch!(action)
+      |> Map.fetch!(:inputs)
+      |> inputs_schema(%{}, context)
+      |> wrap.()
+    else
+      _ -> type_schema(type, context)
+    end
+  end
+
+  defp free_form(%Manifest.Type{kind: :map, fields: fields}) when fields in [nil, []],
+    do: {:ok, & &1}
+
+  defp free_form(%Manifest.Type{kind: :array, item_type: item}) when not is_nil(item) do
+    with {:ok, _wrap} <- free_form(item), do: {:ok, &%{type: :array, items: &1}}
+  end
+
+  defp free_form(_type), do: :error
 
   # Files can't be sent in JSON: a body with one goes as `multipart/form-data`.
   defp media_type(inputs),

@@ -8,6 +8,7 @@ defmodule AshRest.Test.Blog do
         get :read
         index :read, cache_control: "public, max-age=60"
         patch(:nickname_from_email, route: "/:id/nickname-from-email")
+        patch(:edit_posts, route: "/:id/posts")
         post(:sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []})
         post(:find, route: "/find")
         get :directory, route: "/directory"
@@ -190,6 +191,18 @@ defmodule AshRest.Test.Author do
   actions do
     defaults [:read, create: [:name, :email, :nickname]]
 
+    update :edit_posts do
+      require_atomic? false
+      argument :posts, {:array, :map}, allow_nil?: false
+      argument :notes, :map
+
+      change manage_relationship(:posts,
+               on_match: {:update, :update},
+               on_no_match: :error,
+               on_missing: :ignore
+             )
+    end
+
     update :nickname_from_email do
       require_atomic? false
 
@@ -253,7 +266,7 @@ defmodule AshRest.Test.Author do
       authorize_if always()
     end
 
-    policy action(:nickname_from_email) do
+    policy action([:nickname_from_email, :edit_posts]) do
       authorize_if always()
     end
 

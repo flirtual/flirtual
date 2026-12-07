@@ -93,6 +93,7 @@ defmodule AshRest.OpenApiTest do
              "get /authors" => "listAuthor",
              "get /authors/{id}" => "getAuthor",
              "patch /authors/{id}/nickname-from-email" => "nicknameAuthorFromEmail",
+             "patch /authors/{id}/posts" => "editAuthorPosts",
              "post /authors/sign-in" => "signAuthorIn",
              "post /authors/find" => "findAuthor",
              "get /authors/directory" => "getAuthorDirectory",
@@ -120,6 +121,19 @@ defmodule AshRest.OpenApiTest do
              "delete /members/{reference}/name" => "clearMemberName",
              "post /members/{reference}/nicknames" => "addMemberNickname"
            }
+  end
+
+  # Catches: a map a relationship is managed with described as any object, so a generated client
+  # takes anything; or a map nothing manages given another action's inputs.
+  test "a managed map takes the inputs of the action it reaches", %{spec: spec} do
+    body =
+      spec["paths"]["/authors/{id}/posts"]["patch"]["requestBody"]["content"]["application/json"][
+        "schema"
+      ]["properties"]
+
+    assert {body["posts"]["items"]["properties"] |> Map.keys() |> Enum.sort(),
+            body["posts"]["items"]["additionalProperties"], body["notes"]} ==
+             {["published", "summary", "title"], false, %{"type" => ["object", "null"]}}
   end
 
   # Catches: a write's path param typed as the attribute it shares a name with, rather than as
