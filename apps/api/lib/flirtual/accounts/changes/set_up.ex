@@ -1,28 +1,21 @@
 defmodule Flirtual.Accounts.Changes.SetUp do
   @moduledoc """
-  Sets up the account a sign-up makes: gives it its identifiers, marks the contact the sign-up
-  proved (`confirmed:`, `:email` or `:phone`) confirmed, creates its preferences and profile,
-  subscribing it to the newsletter when the `notifications` argument says so, and runs the
-  checks moderators rely on for its email.
+  Sets up the account a sign-up makes: gives it its identifiers, creates its preferences and
+  profile, subscribing it to the newsletter when the `notifications` argument says so, and runs
+  the checks moderators rely on for its email. Which contact the sign-up proved is the action's
+  to confirm.
   """
   use Ash.Resource.Change
 
   alias Flirtual.{Flag, Moderation, Talkjs}
 
   @impl true
-  def init(options) do
-    if options[:confirmed] in [nil, :email, :phone],
-      do: {:ok, options},
-      else: {:error, "confirmed must be :email or :phone"}
-  end
-
-  @impl true
-  def change(changeset, options, _context) do
+  def change(changeset, _options, _context) do
     newsletter = %{newsletter: Ash.Changeset.get_argument(changeset, :notifications) == true}
 
     changeset
     # Once defaults are applied, so a new account has its id.
-    |> Ash.Changeset.before_action(&identify(&1, options[:confirmed]))
+    |> Ash.Changeset.before_action(&identify/1)
     # The account's own rows, part of the sign-up already authorized.
     |> Ash.Changeset.manage_relationship(
       :preferences,
@@ -36,18 +29,14 @@ defmodule Flirtual.Accounts.Changes.SetUp do
     end)
   end
 
-  defp identify(changeset, confirmed) do
+  defp identify(changeset) do
     id = Ash.Changeset.get_attribute(changeset, :id)
-    email = Ash.Changeset.get_attribute(changeset, :email)
-    now = DateTime.utc_now(:second)
 
     Ash.Changeset.force_change_attributes(changeset, %{
       slug: String.downcase(id, :ascii) |> String.slice(0..19),
       talkjs_signature: Talkjs.new_user_signature(id),
       revenuecat_id: Ash.UUID.generate(),
-      unsubscribe_token: Ash.UUID.generate(),
-      email_confirmed_at: if(confirmed == :email and email, do: now),
-      phone_confirmed_at: if(confirmed == :phone, do: now)
+      unsubscribe_token: Ash.UUID.generate()
     })
   end
 

@@ -44,6 +44,15 @@ defmodule Flirtual.Connections.GrantTest do
             user.preferences.email_notifications.newsletter} == {false, false, false, false}
   end
 
+  # Catches: an account made without an email counted as having a confirmed one, which lets it
+  # be seen without anyone being able to reach it.
+  test "signed out, a provider that gives no email makes an account with nothing confirmed" do
+    assert {:ok, {:signed_up, user}} =
+             Grant.resolve(nil, %{uid: "d1", display_name: "name", email: nil}, :discord, signup: true)
+
+    assert {user.email, user.email_confirmed_at, user.phone_confirmed_at} == {nil, nil, nil}
+  end
+
   # Catches: someone signed in switched to the account's owner, rather than it being linked
   # to them.
   test "signed in, the account is linked to them" do

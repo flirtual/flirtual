@@ -866,7 +866,8 @@ defmodule Flirtual.Accounts.User do
       description "Sets up the account phone sign-in just made; it runs this, nobody else."
       require_atomic? false
 
-      change {Changes.SetUp, confirmed: :phone}
+      change Changes.SetUp
+      change set_attribute(:phone_confirmed_at, &DateTime.utc_now/0)
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
@@ -927,7 +928,12 @@ defmodule Flirtual.Accounts.User do
       validate {Email, rule: :available}
 
       change set_attribute(:email, arg(:email))
-      change {Changes.SetUp, confirmed: :email}
+
+      change set_attribute(:email_confirmed_at, &DateTime.utc_now/0) do
+        where present(:email)
+      end
+
+      change Changes.SetUp
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
