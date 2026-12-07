@@ -18,7 +18,7 @@ defmodule AshRest.Route do
     __spark_metadata__: nil
   ]
 
-  @type type :: :get | :index | :post | :patch | :delete
+  @type type :: :get | :index | :post | :patch | :put | :delete
 
   @type t :: %__MODULE__{
           type: type(),
@@ -60,6 +60,7 @@ defmodule AshRest.Route do
   def method(%__MODULE__{type: type}) when type in [:get, :index], do: "GET"
   def method(%__MODULE__{type: :post}), do: "POST"
   def method(%__MODULE__{type: :patch}), do: "PATCH"
+  def method(%__MODULE__{type: :put}), do: "PUT"
   def method(%__MODULE__{type: :delete}), do: "DELETE"
 
   @doc "The action types a route of this type may run."
@@ -68,7 +69,8 @@ defmodule AshRest.Route do
   def action_types(:index), do: [:read]
   def action_types(:post), do: [:create, :action]
   def action_types(:patch), do: [:update, :action]
-  def action_types(:delete), do: [:destroy, :action]
+  def action_types(:put), do: [:update, :action]
+  def action_types(:delete), do: [:destroy, :update, :action]
 
   @doc """
   The route's OpenAPI `operationId`: its own, or one read off the route in camelCase. A read

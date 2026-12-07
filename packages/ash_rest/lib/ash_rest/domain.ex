@@ -105,12 +105,23 @@ defmodule AshRest.Domain do
     schema: @finding_route_schema
   }
 
+  @put %Spark.Dsl.Entity{
+    name: :put,
+    target: AshRest.Route,
+    auto_set_fields: [type: :put],
+    describe:
+      "Runs an update or generic action as `patch` does, for a write that sets something whole, so sending it again changes nothing more: a list replaced, a state turned on. The default route is `/:id`.",
+    examples: [~s(put :set_tags, route: "/:id/tags"), ~s(put :block, route: "/:target_id/block")],
+    args: [:action],
+    schema: @finding_route_schema
+  }
+
   @delete %Spark.Dsl.Entity{
     name: :delete,
     target: AshRest.Route,
     auto_set_fields: [type: :delete],
     describe:
-      "Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.",
+      "Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or an update or generic action, as `patch` does, for a write that takes something away. Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.",
     examples: ["delete :destroy", ~s(delete :unblock, route: "/:target_id")],
     args: [:action],
     schema: @finding_route_schema
@@ -137,7 +148,7 @@ defmodule AshRest.Domain do
         doc: "The resource the contained routes read."
       ]
     ],
-    entities: [routes: [@get, @index, @post, @patch, @delete]]
+    entities: [routes: [@get, @index, @post, @patch, @put, @delete]]
   }
 
   @rest %Spark.Dsl.Section{

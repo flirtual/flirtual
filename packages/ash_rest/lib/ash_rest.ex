@@ -10,7 +10,7 @@ defmodule AshRest do
   paths the resource offers (`AshRest.Includes`). Reads answer with an `ETag`, and errors have
   one shape (`AshRest.Error`).
 
-  `get` and `index` routes run reads, and `get` also a generic action; `post`, `patch` and
-  `delete` run creates, updates and destroys, or generic actions.
+  `get` and `index` routes run reads, and `get` also a generic action; `post` runs creates,
+  `patch` and `put` updates, and `delete` destroys or updates, and each also generic actions.
   """
 end

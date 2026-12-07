@@ -47,6 +47,14 @@ defmodule AshRest.Test.Blog do
         get :by_reference, route: "/:reference"
         patch(:rename, route: "/:reference", read_action: :by_reference)
         delete(:destroy, route: "/:reference", read_action: :by_reference)
+
+        put(:rename,
+          route: "/:reference/name",
+          read_action: :by_reference,
+          operation_id: "setMemberName"
+        )
+
+        delete(:clear_name, route: "/:reference/name", read_action: :by_reference)
       end
     end
   end
@@ -118,6 +126,10 @@ defmodule AshRest.Test.Member do
     end
 
     update :rename, accept: [:name]
+
+    update :clear_name do
+      change set_attribute(:name, nil)
+    end
   end
 
   attributes do

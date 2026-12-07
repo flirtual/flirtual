@@ -127,7 +127,7 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
   defp argument?(action, param), do: Enum.any?(action.arguments, &(to_string(&1.name) == param))
 
   defp finds_record?(%Route{type: type}, action),
-    do: type in [:get, :index, :patch, :delete] and action.type != :action
+    do: type in [:get, :index, :patch, :put, :delete] and action.type != :action
 
   defp param_rule(route, action) do
     if finds_record?(route, action),
