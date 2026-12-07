@@ -28,6 +28,17 @@ defmodule Flirtual.Accounts.EmailNotifications do
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :preferences_id]
     end
+
+    action :unsubscribe do
+      description """
+      Turns off every email for whoever a marketing email's unsubscribe link was sent to. The
+      link's token is all it takes: nobody signs in to follow it.
+      """
+
+      argument :token, :uuid, allow_nil?: false, sensitive?: true
+
+      run Flirtual.Accounts.Actions.Unsubscribe
+    end
   end
 
   policies do
@@ -38,6 +49,11 @@ defmodule Flirtual.Accounts.EmailNotifications do
     policy action_type(:update) do
       forbid_if expr(not is_nil(^actor(:banned_at)))
       authorize_if expr(preferences_id == ^actor(:id))
+    end
+
+    policy action(:unsubscribe) do
+      description "anyone: the link's token is what they act on"
+      authorize_if always()
     end
 
     policy action([:create]) do

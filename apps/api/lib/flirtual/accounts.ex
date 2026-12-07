@@ -161,11 +161,6 @@ defmodule Flirtual.Accounts do
         args: [:id],
         default_options: [authorize?: false, not_found_error?: false]
 
-      define :get_user_by_unsubscribe_token,
-        action: :read,
-        get_by: [:unsubscribe_token],
-        default_options: [authorize?: false]
-
       define :get_user_by_login,
         action: :by_login,
         args: [:login],
@@ -208,6 +203,7 @@ defmodule Flirtual.Accounts do
 
     resource EmailNotifications do
       define :update_email_notifications, action: :update
+      define :unsubscribe, args: [:token]
     end
 
     resource PushNotifications do
