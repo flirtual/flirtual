@@ -13583,100 +13583,6 @@
         ]
       }
     },
-    "/v2/standings/{id}/add-tag": {
-      "patch": {
-        "operationId": "addTag",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "tag": {
-                    "enum": [
-                      "admin",
-                      "moderator",
-                      "beta_tester",
-                      "debugger",
-                      "verified",
-                      "legacy_vrlfp",
-                      "official",
-                      "review",
-                      "dob_locked",
-                      "reminder_670",
-                      "reminder_700",
-                      "reminder_723"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "tag"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/standing"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "standing"
-        ]
-      }
-    },
     "/v2/standings/{id}/ban": {
       "patch": {
         "operationId": "banUser",
@@ -13901,100 +13807,6 @@
           }
         },
         "summary": "Replace the moderators' note on a user; null clears it.",
-        "tags": [
-          "standing"
-        ]
-      }
-    },
-    "/v2/standings/{id}/remove-tag": {
-      "patch": {
-        "operationId": "removeTag",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "tag": {
-                    "enum": [
-                      "admin",
-                      "moderator",
-                      "beta_tester",
-                      "debugger",
-                      "verified",
-                      "legacy_vrlfp",
-                      "official",
-                      "review",
-                      "dob_locked",
-                      "reminder_670",
-                      "reminder_700",
-                      "reminder_723"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "tag"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/standing"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
         "tags": [
           "standing"
         ]
@@ -15228,8 +15040,86 @@
         ]
       }
     },
-    "/v2/users/{id}/deactivate": {
-      "patch": {
+    "/v2/users/{id}/deactivation": {
+      "delete": {
+        "operationId": "reactivateUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Shows a deactivated user again.",
+        "tags": [
+          "user"
+        ]
+      },
+      "put": {
         "operationId": "deactivateUser",
         "parameters": [
           {
@@ -15521,6 +15411,86 @@
         ]
       }
     },
+    "/v2/users/{id}/notifications": {
+      "delete": {
+        "operationId": "resetUserPushCount",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/user"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Clears the badge count the user's devices show, once they've caught up.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
     "/v2/users/{id}/password": {
       "patch": {
         "operationId": "updateUserPassword",
@@ -15630,88 +15600,8 @@
         ]
       }
     },
-    "/v2/users/{id}/push-count/reset": {
-      "patch": {
-        "operationId": "resetUserPushCount",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Clears the badge count the user's devices show, once they've caught up.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
     "/v2/users/{id}/push-tokens": {
-      "patch": {
+      "post": {
         "operationId": "addUserPushToken",
         "parameters": [
           {
@@ -15916,86 +15806,6 @@
         ]
       }
     },
-    "/v2/users/{id}/reactivate": {
-      "patch": {
-        "operationId": "reactivateUser",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Shows a deactivated user again.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
     "/v2/users/{id}/relationship": {
       "get": {
         "operationId": "getRelationship",
@@ -16107,6 +15917,170 @@
         "summary": "Where the signed-in user stands with another.",
         "tags": [
           "user"
+        ]
+      }
+    },
+    "/v2/users/{id}/tags/{tag}": {
+      "delete": {
+        "operationId": "removeUserTag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tag",
+            "required": true,
+            "schema": {
+              "enum": [
+                "admin",
+                "moderator",
+                "beta_tester",
+                "debugger",
+                "verified",
+                "legacy_vrlfp",
+                "official",
+                "review",
+                "dob_locked",
+                "reminder_670",
+                "reminder_700",
+                "reminder_723"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
+        ]
+      },
+      "put": {
+        "operationId": "addUserTag",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tag",
+            "required": true,
+            "schema": {
+              "enum": [
+                "admin",
+                "moderator",
+                "beta_tester",
+                "debugger",
+                "verified",
+                "legacy_vrlfp",
+                "official",
+                "review",
+                "dob_locked",
+                "reminder_670",
+                "reminder_700",
+                "reminder_723"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "standing"
         ]
       }
     },

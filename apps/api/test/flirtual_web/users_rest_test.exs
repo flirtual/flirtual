@@ -84,6 +84,13 @@ defmodule FlirtualWeb.UsersRestTest do
     |> get(path)
   end
 
+  defp post_as(user, path, body) do
+    build_conn()
+    |> init_test_session(user_token: session!(user).token)
+    |> put_req_header("content-type", "application/json")
+    |> post(path, Jason.encode!(body))
+  end
+
   defp patch_as(user, path, body) do
     build_conn()
     |> init_test_session(user_token: session!(user).token)
@@ -246,6 +253,25 @@ defmodule FlirtualWeb.UsersRestTest do
     end
   end
 
+  # Catches: the tag in the path not reaching the action, or a tag put twice kept twice.
+  test "an admin puts a tag on someone, and takes it off" do
+    [them, admin] = [user!([]), user!(tags: [:admin])]
+    path = "/v2/users/#{them.id}/tags/beta_tester"
+
+    put_conn = fn ->
+      build_conn()
+      |> init_test_session(user_token: session!(admin).token)
+      |> put(path)
+    end
+
+    put_conn.()
+    put_conn.()
+    put_twice = get(them.id).tags
+    delete_as(admin, path, %{})
+
+    assert {put_twice, get(them.id).tags} == {[:beta_tester], []}
+  end
+
   describe "devices and announcements" do
     # Catches: a token added again each time the app starts, so pushes arrive twice.
     test "a push token is kept once" do
@@ -253,7 +279,7 @@ defmodule FlirtualWeb.UsersRestTest do
       body = %{type: "fcm", token: "device-token"}
 
       for _ <- 1..2,
-          do: assert(patch_as(me, "/v2/users/#{me.id}/push-tokens", body).status == 200)
+          do: assert(post_as(me, "/v2/users/#{me.id}/push-tokens", body).status == 200)
 
       assert get(me.id).fcm_tokens == ["device-token"]
     end
@@ -275,7 +301,7 @@ defmodule FlirtualWeb.UsersRestTest do
 
       status =
         Oban.Testing.with_testing_mode(:manual, fn ->
-          patch_as(me, "/v2/users/#{me.id}/push-tokens", %{type: "fcm", token: "device"}).status
+          post_as(me, "/v2/users/#{me.id}/push-tokens", %{type: "fcm", token: "device"}).status
         end)
 
       assert {status, get(me.id).fcm_tokens} == {200, ["device"]}
@@ -300,7 +326,7 @@ defmodule FlirtualWeb.UsersRestTest do
       me = insert_user("me")
       set!(me, %{push_count: 4})
 
-      assert patch_as(me, "/v2/users/#{me.id}/push-count/reset", %{}).status == 200
+      assert delete_as(me, "/v2/users/#{me.id}/notifications", %{}).status == 200
       assert get(me.id).push_count == 0
     end
   end

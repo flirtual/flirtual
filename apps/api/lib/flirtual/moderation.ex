@@ -41,8 +41,11 @@ defmodule Flirtual.Moderation do
         patch :ban_payments, route: "/:id/ban-payments", operation_id: "banPayments"
         patch :unban_payments, route: "/:id/unban-payments", operation_id: "unbanPayments"
         patch :update_note, route: "/:id/note", operation_id: "updateNote"
-        patch :add_tag, route: "/:id/add-tag", operation_id: "addTag"
-        patch :remove_tag, route: "/:id/remove-tag", operation_id: "removeTag"
+      end
+
+      base_route "/users", Standing do
+        put(:add_tag, route: "/:id/tags/:tag", operation_id: "addUserTag")
+        delete :remove_tag, route: "/:id/tags/:tag", operation_id: "removeUserTag"
       end
 
       base_route "/moderation-events", Event do

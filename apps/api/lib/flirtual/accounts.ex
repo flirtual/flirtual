@@ -117,14 +117,14 @@ defmodule Flirtual.Accounts do
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
 
         patch :update, operation_id: "updateUser", read_action: :by_reference
-        patch :add_push_token, route: "/:id/push-tokens", read_action: :by_reference
-        patch :reset_push_count, route: "/:id/push-count/reset", read_action: :by_reference
+        post :add_push_token, route: "/:id/push-tokens", read_action: :by_reference
+        delete :reset_push_count, route: "/:id/notifications", read_action: :by_reference
         patch :update_rating_prompts, route: "/:id/rating-prompts", read_action: :by_reference
         patch :dismiss_news, route: "/:id/dismiss-news", read_action: :by_reference
         patch :update_email, route: "/:id/email", read_action: :by_reference
         patch :update_password, route: "/:id/password", read_action: :by_reference
-        patch :deactivate, route: "/:id/deactivate", read_action: :by_reference
-        patch :reactivate, route: "/:id/reactivate", read_action: :by_reference
+        put(:deactivate, route: "/:id/deactivation", read_action: :by_reference)
+        delete :reactivate, route: "/:id/deactivation", read_action: :by_reference
         delete :destroy, operation_id: "deleteUser", read_action: :by_reference
       end
 

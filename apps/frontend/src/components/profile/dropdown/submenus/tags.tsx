@@ -1,6 +1,6 @@
 import type { FC, PropsWithChildren } from "react";
 
-import { addTag, removeTag } from "@flirtual/api-client";
+import { addUserTag, removeUserTag } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { userTagNames, userTags } from "~/api/user";
 import {
@@ -35,8 +35,8 @@ export const ProfileDropdownTagsSubmenu: FC<
 							checked={active}
 							onCheckedChange={async () => {
 								await (active
-									? removeTag({ path: { id: user.id }, body: { tag } })
-									: addTag({ path: { id: user.id }, body: { tag } })
+									? removeUserTag({ path: { id: user.id, tag } })
+									: addUserTag({ path: { id: user.id, tag } })
 								).catch(toasts.addError);
 
 								await standingChanged(user.id);
