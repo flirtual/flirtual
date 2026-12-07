@@ -37,6 +37,7 @@ function useReportAgeRange({ group, platform, declaration, ageLower, ageUpper }:
 				if (previous === reported) return;
 
 				await recordAgeRange({
+					path: { user_id: "me" },
 					body: { provider: platform, declaration, age_lower: ageLower, age_upper: ageUpper }
 				});
 				await setPreferences(reportedKey, reported).catch(() => {});

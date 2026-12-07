@@ -61,7 +61,7 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 	const { mutate, isPending } = useMutation({
 		mutationKey: sessionKey(),
 		mutationFn: async () => {
-			const { data: { challenge, options } } = await passkeyRegistrationOptions();
+			const { data: { challenge, options } } = await passkeyRegistrationOptions({ path: { user_id: "me" } });
 
 			const credential = (await navigator.credentials
 				.create({ publicKey: creationOptions(options) })
@@ -77,7 +77,7 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 
 			if (!credential) return;
 
-			await addPasskey({ body: { challenge, ...registration(credential) } });
+			await addPasskey({ path: { user_id: "me" }, body: { challenge, ...registration(credential) } });
 			await invalidate({ queryKey: sessionKey() });
 		},
 		onError: toasts.addError

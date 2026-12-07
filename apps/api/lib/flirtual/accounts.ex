@@ -104,10 +104,10 @@ defmodule Flirtual.Accounts do
           on_success: {FlirtualWeb.Authentication, :switch_token, []}
       end
 
-      base_route "/passkeys", Passkey do
+      base_route "/users/:user_id/passkeys", Passkey do
         post :registration_options, route: "/options", operation_id: "passkeyRegistrationOptions"
         post :create, operation_id: "addPasskey"
-        delete :destroy, operation_id: "removePasskey"
+        delete :destroy, operation_id: "removePasskey", read_action: :for_user
       end
 
       base_route "/users", User do
@@ -129,18 +129,18 @@ defmodule Flirtual.Accounts do
 
       base_route "/users", Preferences do
         get :by_user_reference,
-          route: "/:id/preferences",
+          route: "/:user_id/preferences",
           operation_id: "getPreferences",
           include: [:email_notifications, :push_notifications, :privacy]
 
         patch :update,
-          route: "/:id/preferences",
+          route: "/:user_id/preferences",
           operation_id: "updatePreferences",
           read_action: :by_user_reference,
           include: [:email_notifications, :push_notifications, :privacy]
 
         delete :dismiss_notice,
-          route: "/:id/notices/:key",
+          route: "/:user_id/notices/:key",
           operation_id: "dismissNotice",
           read_action: :by_user_reference
       end

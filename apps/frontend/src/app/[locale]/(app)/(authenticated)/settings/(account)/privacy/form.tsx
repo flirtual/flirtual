@@ -19,7 +19,7 @@ export const PrivacyForm: React.FC = () => {
 	const toasts = useToast();
 	const { t } = useTranslation();
 
-	const path = { id: user.id };
+	const path = { user_id: user.id };
 	const { data: preferences } = useSuspenseQuery(getPreferencesOptions({ path }));
 	const { preferences_id: _, ...privacy } = preferences.privacy!;
 	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());

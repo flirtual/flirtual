@@ -45,7 +45,7 @@ export const NsfwForm: React.FC = () => {
 						path: { user_id: user.id },
 						body: { domsub: domsub ?? null, kinks }
 					}),
-					updatePreferences({ path: { id: user.id }, body: { nsfw, privacy: { kinks: kinksPrivacy } } })
+					updatePreferences({ path: { user_id: user.id }, body: { nsfw, privacy: { kinks: kinksPrivacy } } })
 				]);
 
 				toasts.add(t("saved_nsfw"));

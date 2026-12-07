@@ -80,7 +80,8 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 			}
 
 			const { data: status } = await linkConnectionWithToken({
-				body: { provider: type, id_token: idToken, authorization_code: authorizationCode }
+				path: { user_id: "me", type },
+				body: { id_token: idToken, authorization_code: authorizationCode }
 			});
 
 			if (status === "linked") toasts.add(t("linked_connection"));
@@ -195,7 +196,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 					className="z-10 mr-3 ml-auto shrink-0 cursor-pointer self-center opacity-50 hover:text-red-400 hover:opacity-100 vision:text-black-80"
 					type="button"
 					onClick={async () => {
-						await unlinkConnection({ path: { id: connection.id } })
+						await unlinkConnection({ path: { user_id: "me", type: connection.type } })
 							.then(() => toasts.add(t("removed_connection")))
 							.catch(toasts.addError);
 

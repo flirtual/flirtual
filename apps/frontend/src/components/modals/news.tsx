@@ -142,7 +142,7 @@ export const NewsDialog: FC<NewsDialogProps> = (props) => {
 		const removeNews = async () => {
 			if (!props.news && session) {
 				for (const key of news)
-					await dismissNotice({ path: { id: session.user.id, key } });
+					await dismissNotice({ path: { user_id: session.user.id, key } });
 				await invalidate({ queryKey: sessionKey() });
 			}
 			props.onClose?.();

@@ -25,7 +25,7 @@ type AgeVerificationMethods = NonNullable<NonNullable<StartAgeVerificationData["
 
 // The latest check, or null before the first.
 async function currentAgeVerification() {
-	const { data, error, response } = await getAgeVerification({ throwOnError: false });
+	const { data, error, response } = await getAgeVerification({ path: { user_id: "me" }, throwOnError: false });
 	if (response?.status === 404) return null;
 	if (error) throw error;
 	return data;
@@ -61,7 +61,7 @@ export default function VerifyAgePage() {
 		setPending(methods);
 
 		try {
-			const { data: { url } } = await startAgeVerification({ body: { methods } });
+			const { data: { url } } = await startAgeVerification({ path: { user_id: "me" }, body: { methods } });
 			if (!url) return;
 
 			if (native) window.open(localized(url, locale), "_blank");

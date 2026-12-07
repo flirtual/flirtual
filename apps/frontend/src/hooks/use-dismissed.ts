@@ -12,7 +12,7 @@ export function useDismissed(key: string): [boolean, () => Promise<void>] {
 	const dismiss = async () => {
 		if (isDismissed) return;
 
-		const { data: preferences } = await dismissNotice({ path: { id: user.id, key } });
+		const { data: preferences } = await dismissNotice({ path: { user_id: user.id, key } });
 
 		await mutate<Session>(
 			sessionKey(),

@@ -57,7 +57,7 @@ defmodule FlirtualWeb.RestAccessTest do
 
     assert {request(session, :get, "/v2/standings/#{user.id}"),
             request(session, :post, "/v2/appeals", %{message: String.duplicate("a", 20)}),
-            request(session, :get, "/v2/age-verifications/current")} ==
+            request(session, :get, "/v2/users/me/age-verification")} ==
              {{403, "account_banned"}, {201, nil}, {404, "not_found"}}
   end
 

@@ -25,6 +25,14 @@ defmodule Flirtual.Accounts.Passkey do
   actions do
     defaults [:read]
 
+    read :for_user do
+      description "The passkeys of the user an id names, or of the signed-in user for `me`."
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+
+      prepare {Flirtual.Accounts.Preparations.FilterByReference,
+               argument: :user_id, field: :user_id}
+    end
+
     action :registration_options, :map do
       description """
       The options to create a passkey with (`navigator.credentials.create`), binary fields in
@@ -36,6 +44,8 @@ defmodule Flirtual.Accounts.Passkey do
                     options: [type: :map, allow_nil?: false]
                   ]
 
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+
       run RegistrationOptions
     end
 
@@ -43,6 +53,7 @@ defmodule Flirtual.Accounts.Passkey do
       description "Adds a passkey from a registration ceremony's answer to `registration_options`."
       accept []
 
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
       argument :challenge, :string, allow_nil?: false, sensitive?: true
       argument :attestation_object, :string, allow_nil?: false
       argument :client_data_json, :string, allow_nil?: false
@@ -71,7 +82,7 @@ defmodule Flirtual.Accounts.Passkey do
     end
 
     policy action([:registration_options, :create]) do
-      authorize_if actor_present()
+      authorize_if {Flirtual.Checks.ActorReferenced, argument: :user_id}
     end
 
     policy action(:destroy) do

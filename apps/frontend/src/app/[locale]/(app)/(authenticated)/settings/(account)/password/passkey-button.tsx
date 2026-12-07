@@ -21,7 +21,7 @@ export const PasskeyButton: React.FC<PasskeyButtonProps> = (props) => {
 	const { mutate, isPending } = useMutation({
 		mutationKey: sessionKey(),
 		mutationFn: async () => {
-			await removePasskey({ path: { id } });
+			await removePasskey({ path: { user_id: "me", id } });
 			await invalidate({ queryKey: sessionKey() });
 		},
 		onSuccess: () => toasts.add(name ? t("removed_item", { item: name }) : t("removed_passkey")),

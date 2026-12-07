@@ -45,6 +45,14 @@ defmodule Flirtual.Connections.Connection do
   actions do
     defaults [:read]
 
+    read :for_user do
+      description "The connections of the user an id names, or of the signed-in user for `me`."
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+
+      prepare {Flirtual.Accounts.Preparations.FilterByReference,
+               argument: :user_id, field: :user_id}
+    end
+
     read :by_account do
       description "The connection to one account on a provider, whoever it belongs to."
       get? true
@@ -57,7 +65,8 @@ defmodule Flirtual.Connections.Connection do
       description "Links the account a native sign-in SDK's id token vouches for to the actor."
       constraints one_of: [:linked, :already_linked]
 
-      argument :provider, :atom, allow_nil?: false, constraints: [one_of: [:apple, :google]]
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      argument :type, :atom, allow_nil?: false, constraints: [one_of: [:apple, :google]]
 
       argument :id_token, :string,
         allow_nil?: false,
@@ -158,9 +167,14 @@ defmodule Flirtual.Connections.Connection do
       authorize_if expr(type in ^Providers.visible_to_matches() and user.matched)
     end
 
-    policy action([:link, :link_with_token]) do
+    policy action(:link) do
       description "a signed-in user links accounts to themselves"
       authorize_if actor_present()
+    end
+
+    policy action(:link_with_token) do
+      description "a signed-in user links accounts to themselves"
+      authorize_if {Flirtual.Checks.ActorReferenced, argument: :user_id}
     end
 
     policy action(:create) do

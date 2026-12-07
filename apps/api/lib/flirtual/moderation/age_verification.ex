@@ -88,16 +88,21 @@ defmodule Flirtual.Moderation.AgeVerification do
     defaults [:read]
 
     read :current do
-      description "The actor's latest Yoti check, brought up to date if it's unfinished."
+      description "The user's latest Yoti check, brought up to date if it's unfinished."
       get? true
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
 
-      filter expr(user_id == ^actor(:id) and provider == :yoti)
+      prepare {Flirtual.Accounts.Preparations.FilterByReference,
+               argument: :user_id, field: :user_id}
+
+      filter expr(provider == :yoti)
       prepare build(sort: [created_at: :desc], limit: 1)
       prepare Refresh.OnRead
     end
 
     create :start do
       description "Start a Yoti check; the user finishes it at `url`."
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
 
       argument :methods, :atom,
         default: :recommended,
@@ -117,6 +122,7 @@ defmodule Flirtual.Moderation.AgeVerification do
       """
 
       accept [:provider, :age_lower, :age_upper, :declaration]
+      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
 
       validate attribute_in(:provider, [:apple, :android])
 
@@ -153,11 +159,12 @@ defmodule Flirtual.Moderation.AgeVerification do
 
     policy action(:start) do
       description "a user banned as underage, who hasn't passed a check since"
+      forbid_unless {Flirtual.Checks.ActorReferenced, argument: :user_id}
       authorize_if Required
     end
 
     policy action(:record_age_range) do
-      authorize_if actor_present()
+      authorize_if {Flirtual.Checks.ActorReferenced, argument: :user_id}
     end
 
     policy action([:refresh, :fail_to_start]) do

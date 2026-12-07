@@ -4376,201 +4376,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/v2/age-verifications": {
-      "post": {
-        "operationId": "startAgeVerification",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "methods": {
-                    "enum": [
-                      "recommended",
-                      "alternative",
-                      null
-                    ],
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/age_verification"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Start a Yoti check; the user finishes it at `url`.",
-        "tags": [
-          "age_verification"
-        ]
-      }
-    },
-    "/v2/age-verifications/age-range": {
-      "post": {
-        "operationId": "recordAgeRange",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "age_lower": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "age_upper": {
-                    "type": [
-                      "integer",
-                      "null"
-                    ]
-                  },
-                  "declaration": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "provider": {
-                    "enum": [
-                      "yoti",
-                      "apple",
-                      "android"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "provider"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/age_verification"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Record the age range Apple or Google reported for the actor; under 18 bans them until\nthey pass an age check.\n",
-        "tags": [
-          "age_verification"
-        ]
-      }
-    },
-    "/v2/age-verifications/current": {
-      "get": {
-        "operationId": "getAgeVerification",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/age_verification"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "The actor's latest Yoti check, brought up to date if it's unfinished.",
-        "tags": [
-          "age_verification"
-        ]
-      }
-    },
     "/v2/appeals": {
       "post": {
         "operationId": "createAppeal",
@@ -6411,142 +6216,6 @@
         "summary": "How many accounts exist, for the landing page.",
         "tags": [
           "config"
-        ]
-      }
-    },
-    "/v2/connections/native": {
-      "post": {
-        "operationId": "linkConnectionWithToken",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "authorization_code": {
-                    "description": "Apple's, beside the id token: kept to revoke the link later.",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "id_token": {
-                    "description": "What the native sign-in SDK gave.",
-                    "type": "string"
-                  },
-                  "provider": {
-                    "enum": [
-                      "apple",
-                      "google"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "id_token",
-                  "provider"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "enum": [
-                    "linked",
-                    "already_linked"
-                  ],
-                  "type": "string"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Links the account a native sign-in SDK's id token vouches for to the actor.",
-        "tags": [
-          "connection"
-        ]
-      }
-    },
-    "/v2/connections/{id}": {
-      "delete": {
-        "operationId": "unlinkConnection",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Destroyed."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Unlinks one of the actor's own connections, and revokes its grant.",
-        "tags": [
-          "connection"
         ]
       }
     },
@@ -8984,183 +8653,6 @@
         "summary": "Forgets the actor's passes, so those people come up again.",
         "tags": [
           "likes_and_passes"
-        ]
-      }
-    },
-    "/v2/passkeys": {
-      "post": {
-        "operationId": "addPasskey",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "attestation_object": {
-                    "type": "string"
-                  },
-                  "challenge": {
-                    "type": "string"
-                  },
-                  "client_data_json": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "attestation_object",
-                  "challenge",
-                  "client_data_json"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/passkey"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Adds a passkey from a registration ceremony's answer to `registration_options`.",
-        "tags": [
-          "passkey"
-        ]
-      }
-    },
-    "/v2/passkeys/options": {
-      "post": {
-        "operationId": "passkeyRegistrationOptions",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "challenge": {
-                      "type": "string"
-                    },
-                    "options": {
-                      "type": "object"
-                    }
-                  },
-                  "required": [
-                    "challenge",
-                    "options"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "The options to create a passkey with (`navigator.credentials.create`), binary fields in\nbase64url, and the challenge token to send back with it.\n",
-        "tags": [
-          "passkey"
-        ]
-      }
-    },
-    "/v2/passkeys/{id}": {
-      "delete": {
-        "operationId": "removePasskey",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Destroyed."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "passkey"
         ]
       }
     },
@@ -14593,94 +14085,6 @@
         ]
       }
     },
-    "/v2/users/{id}/notices/{key}": {
-      "delete": {
-        "operationId": "dismissNotice",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "in": "path",
-            "name": "key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/preferences"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Marks a notice dismissed, once however often it is sent, and takes it off the user's news.",
-        "tags": [
-          "preferences"
-        ]
-      }
-    },
     "/v2/users/{id}/notifications": {
       "delete": {
         "operationId": "resetUserPushCount",
@@ -14867,304 +14271,6 @@
         "summary": "Sets the user's password, signing them out everywhere else.",
         "tags": [
           "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/preferences": {
-      "get": {
-        "operationId": "getPreferences",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/preferences"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "The preferences of the user an id names, or of the signed-in user for `me`.",
-        "tags": [
-          "preferences"
-        ]
-      },
-      "patch": {
-        "operationId": "updatePreferences",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "email_notifications": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "likes": {
-                        "type": "boolean"
-                      },
-                      "matches": {
-                        "type": "boolean"
-                      },
-                      "messages": {
-                        "type": "boolean"
-                      },
-                      "newsletter": {
-                        "type": "boolean"
-                      },
-                      "reminders": {
-                        "type": "boolean"
-                      }
-                    },
-                    "type": [
-                      "object",
-                      "null"
-                    ]
-                  },
-                  "language": {
-                    "enum": [
-                      "de",
-                      "en",
-                      "es",
-                      "fr",
-                      "ja",
-                      "ko",
-                      "nl",
-                      "pt",
-                      "pt-BR",
-                      "ru",
-                      "sv",
-                      null
-                    ],
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "nsfw": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "privacy": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "analytics": {
-                        "type": "boolean"
-                      },
-                      "connections": {
-                        "enum": [
-                          "everyone",
-                          "matches",
-                          "me"
-                        ],
-                        "type": "string"
-                      },
-                      "country": {
-                        "enum": [
-                          "everyone",
-                          "matches",
-                          "me"
-                        ],
-                        "type": "string"
-                      },
-                      "kinks": {
-                        "enum": [
-                          "everyone",
-                          "matches",
-                          "me"
-                        ],
-                        "type": "string"
-                      },
-                      "personality": {
-                        "enum": [
-                          "everyone",
-                          "matches",
-                          "me"
-                        ],
-                        "type": "string"
-                      },
-                      "sexuality": {
-                        "enum": [
-                          "everyone",
-                          "matches",
-                          "me"
-                        ],
-                        "type": "string"
-                      }
-                    },
-                    "type": [
-                      "object",
-                      "null"
-                    ]
-                  },
-                  "push_notifications": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "likes": {
-                        "type": "boolean"
-                      },
-                      "matches": {
-                        "type": "boolean"
-                      },
-                      "messages": {
-                        "type": "boolean"
-                      },
-                      "newsletter": {
-                        "type": "boolean"
-                      },
-                      "reminders": {
-                        "type": "boolean"
-                      }
-                    },
-                    "type": [
-                      "object",
-                      "null"
-                    ]
-                  },
-                  "theme": {
-                    "enum": [
-                      "light",
-                      "dark",
-                      "system"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/preferences"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Changes the user's preferences, and any of their privacy and notification settings.",
-        "tags": [
-          "preferences"
         ]
       }
     },
@@ -15649,6 +14755,1064 @@
         },
         "tags": [
           "standing"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/age-verification": {
+      "get": {
+        "operationId": "getAgeVerification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/age_verification"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "The user's latest Yoti check, brought up to date if it's unfinished.",
+        "tags": [
+          "age_verification"
+        ]
+      },
+      "post": {
+        "operationId": "startAgeVerification",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "methods": {
+                    "enum": [
+                      "recommended",
+                      "alternative",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/age_verification"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Start a Yoti check; the user finishes it at `url`.",
+        "tags": [
+          "age_verification"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/age-verification/age-range": {
+      "post": {
+        "operationId": "recordAgeRange",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "age_lower": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "age_upper": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "declaration": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "provider": {
+                    "enum": [
+                      "yoti",
+                      "apple",
+                      "android"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "provider"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/age_verification"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Record the age range Apple or Google reported for the actor; under 18 bans them until\nthey pass an age check.\n",
+        "tags": [
+          "age_verification"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/connections/{type}": {
+      "delete": {
+        "operationId": "unlinkConnection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "enum": [
+                "google",
+                "apple",
+                "meta",
+                "discord",
+                "vrchat"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Destroyed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Unlinks one of the actor's own connections, and revokes its grant.",
+        "tags": [
+          "connection"
+        ]
+      },
+      "put": {
+        "operationId": "linkConnectionWithToken",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "type",
+            "required": true,
+            "schema": {
+              "enum": [
+                "apple",
+                "google"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "authorization_code": {
+                    "description": "Apple's, beside the id token: kept to revoke the link later.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "id_token": {
+                    "description": "What the native sign-in SDK gave.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id_token"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "enum": [
+                    "linked",
+                    "already_linked"
+                  ],
+                  "type": "string"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Links the account a native sign-in SDK's id token vouches for to the actor.",
+        "tags": [
+          "connection"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/notices/{key}": {
+      "delete": {
+        "operationId": "dismissNotice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/preferences"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Marks a notice dismissed, once however often it is sent, and takes it off the user's news.",
+        "tags": [
+          "preferences"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/passkeys": {
+      "post": {
+        "operationId": "addPasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "attestation_object": {
+                    "type": "string"
+                  },
+                  "challenge": {
+                    "type": "string"
+                  },
+                  "client_data_json": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "attestation_object",
+                  "challenge",
+                  "client_data_json"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/passkey"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Adds a passkey from a registration ceremony's answer to `registration_options`.",
+        "tags": [
+          "passkey"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/passkeys/options": {
+      "post": {
+        "operationId": "passkeyRegistrationOptions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "challenge": {
+                      "type": "string"
+                    },
+                    "options": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "challenge",
+                    "options"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "The options to create a passkey with (`navigator.credentials.create`), binary fields in\nbase64url, and the challenge token to send back with it.\n",
+        "tags": [
+          "passkey"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/passkeys/{id}": {
+      "delete": {
+        "operationId": "removePasskey",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Destroyed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "passkey"
+        ]
+      }
+    },
+    "/v2/users/{user_id}/preferences": {
+      "get": {
+        "operationId": "getPreferences",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/preferences"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "The preferences of the user an id names, or of the signed-in user for `me`.",
+        "tags": [
+          "preferences"
+        ]
+      },
+      "patch": {
+        "operationId": "updatePreferences",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "email_notifications": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "likes": {
+                        "type": "boolean"
+                      },
+                      "matches": {
+                        "type": "boolean"
+                      },
+                      "messages": {
+                        "type": "boolean"
+                      },
+                      "newsletter": {
+                        "type": "boolean"
+                      },
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "language": {
+                    "enum": [
+                      "de",
+                      "en",
+                      "es",
+                      "fr",
+                      "ja",
+                      "ko",
+                      "nl",
+                      "pt",
+                      "pt-BR",
+                      "ru",
+                      "sv",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "nsfw": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "privacy": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "analytics": {
+                        "type": "boolean"
+                      },
+                      "connections": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "country": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "kinks": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "personality": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "sexuality": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "push_notifications": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "likes": {
+                        "type": "boolean"
+                      },
+                      "matches": {
+                        "type": "boolean"
+                      },
+                      "messages": {
+                        "type": "boolean"
+                      },
+                      "newsletter": {
+                        "type": "boolean"
+                      },
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "theme": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/preferences"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Changes the user's preferences, and any of their privacy and notification settings.",
+        "tags": [
+          "preferences"
         ]
       }
     },

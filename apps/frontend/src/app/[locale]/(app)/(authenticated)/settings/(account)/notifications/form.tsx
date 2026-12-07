@@ -37,7 +37,7 @@ export const NotificationsForm: React.FC = () => {
 	const { status } = useNotifications();
 	const { t } = useTranslation();
 
-	const path = { id: user.id };
+	const path = { user_id: user.id };
 	const { data: preferences } = useSuspenseQuery(getPreferencesOptions({ path }));
 	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());
 	const email = preferences.email_notifications!;

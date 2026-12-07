@@ -10,7 +10,7 @@ defmodule Flirtual.Connections.Connection.LinkWithToken do
   @impl true
   def run(input, _options, context) do
     argument = &Ash.ActionInput.get_argument(input, &1)
-    type = argument.(:provider)
+    type = argument.(:type)
 
     with {:ok, account} <-
            NativeToken.verify(type, argument.(:id_token), argument.(:authorization_code)) do

@@ -260,7 +260,13 @@ defmodule Flirtual.Moderation.ActionsTest do
     Moderation.AgeVerification
     |> Ash.Changeset.for_create(
       :record_age_range,
-      %{provider: :apple, declaration: "GUARDIAN_DECLARED", age_lower: 13, age_upper: 15},
+      %{
+        user_id: "me",
+        provider: :apple,
+        declaration: "GUARDIAN_DECLARED",
+        age_lower: 13,
+        age_upper: 15
+      },
       actor: users.user,
       context: %{region: "CA"}
     )

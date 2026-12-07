@@ -79,9 +79,9 @@ defmodule Flirtual.Moderation do
         post :translate, route: "/", operation_id: "translateText"
       end
 
-      base_route "/age-verifications", AgeVerification do
-        get :current, route: "/current", operation_id: "getAgeVerification"
-        post :start
+      base_route "/users/:user_id/age-verification", AgeVerification do
+        get :current, route: "/", operation_id: "getAgeVerification"
+        post :start, operation_id: "startAgeVerification"
         post :record_age_range, route: "/age-range", operation_id: "recordAgeRange"
       end
     end
