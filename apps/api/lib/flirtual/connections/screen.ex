@@ -4,17 +4,18 @@ defmodule Flirtual.Connections.Screen do
   signup's details are.
   """
   alias Flirtual.Connections.Providers
-  alias Flirtual.{Flag, Moderation}
+  alias Flirtual.Moderation
+  alias Flirtual.Moderation.Screening
 
   def screen(user_id, type, account) do
     provider = Providers.name!(type)
     display_name = account[:display_name]
     email = account[:email]
 
-    if display_name && display_name != email, do: Flag.check_flags(user_id, display_name)
+    if display_name && display_name != email, do: Screening.check_flags(user_id, display_name)
 
     if email do
-      Flag.check_email_flags(user_id, email)
+      Screening.check_email_flags(user_id, email)
       Moderation.check_hash(user_id, "email", email)
     end
 

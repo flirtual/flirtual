@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.Changes.FlagHoneypot do
     url = Ash.Changeset.get_argument(changeset, :url)
 
     Ash.Changeset.after_action(changeset, fn _changeset, user ->
-      with :ok <- Flirtual.Flag.check_honeypot(user.id, url), do: {:ok, user}
+      with :ok <- Flirtual.Moderation.Screening.check_honeypot(user.id, url), do: {:ok, user}
     end)
   end
 end

@@ -8,7 +8,7 @@ defmodule Flirtual.Profiles.Changes.FlagNarrowAgeRange do
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.after_action(changeset, fn changeset, preferences ->
-      with :ok <- Flirtual.Flag.check_age_range(changeset.data, preferences),
+      with :ok <- Flirtual.Moderation.Screening.check_age_range(changeset.data, preferences),
            do: {:ok, preferences}
     end)
   end

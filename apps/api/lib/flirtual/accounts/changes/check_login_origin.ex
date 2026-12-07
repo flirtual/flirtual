@@ -6,7 +6,8 @@ defmodule Flirtual.Accounts.Changes.CheckLoginOrigin do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Flag, Moderation}
+  alias Flirtual.Moderation
+  alias Flirtual.Moderation.Screening
 
   @impl true
   def change(changeset, _options, _context) do
@@ -15,7 +16,7 @@ defmodule Flirtual.Accounts.Changes.CheckLoginOrigin do
         with :ok <- Moderation.check_hash(user_id, "IP address", login.ip_address),
              :ok <- Moderation.check_hash(user_id, "device ID", login.device_id),
              :ok <- lock_born_at(user_id, login.ip_region),
-             :ok <- Flag.check_ip_country(user_id, login.ip_region),
+             :ok <- Screening.check_ip_country(user_id, login.ip_region),
              do: {:ok, login}
 
       _changeset, login ->

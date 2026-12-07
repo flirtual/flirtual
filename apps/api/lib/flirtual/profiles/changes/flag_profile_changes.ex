@@ -6,7 +6,7 @@ defmodule Flirtual.Profiles.Changes.FlagProfileChanges do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.Flag
+  alias Flirtual.Moderation.Screening
 
   @fields [
     :display_name,
@@ -22,7 +22,7 @@ defmodule Flirtual.Profiles.Changes.FlagProfileChanges do
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.after_action(changeset, fn changeset, profile ->
-      with :ok <- Flag.check_profile_flags(changeset.data, changed(changeset, profile)),
+      with :ok <- Screening.check_profile_flags(changeset.data, changed(changeset, profile)),
            do: {:ok, profile}
     end)
   end

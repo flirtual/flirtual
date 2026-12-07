@@ -1,4 +1,9 @@
-defmodule Flirtual.Flag do
+defmodule Flirtual.Moderation.Screening do
+  @moduledoc """
+  Screens what people write, the addresses they use and where they sign in from, raising a
+  flag event (`Flirtual.Moderation.Event`) for moderators when something matches a flag
+  (`Flirtual.Moderation.Flag`) or looks off.
+  """
   require Ash.Query
 
   alias Flirtual.{Accounts, Brand, Discord, Disposable, Moderation}

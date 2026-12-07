@@ -22,7 +22,9 @@ defmodule Flirtual.Profiles.Changes.ReplacePrompts do
     )
     |> Ash.Changeset.after_action(fn _changeset, profile ->
       text = Enum.map_join(prompts, " ", & &1.response)
-      with :ok <- Flirtual.Flag.check_flags(profile.user_id, text), do: {:ok, profile}
+
+      with :ok <- Flirtual.Moderation.Screening.check_flags(profile.user_id, text),
+           do: {:ok, profile}
     end)
   end
 end

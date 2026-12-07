@@ -5,7 +5,7 @@ defmodule Flirtual.Accounts.Changes.FlagNewEmailDomain do
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.after_action(changeset, fn _changeset, record ->
-      with :ok <- Flirtual.Flag.check_new_email_domain(record.id, record.email),
+      with :ok <- Flirtual.Moderation.Screening.check_new_email_domain(record.id, record.email),
            do: {:ok, record}
     end)
   end

@@ -14,7 +14,7 @@ defmodule Flirtual.Accounts.Validations.Email do
   require Ash.Query
 
   alias Flirtual.Accounts.User
-  alias Flirtual.Flag
+  alias Flirtual.Moderation.Screening
   alias Flirtual.Errors.InvalidInput
 
   @rules [:format, :confirmed, :changed, :allowed, :available]
@@ -50,7 +50,7 @@ defmodule Flirtual.Accounts.Validations.Email do
 
   defp passes?(:changed, email, changeset), do: email != changeset.data.email
 
-  defp passes?(:allowed, email, _), do: Flag.allowed_email?(email)
+  defp passes?(:allowed, email, _), do: Screening.allowed_email?(email)
 
   defp passes?(:available, email, changeset) do
     not (User

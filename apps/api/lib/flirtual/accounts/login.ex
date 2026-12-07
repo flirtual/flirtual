@@ -19,7 +19,8 @@ defmodule Flirtual.Accounts.Login do
   alias Flirtual.Accounts.Login.Status
   alias Flirtual.Accounts.Verification
   alias Flirtual.Connections.Providers
-  alias Flirtual.{Features, Flag, Notify}
+  alias Flirtual.{Features, Notify}
+  alias Flirtual.Moderation.Screening
 
   @methods [:email, :phone, :apple, :discord, :google]
 
@@ -69,7 +70,7 @@ defmodule Flirtual.Accounts.Login do
       change set_attribute(:status, :successful)
 
       change after_action(fn _changeset, login, _context ->
-               with :ok <- Flag.check_ip_country(login.user_id, login.ip_region),
+               with :ok <- Screening.check_ip_country(login.user_id, login.ip_region),
                     do: {:ok, login}
              end)
 
