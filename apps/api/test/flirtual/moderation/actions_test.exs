@@ -8,7 +8,8 @@ defmodule Flirtual.Moderation.ActionsTest do
   require Ash.Query
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Moderation, Repo, User, Users}
+  alias Flirtual.{Moderation, Repo}
+  alias Flirtual.Test.Accounts, as: Fixtures
   alias Flirtual.Moderation.{Appeal, Event, Report, Signals, Standing}
 
   # Announcements run in jobs of their own; these tests check what the actions themselves
@@ -29,14 +30,14 @@ defmodule Flirtual.Moderation.ActionsTest do
         n = System.unique_integer([:positive])
 
         user =
-          Repo.insert!(%User{
+          Fixtures.user!(
             email: "a#{n}@moderation.test",
             slug: "actions#{n}",
             tags: tags,
-            profile: %Flirtual.User.Profile{display_name: "User #{n}"}
-          })
+            profile: %{display_name: "User #{n}"}
+          )
 
-        {name, Users.get(user.id)}
+        {name, user}
       end)
 
     %{users: users}
@@ -118,7 +119,7 @@ defmodule Flirtual.Moderation.ActionsTest do
     {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
 
     {:ok, appeal} =
-      Moderation.appeal_ban(String.duplicate("please ", 4), actor: Users.get(users.other.id))
+      Moderation.appeal_ban(String.duplicate("please ", 4), actor: Fixtures.reload!(users.other))
 
     {:ok, unbanned} = Moderation.unban_user(standing(users.other), actor: users.admin)
 
@@ -137,7 +138,7 @@ defmodule Flirtual.Moderation.ActionsTest do
 
   test "a banned user appeals a ban once", %{users: users} do
     {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
-    banned = Users.get(users.other.id)
+    banned = Fixtures.reload!(users.other)
     {:ok, _} = Moderation.appeal_ban(String.duplicate("please ", 4), actor: banned)
 
     assert {:error, %Ash.Error.Invalid{errors: [%Moderation.Errors.AlreadyAppealed{}]}} =
@@ -146,7 +147,7 @@ defmodule Flirtual.Moderation.ActionsTest do
 
   # Bans from before moderation events have no `banned` event to tie an appeal to.
   test "a ban without an event is appealed once too", %{users: users} do
-    banned = Users.get(Flirtual.Test.Accounts.ban!(users.other).id)
+    banned = Fixtures.ban!(users.other)
     {:ok, _} = Moderation.appeal_ban(String.duplicate("please ", 4), actor: banned)
 
     assert {:error, %Ash.Error.Invalid{errors: [%Moderation.Errors.AlreadyAppealed{}]}} =
@@ -160,7 +161,7 @@ defmodule Flirtual.Moderation.ActionsTest do
       )
 
     {:ok, acknowledged} =
-      Moderation.acknowledge_warning(warned, actor: Users.get(users.other.id))
+      Moderation.acknowledge_warning(warned, actor: Fixtures.reload!(users.other))
 
     [warning] = events(users.other) |> Enum.filter(&(&1.type == :warned))
 
@@ -214,7 +215,7 @@ defmodule Flirtual.Moderation.ActionsTest do
     [unban] = events(users.user) |> Enum.filter(&(&1.type == :unbanned))
 
     # Ignoring the check, or lifting the ban without saying which check lifted it.
-    assert {standing(users.user).moderation_status, Repo.get!(User, users.user.id).born_at,
+    assert {standing(users.user).moderation_status, Fixtures.reload!(users.user).born_at,
             unban.details} ==
              {:active, nil,
               %{

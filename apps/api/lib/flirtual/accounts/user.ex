@@ -10,6 +10,8 @@ defmodule Flirtual.Accounts.User do
     extensions: [AshRest.Resource, AshAuthentication, AshRateLimiter]
 
   alias Flirtual.Accounts.{Changes, Passkey, Preferences}
+
+  require Ash.Sort
   alias Flirtual.Accounts.Actions.StrategyAction
 
   alias Flirtual.Accounts.Validations.{
@@ -41,6 +43,17 @@ defmodule Flirtual.Accounts.User do
   alias Flirtual.AshLegacyShortUUID
 
   alias Flirtual.Accounts.User.Computed
+
+  # Sent as an unused account nears deletion; coming back forgets them.
+  @reminder_tags [:reminder_670, :reminder_700, :reminder_723]
+
+  @doc "The tags marking which deletion reminders an unused account was sent."
+  def reminder_tags, do: @reminder_tags
+
+  @actor_load [:premium, :entitlements, :preferences]
+
+  @doc "What policies read of an actor besides its attributes, loaded wherever a user becomes one."
+  def actor_load, do: @actor_load
 
   rest do
     load [
@@ -286,6 +299,34 @@ defmodule Flirtual.Accounts.User do
 
   actions do
     defaults [:read]
+
+    read :actor do
+      description "The user, with what policies read of them as an actor (`actor_load/0`)."
+      get_by [:id]
+      prepare build(load: @actor_load)
+    end
+
+    read :by_login do
+      description "The user a username or email names; a username wins over someone's email."
+      get? true
+      argument :login, :string, allow_nil?: false
+      filter expr(username == ^arg(:login) or email == ^arg(:login))
+
+      prepare fn query, _context ->
+        login = Ash.Query.get_argument(query, :login)
+
+        query
+        |> Ash.Query.sort([{Ash.Sort.expr_sort(username == ^login, :boolean), :desc_nils_last}])
+        |> Ash.Query.limit(1)
+      end
+    end
+
+    update :rehash_password do
+      description "Stores a password still hashed with bcrypt again as Argon2id, once verified."
+      argument :password, :string, allow_nil?: false, sensitive?: true
+      require_atomic? false
+      change Changes.RehashPassword
+    end
 
     update :update_email do
       description "Changes the user's email, which they then confirm from the link sent to it."
@@ -854,15 +895,29 @@ defmodule Flirtual.Accounts.User do
       run fn _input, _context -> :ok end
     end
 
-    action :user_returned do
+    update :return do
       description """
-      Tells listeners the user came back after an hour or more away. Only their last-active time
-      moved, so only what reads it listens. Called by session upkeep, without authorization.
+      Marks the user active now, after an hour or more away, and forgets the deletion reminders
+      they were sent. Only their last-active time moved, so only what reads it listens. Called
+      by session upkeep, without authorization.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
-      emit Flirtual.Accounts.Signals, :user_returned
-      run fn _input, _context -> :ok end
+      accept []
+      require_atomic? false
+
+      change fn changeset, _context ->
+        Ash.Changeset.force_change_attributes(changeset, %{
+          exact_active_at: DateTime.utc_now(:second),
+          tags: Enum.reject(changeset.data.tags, &(&1 in @reminder_tags))
+        })
+      end
+
+      emit Flirtual.Accounts.Signals, :user_returned, fields: [user_id: :id]
+    end
+
+    update :update_platforms do
+      description "Sets the platforms they signed in on, most recent first, as a sign-in does."
+      accept [:platforms]
     end
   end
 

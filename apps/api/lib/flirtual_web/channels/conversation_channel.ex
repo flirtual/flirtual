@@ -1,7 +1,7 @@
 defmodule FlirtualWeb.ConversationChannel do
   use Phoenix.Channel
 
-  alias Flirtual.{Chat, Users}
+  alias Flirtual.{Accounts, Chat}
   alias Flirtual.Chat.{Broadcast, Render}
   alias FlirtualWeb.Presence
 
@@ -9,7 +9,7 @@ defmodule FlirtualWeb.ConversationChannel do
 
   @impl true
   def join("conversation:" <> conversation_id, params, socket) do
-    actor = Users.get(socket.assigns.user_id, [])
+    actor = actor(socket)
 
     case actor &&
            Chat.get_conversation(conversation_id,
@@ -189,5 +189,5 @@ defmodule FlirtualWeb.ConversationChannel do
   defp reply(socket, {:error, error}, _render),
     do: {:reply, {:error, %{reason: Atom.to_string(Chat.Error.reason(error))}}, socket}
 
-  defp actor(socket), do: Users.get(socket.assigns.user_id, [])
+  defp actor(socket), do: Accounts.get_actor!(socket.assigns.user_id)
 end

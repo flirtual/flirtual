@@ -4,7 +4,8 @@ defmodule Flirtual.Support.Ticket.Filing do
 
   alias Ash.Error.Changes.Required
   alias Flirtual.Errors.InvalidInput
-  alias Flirtual.{Freshdesk, Turnstile, User}
+  alias Flirtual.{Freshdesk, Turnstile}
+  alias Flirtual.Accounts.{EmailAddress, User}
   alias Flirtual.Support.Article
 
   # Freshdesk's widget, as the ticket's source.
@@ -33,7 +34,7 @@ defmodule Flirtual.Support.Ticket.Filing do
     do: {:error, Required.exception(field: :email, type: :argument)}
 
   defp requester(_user, email) do
-    if User.valid_email?(email),
+    if EmailAddress.valid?(email),
       do: {:ok, email},
       else: {:error, InvalidInput.exception(field: :email, code: :must_be_a_valid_email_address)}
   end
@@ -82,7 +83,7 @@ defmodule Flirtual.Support.Ticket.Filing do
   defp custom_fields(%User{} = user) do
     case Freshdesk.config(:appeal_fields) do
       %{profile: field} when is_binary(field) ->
-        %{field => user |> User.url(:id) |> URI.to_string()}
+        %{field => User.url(user)}
 
       _ ->
         %{}

@@ -8,7 +8,7 @@ defmodule Flirtual.Connections.ConnectionTest do
   require Ash.Query
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Connections, Repo, User, Users}
+  alias Flirtual.{Connections, Repo}
   alias Flirtual.Connections.{Connection, Refused, Signals}
   alias Flirtual.Moderation.Event
 
@@ -173,23 +173,13 @@ defmodule Flirtual.Connections.ConnectionTest do
   end
 
   defp insert_user(name, attrs \\ []) do
-    user =
-      Repo.insert!(
-        struct(
-          %User{
-            email: "#{name}@connections.test",
-            slug: "connections#{name}",
-            status: :visible,
-            password_hash: "x"
-          },
-          attrs
-        )
-      )
-
-    Repo.insert_all(Flirtual.User.Profile, [
-      %{user_id: user.id, updated_at: DateTime.truncate(DateTime.utc_now(), :second)}
-    ])
-
-    Users.get(user.id, [])
+    Flirtual.Test.Accounts.user!(
+      [
+        email: "#{name}@connections.test",
+        slug: "connections#{name}",
+        status: :visible,
+        password_hash: "x"
+      ] ++ attrs
+    )
   end
 end

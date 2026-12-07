@@ -8,7 +8,8 @@ defmodule Flirtual.Profiles.Validations.PremiumWeights do
   @impl true
   def validate(changeset, options, context) do
     premium? =
-      match?(%Flirtual.User{}, context.actor) and Entitlement.premium?(context.actor.entitlements)
+      match?(%Flirtual.Accounts.User{}, context.actor) and
+        Entitlement.premium?(context.actor.entitlements)
 
     options[:fields]
     |> Enum.filter(&Ash.Changeset.changing_attribute?(changeset, &1))

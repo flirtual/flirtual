@@ -5,8 +5,11 @@ defmodule Flirtual.Connections.Grant do
   its tokens refreshed; or, when they're signing up, makes them an account with it. Shared by
   the OAuth redirects (`FlirtualWeb.ConnectionController`) and the native sign-in actions.
   """
-  alias Flirtual.{Connection, Connections, User, Users}
-  alias Flirtual.Connections.Refused
+  alias Flirtual.{Accounts, Connections}
+  alias Flirtual.Accounts.User
+  alias Flirtual.Connections.{Connection, Refused}
+
+  @actor_load User.actor_load()
 
   @type outcome :: :linked | :already_linked | {:signed_in, User.t()} | {:signed_up, User.t()}
 
@@ -32,7 +35,7 @@ defmodule Flirtual.Connections.Grant do
         :scope
       ])
 
-    case {actor, Connection.get(uid: account.uid, type: type)} do
+    case {actor, linked(account.uid, type)} do
       {%User{} = user, connection} ->
         link(user, connection, account, type)
 
@@ -45,6 +48,13 @@ defmodule Flirtual.Connections.Grant do
           do: sign_up(account, type, options[:notifications] == true),
           else: {:error, :connection_no_account}
     end
+  end
+
+  defp linked(uid, type) do
+    Connection
+    |> Ash.Query.for_read(:by_account, %{type: type, uid: uid})
+    |> Ash.Query.load(user: @actor_load)
+    |> Ash.read_one!(authorize?: false)
   end
 
   defp link(user, connection, account, type) do
@@ -73,7 +83,7 @@ defmodule Flirtual.Connections.Grant do
            authorize?: false
          ) do
       {:ok, %{id: user_id}} ->
-        user = Users.get(user_id)
+        user = Accounts.get_actor!(user_id)
         {:ok, :linked} = Connections.link_connection(type, account, actor: user)
         {:ok, {:signed_up, user}}
 

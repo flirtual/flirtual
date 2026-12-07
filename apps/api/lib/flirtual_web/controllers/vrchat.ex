@@ -30,7 +30,7 @@ defmodule FlirtualWeb.VRChatController do
     with {:world_id, false} <- {:world_id, is_nil(world_id) or String.trim(world_id) == ""},
          {:conversation_id, false} <-
            {:conversation_id, is_nil(conversation_id) or String.trim(conversation_id) == ""},
-         user when not is_nil(user) <- conn.assigns[:session].user,
+         user when not is_nil(user) <- conn.assigns[:user],
          :ok <- invite_rate_limit(user) do
       case Flirtual.VRChat.with_session(&Flirtual.VRChat.create_instance(&1, world_id)) do
         {:ok, instance} ->

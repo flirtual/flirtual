@@ -3,7 +3,7 @@ defmodule Flirtual.Accounts.PasswordHash do
   How passwords are stored: new ones as Argon2id, with argon2_elixir's RFC 9106 defaults.
 
   Hashes from before the switch are bcrypt and still verify; `outdated?/1` picks them out so a
-  login can store the password again as Argon2id (`Flirtual.User.rehash_password/2`).
+  login can store the password again as Argon2id (`Flirtual.Accounts.rehash_password/2`).
   """
   @behaviour AshAuthentication.HashProvider
 

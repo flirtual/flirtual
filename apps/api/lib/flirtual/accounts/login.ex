@@ -15,7 +15,7 @@ defmodule Flirtual.Accounts.Login do
   require Ash.Query
 
   alias Flirtual.Accounts.{Session, User}
-  alias Flirtual.Accounts.Changes.{CheckLoginOrigin, SetOrigin}
+  alias Flirtual.Accounts.Changes.{CheckLoginOrigin, RecordPlatforms, SetOrigin}
   alias Flirtual.Accounts.Login.Status
   alias Flirtual.Accounts.Verification
   alias Flirtual.Connections.Providers
@@ -58,6 +58,7 @@ defmodule Flirtual.Accounts.Login do
 
       change SetOrigin
       change CheckLoginOrigin
+      change RecordPlatforms
     end
 
     update :verify do
@@ -71,6 +72,8 @@ defmodule Flirtual.Accounts.Login do
                with :ok <- Flag.check_ip_country(login.user_id, login.ip_region),
                     do: {:ok, login}
              end)
+
+      change RecordPlatforms
     end
 
     update :untrust do
@@ -106,6 +109,19 @@ defmodule Flirtual.Accounts.Login do
             Ash.Query.filter(query, ip_address == ^ip_address or ip_region == ^ip_region)
         end
       end
+    end
+
+    read :platforms do
+      description "One successful sign-in for each platform the account used, most recent first."
+      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+
+      filter expr(user_id == ^arg(:user_id) and status == :successful and not is_nil(platform))
+
+      prepare build(
+                distinct: [:platform],
+                distinct_sort: [created_at: :desc],
+                sort: [created_at: :desc, platform: :asc]
+              )
     end
 
     read :locations do

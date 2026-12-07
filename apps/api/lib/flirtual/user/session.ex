@@ -1,14 +1,11 @@
 defmodule Flirtual.User.Session do
   @moduledoc """
   A session from before sessions became AshAuthentication tokens. Its rows are read only to
-  convert an old cookie (`Flirtual.Accounts.Sessions.from_legacy/1`) and go once they expire;
-  the struct is how the `/v1` controllers still receive a token session
-  (`Flirtual.Accounts.Sessions.to_legacy/2`).
+  convert an old cookie (`Flirtual.Accounts.Sessions.from_legacy/1`) and go once they expire.
   """
   use Flirtual.Schema
 
   import Ecto.Query
-  import Ecto.Changeset
 
   alias Flirtual.{Repo, User}
   alias Flirtual.User.Session
@@ -70,36 +67,6 @@ defmodule Flirtual.User.Session do
       [session],
       session.expire_at > ^now and session.created_at > ^absolute_expire_at
     )
-  end
-
-  @hour_in_seconds 3600
-
-  def maybe_update_activity(nil), do: nil
-
-  def maybe_update_activity(session) do
-    now = DateTime.truncate(DateTime.utc_now(), :second)
-    last_active_at = session.user.active_at
-
-    # If the user was active in the last hour, don't update their last active at.
-    # This is to prevent the user from being updated every time they make a request.
-    if(
-      (not is_nil(last_active_at) and
-         DateTime.compare(now, DateTime.add(last_active_at, @hour_in_seconds)) === :lt) or
-        not is_nil(session.sudoer_id)
-    ) do
-      {:ok, session}
-    else
-      reminder_tags = User.reminder_tags()
-      new_tags = Enum.reject(session.user.tags, &(&1 in reminder_tags))
-
-      with {:ok, user} <-
-             session.user
-             |> change(%{active_at: now, tags: new_tags})
-             |> Repo.update(),
-           :ok <- Flirtual.Accounts.user_returned(user.id, authorize?: false) do
-        {:ok, Map.put(session, :user, user)}
-      end
-    end
   end
 
   def new_token() do

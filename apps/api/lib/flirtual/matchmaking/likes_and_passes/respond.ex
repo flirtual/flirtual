@@ -44,7 +44,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
   defp check_kind(kind),
     do: if(Matchmaking.kind?(kind), do: :ok, else: refuse(:invalid_mode))
 
-  defp target(%User{id: id}, id), do: refuse(:cannot_like_self)
+  defp target(%{id: id}, id), do: refuse(:cannot_like_self)
 
   defp target(user, target_id) do
     blocked =

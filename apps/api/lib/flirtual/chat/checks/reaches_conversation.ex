@@ -15,7 +15,7 @@ defmodule Flirtual.Chat.Checks.ReachesConversation do
     do: "the actor may #{options[:access] || :read} the conversation the action names"
 
   @impl true
-  def match?(%Flirtual.User{} = actor, %{subject: input}, options) do
+  def match?(%Flirtual.Accounts.User{} = actor, %{subject: input}, options) do
     conversation_id = Ash.ActionInput.get_argument(input, options[:argument] || :conversation_id)
 
     is_binary(conversation_id) and

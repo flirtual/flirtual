@@ -1,7 +1,7 @@
 defmodule FlirtualWeb.ChatSocket do
   use Phoenix.Socket
 
-  alias Flirtual.{Chat, User, Users}
+  alias Flirtual.{Accounts, Chat}
   alias Flirtual.Chat.{Broadcast, SocketToken}
 
   channel("user:*", FlirtualWeb.UserChannel)
@@ -11,7 +11,8 @@ defmodule FlirtualWeb.ChatSocket do
   def connect(%{"token" => token}, socket, _connect_info) when is_binary(token) do
     with true <- Chat.enabled?(),
          {:ok, user_id} <- SocketToken.verify(token),
-         %User{banned_at: nil, deactivated_at: nil} <- Users.get(user_id, []) do
+         {:ok, %{banned_at: nil, deactivated_at: nil}} <-
+           Accounts.get_user(user_id, authorize?: false, not_found_error?: false) do
       {:ok, assign(socket, :user_id, user_id)}
     else
       _ -> :error

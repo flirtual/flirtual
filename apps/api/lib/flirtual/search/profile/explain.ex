@@ -7,12 +7,13 @@ defmodule Flirtual.Search.Profile.Explain do
 
   alias Flirtual.Matchmaking.Query
   alias Flirtual.Search.Profile
-  alias Flirtual.User
+  alias Flirtual.Accounts.User
+  alias Flirtual.Users
 
   @impl true
   def run(input, _opts, %{actor: %User{} = actor}) do
     %{kind: kind, fallback: fallback} = input.arguments
-    viewer = Flirtual.Repo.preload(actor, User.default_assoc())
+    viewer = Users.get(actor.id)
     plan = Query.build(viewer, kind, fallback: fallback)
 
     with {:ok, documents} <-

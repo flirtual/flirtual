@@ -160,7 +160,7 @@ defmodule FlirtualWeb.AuthRestTest do
   describe "magic link" do
     defp magic_token(user) do
       :ok = Oban.Testing.with_testing_mode(:manual, fn ->
-        {:ok, _} = User.Email.deliver(user, :deletion_reminder, days: 700)
+        {:ok, _} = User.Email.deliver(Flirtual.Users.get(user.id), :deletion_reminder, days: 700)
         :ok
       end)
 

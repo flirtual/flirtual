@@ -77,10 +77,10 @@ defmodule Flirtual.Profiles.ListenersTest do
   # Catches: someone coming back calling Listmonk and TalkJS every hour they're active, when
   # only search reads their last-active time.
   test "coming back reindexes for search and nothing else", %{user: user} do
-    session = user |> Flirtual.Test.Accounts.session!() |> Repo.preload(:user)
+    user = Flirtual.Accounts.get_user!(user.id, authorize?: false)
 
     Oban.Testing.with_testing_mode(:manual, fn ->
-      Flirtual.User.Session.maybe_update_activity(session)
+      Flirtual.Accounts.return_user!(user, authorize?: false)
       assert listeners() == ["sync_activity"]
     end)
   end

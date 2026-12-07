@@ -3,7 +3,7 @@ defmodule Flirtual.Matchmaking.PolicyTest do
   # nothing rather than refusing, so the likes list is covered in `Flirtual.MatchmakingTest`.
   use ExUnit.Case, async: true
 
-  alias Flirtual.User
+  alias Flirtual.Accounts.User
   alias Flirtual.Matchmaking.{Block, LikesAndPasses, Prospect, Queue}
   alias Flirtual.Search.Profile
 

@@ -5,10 +5,10 @@ defmodule Flirtual.MatchmakingTest do
   use Oban.Testing, repo: Flirtual.Repo
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Data.{Country, Gender, Interest, Language}
-  alias Flirtual.{Entitlement, Matchmaking, Repo, Search, User}
+  alias Flirtual.{Matchmaking, Repo, Search}
+  alias Flirtual.Accounts.User
   alias Flirtual.Matchmaking.LikesAndPasses
-  alias Flirtual.User.Profile.LikesAndPasses, as: LikeRow
+  alias Flirtual.Test.Accounts, as: Fixtures
 
   setup do
     :ok = Sandbox.checkout(Repo)
@@ -26,7 +26,8 @@ defmodule Flirtual.MatchmakingTest do
   end
 
   # Indexes everyone, including whoever a signal already indexed on its own.
-  defp index_all, do: :ok = User |> Repo.all() |> Enum.map(& &1.id) |> Search.Document.sync()
+  defp index_all,
+    do: :ok = User |> Ash.read!(authorize?: false) |> Enum.map(& &1.id) |> Search.Document.sync()
 
   defp compute(%User{} = viewer, kind) do
     viewer.id
@@ -79,7 +80,7 @@ defmodule Flirtual.MatchmakingTest do
   defp plain(%{} = map), do: Map.new(map, fn {key, value} -> {key, plain(value)} end)
   defp plain(value), do: value
 
-  defp load(%User{id: id}), do: User |> Repo.get!(id) |> Repo.preload(User.default_assoc())
+  defp load(%User{} = user), do: Fixtures.reload!(user)
 
   # Fixtures, written as rows so they don't depend on any area's write path.
 
@@ -87,47 +88,33 @@ defmodule Flirtual.MatchmakingTest do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
     age = Keyword.fetch!(options, :age)
 
-    user =
-      Repo.insert!(%User{
-        email: "#{name}@matchmaking.test",
-        slug: "matchmaking#{name}",
-        status: Keyword.get(options, :status, :visible),
-        born_at: Date.add(Date.utc_today(), -(age * 365 + 100)),
-        active_at: now,
-        email_confirmed_at: now
-      })
-
-    preferences = Repo.insert!(Ecto.build_assoc(user, :preferences, %{nsfw: false}))
-    Repo.insert!(Ecto.build_assoc(preferences, :email_notifications, %{}))
-    Repo.insert!(Ecto.build_assoc(preferences, :push_notifications, %{}))
-    Repo.insert!(Ecto.build_assoc(preferences, :privacy))
-
-    profile =
-      Repo.insert!(
-        Ecto.build_assoc(user, :profile, %{
-          display_name: name,
-          genders: Enum.map(Keyword.fetch!(options, :genders), &Gender.get/1),
-          interests: Enum.map(Keyword.get(options, :interests, []), &Interest.get/1),
-          languages: Enum.map(Keyword.get(options, :languages, ["en"]), &Language.get/1),
-          country: options |> Keyword.get(:country) |> then(&(&1 && Country.get(&1)))
-        })
-      )
-
     {agemin, agemax} = Keyword.get(options, :ages, {18, 60})
 
-    Repo.insert!(
-      Ecto.build_assoc(profile, :preferences, %{
-        genders: Enum.map(Keyword.fetch!(options, :looking_for), &Gender.get/1),
+    Fixtures.user!(
+      email: "#{name}@matchmaking.test",
+      slug: "matchmaking#{name}",
+      status: Keyword.get(options, :status, :visible),
+      born_at: Date.add(Date.utc_today(), -(age * 365 + 100)),
+      exact_active_at: now,
+      email_confirmed_at: now,
+      preferences: %{nsfw: false},
+      profile: %{
+        display_name: name,
+        genders: Keyword.fetch!(options, :genders),
+        interests: Keyword.get(options, :interests, []),
+        languages: Keyword.get(options, :languages, ["en"]),
+        country: Keyword.get(options, :country)
+      },
+      profile_preferences: %{
+        genders: Keyword.fetch!(options, :looking_for),
         agemin: agemin,
         agemax: agemax
-      })
+      }
     )
-
-    user
   end
 
   defp like!(%User{} = from, %User{} = to, minutes_ago \\ 0) do
-    Repo.insert!(%LikeRow{
+    Ash.Seed.seed!(LikesAndPasses, %{
       profile_id: from.id,
       target_id: to.id,
       type: :like,
@@ -137,7 +124,13 @@ defmodule Flirtual.MatchmakingTest do
   end
 
   defp premium!(%User{} = user) do
-    Repo.insert!(%Entitlement{user_id: user.id, plan_id: "lifetime", kind: :one_time, store: :promotional})
+    Ash.Seed.seed!(Flirtual.Billing.Entitlement, %{
+      user_id: user.id,
+      plan_id: "lifetime",
+      kind: :one_time,
+      store: :promotional
+    })
+
     user
   end
 
@@ -182,7 +175,7 @@ defmodule Flirtual.MatchmakingTest do
 
       like!(liked_viewer, viewer)
 
-      Repo.insert!(%LikeRow{
+      Ash.Seed.seed!(LikesAndPasses, %{
         profile_id: viewer.id,
         target_id: passed.id,
         type: :pass,
@@ -232,7 +225,7 @@ defmodule Flirtual.MatchmakingTest do
             {:include, :country, "ca"},
             {:exclude, :interest, "avakin_life"}
           ] do
-        Repo.insert!(%Flirtual.User.Profile.AdvancedFilter{
+        Ash.Seed.seed!(Flirtual.Profiles.AdvancedFilter, %{
           profile_id: viewer.id,
           kind: kind,
           category: category,
@@ -418,7 +411,7 @@ defmodule Flirtual.MatchmakingTest do
       compute(viewer, :love)
       assert prospect_ids(viewer, :love) == [{other.id, false}]
 
-      Repo.update!(Ecto.Changeset.change(other, status: :onboarded))
+      Ash.Seed.update!(other, %{status: :onboarded})
       :ok = Flirtual.Accounts.user_changed(other.id, authorize?: false)
 
       refute indexed?(other)

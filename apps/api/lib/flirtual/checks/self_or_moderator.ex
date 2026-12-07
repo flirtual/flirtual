@@ -9,7 +9,7 @@ defmodule Flirtual.Checks.SelfOrModerator do
   def describe(options), do: "the actor owns it through #{options[:owner]}, or is a moderator"
 
   @impl true
-  def filter(%Flirtual.User{tags: tags} = actor, _authorizer, options) do
+  def filter(%Flirtual.Accounts.User{tags: tags} = actor, _authorizer, options) do
     if :moderator in tags,
       do: expr(true),
       else: expr(^ref(options[:owner]) == ^actor.id)

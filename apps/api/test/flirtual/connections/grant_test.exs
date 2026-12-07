@@ -38,6 +38,8 @@ defmodule Flirtual.Connections.GrantTest do
     assert {:ok, {:signed_in, signed_in}} = Grant.resolve(nil, account("g2"), :google)
     assert {user.email, signed_in.id} == {"g2@google.test", user.id}
 
+    user = Ash.load!(user, [:profile, preferences: :email_notifications], authorize?: false)
+
     assert {is_nil(user.slug), is_nil(user.email_confirmed_at), is_nil(user.profile),
             user.preferences.email_notifications.newsletter} == {false, false, false, false}
   end

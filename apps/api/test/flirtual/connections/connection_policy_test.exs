@@ -10,8 +10,8 @@ defmodule Flirtual.Connections.ConnectionPolicyTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Connections.Connection
-  alias Flirtual.{Repo, User, Users}
-  alias Flirtual.User.Profile.LikesAndPasses
+  alias Flirtual.Accounts.User
+  alias Flirtual.Repo
 
   @all [:apple, :discord, :google, :meta, :vrchat]
 
@@ -22,7 +22,7 @@ defmodule Flirtual.Connections.ConnectionPolicyTest do
     owner = insert_user("owner")
 
     for type <- @all do
-      Repo.insert!(%Flirtual.Connection{
+      Ash.Seed.seed!(Connection, %{
         user_id: owner.id,
         type: type,
         uid: "#{type}-uid",
@@ -117,28 +117,18 @@ defmodule Flirtual.Connections.ConnectionPolicyTest do
   end
 
   defp insert_user(name, attrs \\ []) do
-    user =
-      Repo.insert!(
-        struct(
-          %User{
-            email: "#{name}@connections.test",
-            slug: "connections#{name}",
-            status: :visible,
-            password_hash: "x"
-          },
-          attrs
-        )
-      )
-
-    Repo.insert_all(Flirtual.User.Profile, [
-      %{user_id: user.id, updated_at: DateTime.truncate(DateTime.utc_now(), :second)}
-    ])
-
-    user
+    Flirtual.Test.Accounts.user!(
+      [
+        email: "#{name}@connections.test",
+        slug: "connections#{name}",
+        status: :visible,
+        password_hash: "x"
+      ] ++ attrs
+    )
   end
 
   defp respond(%User{id: profile_id}, %User{id: target_id}, type) do
-    Repo.insert!(%LikesAndPasses{
+    Ash.Seed.seed!(Flirtual.Matchmaking.LikesAndPasses, %{
       profile_id: profile_id,
       target_id: target_id,
       type: type,
@@ -147,5 +137,5 @@ defmodule Flirtual.Connections.ConnectionPolicyTest do
   end
 
   defp reload(nil), do: nil
-  defp reload(%User{id: id}), do: Users.get(id, [])
+  defp reload(%User{} = user), do: Flirtual.Test.Accounts.reload!(user)
 end

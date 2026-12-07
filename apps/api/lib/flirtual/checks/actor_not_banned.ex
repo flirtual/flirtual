@@ -9,7 +9,7 @@ defmodule Flirtual.Checks.ActorNotBanned do
   use Ash.Policy.Check
 
   alias Flirtual.Moderation.Errors.AccountBanned
-  alias Flirtual.User
+  alias Flirtual.Accounts.User
 
   @impl true
   def type, do: :simple

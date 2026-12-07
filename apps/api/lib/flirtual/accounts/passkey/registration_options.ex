@@ -6,7 +6,7 @@ defmodule Flirtual.Accounts.Passkey.RegistrationOptions do
   use Ash.Resource.Actions.Implementation
 
   alias Flirtual.Accounts.{Passkey, PasskeyChallenge}
-  alias Flirtual.User
+  alias Flirtual.Accounts.User
 
   @impl true
   def run(_input, _options, %{actor: %User{} = user}) do
@@ -23,7 +23,7 @@ defmodule Flirtual.Accounts.Passkey.RegistrationOptions do
            "user" => %{
              "id" => encode(user.id),
              "name" => user.email || user.phone_number || user.slug,
-             "displayName" => User.display_name(user)
+             "displayName" => display_name(user)
            },
            "pubKeyCredParams" => [
              %{"alg" => -7, "type" => "public-key"},
@@ -44,4 +44,9 @@ defmodule Flirtual.Accounts.Passkey.RegistrationOptions do
   end
 
   defp encode(bytes), do: Base.url_encode64(bytes, padding: false)
+
+  defp display_name(user) do
+    %{profile: profile} = Ash.load!(user, :profile, authorize?: false)
+    (profile && profile.display_name) || user.slug
+  end
 end

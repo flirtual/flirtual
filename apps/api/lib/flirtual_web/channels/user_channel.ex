@@ -1,7 +1,7 @@
 defmodule FlirtualWeb.UserChannel do
   use Phoenix.Channel
 
-  alias Flirtual.{Chat, Users}
+  alias Flirtual.{Accounts, Chat}
 
   @unread_limit 100
 
@@ -20,7 +20,7 @@ defmodule FlirtualWeb.UserChannel do
   defp unread(user_id) do
     ids =
       user_id
-      |> Chat.list_unread!(actor: Users.get(user_id, []), query: [limit: @unread_limit + 1])
+      |> Chat.list_unread!(actor: Accounts.get_actor!(user_id), query: [limit: @unread_limit + 1])
       |> Enum.map(& &1.conversation_id)
 
     %{unread: Enum.take(ids, @unread_limit), complete: length(ids) <= @unread_limit}

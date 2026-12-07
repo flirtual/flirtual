@@ -6,7 +6,7 @@ defmodule Flirtual.Chat.PolicyTest do
   """
   use Flirtual.ChatCase, async: false
 
-  alias Flirtual.{Chat, Users}
+  alias Flirtual.Chat
 
   # {bug, arrange, read?, write?}; arrange gets the two people in the conversation and returns
   # the viewer.
@@ -30,7 +30,7 @@ defmodule Flirtual.Chat.PolicyTest do
 
   for {bug, arrange, read?, write?} <- @cases do
     test "#{arrange}: #{bug}", %{sender: sender, recipient: recipient} do
-      viewer = Users.get(arrange(unquote(arrange), sender, recipient).id, [])
+      viewer = Flirtual.Test.Accounts.reload!(arrange(unquote(arrange), sender, recipient))
 
       assert {unquote(arrange), match?({:ok, _}, Chat.get_conversation(@conversation, actor: viewer)),
               Chat.can_send_message?(viewer, @conversation, %{text: "hi"})} ==
@@ -89,15 +89,7 @@ defmodule Flirtual.Chat.PolicyTest do
     promote(sender, [:moderator, :admin])
   end
 
-  defp promote(user, tags) do
-    import Ecto.Query
-
-    Flirtual.User
-    |> where(id: ^user.id)
-    |> Flirtual.Repo.update_all(set: [tags: tags])
-
-    user
-  end
+  defp promote(user, tags), do: Ash.Seed.update!(user, %{tags: tags})
 
   test "someone else's unread conversations stay theirs", %{sender: sender, recipient: recipient} do
     {:ok, _} = send_message(sender)

@@ -10,7 +10,7 @@ defmodule Flirtual.Media.Image.Actions.SetProfileImages do
   alias Flirtual.Media.Image
 
   @impl true
-  def run(input, _options, %{actor: %Flirtual.User{id: user_id} = actor}) do
+  def run(input, _options, %{actor: %Flirtual.Accounts.User{id: user_id} = actor}) do
     options = [actor: actor, domain: Flirtual.Media]
 
     with {:ok, items} <- parse(input.arguments.images),

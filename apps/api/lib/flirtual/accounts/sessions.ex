@@ -8,10 +8,8 @@ defmodule Flirtual.Accounts.Sessions do
   An admin acting as someone holds a token for that user with their own id as its `sudoer`
   claim; stopping swaps it for a token of their own.
 
-  Until the `/v1` controllers are gone, a session also reaches them as the
-  `Flirtual.User.Session` struct they were written for (`to_legacy/2`), built from the token
-  and never saved. Cookies from before tokens still name a `sessions` row; `from_legacy/1`
-  starts a token session from one.
+  Cookies from before tokens still name a `sessions` row; `from_legacy/1` starts a token
+  session from one.
   """
   require Ash.Query
   import Ash.Expr, only: [expr: 1]
@@ -137,20 +135,6 @@ defmodule Flirtual.Accounts.Sessions do
       jti == ^jti and subject == ^subject and purpose == "user" and expires_at > now()
     )
     |> Ash.exists?(authorize?: false)
-  end
-
-  @doc "A session as the `/v1` controllers know it, for the user its claims name."
-  def to_legacy(%{"jti" => jti, "iat" => iat} = claims, %Flirtual.User{} = user) do
-    started_at = DateTime.from_unix!(iat)
-
-    %LegacySession{
-      id: jti,
-      user_id: user.id,
-      user: user,
-      sudoer_id: claims["sudoer"],
-      created_at: started_at,
-      updated_at: started_at
-    }
   end
 
   defp revoke_jti!(jti, subject) do

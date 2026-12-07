@@ -36,7 +36,11 @@ defmodule Flirtual.Media.Image.Changes.Quarantine do
              }),
            :ok <- Moderation.review_image_flags_silently(image.id, moderator && moderator.id),
            :ok <-
-             Discord.deliver_webhook(:illegal_image, user: owner, moderator: moderator, key: key) do
+             Discord.deliver_webhook(:illegal_image,
+               user: owner,
+               moderator: Users.get(moderator.id),
+               key: key
+             ) do
         {:ok, image}
       end
     end)

@@ -5,7 +5,7 @@ defmodule Flirtual.SignalsTest do
   import Ash.Signals.Test
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Repo, User, Users}
+  alias Flirtual.Repo
   alias Flirtual.Test.SignalReaction
 
   setup do
@@ -14,9 +14,9 @@ defmodule Flirtual.SignalsTest do
 
     [actor, changed] =
       for name <- ["actor", "changed"],
-          do: Repo.insert!(%User{email: "#{name}@signals.test", slug: "signals#{name}"})
+          do: Flirtual.Test.Accounts.user!(email: "#{name}@signals.test", slug: "signals#{name}")
 
-    %{actor: Users.get(actor.id), changed: changed}
+    %{actor: actor, changed: changed}
   end
 
   test "a listener delivered by AshOban runs in a job, as the emitting actor",

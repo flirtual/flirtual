@@ -4,7 +4,7 @@ defmodule Flirtual.Chat.Writer do
   conversation: an account that may write, within its rate limit.
   """
   alias Flirtual.Chat.Error
-  alias Flirtual.User
+  alias Flirtual.Accounts.User
 
   @limits %{send: {10_000, 20}, action: {10_000, 60}}
 

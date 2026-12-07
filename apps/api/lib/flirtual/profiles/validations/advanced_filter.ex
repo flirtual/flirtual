@@ -47,7 +47,7 @@ defmodule Flirtual.Profiles.Validations.AdvancedFilter do
     end
   end
 
-  defp premium?(%Flirtual.User{entitlements: entitlements}),
+  defp premium?(%Flirtual.Accounts.User{entitlements: entitlements}),
     do: Entitlement.premium?(entitlements)
 
   defp premium?(_), do: false

@@ -92,6 +92,23 @@ defmodule FlirtualWeb.PasswordLoginTest do
              {user.id, user.id}
   end
 
+  # Catches: bcrypt hashes no longer verified, locking out everyone who hasn't signed in since
+  # Argon2id; the sign-in not storing the password again, or storing what it doesn't match; or
+  # a wrong password rehashed into the account.
+  test "a bcrypt password signs in and is stored again as Argon2id, and a wrong one isn't",
+       %{ip: ip} do
+    user = user!(password_hash: Bcrypt.hash_pwd_salt(@password))
+    trusted!(user, ip)
+    stored = fn -> Ash.get!(Accounts.User, user.id, authorize?: false).password_hash end
+
+    assert sign_in(user.email, "not it", ip).status == 401
+    assert "$2b$" <> _ = stored.()
+
+    assert current_session(sign_in(user.email, @password, ip))["user_id"] == user.id
+    assert "$argon2id$" <> _ = hash = stored.()
+    assert Accounts.PasswordHash.valid?(@password, hash)
+  end
+
   # Catches: a username not accepted as the login, as the form offers.
   test "a username signs in as the email does", %{ip: ip} do
     user = user!(password: @password, username: "user#{System.unique_integer([:positive])}")

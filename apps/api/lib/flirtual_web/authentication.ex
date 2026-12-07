@@ -1,19 +1,22 @@
 defmodule FlirtualWeb.Authentication do
   @moduledoc """
   Who a request is from: the session its cookie holds (`Flirtual.Accounts.Sessions`), as
-  `:session` and `:user` in its assigns.
+  `:session` (its `id`, `user_id`, and the `sudoer_id` of an admin acting as its user) and
+  `:user`, a `Flirtual.Accounts.User` with what policies read of an actor loaded, in its assigns.
   """
   import Plug.Conn
 
   alias Flirtual.Accounts
   alias Flirtual.Accounts.Sessions
-  alias Flirtual.User
-  alias Flirtual.User.Session
-  alias Flirtual.Users
 
   # Where AshAuthentication keeps the `user` subject's token in the session.
   @token_key "user_token"
   @legacy_key "token"
+
+  @actor_load Accounts.User.actor_load()
+
+  # Coming back after this long marks the user active again.
+  @away_seconds 3600
 
   def fetch_current_session(conn, _options) do
     conn = conn |> fetch_session() |> convert_legacy()
@@ -21,28 +24,40 @@ defmodule FlirtualWeb.Authentication do
     with token when is_binary(token) <- get_session(conn, @token_key),
          {:ok, user_id, claims} <- Sessions.authenticate(token),
          :ok <- Sessions.slide(claims),
-         %Flirtual.User{} = user <- Users.get(user_id),
-         {:ok, session} <- Session.maybe_update_activity(Sessions.to_legacy(claims, user)) do
-      Sentry.Context.set_user_context(%{id: session.user.id})
-      conn |> assign(:session, session) |> assign(:user, session.user)
+         {:ok, %Accounts.User{} = user} <- Accounts.get_actor(user_id),
+         {:ok, user} <- keep_active(user, claims["sudoer"]) do
+      Sentry.Context.set_user_context(%{id: user.id})
+
+      conn
+      |> assign(:session, %{id: claims["jti"], user_id: user.id, sudoer_id: claims["sudoer"]})
+      |> assign(:user, user)
     else
       _ -> conn |> assign(:session, nil) |> assign(:user, nil)
     end
   end
 
+  # An admin acting as someone isn't them coming back.
+  defp keep_active(user, sudoer_id) when is_binary(sudoer_id), do: {:ok, user}
+
+  defp keep_active(%{exact_active_at: %DateTime{} = active_at} = user, nil) do
+    if DateTime.diff(DateTime.utc_now(), active_at) < @away_seconds,
+      do: {:ok, user},
+      else: Accounts.return_user(user, load: @actor_load, authorize?: false)
+  end
+
+  defp keep_active(user, nil),
+    do: Accounts.return_user(user, load: @actor_load, authorize?: false)
+
   @doc """
   Signs the user in on this connection, in a session of its own, recording the login by
-  `method` from the device `device_id` names, if any; returns the session. Like
-  `switch_token/2`, it ends the old session.
+  `method` from the device `device_id` names, if any. Like `switch_token/2`, it ends the old
+  session.
   """
-  def sign_in(conn, %Flirtual.User{} = user, options) do
-    {:ok, token, _claims} = Sessions.start(user.id)
+  def sign_in(conn, user_id, options) do
+    {:ok, token, _claims} = Sessions.start(user_id)
     conn = switch_token(conn, %{__metadata__: %{token: token}})
-    %{session: session} = conn.assigns
-
-    record_login(conn, user.id, session.id, options[:method], options[:device_id])
-    User.update_platforms(user)
-    {session, conn}
+    record_login(conn, user_id, conn.assigns.session.id, options[:method], options[:device_id])
+    conn
   end
 
   @doc """
@@ -67,7 +82,6 @@ defmodule FlirtualWeb.Authentication do
       record_login(conn, user.id, session.id, metadata[:method] || method, metadata[:device_id])
     end
 
-    User.update_platforms(user)
     conn
   end
 
@@ -101,9 +115,9 @@ defmodule FlirtualWeb.Authentication do
   Makes the signed-in user the actor for the Ash domains, with the session they came from as
   `session` in the actions' context. Without one, there is no actor.
   """
-  def put_actor(%{assigns: %{session: %{} = session}} = conn) do
+  def put_actor(%{assigns: %{session: %{} = session, user: user}} = conn) do
     conn
-    |> Ash.PlugHelpers.set_actor(session.user)
+    |> Ash.PlugHelpers.set_actor(user)
     |> Ash.PlugHelpers.update_context(&Map.put(&1 || %{}, :session, session))
   end
 

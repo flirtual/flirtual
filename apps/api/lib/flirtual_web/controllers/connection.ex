@@ -6,7 +6,7 @@ defmodule FlirtualWeb.ConnectionController do
   import Phoenix.Controller
   import Flirtual.Utilities
 
-  alias Flirtual.{Jwt, Meta, Users}
+  alias Flirtual.{Accounts, Jwt, Meta}
   alias Flirtual.Connections.{Grant, Providers}
   alias Flirtual.Errors.InvalidInput
   alias FlirtualWeb.Authentication
@@ -412,11 +412,11 @@ defmodule FlirtualWeb.ConnectionController do
           # Try session first, fall back to user_id from state (for Apple's form_post)
           user =
             cond do
-              conn.assigns[:session] ->
-                conn.assigns[:session].user
+              conn.assigns[:user] ->
+                conn.assigns[:user]
 
               state_data.user_id ->
-                Users.get(state_data.user_id)
+                Accounts.get_actor!(state_data.user_id)
 
               true ->
                 nil
@@ -490,12 +490,12 @@ defmodule FlirtualWeb.ConnectionController do
         grant_next(conn, redirect_type, options[:next])
 
       {:ok, {:signed_in, user}} ->
-        {_session, conn} = Authentication.sign_in(conn, user, method: type)
+        conn = Authentication.sign_in(conn, user.id, method: type)
         grant_next(conn, redirect_type, options[:next])
 
       # New users go directly to onboarding; logins keep their `next`.
       {:ok, {:signed_up, user}} ->
-        {_session, conn} = Authentication.sign_in(conn, user, method: type)
+        conn = Authentication.sign_in(conn, user.id, method: type)
         grant_next(conn, redirect_type, onboarding_url())
 
       {:error, :connection_no_account} ->

@@ -6,7 +6,7 @@ defmodule Flirtual.Search.Profile.OwnDocument do
   def describe(_options), do: "actor asks for their own document"
 
   @impl true
-  def match?(%Flirtual.User{id: id}, %{subject: %{arguments: %{user_id: id}}}, _options),
+  def match?(%Flirtual.Accounts.User{id: id}, %{subject: %{arguments: %{user_id: id}}}, _options),
     do: true
 
   def match?(_, _, _), do: false

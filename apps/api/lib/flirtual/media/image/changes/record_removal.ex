@@ -6,11 +6,11 @@ defmodule Flirtual.Media.Image.Changes.RecordRemoval do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Discord, Moderation, User, Users}
+  alias Flirtual.{Discord, Moderation, Users}
   alias Flirtual.Media.Storage
 
   @impl true
-  def change(changeset, _options, %{actor: %User{id: actor_id} = moderator}) do
+  def change(changeset, _options, %{actor: %Flirtual.Accounts.User{id: actor_id} = moderator}) do
     image = changeset.data
 
     if :moderator in moderator.tags and image.profile_id not in [nil, actor_id] do
@@ -41,7 +41,7 @@ defmodule Flirtual.Media.Image.Changes.RecordRemoval do
          :ok <-
            Discord.deliver_webhook(:removed_image,
              user: owner,
-             moderator: moderator,
+             moderator: Users.get(moderator.id),
              image_url: image_url
            ) do
       {:ok, image}

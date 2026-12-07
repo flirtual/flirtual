@@ -13,7 +13,7 @@ defmodule Flirtual.Matchmaking do
 
   alias Flirtual.Billing.Entitlement
   alias Flirtual.Matchmaking.{Block, LikesAndPasses, Prospect, Queue}
-  alias Flirtual.User
+  alias Flirtual.{User, Users}
 
   rest do
     routes do
@@ -148,20 +148,22 @@ defmodule Flirtual.Matchmaking do
   def stale?(%Queue{reset_at: nil}), do: true
   def stale?(%Queue{reset_at: reset_at}), do: DateTime.before?(reset_at, DateTime.utc_now())
 
-  def trial?(%User{} = user),
-    do: user.status in [:registered, :onboarded] or not User.contact_confirmed?(user)
+  def trial?(%Flirtual.Accounts.User{} = user),
+    do:
+      user.status in [:registered, :onboarded] or
+        (is_nil(user.email_confirmed_at) and is_nil(user.phone_confirmed_at))
 
-  def trial_exhausted?(%User{} = user),
+  def trial_exhausted?(%Flirtual.Accounts.User{} = user),
     do:
       user.likes_count + user.passes_count >= @trial_browses_limit or
         user.likes_count >= @trial_likes_limit
 
   @doc "What someone in trial must do to keep browsing."
-  def trial_error(%User{status: :finished_profile}), do: :confirm_email
+  def trial_error(%Flirtual.Accounts.User{status: :finished_profile}), do: :confirm_email
   def trial_error(_), do: :finish_profile
 
   @doc "How many likes and browses someone has used and may use, or nil without limits."
-  def limits(%User{} = user, %Queue{} = queue) do
+  def limits(%Flirtual.Accounts.User{} = user, %Queue{} = queue) do
     cond do
       Entitlement.premium?(user.entitlements) ->
         nil
@@ -186,7 +188,7 @@ defmodule Flirtual.Matchmaking do
   end
 
   @doc "Why someone may not answer one more person, if they may not."
-  def limit_reached(%User{} = user, %Queue{} = queue, type) do
+  def limit_reached(%Flirtual.Accounts.User{} = user, %Queue{} = queue, type) do
     case limits(user, queue) do
       nil ->
         nil
@@ -359,7 +361,9 @@ defmodule Flirtual.Matchmaking do
   end
 
   @doc "Reminds someone out of likes or browses when they reset, if they've asked to be."
-  def schedule_reset_notification(%User{} = user, reset_at) do
+  def schedule_reset_notification(%{id: user_id}, reset_at) do
+    user = Users.get(user_id)
+
     if user.preferences.push_notifications.reminders and
          (user.apns_tokens != [] or user.fcm_tokens != []) do
       User.Push.deliver(user, :daily_profiles_ready, reset_at)

@@ -9,7 +9,8 @@ defmodule Flirtual.Moderation.PolicyTest do
   require Ash.Query
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Repo, User, Users}
+  alias Flirtual.Repo
+  alias Flirtual.Test.Accounts, as: Fixtures
   alias Flirtual.Moderation.{AgeVerification, Appeal, Event, Flag, Report, Standing}
 
   setup do
@@ -21,25 +22,22 @@ defmodule Flirtual.Moderation.PolicyTest do
       moderator: insert(%{tags: [:moderator]}),
       admin: insert(%{tags: [:moderator, :admin]}),
       review: insert(%{tags: [:review]}),
-      banned: insert(%{tags: []}) |> Flirtual.Test.Accounts.ban!()
+      banned: insert(%{tags: []}) |> Fixtures.ban!()
     }
 
-    actors = Map.new(users, fn {name, user} -> {name, Users.get(user.id)} end)
+    actors = Map.new(users, fn {name, user} -> {name, Fixtures.reload!(user)} end)
     %{actors: actors, users: users}
   end
 
   defp insert(fields) do
     n = System.unique_integer([:positive])
 
-    Repo.insert!(
-      struct(
-        %User{
-          email: "u#{n}@moderation.test",
-          slug: "moderation#{n}",
-          profile: %Flirtual.User.Profile{display_name: "User #{n}"}
-        },
-        fields
-      )
+    Fixtures.user!(
+      [
+        email: "u#{n}@moderation.test",
+        slug: "moderation#{n}",
+        profile: %{display_name: "User #{n}"}
+      ] ++ Map.to_list(fields)
     )
   end
 
@@ -118,7 +116,7 @@ defmodule Flirtual.Moderation.PolicyTest do
 
     test "a user sees their warning but not the moderators' note about them",
          %{actors: actors, users: users} do
-      Repo.update!(Ecto.Changeset.change(users.user, moderator_note: "watch"))
+      Ash.Seed.update!(users.user, %{moderator_note: "watch"})
       own = Ash.get!(Standing, users.user.id, actor: actors.user)
       seen = Ash.get!(Standing, users.user.id, actor: actors.moderator)
 
@@ -293,7 +291,7 @@ defmodule Flirtual.Moderation.PolicyTest do
       )
 
       assert {can?(actors.banned, {AgeVerification, :start, %{}}),
-              can?(Users.get(users.other.id), {AgeVerification, :start, %{}}),
+              can?(Fixtures.reload!(users.other), {AgeVerification, :start, %{}}),
               can?(actors.user, {AgeVerification, :start, %{}})} == {true, false, false}
     end
 

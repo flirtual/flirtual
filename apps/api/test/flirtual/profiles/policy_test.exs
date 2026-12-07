@@ -34,7 +34,7 @@ defmodule Flirtual.Profiles.PolicyTest do
         target =
           insert_user("country#{privacy}#{viewer_kind}",
             privacy: %{country: privacy},
-            profile: %{country: Flirtual.Data.Country.get("ca")}
+            profile: %{country: "ca"}
           )
 
         viewer = viewer(viewer_kind, target)
@@ -79,7 +79,7 @@ defmodule Flirtual.Profiles.PolicyTest do
 
     # Catches the exact score, from which the answers can be worked out, reaching anyone else.
     test "personality scores are exact to their owner and only a sign to others" do
-      target = insert_user("personality", profile: %{openness: 2})
+      target = insert_user("personality", profile: %{openness_score: 2})
 
       assert read(target, target).openness == 2
       assert read(target, insert_user("personalitystranger")).openness == 1

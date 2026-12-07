@@ -6,11 +6,11 @@ defmodule Flirtual.ChatTest do
 
   @endpoint FlirtualWeb.Endpoint
 
-  alias Flirtual.{Chat, Repo, User}
+  alias Flirtual.{Chat, Repo}
   alias Flirtual.Accounts.Sessions
   alias Flirtual.Chat.{Broadcast, Conversation, Participant, Render}
   alias Flirtual.Test.Accounts
-  alias Flirtual.User.Profile.LikesAndPasses
+  alias Flirtual.Matchmaking.LikesAndPasses
 
   defp state do
     conversation = Repo.get(Conversation, @conversation)
@@ -223,7 +223,7 @@ defmodule Flirtual.ChatTest do
     :ok = Chat.announce_visibility(sender.id)
     assert_receive %Phoenix.Socket.Broadcast{event: "conversation", payload: %{unread: false}}
 
-    User |> where(id: ^sender.id) |> Repo.update_all(set: [status: :visible])
+    Ash.Seed.update!(Accounts.reload!(sender), %{status: :visible})
     :ok = Chat.announce_visibility(sender.id)
     assert_receive %Phoenix.Socket.Broadcast{event: "conversation", payload: %{unread: true}}
   end
@@ -375,7 +375,7 @@ defmodule Flirtual.ChatTest do
     FlirtualWeb.Endpoint.subscribe(Broadcast.user_topic(sender.id))
 
     for {profile, target} <- [{sender, recipient}, {recipient, sender}] do
-      Repo.insert!(%LikesAndPasses{
+      Ash.Seed.seed!(LikesAndPasses, %{
         profile_id: profile.id,
         target_id: target.id,
         type: :like,
@@ -385,7 +385,7 @@ defmodule Flirtual.ChatTest do
 
     assert :ok = Chat.leave_conversation(@conversation, actor: recipient)
 
-    assert [%LikesAndPasses{profile_id: profile_id}] = Repo.all(LikesAndPasses)
+    assert [%LikesAndPasses{profile_id: profile_id}] = Ash.read!(LikesAndPasses, authorize?: false)
     assert profile_id == sender.id
 
     {_, participants} = state()

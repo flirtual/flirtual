@@ -155,12 +155,24 @@ defmodule Flirtual.Accounts do
   resources do
     resource User do
       define :get_user, action: :read, get_by: [:id]
+
+      define :get_actor,
+        action: :actor,
+        args: [:id],
+        default_options: [authorize?: false, not_found_error?: false]
+
+      define :get_user_by_login,
+        action: :by_login,
+        args: [:login],
+        default_options: [authorize?: false, not_found_error?: false]
+
+      define :rehash_password, args: [:password], default_options: [authorize?: false]
       define :update_email, args: [:email]
       define :update_password, args: [:password, :password_confirmation]
       define :deactivate_user, action: :deactivate
       define :reactivate_user, action: :reactivate
       define :user_changed, args: [:user_id]
-      define :user_returned, args: [:user_id]
+      define :return_user, action: :return
     end
 
     resource Preferences do

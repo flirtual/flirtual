@@ -32,7 +32,7 @@ defmodule FlirtualWeb.Router do
   end
 
   def require_debugger_user(conn, _opts) do
-    user = conn.assigns[:session] && conn.assigns[:session].user
+    user = conn.assigns[:user]
 
     if user && :debugger in user.tags do
       conn

@@ -14,7 +14,7 @@ defmodule Flirtual.Media.Image.Preparations.InWorld do
   @profiles 50
 
   @impl true
-  def prepare(query, _options, %{actor: %Flirtual.User{id: actor_id}}) do
+  def prepare(query, _options, %{actor: %Flirtual.Accounts.User{id: actor_id}}) do
     Ash.Query.before_action(query, fn query ->
       profile_ids = profile_ids(query.arguments.world_id, actor_id)
 

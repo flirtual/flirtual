@@ -9,7 +9,7 @@ defmodule Flirtual.Connections.Connection.FlagDuplicate do
   alias Flirtual.{Discord, Moderation, User, Users}
 
   @impl true
-  def change(changeset, _options, %{actor: %User{id: actor_id}}) do
+  def change(changeset, _options, %{actor: %Flirtual.Accounts.User{id: actor_id}}) do
     previous_id = changeset.data.user_id
 
     Ash.Changeset.after_action(changeset, fn _changeset, connection ->

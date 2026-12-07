@@ -12,9 +12,9 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   use Ash.Resource.Actions.Implementation
 
   alias Flirtual.Accounts
-  alias Flirtual.Accounts.{Actions.StrategyAction, Login, Sessions, User}
+  alias Flirtual.Accounts.{Actions.StrategyAction, Login, PasswordHash, Sessions, User}
   alias Flirtual.Errors.{Failed, InvalidInput}
-  alias Flirtual.{Features, IpAddress, LeakedPasswords, Turnstile, Users}
+  alias Flirtual.{Features, IpAddress, LeakedPasswords, Turnstile}
 
   @window :timer.minutes(15)
   @limit 5
@@ -64,7 +64,7 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
         :ok
 
       {:error, _count} ->
-        if user = find(login), do: untrust(user.id)
+        if user = Accounts.get_user_by_login!(login), do: untrust(user.id)
         {:error, Failed.exception(status: 429, code: :login_rate_limit)}
     end
   end
@@ -76,23 +76,22 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   end
 
   defp authenticate(login, password, origin, device_id) do
-    case Users.get_by_login_and_password(login, password) do
-      %Flirtual.User{} = user ->
-        {:ok, user}
+    user = Accounts.get_user_by_login!(login)
 
-      _ ->
-        user = find(login)
+    if PasswordHash.valid?(password, user && user.password_hash) do
+      if PasswordHash.outdated?(user.password_hash),
+        do: Accounts.rehash_password(user, password)
 
-        Accounts.record_login!(
-          %{user_id: user && user.id, method: :password, device_id: device_id},
-          context: origin
-        )
+      {:ok, user}
+    else
+      Accounts.record_login!(
+        %{user_id: user && user.id, method: :password, device_id: device_id},
+        context: origin
+      )
 
-        {:error, Failed.exception(status: 401, code: :invalid_credentials)}
+      {:error, Failed.exception(status: 401, code: :invalid_credentials)}
     end
   end
-
-  defp find(login), do: Users.get_by_username(login) || Users.get_by_email(login)
 
   @doc """
   Stops trusting where the account signed in from, so each asks for a code again: after too

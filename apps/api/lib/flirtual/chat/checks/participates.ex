@@ -13,7 +13,7 @@ defmodule Flirtual.Chat.Checks.Participates do
   def describe(_), do: "the actor is still in the conversation the action names"
 
   @impl true
-  def match?(%Flirtual.User{id: user_id}, %{subject: input}, options) do
+  def match?(%Flirtual.Accounts.User{id: user_id}, %{subject: input}, options) do
     conversation_id = Ash.ActionInput.get_argument(input, options[:argument] || :conversation_id)
 
     is_binary(conversation_id) and

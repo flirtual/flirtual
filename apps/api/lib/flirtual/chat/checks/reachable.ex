@@ -21,7 +21,7 @@ defmodule Flirtual.Chat.Checks.Reachable do
   def describe(options), do: "the actor may #{options[:access] || :read} the conversation"
 
   @impl true
-  def filter(%Flirtual.User{} = actor, _authorizer, options) do
+  def filter(%Flirtual.Accounts.User{} = actor, _authorizer, options) do
     conversation = conversation_filter(actor, options[:access] || :read)
 
     case options[:via] do
@@ -34,7 +34,7 @@ defmodule Flirtual.Chat.Checks.Reachable do
   def filter(_, _, _), do: expr(false)
 
   @doc "The rule as a filter on conversations, for one actor and `:read` or `:write`."
-  def conversation_filter(%Flirtual.User{} = actor, access) do
+  def conversation_filter(%Flirtual.Accounts.User{} = actor, access) do
     moderator? = :moderator in actor.tags
 
     in_it = expr(exists(participants, user_id == ^actor.id and is_nil(left_at)))

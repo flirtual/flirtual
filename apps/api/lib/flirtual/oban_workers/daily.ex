@@ -60,7 +60,7 @@ defmodule Flirtual.ObanWorkers.Daily do
     # Reminders 60, 30, 7 days before deletion
     for {days, tag} <- Enum.reverse(@reminders) do
       tags_gte =
-        User.reminder_tags()
+        Flirtual.Accounts.User.reminder_tags()
         |> Enum.drop_while(&(&1 != tag))
         |> Enum.map(&to_string/1)
 
