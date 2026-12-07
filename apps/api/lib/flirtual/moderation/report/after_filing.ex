@@ -7,9 +7,9 @@ defmodule Flirtual.Moderation.Report.AfterFiling do
 
   require Ash.Query
 
-  alias Flirtual.{Repo, User}
+  alias Flirtual.Accounts
+  alias Flirtual.Matchmaking.Block
   alias Flirtual.Moderation.{Report, Standing}
-  alias Flirtual.User.Profile.Block
 
   @shadowban_at_reporters 2
 
@@ -24,10 +24,12 @@ defmodule Flirtual.Moderation.Report.AfterFiling do
   end
 
   defp block(%Report{user_id: user_id, target_id: target_id}) do
-    if Block.exists?(user_id: user_id, target_id: target_id) do
+    if Block
+       |> Ash.Query.filter(profile_id == ^user_id and target_id == ^target_id)
+       |> Ash.exists?(authorize?: false) do
       :ok
     else
-      reporter = Repo.get!(User, user_id)
+      reporter = Accounts.get_actor!(user_id)
 
       with {:ok, _} <- Flirtual.Matchmaking.block_reported(target_id, actor: reporter), do: :ok
     end

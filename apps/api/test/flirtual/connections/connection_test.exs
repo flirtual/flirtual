@@ -40,6 +40,12 @@ defmodule Flirtual.Connections.ConnectionTest do
       assert user_id == user.id
     end
 
+    test "linking Discord clears the username typed on the profile: else both show" do
+      user = insert_user("typed", profile: %{discord: "typed"})
+      assert {:ok, :linked} = Connections.link_connection(:discord, account("d9"), actor: user)
+      assert Ash.get!(Flirtual.Profiles.Profile, user.id, authorize?: false).discord == nil
+    end
+
     test "linking again keeps a token the provider didn't resend: else re-consent loses the means to revoke",
          %{user: user} do
       {:ok, :linked} =

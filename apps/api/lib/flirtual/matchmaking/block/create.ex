@@ -7,9 +7,8 @@ defmodule Flirtual.Matchmaking.Block.Create do
   use Ash.Resource.Change
 
   require Ash.Query
-  require Ecto.Query
 
-  alias Flirtual.{Accounts, Matchmaking, Repo, User}
+  alias Flirtual.{Accounts, Matchmaking}
   alias Flirtual.Matchmaking.{Block, Prospect, Refused}
 
   @impl true
@@ -81,7 +80,7 @@ defmodule Flirtual.Matchmaking.Block.Create do
   defp count_passes(_actor, []), do: :ok
 
   defp count_passes(actor, kinds) do
-    {1, nil} = User |> Ecto.Query.where(id: ^actor.id) |> Repo.update_all(inc: [passes_count: 1])
+    Accounts.count_pass!(actor)
 
     Enum.each(kinds, fn kind ->
       actor.id

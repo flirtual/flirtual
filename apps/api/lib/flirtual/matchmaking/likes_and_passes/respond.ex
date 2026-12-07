@@ -6,11 +6,9 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
   """
   use Ash.Resource.Actions.Implementation
 
-  import Ecto.Query
-
   require Ash.Query
 
-  alias Flirtual.{Matchmaking, Repo, User}
+  alias Flirtual.{Accounts, Matchmaking, Repo}
   alias Flirtual.Matchmaking.{Block, LikesAndPasses, Prospect, Queue, Refused}
   alias Flirtual.Matchmaking.LikesAndPasses.Response
 
@@ -55,13 +53,16 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
       )
       |> Ash.exists?(authorize?: false)
 
-    case if(blocked, do: :blocked, else: Repo.get(User, target_id)) do
-      :blocked -> refuse(:blocked)
-      nil -> refuse(:user_not_found)
-      target -> {:ok, target}
+    cond do
+      blocked ->
+        refuse(:blocked)
+
+      Ash.exists?(Ash.Query.filter(Accounts.User, id == ^target_id), authorize?: false) ->
+        {:ok, %{id: target_id}}
+
+      true ->
+        refuse(:user_not_found)
     end
-  rescue
-    Ecto.Query.CastError -> refuse(:user_not_found)
   end
 
   defp check_limits(user, queue, type) do
@@ -144,12 +145,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
   end
 
   defp count(user, queue, type) do
-    counter = if type == :like, do: :likes_count, else: :passes_count
-
-    {1, nil} =
-      User
-      |> where(id: ^user.id)
-      |> Repo.update_all(inc: [{counter, 1}])
+    if type == :like, do: Accounts.count_like!(user), else: Accounts.count_pass!(user)
 
     Ash.update!(queue, %{counter: if(type == :like, do: :likes, else: :passes)},
       action: :count,

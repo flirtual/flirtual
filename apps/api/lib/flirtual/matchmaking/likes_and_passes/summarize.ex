@@ -5,15 +5,12 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Summarize do
   """
   use Ash.Resource.Actions.Implementation
 
-  import Ecto.Query
-
   require Ash.Query
 
+  alias Flirtual.Accounts.User
   alias Flirtual.Billing.Entitlement
   alias Flirtual.Matchmaking.LikesAndPasses
   alias Flirtual.Matchmaking.LikesAndPasses.{Preview, Received}
-  alias Flirtual.Repo
-  alias Flirtual.User.Profile.Image
 
   @thumbnails 3
 
@@ -48,15 +45,13 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Summarize do
       # The newest last, drawn on top.
       |> Enum.reverse()
 
-    first_images =
-      Image
-      |> where([image], image.profile_id in ^profile_ids)
-      |> order_by([image], [image.profile_id, image.order])
-      |> Repo.all()
-      |> Enum.group_by(& &1.profile_id)
+    avatars =
+      User
+      |> Ash.Query.filter(id in ^profile_ids)
+      |> Ash.Query.load(avatar_url: %{variant: variant})
+      |> Ash.read!(authorize?: false)
+      |> Map.new(&{&1.id, &1.avatar_url})
 
-    Enum.map(profile_ids, fn profile_id ->
-      first_images |> Map.get(profile_id, []) |> List.first() |> Image.url(variant)
-    end)
+    Enum.map(profile_ids, &Map.fetch!(avatars, &1))
   end
 end

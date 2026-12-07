@@ -456,6 +456,16 @@ defmodule Flirtual.Accounts.User do
       accept [:listmonk_id]
     end
 
+    update :count_like do
+      description "Counts a like the user sent."
+      change atomic_update(:likes_count, expr(likes_count + 1))
+    end
+
+    update :count_pass do
+      description "Counts a pass the user made."
+      change atomic_update(:passes_count, expr(passes_count + 1))
+    end
+
     update :count_push do
       description "Counts one more notification toward the badge their devices show."
       change atomic_update(:push_count, expr(push_count + 1))

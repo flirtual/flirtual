@@ -186,6 +186,16 @@ defmodule Flirtual.Moderation.ActionsTest do
              {:active, :shadowbanned, :active}
   end
 
+  # Bug: the reporter still shown the person they reported.
+  test "a report blocks who it reports, for the reporter", %{users: users} do
+    Ash.create!(Report, %{target_id: users.other.id, reason_id: "spam"}, actor: users.user)
+
+    assert Flirtual.Matchmaking.Block
+           |> Ash.Query.filter(profile_id == ^users.user.id)
+           |> Ash.read!(authorize?: false)
+           |> Enum.map(& &1.target_id) == [users.other.id]
+  end
+
   # Bug: a report with no target saved, then crashed blocking nobody.
   test "a report names who it reports", %{users: users} do
     assert {:error, %Ash.Error.Invalid{errors: [%{field: :target_id}]}} =

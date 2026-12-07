@@ -269,6 +269,43 @@ defmodule Flirtual.MatchmakingTest do
       assert likes(viewer) == []
       assert likes(premium!(viewer)) == [later.id, earlier.id]
     end
+
+    # Catches a free account seeing likers' avatars sharp, avatars of the wrong people, or the
+    # newest liker's not drawn last, on top.
+    test "previews the newest likers' avatars, blurred without Premium" do
+      viewer = viewer!()
+      earlier = man!("earlier")
+      later = man!("later")
+
+      for user <- [earlier, later] do
+        Ash.Seed.seed!(Flirtual.Media.Image, %{
+          id: Ash.UUID.generate(),
+          original_file: "original-#{user.slug}",
+          external_id: "sharp-#{user.slug}",
+          blur_id: "blurred-#{user.slug}",
+          profile_id: user.id,
+          order: 0
+        })
+      end
+
+      like!(earlier, viewer, 10)
+      like!(later, viewer, 5)
+
+      thumbnails = fn viewer ->
+        LikesAndPasses
+        |> Ash.ActionInput.for_action(:preview, %{}, actor: load(viewer))
+        |> Ash.run_action!()
+        |> Map.fetch!(:thumbnails)
+      end
+
+      url = &Flirtual.Media.Storage.object_url(:content, &1)
+
+      assert thumbnails.(viewer) ==
+               [url.("blurred-matchmakingearlier/blur"), url.("blurred-matchmakinglater/blur")]
+
+      assert thumbnails.(premium!(viewer)) ==
+               [url.("sharp-matchmakingearlier/icon"), url.("sharp-matchmakinglater/icon")]
+    end
   end
 
   describe "the queue" do
@@ -324,6 +361,22 @@ defmodule Flirtual.MatchmakingTest do
       block(viewer, blocked)
 
       assert respond(viewer, blocked, :like, :love) == {:error, :blocked}
+    end
+
+    # Catches a response counted toward the wrong total, or none: the totals cap how much a
+    # new account may browse.
+    test "a like and a pass each count toward the account's totals" do
+      viewer = viewer!()
+      liked = man!("liked")
+      passed = for name <- ["passed1", "passed2"], do: man!(name)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert {:ok, _} = respond(viewer, liked, :like, :love)
+        for other <- passed, do: assert({:ok, _} = respond(viewer, other, :pass, :love))
+      end)
+
+      stored = load(viewer)
+      assert {stored.likes_count, stored.passes_count} == {1, 2}
     end
 
     # Catches the daily like limit not being enforced, or enforced one early.

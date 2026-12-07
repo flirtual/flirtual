@@ -247,6 +247,11 @@ defmodule Flirtual.Profiles.Profile do
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
+    update :clear_discord do
+      description "Forget the Discord username typed in by hand, once Discord is linked."
+      change set_attribute(:discord, nil)
+    end
+
     update :update_geolocation do
       description "Set the profile's location, stored 5 to 15 km away; null coordinates clear it."
       require_atomic? false
