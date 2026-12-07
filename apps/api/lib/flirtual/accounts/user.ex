@@ -324,8 +324,8 @@ defmodule Flirtual.Accounts.User do
     defaults [:read]
 
     read :by_reference do
-      description "The user an id names, or the signed-in user for `me`."
-      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      description "The user an id names."
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       get? true
       prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :user_id}
     end

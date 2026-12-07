@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { AlertCircle } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -24,8 +24,8 @@ import type { Route } from "./+types/page";
 type AgeVerificationMethods = NonNullable<NonNullable<StartAgeVerificationData["body"]>["methods"]>;
 
 // The latest check, or null before the first.
-async function currentAgeVerification() {
-	const { data, error, response } = await getAgeVerification({ path: { user_id: "me" }, throwOnError: false });
+async function currentAgeVerification(userId: string) {
+	const { data, error, response } = await getAgeVerification({ path: { user_id: userId }, throwOnError: false });
 	if (response?.status === 404) return null;
 	if (error) throw error;
 	return data;
@@ -57,11 +57,14 @@ export default function VerifyAgePage() {
 	const session = useOptionalSession();
 	const [pending, setPending] = useState<AgeVerificationMethods | null>(null);
 
+	const userId = session?.user.id;
+
 	const start = useCallback(async (methods: AgeVerificationMethods) => {
+		if (!userId) return;
 		setPending(methods);
 
 		try {
-			const { data: { url } } = await startAgeVerification({ path: { user_id: "me" }, body: { methods } });
+			const { data: { url } } = await startAgeVerification({ path: { user_id: userId }, body: { methods } });
 			if (!url) return;
 
 			if (native) window.open(localized(url, locale), "_blank");
@@ -72,13 +75,13 @@ export default function VerifyAgePage() {
 		}
 
 		setPending(null);
-	}, [locale, native, addError]);
+	}, [userId, locale, native, addError]);
 
 	const required = !!session?.user.ban?.verification_required;
 
 	const { data: verification } = useQuery({
-		queryKey: ["age-verification"],
-		queryFn: currentAgeVerification,
+		queryKey: ["age-verification", userId],
+		queryFn: userId ? () => currentAgeVerification(userId) : skipToken,
 		refetchInterval: ({ state: { data } }) =>
 			required && data?.status !== "fail" ? 5000 : false
 	}, queryClient);

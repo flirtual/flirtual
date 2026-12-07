@@ -177,7 +177,7 @@ defmodule Flirtual.Media.Image do
       constraints items: [instance_of: __MODULE__]
       transaction? true
 
-      argument :profile_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      argument :profile_id, Flirtual.LegacyShortUUID, allow_nil?: false
 
       argument :images, {:array, :map} do
         allow_nil? false

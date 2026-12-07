@@ -46,8 +46,8 @@ defmodule Flirtual.Connections.Connection do
     defaults [:read]
 
     read :for_user do
-      description "The connections of the user an id names, or of the signed-in user for `me`."
-      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      description "The connections of the user an id names."
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
 
       prepare {Flirtual.Accounts.Preparations.FilterByReference,
                argument: :user_id, field: :user_id}
@@ -65,7 +65,7 @@ defmodule Flirtual.Connections.Connection do
       description "Links the account a native sign-in SDK's id token vouches for to the actor."
       constraints one_of: [:linked, :already_linked]
 
-      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :type, :atom, allow_nil?: false, constraints: [one_of: [:apple, :google]]
 
       argument :id_token, :string,

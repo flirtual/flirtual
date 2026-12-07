@@ -293,10 +293,12 @@ defmodule Flirtual.Moderation.PolicyTest do
         authorize?: false
       )
 
-      assert {can?(actors.banned, {AgeVerification, :start, %{user_id: "me"}}),
+      other = Fixtures.reload!(users.other)
+
+      assert {can?(actors.banned, {AgeVerification, :start, %{user_id: users.banned.id}}),
               can?(actors.banned, {AgeVerification, :start, %{user_id: users.user.id}}),
-              can?(Fixtures.reload!(users.other), {AgeVerification, :start, %{user_id: "me"}}),
-              can?(actors.user, {AgeVerification, :start, %{user_id: "me"}})} ==
+              can?(other, {AgeVerification, :start, %{user_id: other.id}}),
+              can?(actors.user, {AgeVerification, :start, %{user_id: users.user.id}})} ==
                {true, false, false, false}
     end
 
@@ -304,7 +306,7 @@ defmodule Flirtual.Moderation.PolicyTest do
       check =
         Ash.create!(
           AgeVerification,
-          %{user_id: "me", provider: :apple, age_lower: 18, age_upper: nil},
+          %{user_id: users.user.id, provider: :apple, age_lower: 18, age_upper: nil},
           action: :record_age_range,
           actor: actors.user
         )

@@ -123,13 +123,12 @@ defmodule FlirtualWeb.UsersRestTest do
   defp set!(%{id: id}, fields), do: id |> get() |> Ash.Seed.update!(fields)
 
   describe "a profile by reference" do
-    # Catches: the slug or id ignored, so some other profile comes back, or `me` read as a slug.
-    test "finds the profile a slug, an id or me names" do
+    # Catches: the slug or id ignored, so some other profile comes back.
+    test "finds the profile a slug or an id names" do
       [me, them] = [insert_user("me"), insert_user("them")]
       profile_of = &json_response(get_as(me, "/v2/profiles/#{&1}"), 200)["user_id"]
 
-      assert {profile_of.("profilesthem"), profile_of.(them.id), profile_of.("me")} ==
-               {them.id, them.id, me.id}
+      assert {profile_of.("profilesthem"), profile_of.(them.id)} == {them.id, them.id}
 
       assert get_as(me, "/v2/profiles/profilesnobody").status == 404
     end
@@ -144,16 +143,6 @@ defmodule FlirtualWeb.UsersRestTest do
               json_response(get_as(paid, "/v2/users/#{paid.id}"), 200)["premium"]} ==
                {false, true}
     end
-  end
-
-  # Catches: `me` not standing for the signed-in user in a read or a write, or standing for
-  # someone when nobody is.
-  test "me stands for the signed-in user" do
-    me = insert_user("me")
-
-    assert {json_response(get_as(me, "/v2/users/me"), 200)["id"],
-            json_response(patch_as(me, "/v2/users/me/rating-prompts", %{rating_prompts: 1}), 200)["id"],
-            build_conn() |> get("/v2/users/me") |> Map.fetch!(:status)} == {me.id, me.id, 404}
   end
 
   describe "relationship" do
@@ -319,7 +308,7 @@ defmodule FlirtualWeb.UsersRestTest do
       me = insert_user("me")
       set!(me, %{news: ["a", "b", "c"]})
 
-      body = json_response(delete_as(me, "/v2/users/me/notices/b", %{}), 200)
+      body = json_response(delete_as(me, "/v2/users/#{me.id}/notices/b", %{}), 200)
       assert {get(me.id).news, body["dismissed"]} == {["a", "c"], ["b"]}
     end
 

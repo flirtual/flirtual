@@ -18,13 +18,13 @@ export function imageSetValue(image: ProfileImage): ImageSetValue {
 	};
 }
 
-// Saves the image set as the signed-in user's profile images, in its order. An empty set
+// Saves the image set as the user's profile images, in its order. An empty set
 // changes nothing, since a profile keeps at least one image.
-export async function saveProfileImages(images: Array<ImageSetValue>) {
+export async function saveProfileImages(userId: string, images: Array<ImageSetValue>) {
 	if (images.length === 0) return;
 
 	await setProfileImages({
-		path: { profile_id: "me" },
+		path: { profile_id: userId },
 		body: {
 			images: images.map((image) => image.uploaded
 				? {

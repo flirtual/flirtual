@@ -44,8 +44,8 @@ defmodule Flirtual.Accounts.Preferences do
     end
 
     read :by_user_reference do
-      description "The preferences of the user an id names, or of the signed-in user for `me`."
-      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      description "The preferences of the user an id names."
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       get? true
 
       prepare {Flirtual.Accounts.Preparations.FilterByReference,

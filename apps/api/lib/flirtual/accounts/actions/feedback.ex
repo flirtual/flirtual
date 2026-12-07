@@ -1,8 +1,7 @@
 defmodule Flirtual.Accounts.Actions.Feedback do
   @moduledoc """
   What the feedback bot shows of a visible user, found by their profile's id or slug: their bio,
-  how many images they have, and the first one's URL. Anyone not visible is not found, and so is
-  `me`, since the bot is nobody's profile.
+  how many images they have, and the first one's URL. Anyone not visible is not found.
   """
   use Ash.Resource.Actions.Implementation
 
@@ -17,7 +16,6 @@ defmodule Flirtual.Accounts.Actions.Feedback do
     case Ash.ActionInput.get_argument(input, :profile_id) do
       %Ash.Union{type: :id, value: id} -> show(Ash.Query.filter(User, id == ^id))
       %Ash.Union{type: :slug, value: slug} -> show(Ash.Query.filter(User, profile.slug == ^slug))
-      %Ash.Union{type: :me} -> {:error, NotFound.exception(resource: User)}
     end
   end
 

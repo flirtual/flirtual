@@ -73,7 +73,7 @@ defmodule FlirtualWeb.AccountSettingsTest do
     conn =
       request(
         :patch,
-        "/v2/users/me/preferences",
+        "/v2/users/#{owner.id}/preferences",
         %{
           "theme" => "dark",
           "privacy" => %{"kinks" => "me"},

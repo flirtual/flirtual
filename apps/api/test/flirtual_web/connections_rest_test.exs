@@ -25,7 +25,7 @@ defmodule FlirtualWeb.ConnectionsRestTest do
        %{user: user} do
     link(user, :discord)
 
-    assert user |> delete_connection("me", :discord) |> response(204)
+    assert user |> delete_connection(user.id, :discord) |> response(204)
     assert [] = connections(user)
   end
 
@@ -45,7 +45,7 @@ defmodule FlirtualWeb.ConnectionsRestTest do
     link(user, :meta)
 
     assert %{"errors" => [%{"code" => "connection_email_required"}]} =
-             user |> delete_connection("me", :meta) |> json_response(400)
+             user |> delete_connection(user.id, :meta) |> json_response(400)
   end
 
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare

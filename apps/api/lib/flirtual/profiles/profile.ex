@@ -153,7 +153,7 @@ defmodule Flirtual.Profiles.Profile do
     end
 
     read :by_reference do
-      description "The profile an id or slug names, or the signed-in user's for `me`."
+      description "The profile an id or slug names."
       argument :profile_id, Flirtual.Profiles.ProfileReference, allow_nil?: false
       get? true
 

@@ -117,9 +117,9 @@ defmodule Flirtual.Media.ImagePolicyTest do
       |> Ash.can?(actor)
     end
 
-    assert {can_set?.(context.other, "me"), can_set?.(context.other, context.other.id),
-            can_set?.(context.other, context.owner.id), can_set?.(%Pipeline{}, "me"),
-            can_set?.(nil, "me")} == {true, true, false, false, false}
+    assert {can_set?.(context.other, context.other.id), can_set?.(context.other, context.owner.id),
+            can_set?.(%Pipeline{}, context.other.id), can_set?.(nil, context.other.id)} ==
+             {true, false, false, false}
   end
 
   # Catches: reverse image search, which reveals who else uses a picture, open to users.

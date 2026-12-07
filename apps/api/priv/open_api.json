@@ -1669,10 +1669,7 @@
             ]
           },
           "nsfw": {
-            "type": [
-              "boolean",
-              "null"
-            ]
+            "type": "boolean"
           },
           "privacy": {
             "anyOf": [
@@ -10484,12 +10481,6 @@
             "schema": {
               "oneOf": [
                 {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
                 },
@@ -10543,7 +10534,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "The profile an id or slug names, or the signed-in user's for `me`.",
+        "summary": "The profile an id or slug names.",
         "tags": [
           "profile"
         ]
@@ -10557,12 +10548,6 @@
             "required": true,
             "schema": {
               "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
                 {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
@@ -11774,12 +11759,6 @@
             "schema": {
               "oneOf": [
                 {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
                 },
@@ -11913,12 +11892,6 @@
             "schema": {
               "oneOf": [
                 {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
                 },
@@ -12020,12 +11993,6 @@
             "required": true,
             "schema": {
               "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
                 {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
@@ -12192,12 +12159,6 @@
             "schema": {
               "oneOf": [
                 {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
                 },
@@ -12267,12 +12228,6 @@
             "required": true,
             "schema": {
               "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
                 {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
@@ -12374,18 +12329,8 @@
             "name": "profile_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           }
         ],
@@ -12573,12 +12518,6 @@
             "required": true,
             "schema": {
               "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
                 {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
@@ -12857,12 +12796,6 @@
             "required": true,
             "schema": {
               "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
                 {
                   "example": "adBxtWMVuzFnCV2onyknAM",
                   "type": "string"
@@ -13771,18 +13704,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           }
         ],
@@ -13866,18 +13789,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -13924,7 +13837,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "The user an id names, or the signed-in user for `me`.",
+        "summary": "The user an id names.",
         "tags": [
           "user"
         ]
@@ -13937,18 +13850,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14058,18 +13961,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           }
         ],
@@ -14121,18 +14014,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           }
         ],
@@ -14207,18 +14090,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           }
         ],
@@ -14311,18 +14184,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14389,18 +14252,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14494,18 +14347,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14572,18 +14415,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14652,18 +14485,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14763,18 +14586,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14851,18 +14664,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -14931,18 +14734,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           }
         ],
@@ -15020,18 +14813,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           }
         ],
@@ -15094,18 +14877,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -15167,18 +14940,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -15276,18 +15039,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -15334,7 +15087,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "The preferences of the user an id names, or of the signed-in user for `me`.",
+        "summary": "The preferences of the user an id names.",
         "tags": [
           "preferences"
         ]
@@ -15347,18 +15100,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -15421,10 +15164,7 @@
                     ]
                   },
                   "nsfw": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
+                    "type": "boolean"
                   },
                   "privacy": {
                     "additionalProperties": false,
@@ -15574,18 +15314,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {
@@ -15681,18 +15411,8 @@
             "name": "user_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
             }
           },
           {

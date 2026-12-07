@@ -90,7 +90,7 @@ defmodule Flirtual.Moderation.AgeVerification do
     read :current do
       description "The user's latest Yoti check, brought up to date if it's unfinished."
       get? true
-      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
 
       prepare {Flirtual.Accounts.Preparations.FilterByReference,
                argument: :user_id, field: :user_id}
@@ -102,7 +102,7 @@ defmodule Flirtual.Moderation.AgeVerification do
 
     create :start do
       description "Start a Yoti check; the user finishes it at `url`."
-      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
 
       argument :methods, :atom,
         default: :recommended,
@@ -122,7 +122,7 @@ defmodule Flirtual.Moderation.AgeVerification do
       """
 
       accept [:provider, :age_lower, :age_upper, :declaration]
-      argument :user_id, Flirtual.Accounts.UserReference, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
 
       validate attribute_in(:provider, [:apple, :android])
 

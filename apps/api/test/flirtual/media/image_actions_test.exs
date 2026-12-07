@@ -20,7 +20,7 @@ defmodule Flirtual.Media.ImageActionsTest do
   defp set_images(actor, images) do
     Oban.Testing.with_testing_mode(:manual, fn ->
       Image
-      |> Ash.ActionInput.for_action(:set_profile_images, %{profile_id: :me, images: images},
+      |> Ash.ActionInput.for_action(:set_profile_images, %{profile_id: actor.id, images: images},
         actor: actor
       )
       |> Ash.run_action()

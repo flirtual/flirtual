@@ -61,7 +61,7 @@ export const BiographyForm: FC = () => {
 							required: ["display_name", "biography"]
 						}
 					}),
-					saveProfileImages(values.images),
+					saveProfileImages(user.id, values.images),
 					updatePrompts.mutateAsync({
 						path: { profile_id: user.id },
 						body: { prompts: values.prompts }

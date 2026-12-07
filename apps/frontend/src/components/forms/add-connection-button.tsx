@@ -52,7 +52,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 	}, [session, type]);
 
 	const handleNativeSocialLink = async () => {
-		if (!isNativeSocialProvider(type)) return;
+		if (!session || !isNativeSocialProvider(type)) return;
 
 		try {
 			const result = type === "apple"
@@ -80,7 +80,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 			}
 
 			const { data: status } = await linkConnectionWithToken({
-				path: { user_id: "me", type },
+				path: { user_id: session.user.id, type },
 				body: { id_token: idToken, authorization_code: authorizationCode }
 			});
 
@@ -196,7 +196,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 					className="z-10 mr-3 ml-auto shrink-0 cursor-pointer self-center opacity-50 hover:text-red-400 hover:opacity-100 vision:text-black-80"
 					type="button"
 					onClick={async () => {
-						await unlinkConnection({ path: { user_id: "me", type: connection.type } })
+						await unlinkConnection({ path: { user_id: session.user.id, type: connection.type } })
 							.then(() => toasts.add(t("removed_connection")))
 							.catch(toasts.addError);
 
