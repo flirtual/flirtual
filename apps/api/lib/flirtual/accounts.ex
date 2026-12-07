@@ -169,6 +169,7 @@ defmodule Flirtual.Accounts do
       define :rehash_password, args: [:password], default_options: [authorize?: false]
       define :count_push, default_options: [authorize?: false]
 
+      define :recompute_status, default_options: [authorize?: false]
       define :record_discord_listing, args: [:listed], default_options: [authorize?: false]
 
       define :record_listmonk_subscriber,

@@ -416,6 +416,12 @@ defmodule Flirtual.Accounts.User do
       change set_attribute(:push_count, 0)
     end
 
+    update :recompute_status do
+      description "Sets the user's status to what their account and profile call for now."
+      require_atomic? false
+      change Changes.RecomputeStatus
+    end
+
     update :record_discord_listing do
       description "Records whether the user's profile names their Discord, for trust and safety."
       argument :listed, :boolean, allow_nil?: false

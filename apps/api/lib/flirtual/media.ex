@@ -43,8 +43,9 @@ defmodule Flirtual.Media do
   visible) and their search and TalkJS documents.
   """
   def refresh_owner(user_id) do
-    with %Flirtual.User{} = user <- Flirtual.Users.get(user_id),
-         {:ok, _} <- Flirtual.User.update_status(user),
+    with %Flirtual.Accounts.User{} = user <-
+           Flirtual.Accounts.get_user!(user_id, authorize?: false, not_found_error?: false),
+         {:ok, _} <- Flirtual.Accounts.recompute_status(user),
          :ok <- Flirtual.Accounts.user_changed(user_id, authorize?: false) do
       :ok
     else

@@ -6,7 +6,7 @@ defmodule Flirtual.Profiles.Validations.Genders do
   use Ash.Resource.Validation
 
   alias Ash.Error.Changes.InvalidAttribute
-  alias Flirtual.User.Profile
+  alias Flirtual.Profiles.Tags
 
   @impl true
   def validate(changeset, _options, _context) do
@@ -15,7 +15,7 @@ defmodule Flirtual.Profiles.Validations.Genders do
       ids = MapSet.new(genders, & &1.id)
 
       cond do
-        Enum.all?(genders, &Profile.pronoun?/1) ->
+        Enum.all?(genders, &Tags.pronoun?/1) ->
           invalid("must include a non-pronoun gender")
 
         Enum.any?(genders, fn gender ->
