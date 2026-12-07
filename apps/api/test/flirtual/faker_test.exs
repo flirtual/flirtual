@@ -2,8 +2,8 @@ defmodule Flirtual.FakerTest do
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Flirtual.Repo
 
+  alias Flirtual.Accounts.User
   alias Flirtual.Repo
-  alias Flirtual.User
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
@@ -12,7 +12,7 @@ defmodule Flirtual.FakerTest do
   defp create_user do
     Oban.Testing.with_testing_mode(:manual, fn ->
       {:ok, user} = Flirtual.Faker.create_user(images: {:new, []})
-      Repo.preload(Flirtual.Users.get(user.id), preferences: [:email_notifications])
+      Ash.load!(user, [preferences: :email_notifications], authorize?: false)
     end)
   end
 

@@ -1,15 +1,13 @@
 defmodule Flirtual.Faker do
   use Flirtual.Logger, :faker
 
-  alias Flirtual.LegacyShortUUID
-  alias Flirtual.User.Profile.Image
-  alias Flirtual.User.Profile.LikesAndPasses
-  alias Flirtual.User.Profile.Prospect
-  alias Flirtual.User
-  alias Flirtual.Accounts
-  alias Flirtual.Matchmaking
-  alias Flirtual.Profiles
-  alias Flirtual.Repo
+  require Ash.Query
+  require Ash.Sort
+
+  alias Flirtual.{Accounts, LegacyShortUUID, Matchmaking, Profiles, Repo}
+  alias Flirtual.Matchmaking.{LikesAndPasses, Prospect}
+  alias Flirtual.Media.Image
+  alias Flirtual.Profiles.Tags
 
   alias Flirtual.Data.{
     Country,
@@ -23,8 +21,6 @@ defmodule Flirtual.Faker do
     Sexuality
   }
 
-  import Ecto.Changeset
-  import Ecto.Query
   import Flirtual.Utilities
 
   @custom_interests [
@@ -117,21 +113,16 @@ defmodule Flirtual.Faker do
                action: :sign_up_with_connection,
                authorize?: false
              ),
-           {:ok, user} <-
-             User
-             |> Repo.get!(user_id)
-             |> change(%{
-               slug: slug,
-               born_at: born_at,
-               active_at: now
-             })
-             |> Repo.update(),
+           user =
+             Accounts.User
+             |> Ash.get!(user_id, authorize?: false)
+             |> Ash.Seed.update!(%{slug: slug, born_at: born_at, exact_active_at: now}),
            {:ok, _} <-
              Accounts.update_preferences(
                Ash.get!(Accounts.Preferences, user.id, authorize?: false),
                %{
                  nsfw: Enum.random([true, false]),
-                 theme: Ecto.Enum.values(Flirtual.User.Preferences, :theme) |> Enum.random()
+                 theme: Enum.random(one_of(Accounts.Preferences, :theme))
                },
                authorize?: false
              ),
@@ -141,11 +132,11 @@ defmodule Flirtual.Faker do
                  Accounts.update_privacy(
                    Ash.get!(Accounts.Privacy, user.id, authorize?: false),
                    %{
-                     personality: Enum.random(User.Preferences.Privacy.get_possible_values()),
-                     connections: Enum.random(User.Preferences.Privacy.get_possible_values()),
-                     sexuality: Enum.random(User.Preferences.Privacy.get_possible_values()),
-                     country: Enum.random(User.Preferences.Privacy.get_possible_values()),
-                     kinks: Enum.random(User.Preferences.Privacy.get_possible_values()),
+                     personality: Enum.random(one_of(Accounts.Privacy, :personality)),
+                     connections: Enum.random(one_of(Accounts.Privacy, :connections)),
+                     sexuality: Enum.random(one_of(Accounts.Privacy, :sexuality)),
+                     country: Enum.random(one_of(Accounts.Privacy, :country)),
+                     kinks: Enum.random(one_of(Accounts.Privacy, :kinks)),
                      analytics: Enum.random([true, false])
                    },
                    authorize?: false
@@ -249,10 +240,8 @@ defmodule Flirtual.Faker do
                },
                authorize?: false
              ),
-           {:ok, _} <-
-             create_profile_images(user.profile, image_source, images_to_use, now),
-           user <- Flirtual.Users.get(user.id),
-           {:ok, user} <- User.update_status(user) do
+           {:ok, _} <- create_profile_images(profile, image_source, images_to_use, now),
+           {:ok, user} <- Accounts.recompute_status(user) do
         log(:info, ["create-user"], user.id)
         user
       else
@@ -274,8 +263,8 @@ defmodule Flirtual.Faker do
       if reuse_images do
         {:copy,
          Image
-         |> where([image], not is_nil(image.external_id) and is_nil(image.suspended_url))
-         |> Repo.all()
+         |> Ash.Query.filter(not is_nil(external_id) and is_nil(suspended_url))
+         |> Ash.read!(authorize?: false)
          |> Enum.shuffle()
          |> Enum.map(
            &%{
@@ -306,6 +295,9 @@ defmodule Flirtual.Faker do
     end)
   end
 
+  defp one_of(resource, attribute),
+    do: Ash.Resource.Info.attribute(resource, attribute).constraints[:one_of]
+
   defp random_n_of(range, list) do
     Enum.shuffle(list) |> Enum.take(Enum.random(range))
   end
@@ -321,7 +313,7 @@ defmodule Flirtual.Faker do
 
         3 ->
           [
-            genders |> Flirtual.User.Profile.reject_pronouns() |> Enum.random() |> Map.fetch!(:id)
+            genders |> Tags.reject_pronouns() |> Enum.random() |> Map.fetch!(:id)
             | random_n_of(0..3, genders |> Enum.map(& &1.id))
           ]
           |> Enum.uniq()
@@ -359,11 +351,11 @@ defmodule Flirtual.Faker do
     if file_ids == [] do
       {:ok, []}
     else
-      Flirtual.Media.Image
+      Image
       |> Ash.ActionInput.for_action(
         :set_profile_images,
         %{images: Enum.map(file_ids, &%{original_file: &1})},
-        actor: Flirtual.Users.get(profile.user_id)
+        actor: Accounts.get_actor!(profile.user_id)
       )
       |> Ash.run_action()
     end
@@ -394,8 +386,7 @@ defmodule Flirtual.Faker do
         }
       end)
 
-    {count, _} = Repo.insert_all(Image, images)
-    {:ok, count}
+    {:ok, images |> Enum.map(&Ash.Seed.seed!(Image, &1)) |> length()}
   end
 
   defp generate_biography(display_name) do
@@ -521,28 +512,30 @@ defmodule Flirtual.Faker do
       raise ArgumentError, "Must provide exactly one of :profile_id or :target_id"
     end
 
-    existing_subquery =
+    answered =
       if target_id do
         LikesAndPasses
-        |> where([lp], lp.target_id == ^target_id)
-        |> select([lp], lp.profile_id)
+        |> Ash.Query.filter(target_id == ^target_id)
+        |> Ash.read!(authorize?: false)
+        |> Enum.map(& &1.profile_id)
       else
         LikesAndPasses
-        |> where([lp], lp.profile_id == ^profile_id)
-        |> select([lp], lp.target_id)
+        |> Ash.Query.filter(profile_id == ^profile_id)
+        |> Ash.read!(authorize?: false)
+        |> Enum.map(& &1.target_id)
       end
 
-    query =
-      User
-      |> where([u], not is_nil(u.email_confirmed_at))
-      |> where([u], like(u.email, "%@example.com"))
-      |> where([u], u.id not in subquery(existing_subquery))
-      |> order_by(fragment("RANDOM()"))
-      |> select([u], u.id)
-
-    query = if count, do: limit(query, ^count), else: query
-
-    fake_profiles = Repo.all(query)
+    fake_profiles =
+      Accounts.User
+      |> Ash.Query.filter(
+        not is_nil(email_confirmed_at) and like(email, "%@example.com") and
+          id not in ^[profile_id || target_id | answered]
+      )
+      |> Ash.Query.sort(Ash.Sort.expr_sort(fragment("random()"), :float))
+      |> then(&if count, do: Ash.Query.limit(&1, count), else: &1)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(authorize?: false)
+      |> Enum.map(& &1.id)
 
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
@@ -569,12 +562,15 @@ defmodule Flirtual.Faker do
         end
       end)
 
-    {inserted, _} = Repo.insert_all(LikesAndPasses, entries, on_conflict: :nothing)
+    inserted = entries |> Enum.map(&Ash.Seed.seed!(LikesAndPasses, &1)) |> length()
 
     Enum.each(entries, fn entry ->
       Prospect
-      |> where(profile_id: ^entry.profile_id, target_id: ^entry.target_id)
-      |> Repo.update_all(set: [completed_at: DateTime.utc_now()])
+      |> Ash.Query.filter(profile_id == ^entry.profile_id and target_id == ^entry.target_id)
+      |> Ash.bulk_update!(:complete, %{completed_at: DateTime.utc_now()},
+        strategy: :atomic,
+        authorize?: false
+      )
     end)
 
     matches =
@@ -583,17 +579,14 @@ defmodule Flirtual.Faker do
       |> Enum.map(fn entry ->
         opposite =
           LikesAndPasses
-          |> where(
-            profile_id: ^entry.target_id,
-            target_id: ^entry.profile_id,
-            type: :like
+          |> Ash.Query.filter(
+            profile_id == ^entry.target_id and target_id == ^entry.profile_id and type == :like
           )
-          |> limit(1)
-          |> Repo.one()
+          |> Ash.read_first!(authorize?: false)
 
         if opposite do
-          user_a = Flirtual.Users.get(entry.profile_id)
-          user_b = Flirtual.Users.get(entry.target_id)
+          user_a = Accounts.get_user!(entry.profile_id, authorize?: false)
+          user_b = Accounts.get_user!(entry.target_id, authorize?: false)
           match_kind = Matchmaking.reduce_kind(entry.kind, opposite.kind)
 
           case Matchmaking.create_match_conversation(user_a, user_b, match_kind) do
