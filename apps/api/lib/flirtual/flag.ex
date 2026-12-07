@@ -1,7 +1,4 @@
 defmodule Flirtual.Flag do
-  use Flirtual.Schema
-
-  import Ecto.Changeset
   import Ecto.Query
 
   alias Flirtual.{
@@ -9,7 +6,6 @@ defmodule Flirtual.Flag do
     Connection,
     Discord,
     Disposable,
-    Flag,
     Moderation,
     Repo,
     User,
@@ -23,46 +19,10 @@ defmodule Flirtual.Flag do
   @block_elements ~w(p h1 h2 h3 h4 h5 h6 blockquote li pre)
   @context_words 6
 
-  schema "flags" do
-    field(:type, :string)
-    field(:flag, :string)
-
-    timestamps(inserted_at: false)
-  end
-
-  def get(flag, type) when is_binary(flag) and is_binary(type) do
-    Flag
-    |> where(flag: ^flag, type: ^type)
-    |> Repo.one()
-  end
-
-  def validate_allowed_email(changeset, field) do
-    email = get_field(changeset, field)
-
-    if is_binary(email) and not allowed_email?(email),
-      do: add_error(changeset, field, "email_domain_blocked"),
-      else: changeset
-  end
-
   @doc "Whether an address's domain is neither disposable nor flagged."
   def allowed_email?(email) when is_binary(email) do
     domain = email |> String.split("@") |> List.last()
-    not Disposable.disposable?(domain) and is_nil(get(domain, "email"))
-  end
-
-  def validate_allowed_slug(%Ecto.Changeset{valid?: true} = changeset, field) do
-    slug = get_field(changeset, field)
-    flag = get(slug, "username")
-
-    if is_nil(flag) do
-      changeset
-    else
-      add_error(changeset, field, "has already been taken")
-    end
-  end
-
-  def validate_allowed_slug(changeset, _) do
-    changeset
+    not Disposable.disposable?(domain) and is_nil(Moderation.get_flag!(:email, domain))
   end
 
   def check_honeypot(_, nil), do: :ok
@@ -78,15 +38,7 @@ defmodule Flirtual.Flag do
   def check_flags(user_id, text) do
     user = Users.get(user_id)
 
-    flags =
-      Flag
-      |> where([flag], flag.type == "text")
-      |> where(
-        [flag],
-        fragment("? ~* ('(\\?<![[:alnum:]])' || ? || '(\\?![[:alnum:]])')", ^text, flag.flag)
-      )
-      |> Repo.all()
-      |> Enum.map(& &1.flag)
+    flags = text |> Moderation.flags_in_text!() |> Enum.map(&to_string(&1.flag))
 
     if flags != [] and not Moderation.flag_repeated!(user_id, :flagged_keyword, %{flags: flags}) do
       flags_with_context = Enum.map(flags, fn flag -> extract_flag_context(text, flag) end)
@@ -386,7 +338,7 @@ defmodule Flirtual.Flag do
   end
 
   defp check_country(user_id, country, source) do
-    if not is_nil(get(country, "country")) and
+    if not is_nil(Moderation.get_flag!(:country, country)) and
          not Moderation.flag_repeated!(user_id, :flagged_country, %{
            country: country,
            source: source

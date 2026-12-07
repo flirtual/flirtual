@@ -20,7 +20,7 @@ defmodule Flirtual.Accounts.Validations.Slug do
       cond do
         not String.match?(slug, ~r/^[a-zA-Z0-9_]{3,20}$/) -> error(:has_invalid_format)
         taken?(slug, changeset.data.id) -> error(:has_already_been_taken)
-        Flirtual.Flag.get(slug, "username") -> error(:has_already_been_taken)
+        Flirtual.Moderation.get_flag!(:username, slug) -> error(:has_already_been_taken)
         true -> :ok
       end
     else

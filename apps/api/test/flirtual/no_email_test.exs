@@ -1,9 +1,7 @@
 defmodule Flirtual.NoEmailTest do
   use ExUnit.Case, async: false
 
-  import Ecto.Changeset
-
-  alias Flirtual.{Flag, Repo, User}
+  alias Flirtual.Repo
   alias Flirtual.ObanWorkers
 
   setup do
@@ -26,16 +24,5 @@ defmodule Flirtual.NoEmailTest do
     }
 
     assert ObanWorkers.Email.perform(job) == {:cancel, :no_email}
-  end
-
-  test "a missing email is a validation error, not a crash" do
-    changeset =
-      %User{}
-      |> cast(%{}, [:email])
-      |> validate_required([:email])
-      |> Flag.validate_allowed_email(:email)
-
-    refute changeset.valid?
-    assert {"can't be blank", _} = changeset.errors[:email]
   end
 end

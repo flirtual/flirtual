@@ -153,6 +153,17 @@ defmodule Flirtual.Moderation do
 
     resource Flag do
       define :create_flag, action: :create, args: [:type, :flag]
+
+      define :get_flag,
+        action: :matching,
+        args: [:type, :flag],
+        not_found_error?: false,
+        default_options: [authorize?: false]
+
+      define :flags_in_text,
+        action: :in_text,
+        args: [:text],
+        default_options: [authorize?: false]
     end
 
     resource Appeal do

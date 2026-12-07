@@ -5,7 +5,7 @@ defmodule Flirtual.Accounts.SettingsTest do
   import Ash.Signals.Test
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Accounts, Flag, Repo}
+  alias Flirtual.{Accounts, Moderation, Repo}
   alias Flirtual.Accounts.{Preferences, PushNotifications, Sessions, User}
   alias Flirtual.Errors.InvalidInput
   alias Flirtual.Test.Accounts, as: Fixtures
@@ -211,7 +211,7 @@ defmodule Flirtual.Accounts.SettingsTest do
     # Bug: a rule dropped or checking the wrong field, which the form would show nowhere.
     test "each rule refuses its own field" do
       taken = Fixtures.user!().email
-      Repo.insert!(%Flag{type: "email", flag: "flagged.test"})
+      Moderation.create_flag!(:email, "flagged.test", authorize?: false)
 
       for {email, confirmation, expected} <- [
             {"not an address", nil, [{:email, :must_be_a_valid_email_address}]},

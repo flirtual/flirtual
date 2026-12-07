@@ -13,6 +13,8 @@ defmodule Flirtual.Moderation.Flag do
   alias Flirtual.AshLegacyShortUUID
   alias Flirtual.Checks
 
+  @types [:text, :email, :username, :country]
+
   postgres do
     table "flags"
     repo Flirtual.Repo
@@ -28,7 +30,7 @@ defmodule Flirtual.Moderation.Flag do
     read :search do
       description "Flags of a type, or containing the search, most recently changed first."
 
-      argument :type, :atom, constraints: [one_of: [:text, :email, :username, :country]]
+      argument :type, :atom, constraints: [one_of: @types]
       argument :search, :string, default: "", constraints: [allow_empty?: true]
 
       argument :sort, :atom,
@@ -47,6 +49,30 @@ defmodule Flirtual.Moderation.Flag do
           {Ash.Query.get_argument(query, :sort), Ash.Query.get_argument(query, :order)}
         ])
       end
+    end
+
+    read :matching do
+      description "The flag of a type for exactly this, if there is one."
+      get? true
+      argument :type, :atom, allow_nil?: false, constraints: [one_of: @types]
+      argument :flag, :ci_string, allow_nil?: false
+      filter expr(type == ^arg(:type) and flag == ^arg(:flag))
+    end
+
+    read :in_text do
+      description "The `text` flags that appear in the text as whole words, ignoring case."
+      argument :text, :string, allow_nil?: false
+
+      filter expr(
+               type == :text and
+                 fragment(
+                   "? ~* (? || ? || ?)",
+                   ^arg(:text),
+                   "(?<![[:alnum:]])",
+                   flag,
+                   "(?![[:alnum:]])"
+                 )
+             )
     end
 
     create :create do
@@ -71,7 +97,7 @@ defmodule Flirtual.Moderation.Flag do
 
     attribute :type, :atom,
       allow_nil?: false,
-      constraints: [one_of: [:text, :email, :username, :country]],
+      constraints: [one_of: @types],
       public?: true
 
     attribute :flag, :ci_string, allow_nil?: false, public?: true
