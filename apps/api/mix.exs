@@ -86,7 +86,7 @@ defmodule Flirtual.MixProject do
       # https://github.com/open-telemetry/opentelemetry-erlang-contrib/commit/7f48f84
       {:opentelemetry_finch,
        github: "open-telemetry/opentelemetry-erlang-contrib",
-       ref: "35728abf068bfe0c602e0b9d29b6093092473a52",
+       ref: "0631e00b739e8c493891f4af87027ac444e129dd",
        sparse: "instrumentation/opentelemetry_finch"},
       {:jason, "~> 1.4"},
       {:gettext, "~> 1.1.0"},
