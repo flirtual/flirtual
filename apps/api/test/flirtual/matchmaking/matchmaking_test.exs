@@ -551,21 +551,38 @@ defmodule Flirtual.MatchmakingTest do
       liker = man!("liker")
       like!(liker, viewer)
 
-      assert {:ok, %{match: true}} = respond(viewer, liker, :like, :love)
-      assert open_participants(viewer, liker) == 2
+      assert {:ok, %{match: true, conversation_id: conversation_id}} =
+               Matchmaking.respond(liker.id, :like, :love, actor: load(viewer))
+
+      assert open_participants(conversation_id) == 2
 
       assert :ok = Matchmaking.unmatch(liker.id, actor: load(viewer))
-      assert open_participants(viewer, liker) == 0
+      assert open_participants(conversation_id) == 0
+    end
+
+    # Catches: an undo that ends a match without naming its conversation, so the app keeps it
+    # listed, or one that names a conversation when no match ended.
+    test "undoing a match names its conversation" do
+      viewer = viewer!()
+      [liker, other] = [man!("liker"), man!("other")]
+      like!(liker, viewer)
+
+      {:ok, %{conversation_id: conversation_id}} =
+        Matchmaking.respond(liker.id, :like, :love, actor: load(viewer))
+
+      {:ok, matched} = Matchmaking.undo(:love, actor: load(viewer))
+      {:ok, _} = Matchmaking.respond(other.id, :like, :love, actor: load(viewer))
+      {:ok, unmatched} = Matchmaking.undo(:love, actor: load(viewer))
+
+      assert {matched.conversation_id, unmatched.conversation_id} == {conversation_id, nil}
     end
   end
 
   defp indexed?(%User{id: id}),
     do: match?({:ok, %{}}, Ash.get(Search.Profile, Search.Document.hash(id), error?: false))
 
-  defp open_participants(%User{} = a, %User{} = b) do
+  defp open_participants(conversation_id) do
     import Ecto.Query, only: [from: 2]
-
-    conversation_id = Flirtual.Chat.conversation_id(a.id, b.id)
 
     Repo.aggregate(
       from(participant in Flirtual.Chat.Participant,

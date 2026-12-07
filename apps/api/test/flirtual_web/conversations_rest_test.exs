@@ -123,47 +123,47 @@ defmodule FlirtualWeb.ConversationsRestTest do
            }
   end
 
-  # Catches: a conversation read or left by someone who isn't in it, or leaving that takes
-  # anyone but the actor out of it.
-  test "only someone in a conversation reads or leaves it", %{actor: actor, stranger: stranger} do
+  # Catches: a conversation read by someone who isn't in it.
+  test "only someone in a conversation reads it", %{actor: actor, stranger: stranger} do
     assert {request(actor, :get, "/v2/conversations/with-friend").status,
-            request(stranger, :get, "/v2/conversations/with-friend").status,
-            request(stranger, :delete, "/v2/conversations/with-friend").status,
-            request(actor, :delete, "/v2/conversations/with-friend").status} ==
-             {200, 404, 404, 204}
-
-    removed = for {:talkjs, "DELETE", path} <- drain(), do: path
-    assert removed == ["/v1/app/conversations/with-friend/participants/#{talkjs_id(actor)}"]
+            request(stranger, :get, "/v2/conversations/with-friend").status} == {200, 404}
   end
 
-  # Catches: an admin let in without an open report, or anyone but an admin let in at all.
-  test "an admin observes while a report is open", %{
+  # Catches: an admin let in by a report nobody has open between the pair, anyone but an
+  # admin let in at all, or the report's conversation id naming some other conversation than
+  # the one observed.
+  test "an admin observes the conversation of an open report", %{
     actor: actor,
     friend: friend,
     stranger: stranger
   } do
     admin = user!(tags: [:admin])
-    body = %{user_id: friend.id, target_id: stranger.id}
 
-    refused = request(admin, :post, "/v2/conversations/observe", body).status
+    [open, reviewed] =
+      for {user, reviewed_at} <- [{friend, nil}, {actor, DateTime.utc_now(:second)}] do
+        Ash.Seed.seed!(Flirtual.Moderation.Report, %{
+          user_id: user.id,
+          target_id: stranger.id,
+          reason_id: "spam",
+          status: if(reviewed_at, do: :reviewed, else: :open),
+          reviewed_at: reviewed_at
+        })
+      end
 
-    Ash.Seed.seed!(Flirtual.Moderation.Report, %{
-      user_id: friend.id,
-      target_id: stranger.id,
-      reason_id: "spam",
-      status: :open
-    })
+    observe = fn user, report ->
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        request(user, :put, "/v2/moderation/reports/#{report.id}/observer").status
+      end)
+    end
 
-    assert {refused, request(actor, :post, "/v2/conversations/observe", body).status,
-            Oban.Testing.with_testing_mode(:manual, fn ->
-              request(admin, :post, "/v2/conversations/observe", body).status
-            end)} == {403, 403, 204}
+    assert {observe.(actor, open), observe.(admin, reviewed), observe.(admin, open)} ==
+             {403, 403, 204}
+
+    %{conversation_id: conversation_id} =
+      Ash.load!(open, :conversation_id, authorize?: false)
 
     added = for {:talkjs, "PUT", path} <- drain(), do: path
-
-    assert added == [
-             "/v1/app/conversations/#{Talkjs.new_conversation_id(friend.id, stranger.id)}/participants/#{talkjs_id(admin)}"
-           ]
+    assert added == ["/v1/app/conversations/#{conversation_id}/participants/#{talkjs_id(admin)}"]
   end
 
   describe "on the built-in chat" do

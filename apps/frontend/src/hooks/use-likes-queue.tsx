@@ -19,13 +19,11 @@ import {
 	userKey,
 } from "~/query";
 import { urls } from "~/urls";
-import { newConversationId } from "~/utilities";
 
 import { useDialog } from "./use-dialog";
 import { useLikesYou } from "./use-likes-you";
 import type { LikesYouPage } from "./use-likes-you";
 import { invalidateQueues } from "./use-queue";
-import { useSession } from "./use-session";
 
 function invalidateMatch(userId: string) {
 	return Promise.all([
@@ -45,7 +43,6 @@ export interface UseLikesQueueOptions {
 export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueueOptions = {}) {
 	const { filters, initialUserId } = options;
 
-	const { user: { id: meId } } = useSession();
 	const dialogs = useDialog();
 	const navigate = useNavigate();
 
@@ -141,15 +138,14 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 					return;
 				}
 
-				const { data: { match, match_kind: matchKind } } = await respondToProspect({
+				const { data: { match, match_kind: matchKind, conversation_id: conversationId } } = await respondToProspect({
 					path: { kind },
 					body: { target_id: userId, type: action, source: "likes" }
 				});
 
 				void invalidateMatch(userId);
-				const conversationId = await newConversationId(meId, userId);
 
-				if (match) {
+				if (match && conversationId) {
 					const dialog = (
 						<ItsAMatch
 							conversationId={conversationId}

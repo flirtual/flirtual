@@ -6,7 +6,9 @@ defmodule Flirtual.Chat.Actions.Summaries do
   use Ash.Resource.Actions.Implementation
 
   alias Flirtual.Chat
+  alias Ash.Error.Query.NotFound
   alias Flirtual.Chat.Actions.{Builtin, Talkjs}
+  alias Flirtual.Moderation.Report
 
   @impl true
   def run(%{action: %{name: name}, arguments: arguments}, _options, %{actor: actor}) do
@@ -15,9 +17,19 @@ defmodule Flirtual.Chat.Actions.Summaries do
     case name do
       :list -> chat.list(actor, arguments[:cursor])
       :get -> chat.get(actor, arguments.id)
-      :leave -> chat.leave(actor, arguments.id)
       :mark_all_read -> chat.mark_all_read(actor)
-      :observe -> chat.observe(actor, arguments.user_id, arguments.target_id)
+      :observe -> observe(chat, actor, arguments.report_id)
+    end
+  end
+
+  defp observe(chat, actor, report_id) do
+    case Ash.get(Report, report_id, authorize?: false, error?: false) do
+      {:ok, %Report{user_id: user_id, target_id: target_id}}
+      when is_binary(user_id) and is_binary(target_id) ->
+        chat.observe(actor, user_id, target_id)
+
+      _missing ->
+        {:error, NotFound.exception(resource: Report)}
     end
   end
 end

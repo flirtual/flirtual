@@ -21,10 +21,13 @@ defmodule Flirtual.Chat do
       # Whichever chat serves conversations, the built-in one or TalkJS.
       base_route "/conversations", ConversationSummary do
         get :list, route: "/", operation_id: "listConversations"
-        post :observe, route: "/observe", operation_id: "observeConversation"
-        post :mark_all_read, route: "/read", operation_id: "markConversationsRead"
+        put(:mark_all_read, route: "/read", operation_id: "markConversationsRead")
         get :get, route: "/:id", operation_id: "getConversation"
-        delete :leave, route: "/:id", operation_id: "leaveConversation"
+      end
+
+      # Observing is allowed by an unreviewed report, which names both people.
+      base_route "/moderation/reports", ConversationSummary do
+        put(:observe, route: "/:report_id/observer", operation_id: "observeConversation")
       end
 
       base_route "/conversations", Message do
@@ -33,7 +36,7 @@ defmodule Flirtual.Chat do
       end
 
       base_route "/conversations", Participant do
-        post :mark_read, route: "/:conversation_id/read", operation_id: "markConversationRead"
+        put(:mark_read, route: "/:conversation_id/read", operation_id: "markConversationRead")
       end
     end
   end
@@ -58,7 +61,6 @@ defmodule Flirtual.Chat do
         args: [:user_id, :target_id],
         default_options: [authorize?: false]
 
-      define :leave_conversation, action: :leave, args: [:id]
       define :observe_conversation, action: :observe, args: [:user_id, :target_id]
       define :create_chat_token
     end

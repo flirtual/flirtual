@@ -169,7 +169,8 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
     %Response{
       user_id: target.id,
       match: match,
-      match_kind: if(match, do: Matchmaking.reduce_kind(kind, opposite.kind))
+      match_kind: if(match, do: Matchmaking.reduce_kind(kind, opposite.kind)),
+      conversation_id: if(match, do: Flirtual.Chat.conversation_id(user.id, target.id))
     }
   end
 

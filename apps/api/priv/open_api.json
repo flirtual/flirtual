@@ -3312,6 +3312,13 @@
       "report": {
         "additionalProperties": false,
         "properties": {
+          "conversation_id": {
+            "description": "The conversation between its two people; null once either deletes their account.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "created_at": {
             "format": "date-time",
             "type": "string"
@@ -3369,6 +3376,7 @@
           }
         },
         "required": [
+          "conversation_id",
           "created_at",
           "id",
           "images",
@@ -6173,68 +6181,8 @@
         ]
       }
     },
-    "/v2/conversations/observe": {
-      "post": {
-        "operationId": "observeConversation",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "target_id": {
-                    "example": "adBxtWMVuzFnCV2onyknAM",
-                    "type": "string"
-                  },
-                  "user_id": {
-                    "example": "adBxtWMVuzFnCV2onyknAM",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "target_id",
-                  "user_id"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Done."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Lets the actor, an admin, read the conversation between two people while `user_id`'s\nreport of `target_id` is unreviewed: on TalkJS as an observer, for five minutes.\n",
-        "tags": [
-          "conversation"
-        ]
-      }
-    },
     "/v2/conversations/read": {
-      "post": {
+      "put": {
         "operationId": "markConversationsRead",
         "parameters": [],
         "responses": {
@@ -6391,7 +6339,7 @@
       }
     },
     "/v2/conversations/{conversation_id}/read": {
-      "post": {
+      "put": {
         "operationId": "markConversationRead",
         "parameters": [
           {
@@ -6454,48 +6402,6 @@
       }
     },
     "/v2/conversations/{id}": {
-      "delete": {
-        "operationId": "leaveConversation",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Takes the actor out of a conversation. On the built-in chat that unmatches, closing it\nfor both people; on TalkJS it only takes the actor out.\n",
-        "tags": [
-          "conversation"
-        ]
-      },
       "get": {
         "operationId": "getConversation",
         "parameters": [
@@ -8223,6 +8129,12 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "conversation_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "match": {
                       "type": "boolean"
                     },
@@ -8244,7 +8156,8 @@
                   "required": [
                     "user_id",
                     "match",
-                    "match_kind"
+                    "match_kind",
+                    "conversation_id"
                   ],
                   "type": "object"
                 }
@@ -8302,6 +8215,12 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "conversation_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "unmatched": {
                       "type": "boolean"
                     },
@@ -8311,7 +8230,8 @@
                   },
                   "required": [
                     "user_id",
-                    "unmatched"
+                    "unmatched",
+                    "conversation_id"
                   ],
                   "type": "object"
                 }
@@ -8626,6 +8546,51 @@
         "summary": "Mark a flag or an acknowledgement as seen.",
         "tags": [
           "moderation_event"
+        ]
+      }
+    },
+    "/v2/moderation/reports/{report_id}/observer": {
+      "put": {
+        "operationId": "observeConversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Lets the actor, an admin, read the conversation between the two people of an unreviewed\nreport: on TalkJS as an observer, for five minutes.\n",
+        "tags": [
+          "conversation"
         ]
       }
     },

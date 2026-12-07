@@ -33,7 +33,6 @@ defmodule Flirtual.Chat.Actions.Builtin do
          do: {:ok, render(conversation)}
   end
 
-  def leave(actor, conversation_id), do: Chat.leave_conversation(conversation_id, actor: actor)
   def mark_all_read(actor), do: Chat.mark_conversations_read(actor: actor)
 
   def observe(actor, user_id, target_id),

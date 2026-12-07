@@ -47,16 +47,6 @@ defmodule Flirtual.Chat.ConversationSummary do
       run Summaries
     end
 
-    action :leave do
-      description """
-      Takes the actor out of a conversation. On the built-in chat that unmatches, closing it
-      for both people; on TalkJS it only takes the actor out.
-      """
-
-      argument :id, :string, allow_nil?: false
-      run Summaries
-    end
-
     action :mark_all_read do
       description "Marks the actor's conversations read: every one, or up to 100 on TalkJS."
       run Summaries
@@ -64,19 +54,18 @@ defmodule Flirtual.Chat.ConversationSummary do
 
     action :observe do
       description """
-      Lets the actor, an admin, read the conversation between two people while `user_id`'s
-      report of `target_id` is unreviewed: on TalkJS as an observer, for five minutes.
+      Lets the actor, an admin, read the conversation between the two people of an unreviewed
+      report: on TalkJS as an observer, for five minutes.
       """
 
-      argument :user_id, LegacyShortUUID, allow_nil?: false
-      argument :target_id, LegacyShortUUID, allow_nil?: false
+      argument :report_id, LegacyShortUUID, allow_nil?: false
 
       run Summaries
     end
   end
 
   policies do
-    policy action([:list, :get, :leave, :mark_all_read]) do
+    policy action([:list, :get, :mark_all_read]) do
       description "a signed-in user whose account is active"
       authorize_if Checks.ActorActive
     end

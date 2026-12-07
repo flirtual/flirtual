@@ -89,22 +89,6 @@ export function tinySimpleHash(value: string): number {
 	return h ^ (h >>> 9);
 }
 
-export async function newConversationId(
-	userId: string,
-	targetUserId: string
-): Promise<string> {
-	const sortedIds = [userId, targetUserId].sort();
-	const jsonString = JSON.stringify(sortedIds);
-	const hash = await crypto.subtle.digest(
-		"SHA-1",
-		new TextEncoder().encode(jsonString)
-	);
-	return Array.from(new Uint8Array(hash))
-		.map((b) => b.toString(16).padStart(2, "0"))
-		.join("")
-		.slice(0, 20);
-}
-
 export function newIdempotencyKey() {
 	return [Date.now(), ...Array.from(crypto.getRandomValues(new Uint8Array(16)))]
 		.map((byte) => byte.toString(16).padStart(2, "0"))

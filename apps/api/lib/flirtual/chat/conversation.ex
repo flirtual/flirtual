@@ -67,12 +67,6 @@ defmodule Flirtual.Chat.Conversation do
       run Actions.Close
     end
 
-    action :leave do
-      description "Leaves a conversation: unmatches, so it closes for both people."
-      argument :id, :string, allow_nil?: false
-      run Actions.Leave
-    end
-
     action :observe do
       description """
       Succeeds when the actor, an admin, may read the conversation between two people while a
@@ -104,10 +98,6 @@ defmodule Flirtual.Chat.Conversation do
     policy action([:open, :close, :close_between]) do
       description "Only the API itself opens and closes conversations."
       forbid_if always()
-    end
-
-    policy action(:leave) do
-      authorize_if {Checks.Participates, argument: :id}
     end
 
     policy action(:observe) do

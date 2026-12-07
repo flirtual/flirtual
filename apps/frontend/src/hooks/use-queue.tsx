@@ -22,10 +22,9 @@ import {
 	useQuery,
 	userKey,
 } from "~/query";
-import { emptyArray, newConversationId } from "~/utilities";
+import { emptyArray } from "~/utilities";
 
 import { useDialog } from "./use-dialog";
-import { useSession } from "./use-session";
 import { useUnreadConversations } from "./use-unread-conversations";
 
 export const invalidateQueue = (mode: ProspectKind = "love") => invalidate({ queryKey: queueKey(mode) });
@@ -68,7 +67,6 @@ export function invalidateMatch(userId: string) {
 
 export function useQueue(mode: ProspectKind = "love", source: ResponseSource = mode) {
 	if (!prospectKinds.includes(mode)) mode = "love";
-	const { user: { id: meId } } = useSession();
 	const { setUnreadConversations } = useUnreadConversations();
 	const queryKey = useMemo(() => queueKey(mode), [mode]);
 	const dialogs = useDialog();
@@ -175,20 +173,19 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			log(action, { userId, mode, source });
 
 			try {
-				const { match, match_kind: matchKind, user_id: finalUserId } = action === "undo"
+				const { match, match_kind: matchKind, user_id: finalUserId, conversation_id: conversationId } = action === "undo"
 					? { match: false, match_kind: null, ...(await undoResponse({ path: { kind: mode } })).data }
 					: (await respondToProspect({ path: { kind: mode }, body: { target_id: userId, type: action, source } })).data;
 
 				void invalidateMatch(finalUserId);
-				const conversationId = await newConversationId(meId, finalUserId);
 
-				if (action === "undo")
+				if (conversationId && action === "undo")
 					// HACK: Talk.js doesn't send us an update event when we manually delete a conversation on un-match.
 					setUnreadConversations((unreadConversations) => {
 						return unreadConversations.filter(({ id }) => id !== conversationId);
 					});
 
-				if (match) {
+				if (match && conversationId) {
 					const dialog = (
 						<ItsAMatch
 							conversationId={conversationId}

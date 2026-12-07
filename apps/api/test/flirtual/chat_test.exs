@@ -369,45 +369,6 @@ defmodule Flirtual.ChatTest do
     end
   end
 
-  test "leaving closes the conversation for both people", %{sender: sender, recipient: recipient} do
-    {:ok, _} = send_message(sender)
-    FlirtualWeb.Endpoint.subscribe(Broadcast.conversation_topic(@conversation))
-    FlirtualWeb.Endpoint.subscribe(Broadcast.user_topic(sender.id))
-
-    for {profile, target} <- [{sender, recipient}, {recipient, sender}] do
-      Ash.Seed.seed!(LikesAndPasses, %{
-        profile_id: profile.id,
-        target_id: target.id,
-        type: :like,
-        kind: :love
-      })
-    end
-
-    assert :ok = Chat.leave_conversation(@conversation, actor: recipient)
-
-    assert [%LikesAndPasses{profile_id: profile_id}] = Ash.read!(LikesAndPasses, authorize?: false)
-    assert profile_id == sender.id
-
-    {_, participants} = state()
-    assert Enum.all?(Map.values(participants), &(&1.left_at && &1.unread_count == 0))
-    assert Chat.list_unread!(recipient.id, actor: recipient) == []
-    assert reason(send_message(sender)) == :not_found
-
-    assert_receive %Phoenix.Socket.Broadcast{event: "closed"}
-    assert_receive %Phoenix.Socket.Broadcast{event: "conversation", payload: %{unread: false}}
-  end
-
-  test "someone outside the conversation can't make it leave", %{sender: sender} do
-    outsider = insert_user("outsider")
-    FlirtualWeb.Endpoint.subscribe(Broadcast.conversation_topic(@conversation))
-
-    assert {:error, %Ash.Error.Forbidden{}} =
-             Chat.leave_conversation(@conversation, actor: outsider)
-
-    refute_receive %Phoenix.Socket.Broadcast{event: "closed"}
-    assert {:ok, _} = send_message(sender)
-  end
-
   test "a socket token stops working once its session is gone", %{sender: sender} do
     [session, other] = for _ <- 1..2, do: Accounts.session!(sender)
 

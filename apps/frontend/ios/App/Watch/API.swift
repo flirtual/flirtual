@@ -301,7 +301,7 @@ struct API: Sendable {
     }
 
     func markRead(_ conversationId: String) async throws {
-        let _: Empty = try await request("conversations/\(conversationId)/unread", method: "DELETE")
+        let _: Empty = try await request("conversations/\(conversationId)/read", method: "PUT", base: restURL)
     }
 
     func report(_ userId: String, reason: String, message: String) async throws {

@@ -19,7 +19,11 @@ defmodule Flirtual.Moderation.Report do
   alias Flirtual.Checks
   alias Flirtual.Data.ReportReason
   alias Flirtual.Moderation.{Signals, Standing}
-  alias Flirtual.Moderation.Report.{AfterFiling, AfterReview, Queue}
+  alias Flirtual.Moderation.Report.{AfterFiling, AfterReview, ConversationId, Queue}
+
+  rest do
+    load [:conversation_id]
+  end
 
   postgres do
     table "reports"
@@ -206,6 +210,13 @@ defmodule Flirtual.Moderation.Report do
       public? true
       description "Who it reports; null once they delete their account."
     end
+  end
+
+  calculations do
+    calculate :conversation_id, :string, ConversationId,
+      public?: true,
+      description:
+        "The conversation between its two people; null once either deletes their account."
   end
 
   @doc "Whether `user_id` has an unreviewed report against `target_id`."

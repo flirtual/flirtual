@@ -7,5 +7,6 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Response do
     field :match, :boolean, allow_nil?: false
 
     field :match_kind, Flirtual.Matchmaking.Kind, description: "Null without a match."
+    field :conversation_id, :string, description: "The match's conversation; null without one."
   end
 end

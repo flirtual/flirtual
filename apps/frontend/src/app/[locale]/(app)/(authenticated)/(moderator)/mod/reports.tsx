@@ -42,7 +42,6 @@ import { useUser } from "~/hooks/use-user";
 import { useLocale } from "~/i18n";
 import { invalidate, useMutation, useQuery } from "~/query";
 import { urls } from "~/urls";
-import { newConversationId } from "~/utilities";
 
 interface ProfileReportViewProps {
 	targetId?: string;
@@ -294,22 +293,14 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 															<TooltipContent>Clear single report</TooltipContent>
 														</Tooltip>
 														{session?.user.tags?.includes("admin")
-															&& report.user_id && report.target_id && (
+															&& report.user_id && report.target_id && report.conversation_id && (
 															<Tooltip>
 																<TooltipTrigger asChild>
 																	<button
 																		type="button"
 																		onClick={async () => {
-																			await observeConversation({
-																				body: { user_id: report.user_id!, target_id: report.target_id! }
-																			});
-
-																			const conversationId
-																				= await newConversationId(
-																					report.user_id!,
-																					report.target_id!
-																				);
-																			setObservedConversation({ id: conversationId, userIds: [report.user_id!, report.target_id!] });
+																			await observeConversation({ path: { report_id: report.id } });
+																			setObservedConversation({ id: report.conversation_id!, userIds: [report.user_id!, report.target_id!] });
 																		}}
 																	>
 																		<MessagesSquare className="size-5" />

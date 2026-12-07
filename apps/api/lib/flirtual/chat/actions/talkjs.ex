@@ -27,12 +27,6 @@ defmodule Flirtual.Chat.Actions.Talkjs do
     end
   end
 
-  def leave(actor, conversation_id) do
-    with {:ok, %ConversationSummary{}} <- get(actor, conversation_id),
-         {:ok, _} <- Talkjs.delete_participant(conversation_id, actor.id),
-         do: :ok
-  end
-
   def mark_all_read(actor) do
     with {:ok, _} <- Talkjs.mark_conversations_read(actor.id),
          do: :ok

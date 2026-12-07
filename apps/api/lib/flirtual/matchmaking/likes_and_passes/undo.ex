@@ -61,9 +61,13 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Undo do
         authorize?: false
       )
 
+      unmatched = match?(%LikesAndPasses{type: :like}, answer) and liked_back
+
       %Undone{
         user_id: prospect.target_id,
-        unmatched: match?(%LikesAndPasses{type: :like}, answer) and liked_back
+        unmatched: unmatched,
+        conversation_id:
+          if(unmatched, do: Flirtual.Chat.conversation_id(user.id, prospect.target_id))
       }
     end)
   end
