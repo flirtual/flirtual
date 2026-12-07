@@ -189,6 +189,7 @@ defmodule Flirtual.Accounts do
 
       define :update_email, args: [:email]
       define :update_password, args: [:password, :password_confirmation]
+      define :add_news, args: [:news], default_options: [authorize?: false]
       define :deactivate_user, action: :deactivate
       define :reactivate_user, action: :reactivate
       define :user_changed, args: [:user_id]

@@ -503,11 +503,31 @@ defmodule Flirtual.Accounts.User do
       accept [:rating_prompts]
     end
 
+    update :add_news do
+      description "Announces news to the user, once; run by staff, never by the user."
+      argument :news, :string, allow_nil?: false
+
+      change atomic_update(
+               :news,
+               expr(
+                 fragment(
+                   "case when ? = any(?) then ? else array_append(?, ?) end",
+                   ^arg(:news),
+                   news,
+                   news,
+                   news,
+                   ^arg(:news)
+                 )
+               ),
+               cast_atomic?: false
+             )
+    end
+
     update :dismiss_news do
       description "Dismisses announcements the user has seen."
       argument :news, {:array, :string}, allow_nil?: false
 
-      # In one statement, so news sent to the user meanwhile (`Flirtual.Users.add_news/2`) stays.
+      # In one statement, so news added meanwhile (`Accounts.add_news/2`) stays.
       change atomic_update(
                :news,
                expr(
@@ -1102,6 +1122,7 @@ defmodule Flirtual.Accounts.User do
              :count_pass,
              :count_push,
              :remove_push_token,
+             :add_news,
              :reset_password,
              :sign_in_with_phone,
              :confirm_email,
