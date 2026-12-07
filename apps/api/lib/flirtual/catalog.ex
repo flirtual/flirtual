@@ -23,12 +23,12 @@ defmodule Flirtual.Catalog do
           cache_control: "public, max-age=3600"
       end
 
-      base_route "/timezones", Timezone do
+      base_route "/catalog/timezones", Timezone do
         index :read, operation_id: "listTimezones", cache_control: "public, max-age=86400"
       end
 
       for {file, resource} <- @entries do
-        base_route "/#{file}", resource do
+        base_route "/catalog/#{file}", resource do
           index :list,
             operation_id: "list" <> Macro.camelize(String.replace(file, "-", "_")),
             cache_control: {Flirtual.Catalog, :cache_control, []}

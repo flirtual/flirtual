@@ -12,26 +12,24 @@ defmodule Flirtual.Billing do
 
   rest do
     routes do
-      base_route "/plans", Plan do
+      base_route "/catalog/plans", Plan do
         index :list, operation_id: "listPlans"
       end
 
-      base_route "/entitlements", Entitlement do
+      base_route "/billing/entitlements", Entitlement do
         index :list_own, operation_id: "listEntitlements"
       end
 
       base_route "/billing", Customer do
         post :create_checkout, route: "/checkout", operation_id: "createCheckout"
 
-        post :create_portal_session,
-          route: "/portal-session",
-          operation_id: "createPortalSession"
+        post :create_portal_session, route: "/portal", operation_id: "createPortalSession"
 
         post :reconcile_now, route: "/reconcile", operation_id: "reconcileEntitlements"
       end
 
-      base_route "/users/:user_id/promotional-premium", Customer do
-        post :grant_promotional_premium, route: "/", operation_id: "grantPromotionalPremium"
+      base_route "/billing/promotional-premium/:user_id", Customer do
+        put(:grant_promotional_premium, route: "/", operation_id: "grantPromotionalPremium")
 
         delete :revoke_promotional_premium,
           route: "/",

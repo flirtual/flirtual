@@ -285,7 +285,7 @@ struct API: Sendable {
     }
 
     func entries(_ file: String, locale: String? = nil) async throws -> [DataEntry] {
-        try await request(file, query: locale.map { ["locale": $0] } ?? [:], base: restURL)
+        try await request("catalog/\(file)", query: locale.map { ["locale": $0] } ?? [:], base: restURL)
     }
 
     func conversations(cursor: String? = nil) async throws -> ConversationList {
