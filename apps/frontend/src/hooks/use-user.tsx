@@ -7,7 +7,6 @@ import {
 	relationshipFetcher,
 	relationshipKey,
 	useQuery,
-	// 	userCountOptions,
 	userFetcher,
 	userKey,
 } from "~/query";
@@ -54,8 +53,4 @@ export function useRelationship(userId: string): Relationship | null {
 // eslint-disable-next-line react-hooks-extra/no-unnecessary-use-prefix
 export function useUserCount() {
 	return 100_000;
-
-	// return useQuery({
-	// 	...userCountOptions()
-	// });
 }

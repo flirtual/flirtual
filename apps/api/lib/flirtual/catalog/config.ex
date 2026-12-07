@@ -18,20 +18,15 @@ defmodule Flirtual.Catalog.Config do
            login_providers: Flirtual.Accounts.Login.providers(),
            support: Flirtual.Support.available?(),
            knowledge_base: Flirtual.Support.knowledge_base?(),
-           data_version: Flirtual.Data.version()
+           data_version: Flirtual.Data.version(),
+           user_count: Flirtual.Catalog.Config.UserCount.get()
          }}
       end
-    end
-
-    action :count_users, :integer do
-      description "How many accounts exist, for the landing page."
-      allow_nil? false
-      run fn _input, _context -> {:ok, Ash.count!(Flirtual.Accounts.User, authorize?: false)} end
     end
   end
 
   policies do
-    policy action([:get, :count_users]) do
+    policy action(:get) do
       authorize_if always()
     end
   end

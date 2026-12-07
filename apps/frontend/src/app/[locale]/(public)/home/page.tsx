@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 
 import { hideNativeNavigation } from "~/native-navigation";
-import { queryClient, userCountOptions } from "~/query";
 
 import { TileGuide, TileProvider } from "./tiles";
 import { Hero } from "./tiles/0";
@@ -17,12 +16,6 @@ const tiles = [
 	Testimonial,
 	TheEnd
 ];
-
-export const handle = {
-	async preload() {
-		await queryClient.prefetchQuery(userCountOptions());
-	}
-};
 
 export default function LandingPage() {
 	// The tiles pad themselves clear of the sides, so their backgrounds can run beneath them.

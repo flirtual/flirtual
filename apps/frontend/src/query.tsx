@@ -5,9 +5,9 @@ import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
-import { apiErrorCode, countUsers, getConfig, getProfile, getQueue, getRelationship, getSession, getUser, listTimezones } from "@flirtual/api-client";
+import { apiErrorCode, getConfig, getProfile, getQueue, getRelationship, getSession, getUser, listTimezones } from "@flirtual/api-client";
 import type { GetConfigResponse } from "@flirtual/api-client";
-import { countUsersQueryKey, getConfigQueryKey, listTimezonesQueryKey } from "@flirtual/api-client/react-query";
+import { getConfigQueryKey, listTimezonesQueryKey } from "@flirtual/api-client/react-query";
 
 import { getAgeRange } from "./age-range";
 import { isWretchError } from "./api/common";
@@ -86,17 +86,6 @@ export async function relationshipFetcher({ queryKey: [, userId], signal }: Quer
 	if (!isUid(userId)) return null;
 	const { data } = await getRelationship({ path: { user_id: userId }, signal });
 	return data;
-}
-
-// Rounded down to a multiple of 50,000, and fetched without cookies so a shared cache can keep it.
-export function userCountOptions() {
-	return queryOptions({
-		queryKey: countUsersQueryKey(),
-		queryFn: async ({ signal }) => {
-			const { data: count } = await countUsers({ signal, credentials: development ? "include" : "omit" });
-			return Math.floor(count / 50_000) * 50_000;
-		}
-	});
 }
 
 export const queueKey = (kind: ProspectKind) => ["queue", kind] as const;

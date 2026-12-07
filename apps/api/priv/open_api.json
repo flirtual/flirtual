@@ -7253,6 +7253,9 @@
                     },
                     "support": {
                       "type": "boolean"
+                    },
+                    "user_count": {
+                      "type": "integer"
                     }
                   },
                   "required": [
@@ -7260,7 +7263,8 @@
                     "login_providers",
                     "support",
                     "knowledge_base",
-                    "data_version"
+                    "data_version",
+                    "user_count"
                   ],
                   "type": "object"
                 }
@@ -7283,41 +7287,6 @@
           }
         },
         "summary": "What this server offers, and where the request comes from.",
-        "tags": [
-          "config"
-        ]
-      }
-    },
-    "/v2/config/user-count": {
-      "get": {
-        "operationId": "countUsers",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "How many accounts exist, for the landing page.",
         "tags": [
           "config"
         ]

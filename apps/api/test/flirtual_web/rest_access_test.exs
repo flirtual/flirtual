@@ -31,12 +31,15 @@ defmodule FlirtualWeb.RestAccessTest do
     :ok
   end
 
-  # Catches: the count left out of the public Catalog's policy, so the landing page gets a 401.
+  # Catches: the config's count of accounts missing for a visitor, whose landing page shows it,
+  # or counting something other than accounts.
   test "a visitor reads how many accounts exist" do
     user!()
     user!()
+    :persistent_term.erase(Flirtual.Catalog.Config.UserCount)
 
-    assert build_conn() |> get("/v2/config/user-count") |> json_response(200) == 2
+    assert build_conn() |> get("/v2/config") |> json_response(200) |> Map.fetch!("user_count") ==
+             2
   end
 
   # Catches: the banned check applied to public routes, so a banned user's app can't read the

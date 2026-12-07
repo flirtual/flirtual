@@ -22,5 +22,9 @@ defmodule Flirtual.Catalog.Config.Info do
     field :data_version, :string,
       allow_nil?: false,
       description: "The version of `packages/data` the server holds, to pass as `version`."
+
+    field :user_count, :integer,
+      allow_nil?: false,
+      description: "How many accounts exist, as of at most an hour ago."
   end
 end
