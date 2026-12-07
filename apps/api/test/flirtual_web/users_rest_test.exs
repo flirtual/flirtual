@@ -138,6 +138,16 @@ defmodule FlirtualWeb.UsersRestTest do
     end
   end
 
+  # Catches: `me` not standing for the signed-in user in a read or a write, or standing for
+  # someone when nobody is.
+  test "me stands for the signed-in user" do
+    me = insert_user("me")
+
+    assert {json_response(get_as(me, "/v2/users/me"), 200)["id"],
+            json_response(patch_as(me, "/v2/users/me/dismiss-news", %{news: []}), 200)["id"],
+            build_conn() |> get("/v2/users/me") |> Map.fetch!(:status)} == {me.id, me.id, 404}
+  end
+
   describe "relationship" do
     # Catches: a match not told, or told without the conversation to open.
     test "tells a match, with its conversation" do

@@ -14881,8 +14881,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           }
         ],
@@ -14966,8 +14976,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15014,6 +15034,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
+        "summary": "The user an id names, or the signed-in user for `me`.",
         "tags": [
           "user"
         ]
@@ -15026,8 +15047,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15137,8 +15168,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15207,8 +15248,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15299,8 +15350,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15460,8 +15521,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15559,8 +15630,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15629,8 +15710,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15726,8 +15817,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {
@@ -15815,8 +15916,18 @@
             "name": "id",
             "required": true,
             "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
             }
           },
           {

@@ -323,6 +323,13 @@ defmodule Flirtual.Accounts.User do
   actions do
     defaults [:read]
 
+    read :by_reference do
+      description "The user an id names, or the signed-in user for `me`."
+      argument :id, Flirtual.Accounts.UserReference, allow_nil?: false
+      get? true
+      prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :id}
+    end
+
     read :by_slug do
       description "The user whose profile has this slug."
       argument :slug, :string, allow_nil?: false

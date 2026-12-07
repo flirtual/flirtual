@@ -104,7 +104,7 @@ defmodule Flirtual.Accounts do
           operation_id: "signUp",
           on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
 
-        get :read
+        get :by_reference, route: "/:id", operation_id: "getUser"
         get :by_slug, route: "/by-slug/:slug", operation_id: "getUserBySlug"
         get :feedback, route: "/by-slug/:slug/feedback", operation_id: "getFeedbackProfile"
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
@@ -113,16 +113,16 @@ defmodule Flirtual.Accounts do
           route: "/:id/impersonate",
           on_success: {FlirtualWeb.Authentication, :switch_token, []}
 
-        patch :update, operation_id: "updateUser"
-        patch :add_push_token, route: "/:id/push-tokens"
-        patch :reset_push_count, route: "/:id/push-count/reset"
-        patch :update_rating_prompts, route: "/:id/rating-prompts"
-        patch :dismiss_news, route: "/:id/dismiss-news"
-        patch :update_email, route: "/:id/email"
-        patch :update_password, route: "/:id/password"
-        patch :deactivate, route: "/:id/deactivate"
-        patch :reactivate, route: "/:id/reactivate"
-        delete :destroy, operation_id: "deleteUser"
+        patch :update, operation_id: "updateUser", read_action: :by_reference
+        patch :add_push_token, route: "/:id/push-tokens", read_action: :by_reference
+        patch :reset_push_count, route: "/:id/push-count/reset", read_action: :by_reference
+        patch :update_rating_prompts, route: "/:id/rating-prompts", read_action: :by_reference
+        patch :dismiss_news, route: "/:id/dismiss-news", read_action: :by_reference
+        patch :update_email, route: "/:id/email", read_action: :by_reference
+        patch :update_password, route: "/:id/password", read_action: :by_reference
+        patch :deactivate, route: "/:id/deactivate", read_action: :by_reference
+        patch :reactivate, route: "/:id/reactivate", read_action: :by_reference
+        delete :destroy, operation_id: "deleteUser", read_action: :by_reference
       end
 
       base_route "/preferences", Preferences do
@@ -241,6 +241,7 @@ defmodule Flirtual.Accounts do
                     allow_banned: [
                       {Flirtual.Accounts.Session, :current},
                       {User, :read},
+                      {User, :by_reference},
                       {User, :destroy}
                     ]}
     end
