@@ -12,8 +12,8 @@ defmodule Flirtual.Search do
 
   rest do
     routes do
-      base_route "/search", Profile do
-        get :explain, route: "/explain/:kind", operation_id: "explainProspects"
+      base_route "/matchmaking", Profile do
+        get :explain, route: "/queues/:kind/explain", operation_id: "explainProspects"
         get :document, route: "/documents/:user_id", operation_id: "getSearchDocument"
       end
     end

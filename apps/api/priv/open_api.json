@@ -6005,113 +6005,6 @@
         ]
       }
     },
-    "/v2/blocks": {
-      "post": {
-        "operationId": "blockUser",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "target_id": {
-                    "example": "adBxtWMVuzFnCV2onyknAM",
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "target_id"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/block"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Blocks someone the actor can see.",
-        "tags": [
-          "block"
-        ]
-      }
-    },
-    "/v2/blocks/{target_id}": {
-      "delete": {
-        "operationId": "unblockUser",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "target_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Lifts the actor's block on someone.",
-        "tags": [
-          "block"
-        ]
-      }
-    },
     "/v2/config": {
       "get": {
         "operationId": "getConfig",
@@ -7932,90 +7825,16 @@
         ]
       }
     },
-    "/v2/likes": {
-      "delete": {
-        "operationId": "resetLikes",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Forgets the actor's likes nobody returned, so those people come up again.",
-        "tags": [
-          "likes_and_passes"
-        ]
-      },
+    "/v2/matchmaking/documents/{user_id}": {
       "get": {
-        "operationId": "listLikes",
+        "operationId": "getSearchDocument",
         "parameters": [
           {
-            "in": "query",
-            "name": "kind",
-            "required": false,
+            "in": "path",
+            "name": "user_id",
+            "required": true,
             "schema": {
-              "enum": [
-                "love",
-                "friend"
-              ],
               "type": "string"
-            }
-          },
-          {
-            "description": "Only people of this gender, or of one counted under it.",
-            "in": "query",
-            "name": "gender",
-            "required": false,
-            "schema": {
-              "enum": [
-                "man",
-                "woman",
-                "other"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "schema": {
-              "minimum": 0,
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "schema": {
-              "minimum": 0,
-              "type": "integer"
             }
           }
         ],
@@ -8024,21 +7843,6 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "properties": {
-                    "has_more": {
-                      "type": "boolean"
-                    },
-                    "results": {
-                      "items": {
-                        "$ref": "#/components/schemas/likes_and_passes"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "results",
-                    "has_more"
-                  ],
                   "type": "object"
                 }
               }
@@ -8059,69 +7863,15 @@
             "description": "The request is invalid."
           }
         },
-        "summary": "People who liked the actor and are waiting on an answer, those the actor hasn't passed on\nfirst, newest first.\n",
+        "summary": "For debugging: a user's document before hashing, as it would be indexed.",
         "tags": [
-          "likes_and_passes"
+          "search_profile"
         ]
       }
     },
-    "/v2/likes/preview": {
-      "get": {
-        "operationId": "getLikesPreview",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "friend": {
-                      "type": "integer"
-                    },
-                    "love": {
-                      "type": "integer"
-                    },
-                    "thumbnails": {
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "required": [
-                    "love",
-                    "friend",
-                    "thumbnails"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "How many people are waiting on an answer from the actor, with a few avatars.",
-        "tags": [
-          "likes_and_passes"
-        ]
-      }
-    },
-    "/v2/matches/{target_id}": {
+    "/v2/matchmaking/prospects/{target_id}": {
       "delete": {
-        "operationId": "unmatchUser",
+        "operationId": "skipProspect",
         "parameters": [
           {
             "in": "path",
@@ -8158,7 +7908,439 @@
             "description": "The actor may not do this."
           }
         },
-        "summary": "Takes back the actor's answers to someone, ending a match.",
+        "summary": "Drops someone from the actor's queues once they can no longer be seen.",
+        "tags": [
+          "prospect"
+        ]
+      }
+    },
+    "/v2/matchmaking/queues/{kind}": {
+      "get": {
+        "operationId": "getQueue",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "can_undo": {
+                      "type": "boolean"
+                    },
+                    "fallback": {
+                      "type": "boolean"
+                    },
+                    "limits": {
+                      "properties": {
+                        "browses": {
+                          "properties": {
+                            "max": {
+                              "type": "integer"
+                            },
+                            "used": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "max"
+                          ],
+                          "type": "object"
+                        },
+                        "likes": {
+                          "properties": {
+                            "max": {
+                              "type": "integer"
+                            },
+                            "used": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "max"
+                          ],
+                          "type": "object"
+                        },
+                        "reset_at": {
+                          "format": "date-time",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "likes",
+                        "browses",
+                        "reset_at"
+                      ],
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    },
+                    "next": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    "notice": {
+                      "enum": [
+                        "fallback",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "pending": {
+                      "type": "boolean"
+                    },
+                    "previous": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "previous",
+                    "next",
+                    "fallback",
+                    "notice",
+                    "limits",
+                    "can_undo",
+                    "pending"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "What the actor sees next in a mode, and how many likes and passes are left.",
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/v2/matchmaking/queues/{kind}/explain": {
+      "get": {
+        "operationId": "explainProspects",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fallback",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "For debugging: the plan for the actor's next queue refill, and whom it finds.",
+        "tags": [
+          "search_profile"
+        ]
+      }
+    },
+    "/v2/matchmaking/queues/{kind}/notice": {
+      "delete": {
+        "operationId": "dismissQueueNotice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Hides the notice that the queue has run out of people who fit every filter.",
+        "tags": [
+          "queue"
+        ]
+      }
+    },
+    "/v2/matchmaking/queues/{kind}/responses": {
+      "post": {
+        "operationId": "respondToProspect",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "source": {
+                    "enum": [
+                      "love",
+                      "friend",
+                      "direct",
+                      "likes",
+                      "unknown",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "target_id": {
+                    "example": "adBxtWMVuzFnCV2onyknAM",
+                    "type": "string"
+                  },
+                  "type": {
+                    "enum": [
+                      "like",
+                      "pass"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target_id",
+                  "type"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "match": {
+                      "type": "boolean"
+                    },
+                    "match_kind": {
+                      "enum": [
+                        "love",
+                        "friend",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "user_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "user_id",
+                    "match",
+                    "match_kind"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Likes or passes on someone, from Discover, a profile or the likes list.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/v2/matchmaking/queues/{kind}/responses/last": {
+      "delete": {
+        "operationId": "undoResponse",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "unmatched": {
+                      "type": "boolean"
+                    },
+                    "user_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "user_id",
+                    "unmatched"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Takes back the actor's last answer in a mode, putting that person back first.",
         "tags": [
           "likes_and_passes"
         ]
@@ -8444,48 +8626,6 @@
         "summary": "Mark a flag or an acknowledgement as seen.",
         "tags": [
           "moderation_event"
-        ]
-      }
-    },
-    "/v2/passes": {
-      "delete": {
-        "operationId": "resetPasses",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Forgets the actor's passes, so those people come up again.",
-        "tags": [
-          "likes_and_passes"
         ]
       }
     },
@@ -11164,239 +11304,6 @@
         ]
       }
     },
-    "/v2/prospects/{target_id}": {
-      "delete": {
-        "operationId": "skipProspect",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "target_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Drops someone from the actor's queues once they can no longer be seen.",
-        "tags": [
-          "prospect"
-        ]
-      }
-    },
-    "/v2/queues/{kind}": {
-      "get": {
-        "operationId": "getQueue",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "kind",
-            "required": true,
-            "schema": {
-              "enum": [
-                "love",
-                "friend"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "can_undo": {
-                      "type": "boolean"
-                    },
-                    "fallback": {
-                      "type": "boolean"
-                    },
-                    "limits": {
-                      "properties": {
-                        "browses": {
-                          "properties": {
-                            "max": {
-                              "type": "integer"
-                            },
-                            "used": {
-                              "type": "integer"
-                            }
-                          },
-                          "required": [
-                            "used",
-                            "max"
-                          ],
-                          "type": "object"
-                        },
-                        "likes": {
-                          "properties": {
-                            "max": {
-                              "type": "integer"
-                            },
-                            "used": {
-                              "type": "integer"
-                            }
-                          },
-                          "required": [
-                            "used",
-                            "max"
-                          ],
-                          "type": "object"
-                        },
-                        "reset_at": {
-                          "format": "date-time",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "likes",
-                        "browses",
-                        "reset_at"
-                      ],
-                      "type": [
-                        "object",
-                        "null"
-                      ]
-                    },
-                    "next": {
-                      "items": {
-                        "type": "string"
-                      },
-                      "type": "array"
-                    },
-                    "notice": {
-                      "enum": [
-                        "fallback",
-                        null
-                      ],
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "pending": {
-                      "type": "boolean"
-                    },
-                    "previous": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "previous",
-                    "next",
-                    "fallback",
-                    "notice",
-                    "limits",
-                    "can_undo",
-                    "pending"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "What the actor sees next in a mode, and how many likes and passes are left.",
-        "tags": [
-          "queue"
-        ]
-      }
-    },
-    "/v2/queues/{kind}/notice": {
-      "delete": {
-        "operationId": "dismissQueueNotice",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "kind",
-            "required": true,
-            "schema": {
-              "enum": [
-                "love",
-                "friend"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Done."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Hides the notice that the queue has run out of people who fit every filter.",
-        "tags": [
-          "queue"
-        ]
-      }
-    },
     "/v2/relationships": {
       "get": {
         "operationId": "listRelationships",
@@ -11469,6 +11376,489 @@
         "summary": "Every entry of `relationships.json`.",
         "tags": [
           "relationship"
+        ]
+      }
+    },
+    "/v2/relationships/likes": {
+      "delete": {
+        "operationId": "resetLikes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Forgets the actor's likes nobody returned, so those people come up again.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      },
+      "get": {
+        "operationId": "listLikes",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "love",
+                "friend"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only people of this gender, or of one counted under it.",
+            "in": "query",
+            "name": "gender",
+            "required": false,
+            "schema": {
+              "enum": [
+                "man",
+                "woman",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "results": {
+                      "items": {
+                        "$ref": "#/components/schemas/likes_and_passes"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "results",
+                    "has_more"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "People who liked the actor and are waiting on an answer, those the actor hasn't passed on\nfirst, newest first.\n",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/v2/relationships/likes/summary": {
+      "get": {
+        "operationId": "getLikesSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "friend": {
+                      "type": "integer"
+                    },
+                    "love": {
+                      "type": "integer"
+                    },
+                    "thumbnails": {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "love",
+                    "friend",
+                    "thumbnails"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "How many people are waiting on an answer from the actor, with a few avatars.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/v2/relationships/passes": {
+      "delete": {
+        "operationId": "resetPasses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Forgets the actor's passes, so those people come up again.",
+        "tags": [
+          "likes_and_passes"
+        ]
+      }
+    },
+    "/v2/relationships/{target_id}": {
+      "get": {
+        "operationId": "getRelationship",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "conversation_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "distance": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "kind": {
+                      "enum": [
+                        "love",
+                        "friend",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "liked_me": {
+                      "enum": [
+                        "love",
+                        "friend",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "matched": {
+                      "type": "boolean"
+                    },
+                    "prefers_my_gender": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "time_diff": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "type": {
+                      "enum": [
+                        "like",
+                        "pass",
+                        null
+                      ],
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "blocked",
+                    "matched"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Where the signed-in user stands with another.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/v2/relationships/{target_id}/block": {
+      "delete": {
+        "operationId": "unblockUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Lifts the actor's block on someone.",
+        "tags": [
+          "block"
+        ]
+      },
+      "post": {
+        "operationId": "blockUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/block"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Blocks someone the actor can see.",
+        "tags": [
+          "block"
+        ]
+      }
+    },
+    "/v2/relationships/{target_id}/match": {
+      "delete": {
+        "operationId": "unmatchUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Takes back the actor's answers to someone, ending a match.",
+        "tags": [
+          "likes_and_passes"
         ]
       }
     },
@@ -11938,289 +12328,6 @@
         "summary": "Mark the report reviewed; the last of them lifts an automatic shadowban.",
         "tags": [
           "report"
-        ]
-      }
-    },
-    "/v2/responses": {
-      "post": {
-        "operationId": "respondToProspect",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "kind": {
-                    "enum": [
-                      "love",
-                      "friend"
-                    ],
-                    "type": "string"
-                  },
-                  "source": {
-                    "enum": [
-                      "love",
-                      "friend",
-                      "direct",
-                      "likes",
-                      "unknown",
-                      null
-                    ],
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "target_id": {
-                    "example": "adBxtWMVuzFnCV2onyknAM",
-                    "type": "string"
-                  },
-                  "type": {
-                    "enum": [
-                      "like",
-                      "pass"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "kind",
-                  "target_id",
-                  "type"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "match": {
-                      "type": "boolean"
-                    },
-                    "match_kind": {
-                      "enum": [
-                        "love",
-                        "friend",
-                        null
-                      ],
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "user_id": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "user_id",
-                    "match",
-                    "match_kind"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Likes or passes on someone, from Discover, a profile or the likes list.",
-        "tags": [
-          "likes_and_passes"
-        ]
-      }
-    },
-    "/v2/responses/{kind}/last": {
-      "delete": {
-        "operationId": "undoResponse",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "kind",
-            "required": true,
-            "schema": {
-              "enum": [
-                "love",
-                "friend"
-              ],
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "unmatched": {
-                      "type": "boolean"
-                    },
-                    "user_id": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "user_id",
-                    "unmatched"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Takes back the actor's last answer in a mode, putting that person back first.",
-        "tags": [
-          "likes_and_passes"
-        ]
-      }
-    },
-    "/v2/search/documents/{user_id}": {
-      "get": {
-        "operationId": "getSearchDocument",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "For debugging: a user's document before hashing, as it would be indexed.",
-        "tags": [
-          "search_profile"
-        ]
-      }
-    },
-    "/v2/search/explain/{kind}": {
-      "get": {
-        "operationId": "explainProspects",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "kind",
-            "required": true,
-            "schema": {
-              "enum": [
-                "love",
-                "friend"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "fallback",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "For debugging: the plan for the actor's next queue refill, and whom it finds.",
-        "tags": [
-          "search_profile"
         ]
       }
     },
@@ -14549,120 +14656,6 @@
           }
         },
         "summary": "Records how many times the user has been asked to rate the app.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/relationship": {
-      "get": {
-        "operationId": "getRelationship",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "blocked": {
-                      "type": "boolean"
-                    },
-                    "conversation_id": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "distance": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "kind": {
-                      "enum": [
-                        "love",
-                        "friend",
-                        null
-                      ],
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "liked_me": {
-                      "enum": [
-                        "love",
-                        "friend",
-                        null
-                      ],
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "matched": {
-                      "type": "boolean"
-                    },
-                    "prefers_my_gender": {
-                      "type": [
-                        "boolean",
-                        "null"
-                      ]
-                    },
-                    "time_diff": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    },
-                    "type": {
-                      "enum": [
-                        "like",
-                        "pass",
-                        null
-                      ],
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "blocked",
-                    "matched"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "Where the signed-in user stands with another.",
         "tags": [
           "user"
         ]

@@ -866,7 +866,7 @@ defmodule Flirtual.Accounts.User do
                     distance: [type: :string]
                   ]
 
-      argument :id, LegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
 
       run Flirtual.Accounts.Actions.Relationship
     end

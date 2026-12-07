@@ -84,7 +84,7 @@ async function profileUserId(slug: string, signal: AbortSignal) {
 export const relationshipKey = (userId: string) => ["relationship", userId] as const;
 export async function relationshipFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof relationshipKey>>) {
 	if (!isUid(userId)) return null;
-	const { data } = await getRelationship({ path: { id: userId }, signal });
+	const { data } = await getRelationship({ path: { target_id: userId }, signal });
 	return data;
 }
 

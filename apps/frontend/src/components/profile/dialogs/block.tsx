@@ -47,7 +47,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 						<Button
 							size="sm"
 							onClick={async () => {
-								await blockUser({ body: { target_id: user.id } })
+								await blockUser({ path: { target_id: user.id } })
 									.then(() => toasts.add(t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })))
 									.catch(toasts.addError);
 

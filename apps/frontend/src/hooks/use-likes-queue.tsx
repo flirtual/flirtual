@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { apiErrorCode, respondToProspect, unmatchUser } from "@flirtual/api-client";
 import type { LikesAndPasses } from "@flirtual/api-client";
-import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
+import { getLikesSummaryQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { preloadProfile } from "~/components/profile";
 import { useNavigate } from "~/i18n";
@@ -32,7 +32,7 @@ function invalidateMatch(userId: string) {
 		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
 		invalidate({ queryKey: likesYouKey() }),
-		invalidate({ queryKey: getLikesPreviewQueryKey() }),
+		invalidate({ queryKey: getLikesSummaryQueryKey() }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }
@@ -142,7 +142,8 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 				}
 
 				const { data: { match, match_kind: matchKind } } = await respondToProspect({
-					body: { target_id: userId, type: action, kind, source: "likes" }
+					path: { kind },
+					body: { target_id: userId, type: action, source: "likes" }
 				});
 
 				void invalidateMatch(userId);

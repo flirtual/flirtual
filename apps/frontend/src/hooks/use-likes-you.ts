@@ -3,7 +3,7 @@ import { useDeferredValue } from "react";
 
 import { listLikes } from "@flirtual/api-client";
 import type { ListLikesResponse } from "@flirtual/api-client";
-import { getLikesPreviewOptions } from "@flirtual/api-client/react-query";
+import { getLikesSummaryOptions } from "@flirtual/api-client/react-query";
 import type { LikesYouFilters } from "~/matchmaking";
 import {
 	invalidate,
@@ -12,15 +12,15 @@ import {
 	useQuery
 } from "~/query";
 
-export function preloadLikesYouPreview() {
-	const options = getLikesPreviewOptions();
+export function preloadLikesYouSummary() {
+	const options = getLikesSummaryOptions();
 
 	if (queryClient.getQueryState(options.queryKey)) return;
 	return queryClient.prefetchQuery(options);
 }
 
-export function useLikesYouPreview() {
-	const { queryKey, queryFn } = getLikesPreviewOptions();
+export function useLikesYouSummary() {
+	const { queryKey, queryFn } = getLikesSummaryOptions();
 	return useQuery({ queryKey, queryFn });
 }
 

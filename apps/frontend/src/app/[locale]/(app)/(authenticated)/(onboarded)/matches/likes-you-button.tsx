@@ -8,7 +8,7 @@ import { ButtonLink } from "~/components/button";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Image } from "~/components/image";
-import { useLikesYouPreview } from "~/hooks/use-likes-you";
+import { useLikesYouSummary } from "~/hooks/use-likes-you";
 import { useSession } from "~/hooks/use-session";
 import { urls } from "~/urls";
 
@@ -16,7 +16,7 @@ export const LikesYouButton: FC = withSuspense(() => {
 	const { t } = useTranslation();
 
 	const { user } = useSession();
-	const preview = useLikesYouPreview();
+	const preview = useLikesYouSummary();
 
 	return (
 		<ButtonLink

@@ -3,7 +3,7 @@ import { useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useInView } from "react-intersection-observer";
 
-import { useLikesYou, useLikesYouPreview } from "~/hooks/use-likes-you";
+import { useLikesYou, useLikesYouSummary } from "~/hooks/use-likes-you";
 import type { LikesYouFilters } from "~/matchmaking";
 
 import { LikeListItem } from "./list-item";
@@ -15,7 +15,7 @@ export interface LikesListProps {
 export const LikesList: FC<LikesListProps> = ({ filters }) => {
 	const { t } = useTranslation();
 	const { data, loadMore } = useLikesYou(filters);
-	const { love, friend } = useLikesYouPreview();
+	const { love, friend } = useLikesYouSummary();
 	const items = data.flatMap((page) => page.results);
 	const total = love + friend;
 

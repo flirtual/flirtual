@@ -17,37 +17,31 @@ defmodule Flirtual.Matchmaking do
 
   rest do
     routes do
-      base_route "/queues", Queue do
-        get :current, route: "/:kind", operation_id: "getQueue"
-        delete :dismiss_notice, route: "/:kind/notice"
+      base_route "/matchmaking/queues/:kind", Queue do
+        get :current, route: "/", operation_id: "getQueue"
+        delete :dismiss_notice, route: "/notice", operation_id: "dismissQueueNotice"
       end
 
-      base_route "/responses", LikesAndPasses do
+      base_route "/matchmaking/queues/:kind/responses", LikesAndPasses do
         post :respond, operation_id: "respondToProspect"
-        delete :undo, route: "/:kind/last", operation_id: "undoResponse"
+        delete :undo, route: "/last", operation_id: "undoResponse"
       end
 
-      base_route "/likes", LikesAndPasses do
-        index :received, operation_id: "listLikes"
-        get :preview, route: "/preview", operation_id: "getLikesPreview"
-        delete :reset_likes, route: "/", operation_id: "resetLikes"
+      base_route "/matchmaking/prospects", Prospect do
+        delete :skip, route: "/:target_id", operation_id: "skipProspect"
       end
 
-      base_route "/passes", LikesAndPasses do
-        delete :reset_passes, route: "/", operation_id: "resetPasses"
+      base_route "/relationships", LikesAndPasses do
+        index :received, route: "/likes", operation_id: "listLikes"
+        get :preview, route: "/likes/summary", operation_id: "getLikesSummary"
+        delete :reset_likes, route: "/likes", operation_id: "resetLikes"
+        delete :reset_passes, route: "/passes", operation_id: "resetPasses"
+        delete :unmatch, route: "/:target_id/match", operation_id: "unmatchUser"
       end
 
-      base_route "/matches", LikesAndPasses do
-        delete :unmatch, route: "/:target_id", operation_id: "unmatchUser"
-      end
-
-      base_route "/prospects", Prospect do
-        delete :skip, route: "/:target_id"
-      end
-
-      base_route "/blocks", Block do
-        post :create, operation_id: "blockUser"
-        delete :unblock, route: "/:target_id", operation_id: "unblockUser"
+      base_route "/relationships/:target_id/block", Block do
+        post :create, route: "/", operation_id: "blockUser"
+        delete :unblock, route: "/", operation_id: "unblockUser"
       end
     end
   end

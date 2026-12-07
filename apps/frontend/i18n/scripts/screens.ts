@@ -88,7 +88,7 @@ async function waitForImages(page: Page) {
 // to Swoosh's dev mailbox and opens its HTML.
 async function matchEmail({ page, request, base, apiOrigin, settle }: ScreenContext, mode: "friend" | "love") {
 	const { userId } = await profileId(request, apiOrigin, mode === "love" ? profiles.likerLove : profiles.likerHomie);
-	const response = await request.post(`${apiOrigin}/v2/responses`, { data: { type: "like", kind: mode, target_id: userId, source: "direct" } });
+	const response = await request.post(`${apiOrigin}/v2/matchmaking/queues/${mode}/responses`, { data: { type: "like", target_id: userId, source: "direct" } });
 	if (!response.ok() && response.status() !== 409) throw new Error(`like failed: ${response.status()} ${await response.text()}`);
 
 	const recipient = mode === "love" ? likerEmails.love : likerEmails.friend;

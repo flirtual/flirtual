@@ -2,7 +2,7 @@ import type { GetQueueResponse, ListLikesData, RespondToProspectData } from "@fl
 import { homieMode } from "~/features";
 
 // Never narrow: older matches, likes and conversations still carry "friend".
-export const ProspectKind = ["love", "friend"] as const satisfies ReadonlyArray<RespondToProspectData["body"]["kind"]>;
+export const ProspectKind = ["love", "friend"] as const satisfies ReadonlyArray<RespondToProspectData["path"]["kind"]>;
 export type ProspectKind = (typeof ProspectKind)[number];
 
 export const prospectKinds = (homieMode

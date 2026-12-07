@@ -251,14 +251,13 @@ struct API: Sendable {
     private var restURL: URL { URL(string: "/v2/", relativeTo: baseURL)!.absoluteURL }
 
     func queue(_ mode: Mode) async throws -> Queue {
-        try await request("queues/\(mode.rawValue)", base: restURL)
+        try await request("matchmaking/queues/\(mode.rawValue)", base: restURL)
     }
 
     func respond(_ type: String, to userId: String, mode: Mode, source: String? = nil) async throws -> Response {
         do {
-            return try await request("responses", method: "POST", body: [
+            return try await request("matchmaking/queues/\(mode.rawValue)/responses", method: "POST", body: [
                 "type": type,
-                "kind": mode.rawValue,
                 "target_id": userId,
                 "source": source ?? mode.rawValue
             ], base: restURL)
@@ -270,11 +269,11 @@ struct API: Sendable {
     }
 
     func unmatch(_ userId: String) async throws {
-        let _: Empty = try await request("matches/\(userId)", method: "DELETE", base: restURL)
+        let _: Empty = try await request("relationships/\(userId)/match", method: "DELETE", base: restURL)
     }
 
     func likes(offset: Int = 0) async throws -> LikeList {
-        try await request("likes", query: ["offset": String(offset)], base: restURL)
+        try await request("relationships/likes", query: ["offset": String(offset)], base: restURL)
     }
 
     func user(_ id: String) async throws -> User {
@@ -282,7 +281,7 @@ struct API: Sendable {
     }
 
     func relationship(_ userId: String) async throws -> Relationship {
-        try await request("users/\(userId)/relationship")
+        try await request("relationships/\(userId)", base: restURL)
     }
 
     func entries(_ file: String, locale: String? = nil) async throws -> [DataEntry] {
@@ -310,7 +309,7 @@ struct API: Sendable {
     }
 
     func block(_ userId: String) async throws {
-        let _: Empty = try await request("blocks", method: "POST", body: ["target_id": userId], base: restURL)
+        let _: Empty = try await request("relationships/\(userId)/block", method: "POST", base: restURL)
     }
 
     func imageURL(_ image: ProfileImage, variant: String = "profile") -> URL {

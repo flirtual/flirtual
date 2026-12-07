@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
 import { apiErrorCode, respondToProspect, undoResponse } from "@flirtual/api-client";
-import { getLikesPreviewQueryKey } from "@flirtual/api-client/react-query";
+import { getLikesSummaryQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
@@ -61,7 +61,7 @@ export function invalidateMatch(userId: string) {
 	return Promise.all([
 		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
-		invalidate({ queryKey: getLikesPreviewQueryKey() }),
+		invalidate({ queryKey: getLikesSummaryQueryKey() }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }
@@ -177,7 +177,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			try {
 				const { match, match_kind: matchKind, user_id: finalUserId } = action === "undo"
 					? { match: false, match_kind: null, ...(await undoResponse({ path: { kind: mode } })).data }
-					: (await respondToProspect({ body: { target_id: userId, type: action, kind: mode, source } })).data;
+					: (await respondToProspect({ path: { kind: mode }, body: { target_id: userId, type: action, source } })).data;
 
 				void invalidateMatch(finalUserId);
 				const conversationId = await newConversationId(meId, finalUserId);

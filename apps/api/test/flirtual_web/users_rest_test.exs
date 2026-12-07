@@ -162,7 +162,7 @@ defmodule FlirtualWeb.UsersRestTest do
       [me, them] = [insert_user("me"), insert_user("them")]
       match(me, them)
 
-      body = json_response(get_as(me, "/v2/users/#{them.id}/relationship"), 200)
+      body = json_response(get_as(me, "/v2/relationships/#{them.id}"), 200)
 
       assert {body["matched"], body["type"], body["kind"], is_binary(body["conversation_id"])} ==
                {true, "like", "love", true}
@@ -179,10 +179,10 @@ defmodule FlirtualWeb.UsersRestTest do
       like(them, free)
       like(them, premium)
 
-      assert {json_response(get_as(free, "/v2/users/#{them.id}/relationship"), 200)[
+      assert {json_response(get_as(free, "/v2/relationships/#{them.id}"), 200)[
                 "liked_me"
               ],
-              json_response(get_as(premium, "/v2/users/#{them.id}/relationship"), 200)[
+              json_response(get_as(premium, "/v2/relationships/#{them.id}"), 200)[
                 "liked_me"
               ]} == {nil, "love"}
     end
