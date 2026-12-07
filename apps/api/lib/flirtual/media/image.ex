@@ -177,6 +177,8 @@ defmodule Flirtual.Media.Image do
       constraints items: [instance_of: __MODULE__]
       transaction? true
 
+      argument :profile_id, Flirtual.Accounts.UserReference, allow_nil?: false
+
       argument :images, {:array, :map} do
         allow_nil? false
 
@@ -333,9 +335,14 @@ defmodule Flirtual.Media.Image do
       authorize_if Checks.SharesWorld
     end
 
-    policy action([:create_upload, :set_profile_images, :attach]) do
+    policy action([:create_upload, :attach]) do
       description "signed-in users, for their own profile"
       authorize_if Flirtual.Checks.SignedIn
+    end
+
+    policy action(:set_profile_images) do
+      description "signed-in users, for their own profile"
+      authorize_if {Flirtual.Checks.ActorReferenced, argument: :profile_id}
     end
 
     policy action(:reorder) do

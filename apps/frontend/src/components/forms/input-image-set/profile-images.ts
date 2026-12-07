@@ -24,6 +24,7 @@ export async function saveProfileImages(images: Array<ImageSetValue>) {
 	if (images.length === 0) return;
 
 	await setProfileImages({
+		path: { profile_id: "me" },
 		body: {
 			images: images.map((image) => image.uploaded
 				? {

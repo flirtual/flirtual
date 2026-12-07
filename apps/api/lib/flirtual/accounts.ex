@@ -112,8 +112,6 @@ defmodule Flirtual.Accounts do
 
       base_route "/users", User do
         get :by_reference, route: "/:id", operation_id: "getUser"
-        get :by_slug, route: "/by-slug/:slug", operation_id: "getUserBySlug"
-        get :feedback, route: "/by-slug/:slug/feedback", operation_id: "getFeedbackProfile"
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
 
         patch :update, operation_id: "updateUser", read_action: :by_reference
@@ -125,6 +123,10 @@ defmodule Flirtual.Accounts do
         put(:deactivate, route: "/:id/deactivation", read_action: :by_reference)
         delete :reactivate, route: "/:id/deactivation", read_action: :by_reference
         delete :destroy, operation_id: "deleteUser", read_action: :by_reference
+      end
+
+      base_route "/profiles", User do
+        get :feedback, route: "/:slug/feedback", operation_id: "getFeedbackProfile"
       end
 
       base_route "/users", Preferences do

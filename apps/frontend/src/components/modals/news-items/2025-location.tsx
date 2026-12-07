@@ -49,11 +49,11 @@ export const Location2025: FC<{ onSaved?: () => void }> = ({ onSaved }) => {
 						onSubmit={async ({ timezone, weightLocation, geolocation }) => {
 							await Promise.all([
 								updateProfile.mutateAsync({
-									path: { user_id: user.id },
+									path: { id: user.id },
 									body: { timezone: timezone ?? null }
 								}),
 								updateCustomWeights.mutateAsync({
-									path: { user_id: user.id },
+									path: { id: user.id },
 									body: { custom_weights: { location: weightLocation } }
 								}),
 								applyGeolocation(geolocation).catch(toasts.addError)

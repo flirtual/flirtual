@@ -21,7 +21,7 @@ defmodule FlirtualWeb.FeedbackRestTest do
     :ok
   end
 
-  defp feedback(conn, slug), do: get(conn, "/v2/users/by-slug/#{slug}/feedback")
+  defp feedback(conn, slug), do: get(conn, "/v2/profiles/#{slug}/feedback")
 
   defp bot do
     token = Application.fetch_env!(:flirtual, :feedback_access_token)

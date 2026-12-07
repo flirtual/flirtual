@@ -20,7 +20,9 @@ defmodule Flirtual.Media.ImageActionsTest do
   defp set_images(actor, images) do
     Oban.Testing.with_testing_mode(:manual, fn ->
       Image
-      |> Ash.ActionInput.for_action(:set_profile_images, %{images: images}, actor: actor)
+      |> Ash.ActionInput.for_action(:set_profile_images, %{profile_id: :me, images: images},
+        actor: actor
+      )
       |> Ash.run_action()
     end)
   end
@@ -206,6 +208,25 @@ defmodule Flirtual.Media.ImageActionsTest do
 
     assert Enum.all?(1..100, fn _ -> match?({:ok, %{id: _, upload_token: _}}, create.()) end)
     assert {:error, %Ash.Error.Forbidden{errors: [%AshRateLimiter.LimitExceeded{}]}} = create.()
+  end
+
+  # Catches: the profile in the path ignored, so an image is deleted from under any profile's
+  # path, or never deleted from its own.
+  test "an image is deleted only under its own profile's path", %{owner: owner, other: other} do
+    mine = image(profile_id: owner.id)
+    token = Flirtual.Test.Accounts.session!(owner).token
+
+    delete_image = fn profile_id ->
+      conn =
+        :delete
+        |> Plug.Test.conn("/v2/profiles/#{profile_id}/images/#{mine.id}")
+        |> Plug.Test.init_test_session(user_token: token)
+
+      Oban.Testing.with_testing_mode(:manual, fn -> FlirtualWeb.Endpoint.call(conn, []) end).status
+    end
+
+    assert {delete_image.(other.id), delete_image.(owner.id)} == {404, 204}
+    assert Ash.get(Image, mine.id, authorize?: false, not_found_error?: false) == {:ok, nil}
   end
 
   describe "the pipeline's REST boundary" do

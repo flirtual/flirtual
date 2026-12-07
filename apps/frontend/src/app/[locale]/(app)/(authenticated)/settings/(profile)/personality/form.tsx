@@ -47,7 +47,7 @@ export const PersonalityForm: FC = () => {
 			className="flex flex-col gap-8"
 			fields={personality}
 			onSubmit={async (body) => {
-				await updatePersonality.mutateAsync({ path: { user_id: user.id }, body });
+				await updatePersonality.mutateAsync({ path: { id: user.id }, body });
 				toasts.add(t("saved_personality"));
 			}}
 		>

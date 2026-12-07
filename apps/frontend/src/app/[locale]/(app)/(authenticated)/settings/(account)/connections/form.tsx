@@ -59,7 +59,7 @@ export const ConnectionsForm: FC = () => {
 					}
 
 					await updateProfile.mutateAsync({
-						path: { user_id: user.id },
+						path: { id: user.id },
 						body: {
 							vrchat: form.fields.vrchat.changed ? vrchat.trim() : undefined,
 							facetime: facetime.trim() || null,

@@ -14,15 +14,18 @@ defmodule Flirtual.Media do
 
   rest do
     routes do
+      base_route "/profiles/:profile_id/images", Image do
+        put(:set_profile_images, route: "/", operation_id: "setProfileImages")
+        delete :destroy, operation_id: "deleteImage"
+      end
+
       base_route "/images", Image do
         get :read
         post :create_upload, route: "/uploads"
-        post :set_profile_images, route: "/profile", operation_id: "setProfileImages"
         post :record_variants, route: "/variants"
         post :search, route: "/search", operation_id: "searchImages"
         index :similar, route: "/:image_id/similar", operation_id: "listSimilarImages"
         index :in_world, route: "/worlds/:world_id", operation_id: "listWorldImages"
-        delete :destroy
         delete :quarantine, route: "/:id/illegal"
       end
     end

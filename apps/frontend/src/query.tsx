@@ -5,7 +5,7 @@ import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
-import { apiErrorCode, countUsers, getConfig, getQueue, getRelationship, getSession, getUser, getUserBySlug, listTimezones } from "@flirtual/api-client";
+import { apiErrorCode, countUsers, getConfig, getProfile, getQueue, getRelationship, getSession, getUser, listTimezones } from "@flirtual/api-client";
 import type { GetConfigResponse } from "@flirtual/api-client";
 import { countUsersQueryKey, getConfigQueryKey, listTimezonesQueryKey } from "@flirtual/api-client/react-query";
 
@@ -60,17 +60,25 @@ export function timezonesOptions() {
 
 export const userKey = (userId?: string | null) => ["user", userId || null] as const;
 
-// Someone nobody may see, or who doesn't exist, is null.
+// The user a key names, by id or by their profile's slug. Someone nobody may see, or who
+// doesn't exist, is null.
 export async function userFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof userKey>>) {
 	if (!userId) return null;
 
-	const { data, error, response } = isUid(userId)
-		? await getUser({ path: { id: userId }, query: { include: userInclude }, signal, throwOnError: false })
-		: await getUserBySlug({ path: { slug: userId.slice(0, 20) }, query: { include: userInclude }, signal, throwOnError: false });
+	const id = isUid(userId) ? userId : await profileUserId(userId, signal);
+	if (!id) return null;
 
+	const { data, error, response } = await getUser({ path: { id }, query: { include: userInclude }, signal, throwOnError: false });
 	if (response?.status === 404 || response?.status === 400) return null;
 	if (!data) throw error;
 	return data as User;
+}
+
+async function profileUserId(slug: string, signal: AbortSignal) {
+	const { data, error, response } = await getProfile({ path: { id: slug }, signal, throwOnError: false });
+	if (response?.status === 404 || response?.status === 400) return null;
+	if (!data) throw error;
+	return data.user_id;
 }
 
 export const relationshipKey = (userId: string) => ["relationship", userId] as const;

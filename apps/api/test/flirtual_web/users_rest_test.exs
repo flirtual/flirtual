@@ -122,15 +122,16 @@ defmodule FlirtualWeb.UsersRestTest do
 
   defp set!(%{id: id}, fields), do: id |> get() |> Ash.Seed.update!(fields)
 
-  describe "by slug" do
-    # Catches: the slug ignored, so some other user comes back.
-    test "finds the user it names" do
+  describe "a profile by reference" do
+    # Catches: the slug or id ignored, so some other profile comes back, or `me` read as a slug.
+    test "finds the profile a slug, an id or me names" do
       [me, them] = [insert_user("me"), insert_user("them")]
+      profile_of = &json_response(get_as(me, "/v2/profiles/#{&1}"), 200)["user_id"]
 
-      assert json_response(get_as(me, "/v2/users/by-slug/profilesthem"), 200)["id"] ==
-               them.id
+      assert {profile_of.("profilesthem"), profile_of.(them.id), profile_of.("me")} ==
+               {them.id, them.id, me.id}
 
-      assert get_as(me, "/v2/users/by-slug/profilesnobody").status == 404
+      assert get_as(me, "/v2/profiles/profilesnobody").status == 404
     end
   end
 

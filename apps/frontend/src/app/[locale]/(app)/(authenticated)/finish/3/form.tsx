@@ -40,7 +40,7 @@ export const Finish3Form: FC = () => {
 			requireChange={false}
 			onSubmit={async ({ defaultInterests, customInterests }) => {
 				await updateProfile.mutateAsync({
-					path: { user_id: user.id },
+					path: { id: user.id },
 					body: { custom_interests: customInterests, interests: defaultInterests }
 				})
 					.then(() => {

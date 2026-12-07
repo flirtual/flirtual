@@ -41,7 +41,7 @@ export const Finish5Form: React.FC = () => {
 					requireChange={false}
 					onSubmit={async ({ vrchat, facetime }, form) => {
 						await updateProfile.mutateAsync({
-							path: { user_id: user.id },
+							path: { id: user.id },
 							body: {
 								vrchat: form.fields.vrchat.changed ? vrchat.trim() : undefined,
 								facetime: facetime.trim() || null

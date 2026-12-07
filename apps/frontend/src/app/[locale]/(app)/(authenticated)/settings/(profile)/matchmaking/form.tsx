@@ -148,7 +148,7 @@ export const MatchmakingForm: FC = () => {
 				const [agemin, agemax] = values.age;
 				await Promise.all([
 					updateProfile.mutateAsync({
-						path: { user_id: user.id },
+						path: { id: user.id },
 						body: {
 							required: ["relationship_types"],
 							relationship_types: values.relationship_types,
@@ -165,7 +165,7 @@ export const MatchmakingForm: FC = () => {
 						}
 					}),
 					updateCustomWeights.mutateAsync({
-						path: { user_id: user.id },
+						path: { id: user.id },
 						body: {
 							custom_weights: {
 								location: values.weight_location,
@@ -183,7 +183,7 @@ export const MatchmakingForm: FC = () => {
 						}
 					}),
 					advancedFilters && updateAdvancedFilters.mutateAsync({
-						path: { user_id: user.id },
+						path: { id: user.id },
 						body: {
 							advanced_filters: selectionsToAdvancedFilters(values.advancedIncludes, values.advancedExcludes)
 						}

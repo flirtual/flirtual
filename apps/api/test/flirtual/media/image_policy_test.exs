@@ -102,13 +102,24 @@ defmodule Flirtual.Media.ImagePolicyTest do
     refute Ash.can?({Image, :record_variants}, nil)
   end
 
-  # Catches: the pipeline's token, or no session, minting upload tokens or editing a profile.
-  test "uploads and profile images are for signed-in users", context do
-    for action <- [:create_upload, :set_profile_images] do
-      assert {action, Ash.can?({Image, action}, context.other),
-              Ash.can?({Image, action}, %Pipeline{}), Ash.can?({Image, action}, nil)} ==
-               {action, true, false, false}
+  # Catches: the pipeline's token, or no session, minting upload tokens.
+  test "uploads are for signed-in users", context do
+    assert {Ash.can?({Image, :create_upload}, context.other),
+            Ash.can?({Image, :create_upload}, %Pipeline{}),
+            Ash.can?({Image, :create_upload}, nil)} == {true, false, false}
+  end
+
+  # Catches: setting the images of a profile other than your own, or with no session.
+  test "profile images are set only on your own profile", context do
+    can_set? = fn actor, profile_id ->
+      Image
+      |> Ash.ActionInput.for_action(:set_profile_images, %{profile_id: profile_id, images: []})
+      |> Ash.can?(actor)
     end
+
+    assert {can_set?.(context.other, "me"), can_set?.(context.other, context.other.id),
+            can_set?.(context.other, context.owner.id), can_set?.(%Pipeline{}, "me"),
+            can_set?.(nil, "me")} == {true, true, false, false, false}
   end
 
   # Catches: reverse image search, which reveals who else uses a picture, open to users.

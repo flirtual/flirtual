@@ -330,13 +330,6 @@ defmodule Flirtual.Accounts.User do
       prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :id}
     end
 
-    read :by_slug do
-      description "The user whose profile has this slug."
-      argument :slug, :string, allow_nil?: false
-      get? true
-      filter expr(profile.slug == ^arg(:slug))
-    end
-
     read :actor do
       description "The user, with what policies read of them as an actor (`actor_load/0`)."
       get_by [:id]

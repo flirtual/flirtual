@@ -355,7 +355,7 @@ defmodule Flirtual.Faker do
       Image
       |> Ash.ActionInput.for_action(
         :set_profile_images,
-        %{images: Enum.map(file_ids, &%{original_file: &1})},
+        %{profile_id: profile.user_id, images: Enum.map(file_ids, &%{original_file: &1})},
         actor: Accounts.get_actor!(profile.user_id)
       )
       |> Ash.run_action()

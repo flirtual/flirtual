@@ -152,6 +152,13 @@ defmodule Flirtual.Profiles.Profile do
       filter expr(user_id == ^arg(:user_id))
     end
 
+    read :by_reference do
+      description "The profile an id or slug names, or the signed-in user's for `me`."
+      argument :id, Flirtual.Profiles.ProfileReference, allow_nil?: false
+      get? true
+      prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :id, field: :user_id}
+    end
+
     update :update do
       description "Change what the profile says about its owner."
       require_atomic? false

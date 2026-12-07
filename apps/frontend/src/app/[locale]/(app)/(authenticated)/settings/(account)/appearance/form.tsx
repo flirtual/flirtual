@@ -113,7 +113,7 @@ const ProfileColorSelect: FC = () => {
 		mutationFn: async (colors: ProfileColors) => {
 			if (!user.premium) return;
 			await updateProfileColors({
-				path: { user_id: user.id },
+				path: { id: user.id },
 				body: { color_1: colors.color1, color_2: colors.color2 }
 			});
 		}

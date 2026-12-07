@@ -49,7 +49,7 @@ export const Onboarding2Form: FC = () => {
 			requireChange={false}
 			onSubmit={async (values) => {
 				await updateProfile.mutateAsync({
-					path: { user_id: user.id },
+					path: { id: user.id },
 					body: values
 				});
 

@@ -67,7 +67,7 @@ export const InfoForm: FC = () => {
 						body: { born_at: toLocalDateString(bornAt) }
 					}),
 					updateProfile.mutateAsync({
-						path: { user_id: user.id },
+						path: { id: user.id },
 						body: {
 							required: ["new"],
 							country: country ?? null,

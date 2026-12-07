@@ -243,23 +243,25 @@ export const ImageToolbar: React.FC<{
 								</DialogFooter>
 							</AlertDialogContent>
 						</AlertDialog>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={async () => {
-										await deleteImage({ path: { id: image.id } })
-											.then(() => toasts.add(t("image_deleted")))
-											.catch(toasts.addError);
+						{image.profile_id && (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<button
+										type="button"
+										onClick={async () => {
+											await deleteImage({ path: { profile_id: image.profile_id!, id: image.id } })
+												.then(() => toasts.add(t("image_deleted")))
+												.catch(toasts.addError);
 
-										await deleted();
-									}}
-								>
-									<Trash2 className="size-5" />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent>{t("delete_image")}</TooltipContent>
-						</Tooltip>
+											await deleted();
+										}}
+									>
+										<Trash2 className="size-5" />
+									</button>
+								</TooltipTrigger>
+								<TooltipContent>{t("delete_image")}</TooltipContent>
+							</Tooltip>
+						)}
 					</div>
 				)}
 			</div>

@@ -63,7 +63,7 @@ export const Onboarding1Form: FC = () => {
 						body: { born_at: toLocalDateString(bornAt), required: ["born_at"] }
 					}),
 					updateProfile.mutateAsync({
-						path: { user_id: user.id },
+						path: { id: user.id },
 						body: {
 							country: values.country ?? null,
 							timezone: values.timezone ?? null,

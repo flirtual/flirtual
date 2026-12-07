@@ -118,10 +118,10 @@ async function matchEmail({ page, request, base, apiOrigin, settle }: ScreenCont
 }
 
 async function profileId(request: APIRequestContext, apiOrigin: string, slug: string) {
-	const response = await request.get(`${apiOrigin}/v2/users/by-slug/${slug}`);
+	const response = await request.get(`${apiOrigin}/v2/profiles/${slug}`);
 	if (!response.ok()) throw new Error(`profile ${slug}: ${response.status()}`);
-	const user = await response.json() as { id: string };
-	return { userId: user.id };
+	const profile = await response.json() as { user_id: string };
+	return { userId: profile.user_id };
 }
 
 // The team list shows real people; keep one member per role, renamed to sample profiles with
