@@ -3,21 +3,14 @@ defmodule Flirtual.Matchmaking.Query do
   Who a user may meet, and how well each suits them, as data: hard filters on the search
   document and weighted factors of its score, for `Flirtual.Search.Profile`'s `:prospects`.
   """
-  import Ecto.Query
-
   require Ash.Query
   import Flirtual.Utilities
-  alias Flirtual.Data.{Gender, Platform}
 
-  alias Flirtual.Features
-  alias Flirtual.Matchmaking.Query
-  alias Flirtual.Repo
-  alias Flirtual.Search
-  alias Flirtual.User
-  alias Flirtual.User.Profile
-  alias Flirtual.Profiles.AdvancedFilter
-  alias Flirtual.Matchmaking.{Block, LikesAndPasses}
-  alias Flirtual.User.Profile.Preferences
+  alias Flirtual.Accounts.User
+  alias Flirtual.Data.{Gender, Platform}
+  alias Flirtual.{Features, Search}
+  alias Flirtual.Matchmaking.{Block, LikesAndPasses, Query}
+  alias Flirtual.Profiles.{AdvancedFilter, Profile, ProfilePreferences, Tags}
 
   @everyone Gender.all()
             |> Enum.filter(&(&1.simple == true or &1.default == true))
@@ -39,6 +32,9 @@ defmodule Flirtual.Matchmaking.Query do
 
   def default_size, do: @default_size
 
+  @doc "What `build/3` reads of the user, to load on an `Accounts.User`."
+  def load, do: [:preferences, profile: [:preferences, :custom_weights, :advanced_filters]]
+
   # With fallback: true (Date Mode only), the age and advanced filters are
   # relaxed into weighted factors. opts[:exclude_ids] carries extras on top of
   # the user's own exclusions (retained prospects, fallback's primary results).
@@ -52,9 +48,7 @@ defmodule Flirtual.Matchmaking.Query do
         else: enabled_categories -- @nsfw_categories
 
     advanced_filters =
-      user
-      |> advanced_filters()
-      |> Enum.filter(&(&1.category in enabled_categories))
+      Enum.filter(user.profile.advanced_filters, &(&1.category in enabled_categories))
 
     %Query{
       user_id: user.id,
@@ -96,12 +90,6 @@ defmodule Flirtual.Matchmaking.Query do
     |> Enum.map(& &1.profile_id)
   end
 
-  defp advanced_filters(%User{} = user) do
-    AdvancedFilter
-    |> Ash.Query.filter(profile_id == ^user.id)
-    |> Ash.read!(authorize?: false)
-  end
-
   # No filters in Homie Mode.
   defp filters(user, :friend, _fallback, _advanced_filters) do
     filter_hidden(user)
@@ -133,16 +121,16 @@ defmodule Flirtual.Matchmaking.Query do
 
   defp my_genders(%User{profile: profile}) do
     profile.genders
-    |> Profile.reject_pronouns()
-    |> Profile.normalize_aliases()
+    |> Tags.reject_pronouns()
+    |> Tags.normalize_aliases()
     |> Enum.map(& &1.id)
     |> Enum.sort()
   end
 
   defp my_preferred_genders(%User{profile: profile}) do
     profile.preferences.genders
-    |> Profile.reject_pronouns()
-    |> Profile.normalize_aliases()
+    |> Tags.reject_pronouns()
+    |> Tags.normalize_aliases()
     |> Enum.map(& &1.id)
     |> Enum.sort()
   end
@@ -174,16 +162,13 @@ defmodule Flirtual.Matchmaking.Query do
 
   # Whether the target's gender preferences include one of the user's genders.
   def prefers_my_gender?(user_id, target_id) do
-    stored_genders =
-      Profile
-      |> where(user_id: ^user_id)
-      |> select([profile], profile.genders)
-      |> Repo.one()
-
     my_genders =
-      (stored_genders || [])
-      |> Profile.reject_pronouns()
-      |> Profile.normalize_aliases()
+      case Ash.get(Profile, user_id, authorize?: false, error?: false) do
+        {:ok, %Profile{genders: genders}} -> genders
+        _ -> []
+      end
+      |> Tags.reject_pronouns()
+      |> Tags.normalize_aliases()
       |> Enum.map(& &1.id)
       |> Enum.uniq()
       |> Enum.sort()
@@ -191,13 +176,11 @@ defmodule Flirtual.Matchmaking.Query do
     if my_genders == @everyone or my_genders == [] do
       true
     else
-      Preferences
-      |> where(profile_id: ^target_id)
-      |> where(
-        [preferences],
-        fragment("? && ?::text[]", preferences.genders, ^my_genders)
+      ProfilePreferences
+      |> Ash.Query.filter(
+        profile_id == ^target_id and fragment("? && ?::text[]", genders, ^my_genders)
       )
-      |> Repo.exists?()
+      |> Ash.exists?(authorize?: false)
     end
   end
 
@@ -334,7 +317,7 @@ defmodule Flirtual.Matchmaking.Query do
   end
 
   defp custom_weights(%User{profile: profile}) do
-    profile.custom_weights || %Profile.CustomWeights{}
+    profile.custom_weights || %{}
   end
 
   defp weight(cw, key), do: Map.get(cw, key) || 1
@@ -345,7 +328,7 @@ defmodule Flirtual.Matchmaking.Query do
     strength_boosts = %{0 => 3, 1 => 5, 2 => 20}
 
     profile.interests
-    |> Profile.group_interests_by_strength()
+    |> Enum.group_by(&(&1.strength || 0))
     |> Enum.flat_map(fn {strength, interests} ->
       boost = Map.get(strength_boosts, strength, 3)
 
@@ -379,7 +362,12 @@ defmodule Flirtual.Matchmaking.Query do
   @location_base %{country: 12, geolocation: 21, timezone: 7}
   @location_target 40
 
-  defp location_scale(%{country: country, latitude: lat, longitude: lon, timezone: timezone}) do
+  defp location_scale(%{
+         country: country,
+         latitude: lat,
+         longitude: lon,
+         stored_timezone: timezone
+       }) do
     present =
       if(country, do: @location_base.country, else: 0) +
         if(lat && lon, do: @location_base.geolocation, else: 0) +
@@ -391,7 +379,7 @@ defmodule Flirtual.Matchmaking.Query do
   defp location(%User{profile: profile}, cw) do
     scale = location_scale(profile)
     w = weight(cw, :location)
-    country_token = profile.country && Search.Tokens.country(profile.country.id)
+    country_token = profile.country && Search.Tokens.country(profile.country)
 
     [
       if(country_token,
@@ -402,8 +390,9 @@ defmodule Flirtual.Matchmaking.Query do
         do: {:geo, {profile.latitude, profile.longitude}, @location_base.geolocation * scale * w},
         else: nil
       ),
-      if(profile.timezone,
-        do: {:tz, timezone_normalized(profile.timezone), @location_base.timezone * scale * w},
+      if(profile.stored_timezone,
+        do:
+          {:tz, timezone_normalized(profile.stored_timezone), @location_base.timezone * scale * w},
         else: nil
       ),
       # Compensate same-country candidates for the proximity boosts they can't
@@ -412,7 +401,7 @@ defmodule Flirtual.Matchmaking.Query do
         do: {:token_missing, country_token, :geolocation, 12 * scale * w},
         else: nil
       ),
-      if(country_token && profile.timezone,
+      if(country_token && profile.stored_timezone,
         do: {:token_missing, country_token, :tz_norm, 3.3 * scale * w},
         else: nil
       )
@@ -426,19 +415,23 @@ defmodule Flirtual.Matchmaking.Query do
 
   defp relationships(%User{profile: profile}, cw) do
     Enum.map(
-      profile.relationships,
-      &{:token, Search.Tokens.relationship(&1.id), 2 * weight(cw, :relationships)}
+      profile.relationship_types,
+      &{:token, Search.Tokens.relationship(&1.id), 2 * weight(cw, :relationship_types)}
     )
   end
 
   defp domsub(%User{preferences: %{nsfw: true}, profile: %{domsub: domsub}}, cw)
        when not is_nil(domsub) do
     domsub
-    |> Profile.get_domsub_match()
+    |> domsub_match()
     |> Enum.map(&{:token, Search.Tokens.domsub(&1), 3 * weight(cw, :domsub)})
   end
 
   defp domsub(_user, _cw), do: nil
+
+  defp domsub_match(:dominant), do: [:submissive, :switch]
+  defp domsub_match(:submissive), do: [:dominant, :switch]
+  defp domsub_match(:switch), do: [:switch]
 
   defp languages(%User{profile: profile}, cw) do
     Enum.map(
@@ -470,9 +463,9 @@ defmodule Flirtual.Matchmaking.Query do
   defp personality_factor(profile, cw) do
     origins =
       %{
-        openness: profile.openness,
-        conscientiousness: profile.conscientiousness,
-        agreeableness: profile.agreeableness
+        openness: profile.openness_score,
+        conscientiousness: profile.conscientiousness_score,
+        agreeableness: profile.agreeableness_score
       }
       |> Map.filter(fn {_, value} -> not is_nil(value) end)
 

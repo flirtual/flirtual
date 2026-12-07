@@ -5,11 +5,10 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
   """
   use Ash.Resource.ManualUpdate
 
-  import Ecto.Query
-
   require Ash.Query
 
-  alias Flirtual.{Matchmaking, Repo, Search, User}
+  alias Flirtual.{Accounts, Matchmaking, Repo, Search}
+  alias Flirtual.Accounts.User
   alias Flirtual.Matchmaking.{Prospect, Queue}
 
   # Prospects kept across recomputes, as `Queue.Current` reads ahead.
@@ -24,7 +23,12 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
   def update(changeset, _opts, _context) do
     %Queue{profile_id: user_id, kind: kind} = changeset.data
 
-    with %User{} = user <- load(user_id),
+    with {:ok, %User{} = user} <-
+           Accounts.get_user(user_id,
+             load: Matchmaking.Query.load(),
+             not_found_error?: false,
+             authorize?: false
+           ),
          true <- Matchmaking.kind?(kind) do
       # Pickiness is reweighed with each recompute.
       :ok = Search.refresh_like_multiplier(user.id)
@@ -32,13 +36,6 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
     else
       _ -> {:ok, changeset.data}
     end
-  end
-
-  defp load(user_id) do
-    User
-    |> where(id: ^user_id)
-    |> preload(^User.default_assoc())
-    |> Repo.one()
   end
 
   defp compute(user, kind, attempts) do
@@ -92,10 +89,10 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
 
     visible =
       User
-      |> where([user], user.id in ^ids and user.status == :visible)
-      |> select([user], user.id)
-      |> Repo.all()
-      |> MapSet.new()
+      |> Ash.Query.filter(id in ^ids and status == :visible)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(authorize?: false)
+      |> MapSet.new(& &1.id)
 
     Enum.filter(documents, &MapSet.member?(visible, &1.uid))
   end

@@ -46,7 +46,11 @@ defmodule Flirtual.Search.Profile do
 
     read :prospects do
       description "The people a user may meet in a mode, best first."
-      argument :viewer, :struct, allow_nil?: false, constraints: [instance_of: Flirtual.User]
+
+      argument :viewer, :struct,
+        allow_nil?: false,
+        constraints: [instance_of: Flirtual.Accounts.User]
+
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       argument :fallback, :boolean, default: false
       argument :exclude_ids, {:array, :string}, default: []
@@ -103,10 +107,12 @@ defmodule Flirtual.Search.Profile do
       argument :user_id, :string, allow_nil?: false
 
       run fn input, _context ->
-        case Flirtual.Users.get(input.arguments.user_id) do
-          nil -> {:error, Ash.Error.Query.NotFound.exception(resource: Flirtual.Search.Profile)}
-          user -> {:ok, Document.encode(user)}
-        end
+        with {:ok, user} <-
+               Flirtual.Accounts.get_user(input.arguments.user_id,
+                 load: Document.load(),
+                 authorize?: false
+               ),
+             do: {:ok, Document.encode(user)}
       end
     end
 

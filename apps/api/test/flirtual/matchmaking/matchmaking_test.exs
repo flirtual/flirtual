@@ -119,7 +119,8 @@ defmodule Flirtual.MatchmakingTest do
       target_id: to.id,
       type: :like,
       kind: :love,
-      created_at: DateTime.utc_now() |> DateTime.add(-minutes_ago, :minute) |> DateTime.truncate(:second)
+      created_at:
+        DateTime.utc_now() |> DateTime.add(-minutes_ago, :minute) |> DateTime.truncate(:second)
     })
   end
 
@@ -395,6 +396,69 @@ defmodule Flirtual.MatchmakingTest do
                "lon" => "float",
                "like_multiplier" => "float"
              }
+    end
+  end
+
+  describe "a profile's fields" do
+    defp filled! do
+      Fixtures.user!(
+        preferences: %{nsfw: true},
+        profile: %{
+          country: "ca",
+          stored_timezone: "America/Toronto",
+          openness_score: 5,
+          conscientiousness_score: -3,
+          relationship_types: ["serious"],
+          monopoly: :monogamous,
+          domsub: :dominant
+        }
+      )
+    end
+
+    # Catches a field read under a name the profile doesn't have, which drops it from the
+    # document without an error. Toronto is UTC-5 with daylight saving: -10 half-hours, plus one.
+    test "reach the search document" do
+      document =
+        filled!()
+        |> Ash.load!(Search.Document.load(), authorize?: false)
+        |> Search.Document.encode()
+
+      assert Map.take(document, [
+               :country,
+               :tz_norm,
+               :openness,
+               :conscientiousness,
+               :agreeableness
+             ]) ==
+               %{
+                 country: "ca",
+                 tz_norm: -9,
+                 openness: 5,
+                 conscientiousness: -3,
+                 agreeableness: 99
+               }
+
+      assert Enum.sort(document.boosts) == [
+               "country:ca",
+               "domsub:dominant",
+               "monopoly:monogamous",
+               "personality:freespirited",
+               "personality:openminded",
+               "public-domsub:dominant",
+               "rel:serious"
+             ]
+    end
+
+    # Catches the same for the viewer's side: their own timezone, personality and relationship
+    # types never weighing on whom they're shown.
+    test "weigh on the viewer's prospects" do
+      user = Ash.load!(filled!(), Matchmaking.Query.load(), authorize?: false)
+      factors = Matchmaking.Query.build(user, :love).factors
+
+      assert [{:tz, -9, _}] = Enum.filter(factors, &match?({:tz, _, _}, &1))
+      assert {:personality, %{openness: 5, conscientiousness: -3}, 4.5} in factors
+      assert {:token, "rel:serious", 2} in factors
+      assert {:token, "domsub:submissive", 3} in factors
     end
   end
 

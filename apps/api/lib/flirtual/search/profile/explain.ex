@@ -5,15 +5,14 @@ defmodule Flirtual.Search.Profile.Explain do
   """
   use Ash.Resource.Actions.Implementation
 
+  alias Flirtual.Accounts.User
   alias Flirtual.Matchmaking.Query
   alias Flirtual.Search.Profile
-  alias Flirtual.Accounts.User
-  alias Flirtual.Users
 
   @impl true
   def run(input, _opts, %{actor: %User{} = actor}) do
     %{kind: kind, fallback: fallback} = input.arguments
-    viewer = Users.get(actor.id)
+    viewer = Ash.load!(actor, Query.load(), lazy?: true, authorize?: false)
     plan = Query.build(viewer, kind, fallback: fallback)
 
     with {:ok, documents} <-

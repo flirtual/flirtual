@@ -5,15 +5,15 @@ defmodule Flirtual.Search.Document do
   """
 
   import Bitwise
-  import Ecto.Query
   import Flirtual.Utilities
 
   require Ash.Query
 
+  alias Flirtual.Accounts.User
   alias Flirtual.Data.{Kink, Sexuality}
-  alias Flirtual.{Features, Matchmaking, Repo, User}
+  alias Flirtual.{Features, Matchmaking}
+  alias Flirtual.Profiles.Tags
   alias Flirtual.Search.{Profile, Tokens}
-  alias Flirtual.User.Profile, as: UserProfile
 
   # Far-away sentinel so candidates without a value never receive closeness
   # boosts (a missing trait would otherwise score as a perfect match).
@@ -25,13 +25,16 @@ defmodule Flirtual.Search.Document do
 
   @reindex_batch_size 250
 
+  @doc "What `encode/1` reads of the user, to load on an `Accounts.User`."
+  def load, do: [preferences: :privacy, profile: :preferences]
+
   @doc "Indexes each visible user and removes the rest."
   def sync(user_ids) when is_list(user_ids) do
     users =
       User
-      |> where([user], user.id in ^user_ids)
-      |> preload(^User.default_assoc())
-      |> Repo.all()
+      |> Ash.Query.filter(id in ^user_ids)
+      |> Ash.Query.load(load())
+      |> Ash.read!(authorize?: false)
 
     {visible, hidden} = Enum.split_with(users, &(&1.status == :visible))
     gone = user_ids -- Enum.map(users, & &1.id)
@@ -77,8 +80,9 @@ defmodule Flirtual.Search.Document do
 
   defp reindex_all do
     User
-    |> select([user], user.id)
-    |> Repo.all()
+    |> Ash.Query.select([:id])
+    |> Ash.read!(authorize?: false)
+    |> Enum.map(& &1.id)
     |> Enum.chunk_every(@reindex_batch_size)
     |> Enum.reduce_while(:ok, fn user_ids, :ok ->
       case sync(user_ids) do
@@ -168,18 +172,18 @@ defmodule Flirtual.Search.Document do
     nsfw = user.preferences.nsfw
     privacy = user.preferences.privacy
 
-    profile_tags = UserProfile.tags(profile)
+    profile_tags = Tags.all(profile)
 
     tags =
-      (profile_tags ++ UserProfile.normalize_aliases(profile_tags))
+      (profile_tags ++ Tags.normalize_aliases(profile_tags))
       |> Enum.uniq()
       |> then(&if(nsfw, do: &1, else: reject_kinks(&1)))
 
     tags_lf =
-      UserProfile.Preferences.tags(profile.preferences)
+      (profile.preferences.genders ++ profile.preferences.kinks)
       |> then(
         &if(nsfw,
-          do: &1 ++ UserProfile.normalize_pairs(profile.kinks),
+          do: &1 ++ Tags.normalize_pairs(profile.kinks),
           else: reject_kinks(&1)
         )
       )
@@ -187,28 +191,24 @@ defmodule Flirtual.Search.Document do
     %{
       id: user.id,
       dob: user.born_at,
-      active_at: user.active_at,
+      active_at: user.exact_active_at,
       agemin: profile.preferences.agemin || 18,
       agemax: profile.preferences.agemax || 128,
-      openness: profile.openness || @personality_missing,
-      conscientiousness: profile.conscientiousness || @personality_missing,
-      agreeableness: profile.agreeableness || @personality_missing,
+      openness: profile.openness_score || @personality_missing,
+      conscientiousness: profile.conscientiousness_score || @personality_missing,
+      agreeableness: profile.agreeableness_score || @personality_missing,
       # Tags whose privacy isn't "everyone" are dropped from the filterable
       # fields, so advanced filters can't include or exclude by them. They stay
       # in `boosts` for scoring.
       tags: filterable_tag_ids(tags, privacy),
       tags_lf: tags_lf |> Enum.map(&Tokens.entry/1) |> Enum.uniq() |> Enum.sort(),
-      country:
-        if(private?(privacy, :country) or is_nil(profile.country),
-          do: nil,
-          else: profile.country.id
-        ),
+      country: if(not private?(privacy, :country), do: profile.country),
       languages: Enum.map(profile.languages, & &1.id),
       nsfw: nsfw,
       hidden_from_nonvisible:
         user.tns_discord_in_biography !== nil and :moderator not in user.tags and
           :admin not in user.tags,
-      tz_norm: if(profile.timezone, do: timezone_normalized(profile.timezone), else: nil),
+      tz_norm: profile.stored_timezone && timezone_normalized(profile.stored_timezone),
       geolocation:
         if(profile.latitude && profile.longitude,
           do: {profile.latitude, profile.longitude},
@@ -246,14 +246,14 @@ defmodule Flirtual.Search.Document do
       Enum.map(tags_lf, &Tokens.tag_lf/1),
       Enum.map(profile.custom_interests || [], &Tokens.custom_interest/1),
       Enum.map(profile.languages, &Tokens.language(&1.id)),
-      Enum.map(profile.relationships, &Tokens.relationship(&1.id)),
+      Enum.map(profile.relationship_types, &Tokens.relationship(&1.id)),
       if(profile.monopoly, do: [Tokens.monopoly(profile.monopoly)], else: []),
       if(nsfw && profile.domsub, do: [Tokens.domsub(profile.domsub)], else: []),
       if(nsfw && profile.domsub && not private?(privacy, :kinks),
         do: [Tokens.public_domsub(profile.domsub)],
         else: []
       ),
-      if(profile.country, do: [Tokens.country(profile.country.id)], else: []),
+      if(profile.country, do: [Tokens.country(profile.country)], else: []),
       # Personality poles are only filter tokens; hide them when private
       # (personality scoring factor reads the numeric traits, not these).
       personality_boosts(profile, privacy)
@@ -270,12 +270,10 @@ defmodule Flirtual.Search.Document do
 
   # Big Five poles, so profiles can be filtered by personality trait.
   @personality_poles %{
-    openness: {"openminded", "practical"},
-    conscientiousness: {"reliable", "freespirited"},
-    agreeableness: {"friendly", "straightforward"}
+    openness_score: {"openminded", "practical"},
+    conscientiousness_score: {"reliable", "freespirited"},
+    agreeableness_score: {"friendly", "straightforward"}
   }
-
-  def personality_poles, do: @personality_poles
 
   defp personality_tokens(profile) do
     Enum.flat_map(@personality_poles, fn {trait, {positive, negative}} ->
