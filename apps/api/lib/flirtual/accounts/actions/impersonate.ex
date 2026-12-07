@@ -11,7 +11,7 @@ defmodule Flirtual.Accounts.Actions.Impersonate do
 
   @impl true
   def run(input, _options, context) do
-    user_id = Ash.ActionInput.get_argument(input, :id)
+    user_id = Ash.ActionInput.get_argument(input, :user_id)
     session = input.context.session
     sudoer_id = session.sudoer_id || context.actor.id
 

@@ -39,7 +39,7 @@ export async function logout() {
 }
 
 export async function impersonate(userId: string) {
-	await impersonateUser({ path: { id: userId } });
+	await impersonateUser({ body: { user_id: userId } });
 	window.location.reload();
 }
 

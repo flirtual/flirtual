@@ -34,7 +34,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
   defp as(user), do: init_test_session(build_conn(), user_token: session!(user).token)
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/v2/session") do
+    case conn |> recycle() |> get("/v2/auth/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end

@@ -737,7 +737,7 @@ defmodule Flirtual.Accounts.User do
       description "Signs an admin in as someone else, to see the app as they do."
       constraints instance_of: __MODULE__
 
-      argument :id, LegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
 
       run Flirtual.Accounts.Actions.Impersonate
     end

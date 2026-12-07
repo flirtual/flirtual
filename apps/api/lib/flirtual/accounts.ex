@@ -20,6 +20,17 @@ defmodule Flirtual.Accounts do
   rest do
     routes do
       base_route "/auth", User do
+        post :sign_up,
+          route: "/sign-up",
+          operation_id: "signUp",
+          on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
+
+        put(:impersonate,
+          route: "/session/impersonation",
+          operation_id: "impersonateUser",
+          on_success: {FlirtualWeb.Authentication, :switch_token, []}
+        )
+
         post :redeem_magic_link,
           route: "/magic-link",
           operation_id: "redeemMagicLink",
@@ -77,7 +88,7 @@ defmodule Flirtual.Accounts do
           on_success: {FlirtualWeb.Authentication, :put_token, [:passkey]}
       end
 
-      base_route "/session", Flirtual.Accounts.Session do
+      base_route "/auth/session", Flirtual.Accounts.Session do
         get :current, route: "/", operation_id: "getSession"
 
         delete :sign_out,
@@ -100,18 +111,10 @@ defmodule Flirtual.Accounts do
       end
 
       base_route "/users", User do
-        post :sign_up,
-          operation_id: "signUp",
-          on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
-
         get :by_reference, route: "/:id", operation_id: "getUser"
         get :by_slug, route: "/by-slug/:slug", operation_id: "getUserBySlug"
         get :feedback, route: "/by-slug/:slug/feedback", operation_id: "getFeedbackProfile"
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
-
-        post :impersonate,
-          route: "/:id/impersonate",
-          on_success: {FlirtualWeb.Authentication, :switch_token, []}
 
         patch :update, operation_id: "updateUser", read_action: :by_reference
         patch :add_push_token, route: "/:id/push-tokens", read_action: :by_reference

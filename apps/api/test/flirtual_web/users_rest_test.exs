@@ -61,11 +61,11 @@ defmodule FlirtualWeb.UsersRestTest do
     build_conn()
     |> put_req_header("cf-connecting-ip", ip)
     |> put_req_header("content-type", "application/json")
-    |> post("/v2/users", Jason.encode!(body))
+    |> post("/v2/auth/sign-up", Jason.encode!(body))
   end
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/v2/session") do
+    case conn |> recycle() |> get("/v2/auth/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end
