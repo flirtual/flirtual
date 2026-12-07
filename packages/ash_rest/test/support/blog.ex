@@ -39,6 +39,7 @@ defmodule AshRest.Test.Blog do
           cache_control: {AshRest.Test.Blog, :cache_control, ["immutable"]}
 
         get :word_stats, route: "/word-stats"
+        get :word_ends, route: "/word-ends"
         post :touch, route: "/:id/touch", on_success: {AshRest.Test.Blog, :stamp, ["x-touched"]}
         patch :pin, route: "/:id/pin"
         delete :purge, route: "/:id/purge"
@@ -355,6 +356,18 @@ defmodule AshRest.Test.Post do
         words = String.split(input.arguments.text)
         longest = Enum.max_by(words, &String.length/1)
         {:ok, %AshRest.Test.WordStats{count: length(words), longest: longest}}
+      end
+    end
+
+    action :word_ends, :struct do
+      constraints fields: [first: [type: :string], last: [type: :string]]
+      argument :text, :string, allow_nil?: false
+
+      run fn input, _context ->
+        case String.split(input.arguments.text) do
+          [first] -> {:ok, %{first: first, last: nil}}
+          words -> {:ok, %{first: hd(words), last: List.last(words)}}
+        end
       end
     end
 

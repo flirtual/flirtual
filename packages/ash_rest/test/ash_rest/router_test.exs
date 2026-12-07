@@ -304,6 +304,13 @@ defmodule AshRest.RouterTest do
       assert {200, %{"slug" => "out"}, _} = get("/posts/by-slug/out", bea)
       assert {404, _, _} = get("/posts/by-slug/draft", bea)
     end
+    # Catches: a struct's field without a value left out, where the OpenAPI document requires
+    # every field of a struct an action answers with.
+    test "a generic action's struct answers with every field, null when it has no value",
+         %{bea: bea} do
+      assert {200, %{"first" => "one", "last" => nil}, _} = get("/posts/word-ends?text=one", bea)
+    end
+
 
     test "a query parameter given more than once reaches an array argument whole", %{ada: ada} do
       # Keeping only the last value, as Plug's own parsing of `?slugs=out&slugs=draft` does.
