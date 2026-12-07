@@ -79,6 +79,11 @@ function loginMethodLabel(method: string): string {
 		?? method;
 }
 
+// Admins are sent the regions someone signs in from, other moderators only the countries.
+function loginLocations(user: User): Array<string> {
+	return user.login_regions ?? user.login_countries ?? [];
+}
+
 type UserAgeVerification = NonNullable<User["age_verifications"]>[number];
 
 function adult({ age_lower, age_upper }: UserAgeVerification): boolean {
@@ -267,14 +272,14 @@ export const ProfileModeratorInfo: FC<{
 								</CopyClick>
 							</span>
 						)}
-						{user.active_at && (
+						{user.exact_active_at && (
 							<span>
 								<span className="font-bold">Last login:</span>
 								{" "}
-								<CopyClick value={user.active_at}>
+								<CopyClick value={user.exact_active_at}>
 									<DateTimeRelative
 										className="hover:underline"
-										value={user.active_at}
+										value={user.exact_active_at}
 									/>
 								</CopyClick>
 								{user.last_login_method && ` (${loginMethodLabel(user.last_login_method)})`}
@@ -295,8 +300,8 @@ export const ProfileModeratorInfo: FC<{
 							<span className="font-bold">Login locations:</span>
 							{" "}
 							<span>
-								{user.login_locations && user.login_locations.length > 0
-									? user.login_locations
+								{loginLocations(user).length > 0
+									? loginLocations(user)
 											.map((location) => {
 												const parts = location.split(", ");
 												const country = parts.pop()!;

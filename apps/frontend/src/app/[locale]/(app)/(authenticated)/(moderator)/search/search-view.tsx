@@ -86,19 +86,19 @@ const ColumnEmail: FC<{ userId: string }> = ({ userId }) => {
 
 const ColumnActiveAt: FC<{ userId: string }> = ({ userId }) => {
 	const user = useUser(userId);
-	if (!user || !user.active_at || !user.created_at) return null;
+	if (!user || !user.exact_active_at || !user.created_at) return null;
 
 	const createdAt = new Date(user.created_at);
-	const activeAt = new Date(user.active_at);
+	const activeAt = new Date(user.exact_active_at);
 
 	// If the user was created and last active at the same time, then
 	// they have never been active, so we don't show a last active time.
 	if (createdAt.getTime() === activeAt.getTime()) return <span>-</span>;
 
 	return (
-		<MinimalTooltip content={<DateTimeRelative value={user.active_at} />}>
+		<MinimalTooltip content={<DateTimeRelative value={user.exact_active_at} />}>
 			<span className="whitespace-nowrap">
-				<TimeRelative value={user.active_at} />
+				<TimeRelative value={user.exact_active_at} />
 			</span>
 		</MinimalTooltip>
 	);

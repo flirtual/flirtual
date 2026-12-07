@@ -82,7 +82,8 @@ defmodule Flirtual.Accounts.User do
       :talkjs_id,
       :talkjs_token,
       :ban,
-      :login_locations,
+      :login_regions,
+      :login_countries,
       :age_verifications,
       :last_login_method,
       :match_count,
@@ -177,7 +178,8 @@ defmodule Flirtual.Accounts.User do
       :tns_discord_in_biography,
       :platforms,
       :born_at,
-      :premium
+      :premium,
+      :exact_active_at
     ] do
       description "the user and moderators"
       authorize_if {Checks.SelfOrModerator, owner: :id}
@@ -199,10 +201,14 @@ defmodule Flirtual.Accounts.User do
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
 
-    field_policy :login_locations do
-      description "moderators and admins"
-      authorize_if {Checks.ActorHasTag, tag: :moderator}
+    field_policy :login_regions do
+      description "admins"
       authorize_if {Checks.ActorHasTag, tag: :admin}
+    end
+
+    field_policy :login_countries do
+      description "moderators"
+      authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
 
     field_policy :revenuecat_id do
@@ -1203,7 +1209,7 @@ defmodule Flirtual.Accounts.User do
     create_timestamp :created_at, type: :utc_datetime, public?: true
     update_timestamp :updated_at, type: :utc_datetime, public?: true
 
-    attribute :exact_active_at, :utc_datetime, source: :active_at
+    attribute :exact_active_at, :utc_datetime, source: :active_at, public?: true
     attribute :exact_banned_at, :utc_datetime, source: :banned_at
     attribute :password_hash, :string, sensitive?: true
     attribute :unsubscribe_token, :uuid, sensitive?: true
@@ -1285,7 +1291,14 @@ defmodule Flirtual.Accounts.User do
       description: "The locale notifications are written in for them."
 
     calculate :age, :integer, {Computed, field: :age}, public?: true
-    calculate :active_at, :utc_datetime, {Computed, field: :active_at}, public?: true
+
+    calculate :active_at,
+              :utc_datetime,
+              expr(fragment("date_trunc('day', ?)", exact_active_at)) do
+      public? true
+      description "The day they were last active; `exact_active_at` has the moment."
+    end
+
     calculate :talkjs_id, :string, {Computed, field: :talkjs_id}, public?: true
     calculate :talkjs_token, :string, {Computed, field: :talkjs_token}, public?: true
 
@@ -1307,8 +1320,15 @@ defmodule Flirtual.Accounts.User do
                   ]
     end
 
-    calculate :login_locations, {:array, :string}, {Computed, field: :login_locations},
-      public?: true
+    calculate :login_regions, {:array, :string}, {Computed, field: :login_regions} do
+      public? true
+      description "The regions they've signed in from, most recent first."
+    end
+
+    calculate :login_countries, {:array, :string}, {Computed, field: :login_countries} do
+      public? true
+      description "The countries they've signed in from, most recent first."
+    end
 
     calculate :age_verifications, {:array, :map}, {Computed, field: :age_verifications} do
       public? true

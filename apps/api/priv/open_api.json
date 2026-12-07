@@ -3796,6 +3796,7 @@
         "additionalProperties": false,
         "properties": {
           "active_at": {
+            "description": "The day they were last active; `exact_active_at` has the moment.",
             "format": "date-time",
             "type": [
               "string",
@@ -4000,6 +4001,14 @@
             },
             "type": "array"
           },
+          "exact_active_at": {
+            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "fcm_tokens": {
             "description": "Only sent to authorize_if always true; and the user; null otherwise.",
             "items": {
@@ -4030,14 +4039,24 @@
             ]
           },
           "last_login_method": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "How they last signed in. Only sent to authorize_if always true; and moderators; null otherwise.",
             "type": [
               "string",
               "null"
             ]
           },
-          "login_locations": {
-            "description": "Only sent to authorize_if always true; and moderators and admins; null otherwise.",
+          "login_countries": {
+            "description": "The countries they've signed in from, most recent first. Only sent to authorize_if always true; and moderators; null otherwise.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "login_regions": {
+            "description": "The regions they've signed in from, most recent first. Only sent to authorize_if always true; and admins; null otherwise.",
             "items": {
               "type": "string"
             },
@@ -4199,6 +4218,20 @@
           },
           "tags": {
             "items": {
+              "enum": [
+                "admin",
+                "moderator",
+                "beta_tester",
+                "debugger",
+                "verified",
+                "legacy_vrlfp",
+                "official",
+                "review",
+                "dob_locked",
+                "reminder_670",
+                "reminder_700",
+                "reminder_723"
+              ],
               "type": "string"
             },
             "type": "array"
@@ -4263,12 +4296,14 @@
           "deactivated_at",
           "email",
           "email_confirmed_at",
+          "exact_active_at",
           "fcm_tokens",
           "has_password",
           "id",
           "indef_shadowbanned_at",
           "last_login_method",
-          "login_locations",
+          "login_countries",
+          "login_regions",
           "match_count",
           "moderator_message",
           "moderator_note",
