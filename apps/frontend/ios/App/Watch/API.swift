@@ -305,7 +305,7 @@ struct API: Sendable {
     }
 
     func report(_ userId: String, reason: String, message: String) async throws {
-        let _: Empty = try await request("reports", method: "POST", body: ["target_id": userId, "reason_id": reason, "message": message])
+        let _: Empty = try await request("moderation/reports", method: "POST", body: ["target_id": userId, "reason_id": reason, "message": message], base: restURL)
     }
 
     func block(_ userId: String) async throws {

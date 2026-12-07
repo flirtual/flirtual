@@ -29,7 +29,7 @@ defmodule FlirtualWeb.SignedInReadsTest do
     moderator = user!(tags: [:moderator])
     session = session!(moderator)
 
-    for path <- ["/v2/reports?search=", "/v2/moderation-events?search="] do
+    for path <- ["/v2/moderation/reports?search=", "/v2/moderation/events?search="] do
       assert %{"results" => []} = session |> get_json(path) |> json_response(200), path
     end
   end

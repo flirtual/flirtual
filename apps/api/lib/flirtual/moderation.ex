@@ -24,23 +24,19 @@ defmodule Flirtual.Moderation do
 
   rest do
     routes do
-      base_route "/standings", Standing do
-        get :read
+      base_route "/moderation/standings", Standing do
+        get :read, operation_id: "getStanding"
         post :search, route: "/search", operation_id: "searchUsers"
-        patch :ban, route: "/:id/ban", operation_id: "banUser"
-        patch :unban, route: "/:id/unban", operation_id: "unbanUser"
-        patch :shadowban, route: "/:id/shadowban", operation_id: "shadowbanUser"
-        patch :unshadowban, route: "/:id/unshadowban", operation_id: "unshadowbanUser"
-        patch :warn, route: "/:id/warn", operation_id: "warnUser"
-        patch :revoke_warning, route: "/:id/revoke-warning", operation_id: "revokeWarning"
-
-        patch :acknowledge_warning,
-          route: "/:id/acknowledge-warning",
-          operation_id: "acknowledgeWarning"
-
-        patch :ban_payments, route: "/:id/ban-payments", operation_id: "banPayments"
-        patch :unban_payments, route: "/:id/unban-payments", operation_id: "unbanPayments"
-        patch :update_note, route: "/:id/note", operation_id: "updateNote"
+        put(:update_note, route: "/:id/note", operation_id: "updateNote")
+        put(:ban, route: "/:id/ban", operation_id: "banUser")
+        delete :unban, route: "/:id/ban", operation_id: "unbanUser"
+        put(:shadowban, route: "/:id/shadowban", operation_id: "shadowbanUser")
+        delete :unshadowban, route: "/:id/shadowban", operation_id: "unshadowbanUser"
+        put(:ban_payments, route: "/:id/payments-ban", operation_id: "banPayments")
+        delete :unban_payments, route: "/:id/payments-ban", operation_id: "unbanPayments"
+        put(:warn, route: "/:id/warning", operation_id: "warnUser")
+        patch :acknowledge_warning, route: "/:id/warning", operation_id: "acknowledgeWarning"
+        delete :revoke_warning, route: "/:id/warning", operation_id: "revokeWarning"
       end
 
       base_route "/users", Standing do
@@ -48,34 +44,35 @@ defmodule Flirtual.Moderation do
         delete :remove_tag, route: "/:id/tags/:tag", operation_id: "removeUserTag"
       end
 
-      base_route "/moderation-events", Event do
+      base_route "/moderation/events", Event do
         index :queue, route: "/", operation_id: "listModerationEvents"
-        index :for_user, route: "/users/:user_id", operation_id: "listUserModerationEvents"
-        patch :review, route: "/:id/review"
+        patch :review, operation_id: "reviewModerationEvent"
       end
 
-      base_route "/reports", Report do
-        get :read
+      # A user's history sits with their standing; the queue above spans everyone.
+      base_route "/moderation/standings/:user_id/events", Event do
+        index :for_user, route: "/", operation_id: "listUserModerationEvents"
+      end
+
+      base_route "/moderation/reports", Report do
         index :queue, route: "/", operation_id: "listReports"
-        post :create
-        patch :review, route: "/:id/review"
-
-        post :review_all_against,
-          route: "/review-all",
-          operation_id: "reviewReportsAgainst"
+        post :create, operation_id: "createReport"
+        post :review_all_against, route: "/review-all", operation_id: "reviewReportsAgainst"
+        get :read, operation_id: "getReport"
+        patch :review, operation_id: "reviewReport"
       end
 
-      base_route "/flags", Flag do
+      base_route "/moderation/flags", Flag do
         index :search, route: "/", operation_id: "searchFlags"
-        post :create
-        delete :destroy
+        post :create, operation_id: "createFlag"
+        delete :destroy, operation_id: "deleteFlag"
       end
 
-      base_route "/appeals", Appeal do
-        post :create
+      base_route "/moderation/appeals", Appeal do
+        post :create, operation_id: "createAppeal"
       end
 
-      base_route "/translations", Translation do
+      base_route "/moderation/translations", Translation do
         post :translate, route: "/", operation_id: "translateText"
       end
 

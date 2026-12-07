@@ -298,7 +298,7 @@ defmodule Flirtual.Moderation.ActionsTest do
     })
 
     conn =
-      conn(:get, "/moderation-events?types=flagged_image")
+      conn(:get, "/moderation/events?types=flagged_image")
       |> Ash.PlugHelpers.set_actor(users.moderator)
       |> FlirtualWeb.RestRouter.call([])
 

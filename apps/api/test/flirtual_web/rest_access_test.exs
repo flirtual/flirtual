@@ -55,8 +55,8 @@ defmodule FlirtualWeb.RestAccessTest do
     ban!(user)
     session = session!(user)
 
-    assert {request(session, :get, "/v2/standings/#{user.id}"),
-            request(session, :post, "/v2/appeals", %{message: String.duplicate("a", 20)}),
+    assert {request(session, :get, "/v2/moderation/standings/#{user.id}"),
+            request(session, :post, "/v2/moderation/appeals", %{message: String.duplicate("a", 20)}),
             request(session, :get, "/v2/users/me/age-verification")} ==
              {{403, "account_banned"}, {201, nil}, {404, "not_found"}}
   end
@@ -86,7 +86,7 @@ defmodule FlirtualWeb.RestAccessTest do
   test "only a moderator may translate" do
     session = session!(user!())
 
-    assert request(session, :post, "/v2/translations", %{language: "de", text: "Hello"}) ==
+    assert request(session, :post, "/v2/moderation/translations", %{language: "de", text: "Hello"}) ==
              {403, "forbidden"}
   end
 
