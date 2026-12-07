@@ -4,13 +4,14 @@ defmodule Flirtual.Moderation.UserSearch do
   identifier, biography, prompt and moderator text, ranked by trigram similarity on request; a
   bare `YYYY-MM-DD` matches a date of birth, and a bare two-letter code a country.
   """
-  import Ecto.Query
+  import Ash.Expr
   import Flirtual.Utilities, only: [to_ilike_pattern: 1]
 
-  alias Flirtual.{Connection, Entitlement, LegacyShortUUID, Repo, User}
+  require Ash.Query
+  require Ash.Sort
+
+  alias Flirtual.Accounts.User
   alias Flirtual.Data.Plan
-  alias Flirtual.Accounts.Login
-  alias Flirtual.User.Profile.Prompt
 
   # Order determines priority of similarity.
   @identifier_fields [
@@ -40,9 +41,16 @@ defmodule Flirtual.Moderation.UserSearch do
                              :moderator_note
                            ]
 
+  # The search's sorts by the attribute behind each: moderators see the exact times.
+  @sort_attributes %{active_at: :exact_active_at, banned_at: :exact_banned_at}
+
   @doc "Ids of users with an identifier (id, names, emails, connections) matching the search."
   @spec identified_by(String.t()) :: [String.t()]
-  def identified_by(value), do: value |> identifier_query() |> Repo.all()
+  def identified_by(value) do
+    User
+    |> Ash.Query.filter(^fields_condition(@identifier_fields, value, to_ilike_pattern(value)))
+    |> ids()
+  end
 
   @doc """
   A page of the ids of users matching the moderator's search, `limit` at a time from `offset`,
@@ -50,53 +58,43 @@ defmodule Flirtual.Moderation.UserSearch do
   """
   def search(arguments) do
     value = String.trim(arguments.search)
-
-    sort_order =
-      if arguments.order == :asc, do: :asc_nulls_first, else: :desc_nulls_last
-
-    query =
-      from(user in User, as: :user)
-      |> join(:left, [user: user], profile in assoc(user, :profile), as: :profile)
-      |> apply_search(@default_search_fields, value, arguments.sort, sort_order)
-      |> then(
-        &if status = arguments[:status],
-          do: where(&1, [user: user], user.status == ^status),
-          else: &1
-      )
-      |> then(&Enum.reduce(arguments.tags, &1, fn tag, query -> where_tag(query, tag) end))
-
-    order =
-      if arguments.sort == :similarity,
-        do: [desc: :id],
-        else: [{sort_order, arguments.sort}, {:desc, :id}]
+    sort_order = if arguments.order == :asc, do: :asc_nils_first, else: :desc_nils_last
 
     ids =
-      query
-      |> order_by([user], ^order)
-      |> limit(^(arguments.limit + 1))
-      |> offset(^arguments.offset)
-      |> select([user], user.id)
-      |> Repo.all()
+      User
+      |> apply_search(value)
+      |> then(
+        &if status = arguments[:status],
+          do: Ash.Query.filter(&1, status == ^status),
+          else: &1
+      )
+      |> then(&Enum.reduce(arguments.tags, &1, fn tag, query -> filter_tag(query, tag) end))
+      |> sort(arguments.sort, sort_order, value)
+      |> Ash.Query.limit(arguments.limit + 1)
+      |> Ash.Query.offset(arguments.offset)
+      |> ids()
 
     {:ok, %{ids: Enum.take(ids, arguments.limit), has_more: length(ids) > arguments.limit}}
   end
 
-  defp where_tag(query, "premium_subscription"),
-    do: where(query, ^premium_condition(:subscription))
-
-  defp where_tag(query, "lifetime_premium"), do: where(query, ^premium_condition(:lifetime))
-
-  defp where_tag(query, "promotional_premium"),
-    do: where(query, ^premium_condition(:promotional))
-
-  defp where_tag(query, tag), do: where(query, [user: user], ^tag in user.tags)
-
-  defp identifier_query(value) do
-    from(user in User, as: :user)
-    |> join(:left, [user: user], profile in assoc(user, :profile), as: :profile)
-    |> where(^fields_condition(@identifier_fields, value, to_ilike_pattern(value)))
-    |> select([user: user], user.id)
+  defp ids(query) do
+    query
+    |> Ash.Query.select([:id])
+    |> Ash.read!(authorize?: false)
+    |> Enum.map(& &1.id)
   end
+
+  defp filter_tag(query, "premium_subscription"),
+    do: Ash.Query.filter(query, ^premium_condition(:subscription))
+
+  defp filter_tag(query, "lifetime_premium"),
+    do: Ash.Query.filter(query, ^premium_condition(:lifetime))
+
+  defp filter_tag(query, "promotional_premium"),
+    do: Ash.Query.filter(query, ^premium_condition(:promotional))
+
+  defp filter_tag(query, tag),
+    do: Ash.Query.filter(query, fragment("?::citext = any(?::citext[])", ^tag, tags))
 
   # Match the raw characters literally, escaping SQL wildcards so `*`, `?` and
   # `,` match themselves.
@@ -110,65 +108,43 @@ defmodule Flirtual.Moderation.UserSearch do
     "%" <> escaped <> "%"
   end
 
-  defp field_condition({:profile, key}, _term, pattern) do
-    dynamic([profile: profile], ilike(field(profile, ^key), ^pattern))
-  end
+  defp field_condition({:profile, key}, _term, pattern),
+    do: expr(ilike(^ref([:profile], key), ^pattern))
 
-  defp field_condition({:connections, key}, _term, pattern) do
-    connections =
-      from(connection in Connection,
-        where: ilike(field(connection, ^key), ^pattern),
-        select: connection.user_id
-      )
+  defp field_condition({:connections, key}, _term, pattern),
+    do: expr(exists(connections, ilike(^ref(key), ^pattern)))
 
-    dynamic([user: user], user.id in subquery(connections))
-  end
-
-  defp field_condition({:prompts, key}, _term, pattern) do
-    prompts =
-      from(prompt in Prompt,
-        where: ilike(field(prompt, ^key), ^pattern),
-        select: prompt.profile_id
-      )
-
-    dynamic([user: user], user.id in subquery(prompts))
-  end
+  defp field_condition({:prompts, key}, _term, pattern),
+    do: expr(exists(profile.prompts, ilike(^ref(key), ^pattern)))
 
   defp field_condition(key, term, pattern) when is_atom(key) do
-    case User.__schema__(:type, key) do
-      LegacyShortUUID ->
-        case LegacyShortUUID.cast(term) do
-          {:ok, value} -> dynamic([user: user], field(user, ^key) == ^value)
+    case Ash.Resource.Info.attribute(User, key).type do
+      Ash.Type.String ->
+        expr(ilike(^ref(key), ^pattern))
+
+      Ash.Type.Integer ->
+        case Integer.parse(term) do
+          {value, ""} when value in -2_147_483_648..2_147_483_647 -> expr(^ref(key) == ^value)
           _ -> nil
         end
 
-      :integer ->
-        case Integer.parse(term) do
-          {value, ""} when value in -2_147_483_648..2_147_483_647 ->
-            dynamic([user: user], field(user, ^key) == ^value)
-
-          _ ->
-            nil
+      type ->
+        case Ash.Type.cast_input(type, term, []) do
+          {:ok, value} when not is_nil(value) -> expr(^ref(key) == ^value)
+          _ -> nil
         end
-
-      _ ->
-        dynamic([user: user], ilike(field(user, ^key), ^pattern))
     end
   end
 
   defp combine(nil, condition, _operator), do: condition
   defp combine(condition, nil, _operator), do: condition
-  defp combine(left, right, :and), do: dynamic(^left and ^right)
-  defp combine(left, right, :or), do: dynamic(^left or ^right)
+  defp combine(left, right, :and), do: expr(^left and ^right)
+  defp combine(left, right, :or), do: expr(^left or ^right)
 
   defp fields_condition(fields, term, pattern) do
     Enum.reduce(fields, nil, fn field, condition ->
       combine(condition, field_condition(field, term, pattern), :or)
     end)
-  end
-
-  defp biography_condition(pattern) do
-    dynamic([profile: profile], ilike(profile.biography, ^pattern))
   end
 
   # Match every field against the whole value with our wildcard syntax (`*` → any
@@ -187,7 +163,7 @@ defmodule Flirtual.Moderation.UserSearch do
         value
         |> String.split(",", trim: true)
         |> Enum.reduce(nil, fn term, condition ->
-          combine(condition, biography_condition(to_ilike_pattern(term)), :and)
+          combine(condition, expr(ilike(profile.biography, ^to_ilike_pattern(term))), :and)
         end)
       end
 
@@ -196,41 +172,58 @@ defmodule Flirtual.Moderation.UserSearch do
     |> combine(biography, :or)
   end
 
-  defp apply_similarity_order(query, fields, value, order) do
-    Enum.reduce(fields, query, fn
-      {:profile, key}, query ->
-        order_by(query, [profile: profile], [
-          {^order, fragment("similarity(?, ?)", field(profile, ^key), ^value)}
-        ])
+  defp similarity({:profile, key}, value),
+    do: expr(fragment("similarity(?, ?)", ^ref([:profile], key), ^value))
 
-      {:connections, key}, query ->
-        similarity =
-          from(connection in Connection,
-            where: connection.user_id == parent_as(:user).id,
-            select: max(fragment("similarity(?, ?)", field(connection, ^key), ^value))
-          )
+  # The best match among a user's connections or prompts.
+  defp similarity({:connections, :uid}, value),
+    do:
+      expr(
+        fragment(
+          "(select max(similarity(uid, ?)) from connections where user_id = ?)",
+          ^value,
+          id
+        )
+      )
 
-        order_by(query, [], [{^order, subquery(similarity)}])
+  defp similarity({:connections, :display_name}, value),
+    do:
+      expr(
+        fragment(
+          "(select max(similarity(display_name, ?)) from connections where user_id = ?)",
+          ^value,
+          id
+        )
+      )
 
-      {:prompts, key}, query ->
-        similarity =
-          from(prompt in Prompt,
-            where: prompt.profile_id == parent_as(:user).id,
-            select: max(fragment("similarity(?, ?)", field(prompt, ^key), ^value))
-          )
+  defp similarity({:prompts, :response}, value),
+    do:
+      expr(
+        fragment(
+          "(select max(similarity(response, ?)) from profile_prompts where profile_id = ?)",
+          ^value,
+          id
+        )
+      )
 
-        order_by(query, [], [{^order, subquery(similarity)}])
-
-      key, query when is_atom(key) ->
-        if User.__schema__(:type, key) === :string do
-          order_by(query, [user: user], [
-            {^order, fragment("similarity(?, ?)", field(user, ^key), ^value)}
-          ])
-        else
-          query
-        end
-    end)
+  defp similarity(key, value) do
+    if Ash.Resource.Info.attribute(User, key).type == Ash.Type.String,
+      do: expr(fragment("similarity(?, ?)", ^ref(key), ^value))
   end
+
+  defp sort(query, :similarity, order, value) when value != "" do
+    sorts =
+      for field <- @default_search_fields,
+          similarity = similarity(field, value),
+          do: {Ash.Sort.expr_sort(^similarity, :float), order}
+
+    Ash.Query.sort(query, sorts ++ [id: :desc])
+  end
+
+  defp sort(query, :similarity, _order, _value), do: Ash.Query.sort(query, id: :desc)
+
+  defp sort(query, field, order, _value),
+    do: Ash.Query.sort(query, [{Map.get(@sort_attributes, field, field), order}, id: :desc])
 
   # A two-letter search filters by country instead of searching: the profile's
   # country or any login region containing the country code.
@@ -241,15 +234,9 @@ defmodule Flirtual.Moderation.UserSearch do
   defp country_condition(code) do
     region = String.upcase(code)
 
-    logins =
-      from(login in Login,
-        where: login.user_id == parent_as(:user).id,
-        where: login.ip_region == ^region or ilike(login.ip_region, ^"%, #{region}")
-      )
-
-    dynamic(
-      [profile: profile],
-      fragment("?::text = ?", profile.country, ^code) or exists(logins)
+    expr(
+      profile.country == ^code or
+        exists(logins, ip_region == ^region or ilike(ip_region, ^"%, #{region}"))
     )
   end
 
@@ -264,57 +251,37 @@ defmodule Flirtual.Moderation.UserSearch do
   end
 
   defp premium_condition(:subscription),
-    do:
-      premium_condition(
-        dynamic(
-          [entitlement],
-          entitlement.kind == :subscription and entitlement.store != :promotional
-        )
-      )
+    do: premium_condition(expr(kind == :subscription and store != :promotional))
 
   defp premium_condition(:lifetime),
-    do:
-      premium_condition(
-        dynamic(
-          [entitlement],
-          entitlement.kind == :one_time and entitlement.store != :promotional
-        )
-      )
+    do: premium_condition(expr(kind == :one_time and store != :promotional))
 
-  defp premium_condition(:promotional),
-    do: premium_condition(dynamic([entitlement], entitlement.store == :promotional))
+  defp premium_condition(:promotional), do: premium_condition(expr(store == :promotional))
 
   @premium_plans for %Plan{product: "premium", id: id} <- Plan.all(), do: id
 
   defp premium_condition(condition) do
-    entitlements =
-      from(entitlement in Entitlement,
-        where:
-          entitlement.user_id == parent_as(:user).id and entitlement.plan_id in ^@premium_plans and
-            (is_nil(entitlement.entitled_until) or
-               entitlement.entitled_until > ^DateTime.utc_now()),
-        where: ^condition
+    expr(
+      exists(
+        entitlements,
+        plan_id in ^@premium_plans and (is_nil(entitled_until) or entitled_until > now()) and
+          ^condition
       )
-
-    dynamic(exists(entitlements))
+    )
   end
 
-  defp apply_search(query, _fields, "", _sort, _sort_order), do: query
+  defp apply_search(query, ""), do: query
 
-  defp apply_search(query, fields, value, sort, sort_order) do
+  defp apply_search(query, value) do
     cond do
       date = parse_born_at(value) ->
-        where(query, [user: user], user.born_at == ^date)
+        Ash.Query.filter(query, born_at == ^date)
 
       code = parse_country(value) ->
-        where(query, ^country_condition(code))
+        Ash.Query.filter(query, ^country_condition(code))
 
-      condition = search_condition(fields, value) ->
-        query = where(query, ^condition)
-
-        if sort == :similarity,
-          do: apply_similarity_order(query, fields, value, sort_order),
-          else: query
+      condition = search_condition(@default_search_fields, value) ->
+        Ash.Query.filter(query, ^condition)
 
       true ->
         query
