@@ -85,6 +85,26 @@ defmodule AshRest.RouterTest do
                 send_json(:put, "/authors/#{ada.id}/tags", ada, %{tags: ["vr"]})}
     end
 
+    # Catches: a write that names its answer still sending the whole record, or leaving out a
+    # field it names.
+    test "a write's answer is only the fields it names", %{ada: ada} do
+      assert send_json(:put, "/authors/#{ada.id}/tags", ada, ["vr", "irl"]) ==
+               {200, %{"nickname" => "vr,irl"}}
+    end
+
+    # Catches: a write that answers with a relationship sending the record that holds it, or
+    # the relationship as it was before the write.
+    test "a write's answer is the related records it names, as written",
+         %{ada: ada, published: published, draft: draft} do
+      assert {200, posts} =
+               send_json(:patch, "/authors/#{ada.id}/posts", ada, %{
+                 posts: [%{id: published.id, title: "Renamed"}]
+               })
+
+      assert posts |> Enum.map(&{&1["id"], &1["title"]}) |> Enum.sort() ==
+               Enum.sort([{published.id, "Renamed"}, {draft.id, "Draft"}])
+    end
+
     # Catches: the body ignored.
     # Catches: the hook skipped, given the rendered body instead of what the action returned,
     # or run for a write that failed, which would sign someone in on a refused request.

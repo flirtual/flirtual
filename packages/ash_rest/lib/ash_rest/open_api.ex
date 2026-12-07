@@ -452,11 +452,11 @@ defmodule AshRest.OpenApi do
     }
   end
 
-  defp responses(route, %{type: :create}, _context),
-    do: %{"201" => json_response("Created", ref(route.resource))}
+  defp responses(route, %{type: :create}, context),
+    do: %{"201" => json_response("Created", answer_schema(route, context))}
 
-  defp responses(route, %{type: :update}, _context),
-    do: %{"200" => json_response("OK", ref(route.resource))}
+  defp responses(route, %{type: :update}, context),
+    do: %{"200" => json_response("OK", answer_schema(route, context))}
 
   defp responses(_route, %{type: :destroy}, _context),
     do: %{"204" => %{description: "Destroyed."}}
@@ -471,6 +471,30 @@ defmodule AshRest.OpenApi do
           "200" =>
             json_response("OK", returns |> type_schema(context) |> nullable(returns.allow_nil?))
         }
+    end
+  end
+
+  defp answer_schema(%Route{answer: nil, resource: resource}, _context), do: ref(resource)
+
+  defp answer_schema(%Route{answer: fields, resource: resource}, context) when is_list(fields) do
+    schema = resource_schema(resource, context)
+
+    %{
+      type: :object,
+      properties: Map.take(schema.properties, fields),
+      required: Enum.filter(schema[:required] || [], &(&1 in fields)),
+      additionalProperties: false
+    }
+    |> compact()
+  end
+
+  defp answer_schema(%Route{answer: name, resource: resource}, _context) do
+    case Ash.Resource.Info.relationship(resource, name) do
+      %{cardinality: :many, destination: destination} ->
+        %{type: :array, items: ref(destination)}
+
+      %{destination: destination} ->
+        %{anyOf: [ref(destination), %{type: :null}]}
     end
   end
 

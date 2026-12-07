@@ -8,8 +8,8 @@ defmodule AshRest.Test.Blog do
         get :read
         index :read, cache_control: "public, max-age=60"
         patch :nickname_from_email, route: "/:id/nickname-from-email"
-        patch :edit_posts, route: "/:id/posts"
-        put :tag, route: "/:id/tags", body: :tags
+        patch :edit_posts, route: "/:id/posts", answer: :posts
+        put :tag, route: "/:id/tags", body: :tags, answer: [:nickname]
         post :sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []}
         post :find, route: "/find"
         get :directory, route: "/directory"

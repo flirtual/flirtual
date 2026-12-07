@@ -15,6 +15,7 @@ defmodule AshRest.Route do
     :on_success,
     :read_action,
     :body,
+    :answer,
     param: :id,
     include: [],
     __spark_metadata__: nil
@@ -34,6 +35,7 @@ defmodule AshRest.Route do
           on_success: mfa() | nil,
           read_action: atom() | nil,
           body: atom() | nil,
+          answer: atom() | [atom()] | nil,
           param: atom(),
           include: list()
         }

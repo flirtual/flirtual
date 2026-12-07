@@ -209,19 +209,21 @@ defmodule AshRest.Router do
   end
 
   defp write(
-         %Route{resource: resource},
+         %Route{resource: resource} = route,
          %{type: :create} = action,
          body,
          path_params,
          include,
          conn
        ) do
+    include = answer_include(route, include)
+
     resource
     |> Ash.Changeset.for_create(action.name, Map.merge(body, path_params), options(conn))
     |> Ash.create(load: Includes.load(resource, include))
     |> case do
       {:ok, record} ->
-        {:written, record, fn _conn -> {:ok, 201, Serializer.render(record, include)} end}
+        {:written, record, fn _conn -> {:ok, 201, answer(route, record, include)} end}
 
       {:error, error} ->
         {:error, error}
@@ -236,9 +238,11 @@ defmodule AshRest.Router do
          include,
          conn
        ) do
+    include = answer_include(route, include)
+
     with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
          {:ok, record} <- Ash.update(changeset, load: Includes.load(resource, include)) do
-      {:written, record, fn _conn -> {:ok, 200, Serializer.render(record, include)} end}
+      {:written, record, fn _conn -> {:ok, 200, answer(route, record, include)} end}
     end
   end
 
@@ -248,6 +252,21 @@ defmodule AshRest.Router do
       {:written, nil, fn _conn -> :no_content end}
     end
   end
+
+  # A route that answers with a relationship loads only that.
+  defp answer_include(%Route{answer: relationship}, _include)
+       when is_atom(relationship) and not is_nil(relationship),
+       do: [{relationship, []}]
+
+  defp answer_include(_route, include), do: include
+
+  defp answer(%Route{answer: nil}, record, include), do: Serializer.render(record, include)
+
+  defp answer(%Route{answer: fields}, record, _include) when is_list(fields),
+    do: record |> Serializer.render([]) |> Map.take(fields)
+
+  defp answer(%Route{answer: relationship}, record, _include),
+    do: record |> Map.fetch!(relationship) |> Serializer.render([])
 
   # Path params that aren't arguments name the record: as arguments of the read that finds it,
   # or else as attributes it must match. The rest are the action's inputs.

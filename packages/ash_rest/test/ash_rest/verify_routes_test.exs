@@ -42,6 +42,18 @@ defmodule AshRest.VerifyRoutesTest do
     assert verify("get :read, include: [:author]") == ""
   end
 
+  # Catches: an answer naming nothing on the resource, which every request would then fail.
+  test "a route's answer must be fields or a relationship of its resource" do
+    assert verify("patch :update, answer: :nope") =~
+             "nope is not a relationship of AshRest.Test.Post"
+
+    assert verify("patch :update, answer: [:title, :nope]") =~
+             "nope is not a field of AshRest.Test.Post"
+
+    assert verify("patch :update, answer: :author") == ""
+    assert verify("patch :update, answer: [:title]") == ""
+  end
+
   # Catches: a `body` naming nothing the action takes, which every request would then fail.
   test "a route's body must be an input of its action" do
     assert verify("patch :update, body: :nope") =~ "nope is not an input of :update"

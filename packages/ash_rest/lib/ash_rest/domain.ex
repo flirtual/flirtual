@@ -40,6 +40,11 @@ defmodule AshRest.Domain do
   # A write may answer with more than its body, such as the session a sign-in starts.
   @write_route_schema @route_schema ++
                         [
+                          answer: [
+                            type: {:or, [:atom, {:list, :atom}]},
+                            doc:
+                              "What a create or update answers with in place of the whole record: a relationship's name, for its records as written, or a list of the record's fields. For a route that changes one part of a record, so it answers with that part."
+                          ],
                           body: [
                             type: :atom,
                             doc:

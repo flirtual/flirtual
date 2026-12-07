@@ -33,6 +33,20 @@ defmodule AshRest.OpenApiTest do
     assert purge["content"]["application/json"]["schema"]["required"] == ["reason"]
   end
 
+  # Catches: a write that names its answer documented as answering with the whole record.
+  test "a write's answer is described as what it names", %{spec: spec} do
+    answer = &spec["paths"][&1][&2]["responses"]["200"]["content"]["application/json"]["schema"]
+
+    assert {answer.("/authors/{id}/posts", "patch"), answer.("/authors/{id}/tags", "put")} ==
+             {%{"type" => "array", "items" => %{"$ref" => "#/components/schemas/post"}},
+              %{
+                "type" => "object",
+                "properties" => %{"nickname" => %{"type" => ["string", "null"]}},
+                "required" => ["nickname"],
+                "additionalProperties" => false
+              }}
+  end
+
   # Catches: a route's `body` input described inside an object, as the router no longer takes it.
   test "a route's body is described as its one input", %{spec: spec} do
     assert spec["paths"]["/authors/{id}/tags"]["put"]["requestBody"] == %{

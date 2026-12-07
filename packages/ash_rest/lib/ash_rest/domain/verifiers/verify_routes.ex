@@ -2,7 +2,8 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
   @moduledoc """
   Checks each route: its resource uses `AshRest.Resource`, its action is public and of a type
   the route can run, its `read_action` is a read on that resource, each path param is something
-  the action or that read can take, its `body` is an input of the action, its `include` lies
+  the action or that read can take, its `body` is an input of the action, its `answer` names
+  fields or a relationship of the resource, its `include` lies
   inside the resource's `includes` on a route that answers with records, no two routes answer
   the same method and path, and no two share an `operationId`.
   """
@@ -72,8 +73,26 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
         field = Route.field(route, param),
         not param?(resource, route, action, field),
         do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
-      ) ++ body_problems(route, action) ++ include_problems(route, action)
+      ) ++
+        body_problems(route, action) ++ answer_problems(route) ++ include_problems(route, action)
     end
+  end
+
+  defp answer_problems(%Route{answer: nil}), do: []
+
+  defp answer_problems(%Route{answer: fields, resource: resource} = route) when is_list(fields) do
+    sent =
+      Enum.map(Ash.Resource.Info.public_attributes(resource), & &1.name) ++ Info.load(resource)
+
+    for field <- fields,
+        field not in sent,
+        do: {route, "#{field} is not a field of #{inspect(resource)} that it sends"}
+  end
+
+  defp answer_problems(%Route{answer: name, resource: resource} = route) do
+    if Ash.Resource.Info.relationship(resource, name),
+      do: [],
+      else: [{route, "#{name} is not a relationship of #{inspect(resource)}"}]
   end
 
   defp body_problems(%Route{body: nil}, _action), do: []
