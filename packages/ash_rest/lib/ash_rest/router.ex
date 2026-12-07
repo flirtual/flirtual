@@ -88,14 +88,18 @@ defmodule AshRest.Router do
   defp on_success(conn, %Route{on_success: {module, function, args}}, result),
     do: apply(module, function, [conn, result | args])
 
-  # Each domain matches its own routes, compiled by `AshRest.Domain.Persisters.DefineRouter`.
+  # Each domain matches its own routes, compiled by `AshRest.Domain.Persisters.DefineRouter`,
+  # and the most specific of their matches wins; between equals, the domain listed first.
   defp match(domains, method, path_info) do
-    Enum.find_value(domains, fn domain ->
+    domains
+    |> Enum.flat_map(fn domain ->
       case domain.rest_match_route(method, path_info) do
-        {:ok, route, params} -> {route, params}
-        :error -> nil
+        {:ok, route, params} -> [{route, params}]
+        :error -> []
       end
     end)
+    |> Enum.sort(fn {left, _}, {right, _} -> Route.more_specific?(left, right) end)
+    |> List.first()
   end
 
   defp segments(path), do: String.split(path, "/", trim: true)

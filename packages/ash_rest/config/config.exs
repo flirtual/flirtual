@@ -18,6 +18,6 @@ config :ash,
   many_to_many_destroy_destination_on_match?: true
 
 if config_env() == :test do
-  config :ash_rest, ash_domains: [AshRest.Test.Blog, AshRest.Test.Clash]
+  config :ash_rest, ash_domains: [AshRest.Test.Blog, AshRest.Test.Clash, AshRest.Test.Shelf]
   config :logger, level: :warning
 end

@@ -137,6 +137,32 @@ defmodule AshRest.Route do
     |> Enum.any?(&Enum.any?(&1.arguments, fn %{name: name} -> name == argument end))
   end
 
+  @doc """
+  Whether `left` is matched before `right`: where their paths differ, a fixed segment wins
+  over a `:param`, so `/posts/featured` is never read as a post id, whatever order the routes
+  were declared in, or the domains listed in.
+  """
+  @spec more_specific?(t(), t()) :: boolean()
+  def more_specific?(%__MODULE__{path: left}, %__MODULE__{path: right}) do
+    left_segments = String.split(left, "/", trim: true)
+    right_segments = String.split(right, "/", trim: true)
+
+    left_segments
+    |> Enum.zip(right_segments)
+    |> Enum.find_value(:undecided, fn
+      {same, same} -> nil
+      {":" <> _, ":" <> _} -> nil
+      {":" <> _, _} -> :right
+      {_, ":" <> _} -> :left
+      _ -> nil
+    end)
+    |> case do
+      :left -> true
+      :right -> false
+      :undecided -> length(left_segments) >= length(right_segments)
+    end
+  end
+
   @doc "The path params a request matched, keyed by the input or field each fills."
   @spec fields(t(), %{String.t() => String.t()}) :: %{String.t() => String.t()}
   def fields(route, path_params),

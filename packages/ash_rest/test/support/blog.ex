@@ -492,6 +492,44 @@ for name <- [AshRest.Test.ClashA, AshRest.Test.ClashB] do
   end
 end
 
+defmodule AshRest.Test.Shelf do
+  @moduledoc false
+  # Another domain with a `/posts/:id`, listed before the blog in `ShelfRouter`.
+  use Ash.Domain, otp_app: :ash_rest, extensions: [AshRest.Domain]
+
+  rest do
+    routes do
+      base_route "/posts", AshRest.Test.Shelved do
+        get :read
+      end
+    end
+  end
+
+  resources do
+    resource AshRest.Test.Shelved
+  end
+end
+
+defmodule AshRest.Test.Shelved do
+  @moduledoc false
+  use Ash.Resource,
+    domain: AshRest.Test.Shelf,
+    data_layer: Ash.DataLayer.Ets,
+    extensions: [AshRest.Resource]
+
+  rest do
+    type "shelved"
+  end
+
+  actions do
+    defaults [:read]
+  end
+
+  attributes do
+    uuid_primary_key :id, public?: true
+  end
+end
+
 defmodule AshRest.Test.SlotTaken do
   @moduledoc false
   @derive {AshRest.ToRestError, status: 409, code: "slot_taken", fields: [:starts_at]}
@@ -515,4 +553,9 @@ defmodule AshRest.Test.Router do
     open_api: "/open_api",
     title: "Blog",
     max_body_length: 1_000
+end
+
+defmodule AshRest.Test.ShelfRouter do
+  @moduledoc false
+  use AshRest.Router, otp_app: :ash_rest, domains: [AshRest.Test.Shelf, AshRest.Test.Blog]
 end

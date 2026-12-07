@@ -274,6 +274,18 @@ defmodule AshRest.RouterTest do
       assert {200, %{"slug" => "out"}, _} = get("/posts/featured", bea)
     end
 
+    # Catches: domains matched in the order listed, so an earlier domain's `/posts/:id` reads
+    # `featured` as an id.
+    test "a fixed segment wins over a param in another domain", %{bea: bea} do
+      conn =
+        :get
+        |> conn("/posts/featured")
+        |> Ash.PlugHelpers.set_actor(bea)
+        |> AshRest.Test.ShelfRouter.call([])
+
+      assert {conn.status, Jason.decode!(conn.resp_body)["slug"]} == {200, "out"}
+    end
+
     # Catches: a generic action behind `get` reading a body it doesn't have, or answering
     # without the `ETag` a read carries.
     test "a generic action behind get takes its inputs from the query", %{bea: bea} do
