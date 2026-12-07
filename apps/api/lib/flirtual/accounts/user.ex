@@ -47,6 +47,21 @@ defmodule Flirtual.Accounts.User do
   # Sent as an unused account nears deletion; coming back forgets them.
   @reminder_tags [:reminder_670, :reminder_700, :reminder_723]
 
+  @tags [
+          :admin,
+          :moderator,
+          :beta_tester,
+          :debugger,
+          :verified,
+          :legacy_vrlfp,
+          :official,
+          :review,
+          :dob_locked
+        ] ++ @reminder_tags
+
+  @doc "Every tag a user can carry."
+  def tags, do: @tags
+
   @doc "The tags marking which deletion reminders an unused account was sent."
   def reminder_tags, do: @reminder_tags
 
@@ -1061,7 +1076,11 @@ defmodule Flirtual.Accounts.User do
       default: :registered,
       public?: true
 
-    attribute :tags, {:array, :atom}, allow_nil?: false, default: [], public?: true
+    attribute :tags, {:array, :atom},
+      constraints: [items: [one_of: @tags]],
+      allow_nil?: false,
+      default: [],
+      public?: true
 
     for field <- [
           :email,

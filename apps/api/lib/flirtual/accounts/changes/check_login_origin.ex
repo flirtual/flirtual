@@ -6,7 +6,7 @@ defmodule Flirtual.Accounts.Changes.CheckLoginOrigin do
   """
   use Ash.Resource.Change
 
-  alias Flirtual.{Flag, Moderation, User}
+  alias Flirtual.{Flag, Moderation}
 
   @impl true
   def change(changeset, _options, _context) do
@@ -24,9 +24,12 @@ defmodule Flirtual.Accounts.Changes.CheckLoginOrigin do
   end
 
   defp lock_born_at(user_id, ip_region) do
-    if ip_region == "Texas, US" or String.ends_with?(ip_region || "", ", Texas, US"),
-      do: User.add_tag(user_id, :dob_locked)
-
-    :ok
+    if ip_region == "Texas, US" or String.ends_with?(ip_region || "", ", Texas, US") do
+      with {:ok, standing} <- Moderation.get_standing(user_id, authorize?: false),
+           {:ok, _} <- Moderation.add_tag(standing, :dob_locked, authorize?: false),
+           do: :ok
+    else
+      :ok
+    end
   end
 end

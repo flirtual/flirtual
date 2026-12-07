@@ -16,7 +16,7 @@ defmodule Flirtual.Accounts.Changes.BanOrFlagUnderage do
 
       Ash.Changeset.after_transaction(changeset, fn
         _changeset, {:ok, %{born_at: %Date{} = born_at} = user} ->
-          if Flirtual.User.underage?(born_at) == true,
+          if Flirtual.Accounts.Validations.BornAt.underage?(born_at) == true,
             do: ban(user, context.actor),
             else: flag(user, previous_born_at, born_at)
 

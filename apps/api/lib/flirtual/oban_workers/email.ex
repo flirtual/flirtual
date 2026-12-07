@@ -4,7 +4,8 @@ defmodule Flirtual.ObanWorkers.Email do
     priority: 1,
     unique: [period: :infinity, states: :incomplete]
 
-  alias Flirtual.{Accounts, Mailer, User}
+  alias Flirtual.{Accounts, Mailer}
+  alias Flirtual.Accounts.EmailAddress
 
   defp send_email(%Accounts.User{email: nil}, _), do: {:cancel, :no_email}
 
@@ -22,7 +23,7 @@ defmodule Flirtual.ObanWorkers.Email do
             end),
          {:ok, tokens, _} <- :smtp_rfc5322_scan.string(String.to_charlist(address)),
          {:ok, _} <- :smtp_rfc5322_parse.parse(tokens),
-         :ok <- User.validate_idn(address),
+         :ok <- EmailAddress.validate_idn(address),
          {:ok, email} <- Mailer.send(to(recipient), options) do
       {:ok, email}
     else

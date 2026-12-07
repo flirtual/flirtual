@@ -4,14 +4,13 @@ defmodule FlirtualWeb.HealthController do
   import Ecto.Query
 
   alias Flirtual.{Repo, Search}
-  alias Flirtual.User
 
   def check("api"), do: :ok
 
   def check("database") do
-    case Repo.one(from u in User, limit: 1, select: 1) do
-      1 -> :ok
-      _ -> :error
+    case Repo.query("select 1") do
+      {:ok, _} -> :ok
+      {:error, _} -> :error
     end
   end
 

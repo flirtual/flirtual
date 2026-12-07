@@ -330,7 +330,9 @@ defmodule Flirtual.Moderation.Standing do
     end
 
     update :add_tag do
-      argument :tag, :atom, allow_nil?: false, constraints: [one_of: Flirtual.User.tags()]
+      argument :tag, :atom,
+        allow_nil?: false,
+        constraints: [one_of: Flirtual.Accounts.User.tags()]
 
       change atomic_update(
                :tags,
@@ -349,7 +351,9 @@ defmodule Flirtual.Moderation.Standing do
     end
 
     update :remove_tag do
-      argument :tag, :atom, allow_nil?: false, constraints: [one_of: Flirtual.User.tags()]
+      argument :tag, :atom,
+        allow_nil?: false,
+        constraints: [one_of: Flirtual.Accounts.User.tags()]
 
       change atomic_update(
                :tags,

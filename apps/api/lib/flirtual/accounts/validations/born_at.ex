@@ -7,6 +7,8 @@ defmodule Flirtual.Accounts.Validations.BornAt do
   """
   use Ash.Resource.Validation
 
+  import Flirtual.Utilities, only: [skip_invalid_leap_day: 3]
+
   alias Flirtual.Errors.InvalidInput
   alias Flirtual.Moderation.AgeVerification
 
@@ -29,10 +31,10 @@ defmodule Flirtual.Accounts.Validations.BornAt do
         Date.after?(born_at, Date.add(Date.utc_today(), -367)) ->
           error(:invalid_age)
 
-        Flirtual.User.underage?(born_at) == :maybe ->
+        underage?(born_at) == :maybe ->
           error(:ambiguous_age)
 
-        Flirtual.User.underage?(born_at) and AgeVerification.passed?(user.id) ->
+        underage?(born_at) and AgeVerification.passed?(user.id) ->
           error(:ambiguous_age)
 
         true ->
@@ -40,6 +42,24 @@ defmodule Flirtual.Accounts.Validations.BornAt do
       end
     else
       _ -> :ok
+    end
+  end
+
+  @doc """
+  Whether someone born on `born_at` is under 18: `true` in every timezone, `false` in every
+  timezone, or `:maybe` where it depends on which.
+  """
+  def underage?(%Date{} = born_at) do
+    turns_18 =
+      skip_invalid_leap_day(born_at.year + 18, born_at.month, born_at.day)
+      |> DateTime.new!(~T[00:00:00], "Etc/UTC")
+
+    hours = DateTime.diff(turns_18, DateTime.utc_now(), :hour)
+
+    cond do
+      hours >= 12 -> true
+      hours <= -14 -> false
+      true -> :maybe
     end
   end
 

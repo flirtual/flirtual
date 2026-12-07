@@ -42,7 +42,7 @@ defmodule Flirtual.Accounts.Validations.Email do
     end
   end
 
-  defp passes?(:format, email, _), do: Flirtual.User.valid_email?(email)
+  defp passes?(:format, email, _), do: Flirtual.Accounts.EmailAddress.valid?(email)
 
   defp passes?(:confirmed, email, changeset) do
     Ash.Changeset.get_argument(changeset, :email_confirmation) in [nil, email]

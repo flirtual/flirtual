@@ -11,7 +11,8 @@ defmodule Flirtual.Accounts.Validations.Password do
   use Ash.Resource.Validation
 
   alias Flirtual.Errors.InvalidInput
-  alias Flirtual.{LeakedPasswords, User}
+  alias Flirtual.Accounts.PasswordHash
+  alias Flirtual.LeakedPasswords
 
   @rules [:current, :length, :confirmed, :changed, :not_leaked]
 
@@ -40,7 +41,7 @@ defmodule Flirtual.Accounts.Validations.Password do
   defp passes?(:current, nil, _, _), do: true
 
   defp passes?(:current, hash, _, changeset),
-    do: User.valid_password?(hash, Ash.Changeset.get_argument(changeset, :current_password))
+    do: PasswordHash.valid?(Ash.Changeset.get_argument(changeset, :current_password), hash)
 
   defp passes?(:length, _, password, _), do: byte_size(password) in 8..256
 
@@ -48,7 +49,7 @@ defmodule Flirtual.Accounts.Validations.Password do
     do: Ash.Changeset.get_argument(changeset, :password_confirmation) == password
 
   defp passes?(:changed, nil, _, _), do: true
-  defp passes?(:changed, hash, password, _), do: not User.valid_password?(hash, password)
+  defp passes?(:changed, hash, password, _), do: not PasswordHash.valid?(password, hash)
 
   defp passes?(:not_leaked, _, password, _) do
     not Application.get_env(:flirtual, :prohibit_leaked_passwords, true) or
