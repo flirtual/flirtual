@@ -7,10 +7,10 @@ defmodule AshRest.Test.Blog do
       base_route "/authors", AshRest.Test.Author do
         get :read
         index :read, cache_control: "public, max-age=60"
-        patch(:nickname_from_email, route: "/:id/nickname-from-email")
-        patch(:edit_posts, route: "/:id/posts")
-        post(:sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []})
-        post(:find, route: "/find")
+        patch :nickname_from_email, route: "/:id/nickname-from-email"
+        patch :edit_posts, route: "/:id/posts"
+        post :sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []}
+        post :find, route: "/find"
         get :directory, route: "/directory"
       end
 
@@ -27,11 +27,11 @@ defmodule AshRest.Test.Blog do
 
         get :broken, route: "/broken"
         index :mine, route: "/mine"
-        post(:create, on_success: {AshRest.Test.Blog, :stamp, ["x-created"]})
-        patch(:update)
-        delete(:destroy)
-        post(:word_count, route: "/word-count")
-        post(:file_names, route: "/file-names")
+        post :create, on_success: {AshRest.Test.Blog, :stamp, ["x-created"]}
+        patch :update
+        delete :destroy
+        post :word_count, route: "/word-count"
+        post :file_names, route: "/file-names"
 
         get :word_count,
           route: "/word-count",
@@ -39,32 +39,31 @@ defmodule AshRest.Test.Blog do
           cache_control: {AshRest.Test.Blog, :cache_control, ["immutable"]}
 
         get :word_stats, route: "/word-stats"
-        post(:touch, route: "/:id/touch", on_success: {AshRest.Test.Blog, :stamp, ["x-touched"]})
-        patch(:pin, route: "/:id/pin")
-        delete(:purge, route: "/:id/purge")
+        post :touch, route: "/:id/touch", on_success: {AshRest.Test.Blog, :stamp, ["x-touched"]}
+        patch :pin, route: "/:id/pin"
+        delete :purge, route: "/:id/purge"
       end
 
       base_route "/articles", AshRest.Test.Post do
-        param(:post_id)
+        param :post_id
         get :read, operation_id: "getArticle"
-        patch(:update, operation_id: "updateArticle")
+        patch :update, operation_id: "updateArticle"
       end
 
       base_route "/members", AshRest.Test.Member do
         param :reference
 
         get :by_reference, route: "/:reference"
-        patch(:rename, route: "/:reference", read_action: :by_reference)
-        delete(:destroy, route: "/:reference", read_action: :by_reference)
+        patch :rename, route: "/:reference", read_action: :by_reference
+        delete :destroy, route: "/:reference", read_action: :by_reference
 
-        put(:rename,
+        put :rename,
           route: "/:reference/name",
           read_action: :by_reference,
           operation_id: "setMemberName"
-        )
 
-        delete(:clear_name, route: "/:reference/name", read_action: :by_reference)
-        post(:add_nickname, route: "/:reference/nicknames", read_action: :by_reference)
+        delete :clear_name, route: "/:reference/name", read_action: :by_reference
+        post :add_nickname, route: "/:reference/nicknames", read_action: :by_reference
       end
     end
   end
