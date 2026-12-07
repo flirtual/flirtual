@@ -20,7 +20,7 @@ defmodule FlirtualWeb.SignedInReadsTest do
 
   # Catches: a generic action's struct result reaching Jason unconverted.
   test "the likes preview answers as plain JSON", %{session: session} do
-    assert session |> get_json("/api/rest/likes/preview") |> json_response(200) ==
+    assert session |> get_json("/v2/likes/preview") |> json_response(200) ==
              %{"love" => 0, "friend" => 0, "thumbnails" => []}
   end
 
@@ -29,7 +29,7 @@ defmodule FlirtualWeb.SignedInReadsTest do
     moderator = user!(tags: [:moderator])
     session = session!(moderator)
 
-    for path <- ["/api/rest/reports?search=", "/api/rest/moderation-events?search="] do
+    for path <- ["/v2/reports?search=", "/v2/moderation-events?search="] do
       assert %{"results" => []} = session |> get_json(path) |> json_response(200), path
     end
   end

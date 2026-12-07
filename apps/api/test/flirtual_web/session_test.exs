@@ -46,16 +46,16 @@ defmodule FlirtualWeb.SessionTest do
   test "a session signed out of no longer signs in" do
     session = session!(user!())
 
-    signed_out = request(session.token, :delete, "/api/rest/session")
+    signed_out = request(session.token, :delete, "/v2/session")
     assert {signed_out.status, get_session(signed_out, "user_token")} == {204, nil}
-    assert request(session.token, :get, "/api/rest/session").status == 404
+    assert request(session.token, :get, "/v2/session").status == 404
   end
 
   # As the session transfer worker mints one: the cookie alone, no body or content type.
   defp transfer(token) do
     build_conn()
     |> init_test_session(user_token: token)
-    |> post("/api/rest/session/transfer")
+    |> post("/v2/session/transfer")
   end
 
   defp redeem(transfer_token) do
@@ -85,7 +85,7 @@ defmodule FlirtualWeb.SessionTest do
     session = session!(user!())
     expire_at!(session, DateTime.add(DateTime.utc_now(), -60))
 
-    assert request(session.token, :get, "/api/rest/session").status == 404
+    assert request(session.token, :get, "/v2/session").status == 404
   end
 
   # Catches: the expiry never moved, so a user is signed out 45 days after signing in however
@@ -94,7 +94,7 @@ defmodule FlirtualWeb.SessionTest do
     session = session!(user!())
     expire_at!(session, DateTime.add(DateTime.utc_now(), 2, :day))
 
-    assert request(session.token, :get, "/api/rest/session").status == 200
+    assert request(session.token, :get, "/v2/session").status == 200
 
     assert_in_delta DateTime.to_unix(expires_at(session)),
                     DateTime.to_unix(DateTime.add(DateTime.utc_now(), 45, :day)),
@@ -108,21 +108,21 @@ defmodule FlirtualWeb.SessionTest do
     target = user!()
     session = session!(admin)
 
-    sudo = request(session.token, :post, "/api/rest/users/#{target.id}/impersonate")
+    sudo = request(session.token, :post, "/v2/users/#{target.id}/impersonate")
     sudo_token = get_session(sudo, "user_token")
-    acting = json_response(request(sudo_token, :get, "/api/rest/session"), 200)
+    acting = json_response(request(sudo_token, :get, "/v2/session"), 200)
     assert {json_response(sudo, 200)["id"], acting["user_id"], acting["sudoer_id"]} ==
              {target.id, target.id, admin.id}
 
-    assert request(session.token, :get, "/api/rest/session").status == 404
+    assert request(session.token, :get, "/v2/session").status == 404
 
-    back = request(sudo_token, :delete, "/api/rest/session/impersonation")
+    back = request(sudo_token, :delete, "/v2/session/impersonation")
     back_token = get_session(back, "user_token")
-    returned = json_response(request(back_token, :get, "/api/rest/session"), 200)
+    returned = json_response(request(back_token, :get, "/v2/session"), 200)
     assert {json_response(back, 200)["id"], returned["user_id"], returned["sudoer_id"]} ==
              {admin.id, admin.id, nil}
 
-    assert request(sudo_token, :get, "/api/rest/session").status == 404
+    assert request(sudo_token, :get, "/v2/session").status == 404
   end
 
   # Catches: anyone signed in able to act as someone else, and so read their messages.
@@ -130,15 +130,15 @@ defmodule FlirtualWeb.SessionTest do
     [user, target] = [user!(), user!()]
     session = session!(user)
 
-    assert request(session.token, :post, "/api/rest/users/#{target.id}/impersonate").status ==
+    assert request(session.token, :post, "/v2/users/#{target.id}/impersonate").status ==
              403
 
-    assert request(session.token, :delete, "/api/rest/session/impersonation").status == 403
+    assert request(session.token, :delete, "/v2/session/impersonation").status == 403
   end
 
   describe "the current session" do
     defp current(token, query \\ "") do
-      request(token, :get, "/api/rest/session" <> query)
+      request(token, :get, "/v2/session" <> query)
     end
 
     # Catches: a session that can't reach its user, as a token stored without one.

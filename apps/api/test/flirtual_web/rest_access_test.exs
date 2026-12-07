@@ -36,7 +36,7 @@ defmodule FlirtualWeb.RestAccessTest do
     user!()
     user!()
 
-    assert build_conn() |> get("/api/rest/config/user-count") |> json_response(200) == 2
+    assert build_conn() |> get("/v2/config/user-count") |> json_response(200) == 2
   end
 
   # Catches: the banned check applied to public routes, so a banned user's app can't read the
@@ -45,7 +45,7 @@ defmodule FlirtualWeb.RestAccessTest do
     user = user!()
     ban!(user)
 
-    assert {200, _} = request(session!(user), :get, "/api/rest/config")
+    assert {200, _} = request(session!(user), :get, "/v2/config")
   end
 
   # Catches: a banned user let through to their own account's data, or kept from the only
@@ -55,14 +55,14 @@ defmodule FlirtualWeb.RestAccessTest do
     ban!(user)
     session = session!(user)
 
-    assert {request(session, :get, "/api/rest/standings/#{user.id}"),
-            request(session, :post, "/api/rest/appeals", %{message: String.duplicate("a", 20)}),
-            request(session, :get, "/api/rest/age-verifications/current")} ==
+    assert {request(session, :get, "/v2/standings/#{user.id}"),
+            request(session, :post, "/v2/appeals", %{message: String.duplicate("a", 20)}),
+            request(session, :get, "/v2/age-verifications/current")} ==
              {{403, "account_banned"}, {201, nil}, {404, "not_found"}}
   end
 
   # Signing in starts here, before there is anyone to answer for.
-  @for_visitors [{:post, "/api/rest/auth/passkey/options"}]
+  @for_visitors [{:post, "/v2/auth/passkey/options"}]
 
   # Catches: a route a visitor gets data from, or crashes on, now that access is up to each
   # resource's policies. Every path parameter is a real user's id, so a 404 means hidden rather
@@ -73,7 +73,7 @@ defmodule FlirtualWeb.RestAccessTest do
     answers =
       for domain <- @signed_in_domains,
           route <- Info.routes(domain),
-          path = "/api/rest" <> String.replace(route.path, ~r/:\w+/, user.id),
+          path = "/v2" <> String.replace(route.path, ~r/:\w+/, user.id),
           answer = visit(method(route.type), path),
           not refused?(answer),
           {route.type, path} not in @for_visitors,
@@ -86,7 +86,7 @@ defmodule FlirtualWeb.RestAccessTest do
   test "only a moderator may translate" do
     session = session!(user!())
 
-    assert request(session, :post, "/api/rest/translations", %{language: "de", text: "Hello"}) ==
+    assert request(session, :post, "/v2/translations", %{language: "de", text: "Hello"}) ==
              {403, "forbidden"}
   end
 
@@ -97,7 +97,7 @@ defmodule FlirtualWeb.RestAccessTest do
     Application.put_env(:flirtual, :features, Keyword.put(features, :vrchat?, false))
     on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
 
-    assert request(session, :get, "/api/rest/vrchat-worlds/spotlight") == {404, "not_found"}
+    assert request(session, :get, "/v2/vrchat-worlds/spotlight") == {404, "not_found"}
   end
 
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare users

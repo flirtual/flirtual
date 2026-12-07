@@ -23,7 +23,7 @@ function readCookie(header: null | string, name: string) {
 
 async function createTransferToken(env: Env, session: string) {
 	try {
-		const response = await fetch(new URL("/api/rest/session/transfer", env.API_ORIGIN), {
+		const response = await fetch(new URL("/v2/session/transfer", env.API_ORIGIN), {
 			method: "POST",
 			headers: { cookie: `${sessionCookie}=${session}` }
 		});

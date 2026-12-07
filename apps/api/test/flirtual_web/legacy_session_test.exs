@@ -57,7 +57,7 @@ defmodule FlirtualWeb.LegacySessionTest do
     Oban.Testing.with_testing_mode(:manual, fn ->
       build_conn()
       |> put_req_header("cookie", "session=" <> cookie)
-      |> get("/api/rest/session")
+      |> get("/v2/session")
     end)
   end
 

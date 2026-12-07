@@ -54,10 +54,10 @@ defmodule FlirtualWeb.PasswordLoginTest do
   end
 
   defp sign_in(login, password, ip),
-    do: post_json("/api/rest/auth/password", %{login: login, password: password, captcha: "human"}, ip)
+    do: post_json("/v2/auth/password", %{login: login, password: password, captcha: "human"}, ip)
 
   defp current_session(conn) do
-    case conn |> recycle() |> get("/api/rest/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)
       _ -> nil
     end
@@ -129,11 +129,11 @@ defmodule FlirtualWeb.PasswordLoginTest do
 
     assert email == user.email
 
-    wrong = post_json("/api/rest/auth/password/verify", %{login_id: login_id, code: "000000"}, ip)
+    wrong = post_json("/v2/auth/password/verify", %{login_id: login_id, code: "000000"}, ip)
     assert {error(wrong), current_session(wrong)} == {"verification_invalid_code", nil}
 
     code = Accounts.get_sign_in_code!(login_id).code
-    verified = post_json("/api/rest/auth/password/verify", %{login_id: login_id, code: code}, ip)
+    verified = post_json("/v2/auth/password/verify", %{login_id: login_id, code: code}, ip)
 
     assert {current_session(verified)["user_id"], login_statuses(user)} ==
              {user.id, [:successful]}
@@ -145,8 +145,8 @@ defmodule FlirtualWeb.PasswordLoginTest do
     %{"login_id" => login_id} = json_response(sign_in(user.email, @password, ip), 200)
     body = %{login_id: login_id, code: Accounts.get_sign_in_code!(login_id).code}
 
-    first = post_json("/api/rest/auth/password/verify", body, ip)
-    again = post_json("/api/rest/auth/password/verify", body, ip)
+    first = post_json("/v2/auth/password/verify", body, ip)
+    again = post_json("/v2/auth/password/verify", body, ip)
 
     assert {current_session(first)["user_id"], again.status, error(again)} ==
              {user.id, 400, "verification_invalid_code"}
@@ -163,7 +163,7 @@ defmodule FlirtualWeb.PasswordLoginTest do
 
     verified =
       post_json(
-        "/api/rest/auth/password/verify",
+        "/v2/auth/password/verify",
         %{login_id: login_id, code: Accounts.get_sign_in_code!(login_id).code},
         ip
       )
@@ -198,7 +198,7 @@ defmodule FlirtualWeb.PasswordLoginTest do
 
     conn =
       post_json(
-        "/api/rest/auth/password",
+        "/v2/auth/password",
         %{login: user.email, password: @password, captcha: "bot"},
         ip
       )

@@ -46,7 +46,7 @@ defmodule FlirtualWeb.SupportTicketTest do
       |> init_test_session(user_token: session!(user).token)
       |> put_req_header("content-type", "application/json")
       |> post(
-        "/api/rest/support/tickets",
+        "/v2/support/tickets",
         Jason.encode!(%{
           name: "Someone",
           email: "typed@support.test",

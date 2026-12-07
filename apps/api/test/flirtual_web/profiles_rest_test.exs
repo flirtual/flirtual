@@ -1,5 +1,5 @@
 defmodule FlirtualWeb.ProfilesRestTest do
-  @moduledoc "Profile writes as the app sends them: JSON over `/api/rest`, as the signed-in user."
+  @moduledoc "Profile writes as the app sends them: JSON over `/v2`, as the signed-in user."
   use ExUnit.Case, async: false
 
   import Flirtual.Test.Profiles

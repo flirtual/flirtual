@@ -99,7 +99,7 @@ defmodule FlirtualWeb.TalkjsConversationsTest do
   # Catches: a conversation listed with someone the actor can no longer read, the fields not
   # in the shape the built-in chat's conversations take, or a link in the preview unmasked.
   test "lists conversations with people the actor can still read", %{actor: actor, friend: friend} do
-    body = actor |> request(:get, "/api/rest/talkjs/conversations") |> json_response(200)
+    body = actor |> request(:get, "/v2/talkjs/conversations") |> json_response(200)
 
     # No `next`: one page holds them all.
     assert %{"results" => [conversation]} = body
@@ -125,10 +125,10 @@ defmodule FlirtualWeb.TalkjsConversationsTest do
   # Catches: a conversation read or left by someone who isn't in it, or leaving that takes
   # anyone but the actor out of it.
   test "only someone in a conversation reads or leaves it", %{actor: actor, stranger: stranger} do
-    assert {request(actor, :get, "/api/rest/talkjs/conversations/with-friend").status,
-            request(stranger, :get, "/api/rest/talkjs/conversations/with-friend").status,
-            request(stranger, :delete, "/api/rest/talkjs/conversations/with-friend").status,
-            request(actor, :delete, "/api/rest/talkjs/conversations/with-friend").status} ==
+    assert {request(actor, :get, "/v2/talkjs/conversations/with-friend").status,
+            request(stranger, :get, "/v2/talkjs/conversations/with-friend").status,
+            request(stranger, :delete, "/v2/talkjs/conversations/with-friend").status,
+            request(actor, :delete, "/v2/talkjs/conversations/with-friend").status} ==
              {200, 404, 404, 204}
 
     removed = for {:talkjs, "DELETE", path} <- drain(), do: path
@@ -144,7 +144,7 @@ defmodule FlirtualWeb.TalkjsConversationsTest do
     admin = user!(tags: [:admin])
     body = %{user_id: friend.id, target_id: stranger.id}
 
-    refused = request(admin, :post, "/api/rest/talkjs/conversations/observe", body).status
+    refused = request(admin, :post, "/v2/talkjs/conversations/observe", body).status
 
     Ash.Seed.seed!(Flirtual.Moderation.Report, %{
       user_id: friend.id,
@@ -153,9 +153,9 @@ defmodule FlirtualWeb.TalkjsConversationsTest do
       status: :open
     })
 
-    assert {refused, request(actor, :post, "/api/rest/talkjs/conversations/observe", body).status,
+    assert {refused, request(actor, :post, "/v2/talkjs/conversations/observe", body).status,
             Oban.Testing.with_testing_mode(:manual, fn ->
-              request(admin, :post, "/api/rest/talkjs/conversations/observe", body).status
+              request(admin, :post, "/v2/talkjs/conversations/observe", body).status
             end)} == {403, 403, 204}
 
     added = for {:talkjs, "PUT", path} <- drain(), do: path
@@ -169,7 +169,7 @@ defmodule FlirtualWeb.TalkjsConversationsTest do
   test "not found while the built-in chat is on", %{actor: actor} do
     Application.put_env(:flirtual, Talkjs, [])
 
-    assert request(actor, :get, "/api/rest/talkjs/conversations").status == 404
+    assert request(actor, :get, "/v2/talkjs/conversations").status == 404
   end
 
   defp drain do

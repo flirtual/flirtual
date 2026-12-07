@@ -58,11 +58,11 @@ defmodule FlirtualWeb.PhoneLoginTest do
   defp sign_in(body) do
     build_conn()
     |> put_req_header("content-type", "application/json")
-    |> post("/api/rest/auth/phone/sign-in", Jason.encode!(body))
+    |> post("/v2/auth/phone/sign-in", Jason.encode!(body))
   end
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/api/rest/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end

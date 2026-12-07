@@ -61,11 +61,11 @@ defmodule FlirtualWeb.UsersRestTest do
     build_conn()
     |> put_req_header("cf-connecting-ip", ip)
     |> put_req_header("content-type", "application/json")
-    |> post("/api/rest/users", Jason.encode!(body))
+    |> post("/v2/users", Jason.encode!(body))
   end
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/api/rest/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end
@@ -119,10 +119,10 @@ defmodule FlirtualWeb.UsersRestTest do
     test "finds the user it names" do
       [me, them] = [insert_user("me"), insert_user("them")]
 
-      assert json_response(get_as(me, "/api/rest/users/by-slug/profilesthem"), 200)["id"] ==
+      assert json_response(get_as(me, "/v2/users/by-slug/profilesthem"), 200)["id"] ==
                them.id
 
-      assert get_as(me, "/api/rest/users/by-slug/profilesnobody").status == 404
+      assert get_as(me, "/v2/users/by-slug/profilesnobody").status == 404
     end
   end
 
@@ -131,8 +131,8 @@ defmodule FlirtualWeb.UsersRestTest do
     test "tells users whether they have Premium" do
       [free, paid] = [insert_user("free"), insert_user("paid", premium: true)]
 
-      assert {json_response(get_as(free, "/api/rest/users/#{free.id}"), 200)["premium"],
-              json_response(get_as(paid, "/api/rest/users/#{paid.id}"), 200)["premium"]} ==
+      assert {json_response(get_as(free, "/v2/users/#{free.id}"), 200)["premium"],
+              json_response(get_as(paid, "/v2/users/#{paid.id}"), 200)["premium"]} ==
                {false, true}
     end
   end
@@ -143,7 +143,7 @@ defmodule FlirtualWeb.UsersRestTest do
       [me, them] = [insert_user("me"), insert_user("them")]
       match(me, them)
 
-      body = json_response(get_as(me, "/api/rest/users/#{them.id}/relationship"), 200)
+      body = json_response(get_as(me, "/v2/users/#{them.id}/relationship"), 200)
 
       assert {body["matched"], body["type"], body["kind"], is_binary(body["conversation_id"])} ==
                {true, "like", "love", true}
@@ -160,10 +160,10 @@ defmodule FlirtualWeb.UsersRestTest do
       like(them, free)
       like(them, premium)
 
-      assert {json_response(get_as(free, "/api/rest/users/#{them.id}/relationship"), 200)[
+      assert {json_response(get_as(free, "/v2/users/#{them.id}/relationship"), 200)[
                 "liked_me"
               ],
-              json_response(get_as(premium, "/api/rest/users/#{them.id}/relationship"), 200)[
+              json_response(get_as(premium, "/v2/users/#{them.id}/relationship"), 200)[
                 "liked_me"
               ]} == {nil, "love"}
     end
@@ -173,7 +173,7 @@ defmodule FlirtualWeb.UsersRestTest do
     # Catches: a username saved without checking it's free and well formed.
     test "takes a free, well-formed username, and refuses others" do
       [me, _them] = [insert_user("me"), insert_user("them")]
-      path = "/api/rest/users/#{me.id}"
+      path = "/v2/users/#{me.id}"
 
       assert {error(patch_as(me, path, %{slug: "profilesthem"})),
               error(patch_as(me, path, %{slug: "no spaces"})),
@@ -186,7 +186,7 @@ defmodule FlirtualWeb.UsersRestTest do
     test "refuses a form that leaves out a field it requires" do
       me = insert_user("me")
 
-      conn = patch_as(me, "/api/rest/users/#{me.id}", %{required: ["born_at"]})
+      conn = patch_as(me, "/v2/users/#{me.id}", %{required: ["born_at"]})
 
       assert {conn.status, error(conn)["fields"]} == {400, ["born_at"]}
     end
@@ -195,7 +195,7 @@ defmodule FlirtualWeb.UsersRestTest do
     test "refuses a birthday nobody using the app could have" do
       me = insert_user("me")
 
-      assert error(patch_as(me, "/api/rest/users/#{me.id}", %{born_at: "1890-05-01"})) ==
+      assert error(patch_as(me, "/v2/users/#{me.id}", %{born_at: "1890-05-01"})) ==
                %{"code" => "invalid_age", "fields" => ["born_at"]}
     end
 
@@ -204,7 +204,7 @@ defmodule FlirtualWeb.UsersRestTest do
       me = insert_user("me")
       born_at = years_ago(15)
 
-      conn = patch_as(me, "/api/rest/users/#{me.id}", %{born_at: Date.to_iso8601(born_at)})
+      conn = patch_as(me, "/v2/users/#{me.id}", %{born_at: Date.to_iso8601(born_at)})
       user = get(me.id)
 
       assert {conn.status, error(conn)["code"], user.born_at, is_nil(user.banned_at)} ==
@@ -217,7 +217,7 @@ defmodule FlirtualWeb.UsersRestTest do
 
       set!(me, %{created_at: DateTime.add(DateTime.utc_now(), -730, :day)})
 
-      conn = patch_as(me, "/api/rest/users/#{me.id}", %{born_at: Date.to_iso8601(years_ago(19))})
+      conn = patch_as(me, "/v2/users/#{me.id}", %{born_at: Date.to_iso8601(years_ago(19))})
 
       assert {conn.status, event!(user_id: me.id).type} ==
                {200, :flagged_registered_underage}
@@ -227,7 +227,7 @@ defmodule FlirtualWeb.UsersRestTest do
     test "is only for the user themselves" do
       [me, them] = [insert_user("me"), insert_user("them")]
 
-      assert patch_as(me, "/api/rest/users/#{them.id}", %{slug: "stolen"}).status in [403, 404]
+      assert patch_as(me, "/v2/users/#{them.id}", %{slug: "stolen"}).status in [403, 404]
       assert get(them.id).slug == "profilesthem"
     end
   end
@@ -239,7 +239,7 @@ defmodule FlirtualWeb.UsersRestTest do
       body = %{type: "fcm", token: "device-token"}
 
       for _ <- 1..2,
-          do: assert(patch_as(me, "/api/rest/users/#{me.id}/push-tokens", body).status == 200)
+          do: assert(patch_as(me, "/v2/users/#{me.id}/push-tokens", body).status == 200)
 
       assert get(me.id).fcm_tokens == ["device-token"]
     end
@@ -261,7 +261,7 @@ defmodule FlirtualWeb.UsersRestTest do
 
       status =
         Oban.Testing.with_testing_mode(:manual, fn ->
-          patch_as(me, "/api/rest/users/#{me.id}/push-tokens", %{type: "fcm", token: "device"}).status
+          patch_as(me, "/v2/users/#{me.id}/push-tokens", %{type: "fcm", token: "device"}).status
         end)
 
       assert {status, get(me.id).fcm_tokens} == {200, ["device"]}
@@ -277,7 +277,7 @@ defmodule FlirtualWeb.UsersRestTest do
       me = insert_user("me")
       set!(me, %{news: ["a", "b", "c"]})
 
-      assert patch_as(me, "/api/rest/users/#{me.id}/dismiss-news", %{news: ["b"]}).status == 200
+      assert patch_as(me, "/v2/users/#{me.id}/dismiss-news", %{news: ["b"]}).status == 200
       assert get(me.id).news == ["a", "c"]
     end
 
@@ -286,7 +286,7 @@ defmodule FlirtualWeb.UsersRestTest do
       me = insert_user("me")
       set!(me, %{push_count: 4})
 
-      assert patch_as(me, "/api/rest/users/#{me.id}/push-count/reset", %{}).status == 200
+      assert patch_as(me, "/v2/users/#{me.id}/push-count/reset", %{}).status == 200
       assert get(me.id).push_count == 0
     end
   end
@@ -383,7 +383,7 @@ defmodule FlirtualWeb.UsersRestTest do
       set!(me, %{revenuecat_id: revenuecat_id})
 
       conn =
-        delete_as(me, "/api/rest/users/#{me.id}", %{
+        delete_as(me, "/v2/users/#{me.id}", %{
           reason: "bad_matches",
           comment: "Nobody near me",
           current_password: "current password"
@@ -402,7 +402,7 @@ defmodule FlirtualWeb.UsersRestTest do
       me = user!(password: "current password")
 
       conn =
-        delete_as(me, "/api/rest/users/#{me.id}", %{
+        delete_as(me, "/v2/users/#{me.id}", %{
           reason: "bad_matches",
           current_password: "guess"
         })
@@ -420,7 +420,7 @@ defmodule FlirtualWeb.UsersRestTest do
       for user <- [banned, other] do
         Ash.Seed.seed!(Hash, %{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
 
-        conn = delete_as(user, "/api/rest/users/#{user.id}", %{reason: "bad_matches"})
+        conn = delete_as(user, "/v2/users/#{user.id}", %{reason: "bad_matches"})
         assert conn.status == 204
       end
 
@@ -435,8 +435,8 @@ defmodule FlirtualWeb.UsersRestTest do
         user!(tags: [:admin, :moderator])
       ]
 
-      assert delete_as(me, "/api/rest/users/#{them.id}/remove", %{}).status in [403, 404]
-      assert delete_as(admin, "/api/rest/users/#{them.id}/remove", %{}).status == 204
+      assert delete_as(me, "/v2/users/#{them.id}/remove", %{}).status in [403, 404]
+      assert delete_as(admin, "/v2/users/#{them.id}/remove", %{}).status == 204
 
       assert {get(them.id), event!(type: :deleted).moderator_id} ==
                {nil, admin.id}

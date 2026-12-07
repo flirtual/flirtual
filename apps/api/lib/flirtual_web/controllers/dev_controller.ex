@@ -16,7 +16,7 @@ defmodule FlirtualWeb.DevController do
         next =
           case params["next"] do
             "/" <> _ = path -> path
-            _ -> "/api/rest/users/#{user_id}?include=profile"
+            _ -> "/v2/users/#{user_id}?include=profile"
           end
 
         redirect(conn, to: next)

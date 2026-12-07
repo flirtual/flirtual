@@ -165,7 +165,7 @@ defmodule Flirtual.MixProject do
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ash.setup --quiet", "test"],
       open_api:
-        "ash_rest.open_api FlirtualWeb.RestRouter --output priv/open_api.json --prefix /api/rest"
+        "ash_rest.open_api FlirtualWeb.RestRouter --output priv/open_api.json --prefix /v2"
     ]
   end
 

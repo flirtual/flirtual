@@ -57,7 +57,7 @@ defmodule FlirtualWeb.ConnectionsRestTest do
       build_conn()
       |> init_test_session(user_token: session.token)
       |> put_req_header("accept", "application/json")
-      |> delete("/api/rest/connections/#{id}")
+      |> delete("/v2/connections/#{id}")
     end)
   end
 

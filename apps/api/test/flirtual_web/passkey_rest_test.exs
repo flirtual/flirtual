@@ -34,7 +34,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
   defp as(user), do: init_test_session(build_conn(), user_token: session!(user).token)
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/api/rest/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end
@@ -94,15 +94,15 @@ defmodule FlirtualWeb.PasskeyRestTest do
   end
 
   defp registration_options(user),
-    do: json_response(post_json(as(user), "/api/rest/passkeys/options", %{}), 200)
+    do: json_response(post_json(as(user), "/v2/passkeys/options", %{}), 200)
 
   defp add(user, key) do
     %{"challenge" => challenge, "options" => options} = registration_options(user)
-    post_json(as(user), "/api/rest/passkeys", Map.put(attest(key, options), :challenge, challenge))
+    post_json(as(user), "/v2/passkeys", Map.put(attest(key, options), :challenge, challenge))
   end
 
   defp sign_in_options,
-    do: json_response(post_json("/api/rest/auth/passkey/options", %{}), 200)
+    do: json_response(post_json("/v2/auth/passkey/options", %{}), 200)
 
   describe "adding a passkey" do
     # Catches: a passkey stored without verifying the ceremony, or under someone else, or
@@ -139,7 +139,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
       %{"challenge" => challenge, "options" => options} = registration_options(owner)
       body = Map.put(attest(authenticator(), options), :challenge, challenge)
 
-      conn = post_json(as(other), "/api/rest/passkeys", body)
+      conn = post_json(as(other), "/v2/passkeys", body)
 
       assert {conn.status, error_fields(conn)} == {400, ["challenge"]}
     end
@@ -155,7 +155,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
       %{"challenge" => challenge, "options" => options} = sign_in_options()
 
       body = key |> assert_with(options) |> Map.merge(%{challenge: challenge, device_id: "phone"})
-      conn = post_json("/api/rest/auth/passkey", body)
+      conn = post_json("/v2/auth/passkey", body)
 
       assert {conn.status, signed_in_as(conn)} == {200, user.id}
 
@@ -169,10 +169,10 @@ defmodule FlirtualWeb.PasskeyRestTest do
       key = authenticator()
       assert add(user, key).status == 201
       %{"challenge" => challenge, "options" => options} = sign_in_options()
-      assert post_json("/api/rest/auth/passkey", Map.put(assert_with(key, options), :challenge, challenge)).status == 200
+      assert post_json("/v2/auth/passkey", Map.put(assert_with(key, options), :challenge, challenge)).status == 200
 
       conn =
-        post_json("/api/rest/auth/passkey", Map.put(assert_with(key, options, 2), :challenge, challenge))
+        post_json("/v2/auth/passkey", Map.put(assert_with(key, options, 2), :challenge, challenge))
 
       assert {conn.status, error_fields(conn)} == {400, ["challenge"]}
     end
@@ -187,7 +187,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
       forged = %{authenticator() | id: key.id}
 
       conn =
-        post_json("/api/rest/auth/passkey", Map.put(assert_with(forged, options), :challenge, challenge))
+        post_json("/v2/auth/passkey", Map.put(assert_with(forged, options), :challenge, challenge))
 
       assert {conn.status, signed_in_as(conn), error_code(conn)} ==
                {400, nil, "passkey_login_failed"}
@@ -200,8 +200,8 @@ defmodule FlirtualWeb.PasskeyRestTest do
       [user, other] = [user!(), user!()]
       id = json_response(add(user, authenticator()), 201)["id"]
 
-      assert delete(as(other), "/api/rest/passkeys/#{id}").status == 404
-      assert delete(as(user), "/api/rest/passkeys/#{id}").status == 204
+      assert delete(as(other), "/v2/passkeys/#{id}").status == 404
+      assert delete(as(user), "/v2/passkeys/#{id}").status == 204
       assert Ash.read!(Passkey, authorize?: false) == []
     end
   end

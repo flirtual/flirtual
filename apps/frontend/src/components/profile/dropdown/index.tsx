@@ -143,7 +143,7 @@ export const ProfileDropdown: FC<ProfileDropdownProps> = ({ userId }) => {
 				<DropdownMenuItem asChild>
 					<Link
 						className="gap-2"
-						href={`${apiOrigin}/api/rest/users/${user.id}?include=profile`}
+						href={`${apiOrigin}/v2/users/${user.id}?include=profile`}
 						target="_blank"
 					>
 						<FileJson className="size-5" />

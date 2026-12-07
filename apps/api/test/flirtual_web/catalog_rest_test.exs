@@ -13,9 +13,9 @@ defmodule FlirtualWeb.CatalogRestTest do
     :ok
   end
 
-  defp list(path), do: build_conn() |> get("/api/rest" <> path) |> json_response(200)
+  defp list(path), do: build_conn() |> get("/v2" <> path) |> json_response(200)
   defp ids(path), do: path |> list() |> Enum.map(& &1["id"])
-  defp status(path), do: build_conn() |> get("/api/rest" <> path) |> Map.fetch!(:status)
+  defp status(path), do: build_conn() |> get("/v2" <> path) |> Map.fetch!(:status)
 
   test "orders curated entries first by default" do
     assert ids("/relationships") == ["serious", "vr", "hookups", "friends"]
@@ -68,7 +68,7 @@ defmodule FlirtualWeb.CatalogRestTest do
   end
 
   defp cache_control(path),
-    do: build_conn() |> get("/api/rest" <> path) |> Plug.Conn.get_resp_header("cache-control")
+    do: build_conn() |> get("/v2" <> path) |> Plug.Conn.get_resp_header("cache-control")
 
   test "caches the current data version for good, but popularity and unversioned URLs for a day" do
     version = Flirtual.Data.version()
@@ -91,7 +91,7 @@ defmodule FlirtualWeb.CatalogRestTest do
     config = fn country ->
       build_conn()
       |> Plug.Conn.put_req_header("cf-ipcountry", country)
-      |> get("/api/rest/config")
+      |> get("/v2/config")
       |> json_response(200)
     end
 

@@ -55,8 +55,8 @@ TalkJS-free helpers.
 - **Storage**: `conversations` (id is `Talkjs.new_conversation_id/2`, so links and a later history
   import line up), `conversation_participants` (unread count, read position, `left_at`), `messages`,
   `message_reactions`, as Ash resources in the `Flirtual.Chat` domain, served under
-  `/api/rest/conversations`. A conversation only ever closes for both people
-  (`Chat.close_conversation/1`), so leaving one (`DELETE /api/rest/conversations/:id`) unmatches
+  `/v2/conversations`. A conversation only ever closes for both people
+  (`Chat.close_conversation/1`), so leaving one (`DELETE /v2/conversations/:id`) unmatches
   too. A match
   lists once it has a conversation row: new matches and the faker create one, nothing backfills
   older ones.
@@ -64,7 +64,7 @@ TalkJS-free helpers.
   orders it, its `version` is the seq of its last change, and a deleted message stays as an empty
   tombstone so clients can catch up by version.
 - **Realtime**: socket `/chat` (`FlirtualWeb.ChatSocket`), signed in with a token from
-  `POST /api/rest/conversations/token`, which is bound to the session and refused once that session is gone. `user:<id>` carries unread state; `conversation:<id>` is joined only
+  `POST /v2/conversations/token`, which is bound to the session and refused once that session is gone. `user:<id>` carries unread state; `conversation:<id>` is joined only
   while that chat is on screen. Who is viewing is tracked on a `viewing:<id>` topic no client can
   join, so a push is skipped for someone already reading without their match seeing it.
 - **Access**: `Flirtual.Chat`'s actions are the only write path and `Chat.Checks.Reachable` the only
@@ -145,14 +145,14 @@ only in the root `package.json`.
 
 `packages/data` (`@flirtual/data`) holds Flirtual's reference data as JSON in the repo, not in the
 database. The API compiles it in and serves each file as a `Flirtual.Catalog` resource
-(`GET /api/rest/<name>?locale=`, as `listGenders`); the frontend and the watch read it from there
+(`GET /v2/<name>?locale=`, as `listGenders`); the frontend and the watch read it from there
 rather than bundling it, so a change is live everywhere once the API deploys. The frontend
 bundles only `locales.json`, which its routes need at build time, and takes the others' types
 from the generated client. Each file sits
 flat under `content/`, named in the plural for what it holds. `meta.json` has a row for every
 file: its `type`, the singular for one of its entries (`genders.json` holds genders, each of type
 `gender`), the JSON Schema each entry follows, besides its id, and, for a file served at
-`GET /api/rest/<name>`, its `endpoint`: the default `order`, whose keys are the ones it accepts. Text
+`GET /v2/<name>`, its `endpoint`: the default `order`, whose keys are the ones it accepts. Text
 fields aren't in it; the English overlays define those:
 
 - `genders.json`, `sexualities.json`, `interests.json`, `interest-categories.json`, `games.json`,
@@ -162,7 +162,7 @@ fields aren't in it; the English overlays define those:
   picks from.
 - `plans.json`: the plans (`monthly`, `lifetime`, `promotional`, …), with each store's product
   id. `Flirtual.Billing.Plan` looks them up by store product, entitlements hold the plan's id,
-  and `GET /api/rest/plans?locale=` lists them, named, to signed-in users.
+  and `GET /v2/plans?locale=` lists them, named, to signed-in users.
 - `locales.json`: every locale the app ships, its native name, and whether it is enabled.
 
 Every file is keyed by id. Ids are readable snake_case names (`woman`,
@@ -222,15 +222,15 @@ A new file gets its struct and getters on the next compile.
   order and refuses ids it doesn't have. Nothing stores a list that mixes files, and profile JSON
   sends each field as its ids. `Flirtual.Catalog.Entry` makes each served file a resource
   (`Flirtual.Catalog.Gender`) with the fields of its schema and text, listed at
-  `GET /api/rest/<name>` with its text given `?locale=`, in the order `?order=` asks for
+  `GET /v2/<name>` with its text given `?locale=`, in the order `?order=` asks for
   (`Flirtual.Order`): keys, each breaking ties in the one before, `-` reversing one: `curated`,
   `name` (collated for the locale, with `ex_cldr_collation`) and, for games, `popularity`. It
   defaults to the file's `endpoint` order in `meta.json`. Given the current `data_version` as
   `?version=`, a list is cached for a year, unless it's ordered by popularity.
 - **Game order** is the one runtime part: each API node scores games by popularity at boot and
   then daily (`Flirtual.Popularity`, held in ETS, not the database), served as
-  `GET /api/rest/games?order=curated&order=-popularity`. Timezones are computed by the API, at
-  `GET /api/rest/timezones`.
+  `GET /v2/games?order=curated&order=-popularity`. Timezones are computed by the API, at
+  `GET /v2/timezones`.
 - **Search index**: Manticore holds tags as the `tags`/`tags_lf` columns and `tag:`/`lf:` tokens.
   Changing a column means a new table name (`config :flirtual, Flirtual.Search, table:`): each node
   creates the table at boot and reindexes it while it's empty.

@@ -39,7 +39,7 @@ defmodule FlirtualWeb.AuthRestTest do
     do: Accounts.get_user!(user.id, load: :last_login_method, authorize?: false).last_login_method
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/api/rest/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end
@@ -61,12 +61,12 @@ defmodule FlirtualWeb.AuthRestTest do
 
   describe "password reset" do
     defp reset_token(user) do
-      assert post_json("/api/rest/auth/password-reset", %{email: user.email}).status == 204
+      assert post_json("/v2/auth/password-reset", %{email: user.email}).status == 204
       emailed_token(user, "reset_password")
     end
 
     defp reset(token, password \\ @new_password) do
-      post_json("/api/rest/auth/password-reset/confirm", %{
+      post_json("/v2/auth/password-reset/confirm", %{
         token: token,
         password: password,
         password_confirmation: password
@@ -100,7 +100,7 @@ defmodule FlirtualWeb.AuthRestTest do
 
     # Catches: an answer that tells a stranger which emails have accounts.
     test "an unknown email answers as a known one, and sends nothing" do
-      assert post_json("/api/rest/auth/password-reset", %{email: "nobody@accounts.test"}).status ==
+      assert post_json("/v2/auth/password-reset", %{email: "nobody@accounts.test"}).status ==
                204
 
       assert all_enqueued(worker: Flirtual.ObanWorkers.Email) == []
@@ -117,7 +117,7 @@ defmodule FlirtualWeb.AuthRestTest do
   end
 
   describe "email confirmation" do
-    defp confirm(token), do: post_json("/api/rest/auth/email-confirmation/confirm", %{token: token})
+    defp confirm(token), do: post_json("/v2/auth/email-confirmation/confirm", %{token: token})
 
     # Catches: a link that doesn't confirm, or doesn't sign in and record the login.
     test "confirms the email and signs in" do
@@ -142,7 +142,7 @@ defmodule FlirtualWeb.AuthRestTest do
 
     # Catches: anyone able to mail a confirmation link to any account.
     test "sending a new link needs someone signed in" do
-      assert post_json("/api/rest/auth/email-confirmation", %{}).status == 401
+      assert post_json("/v2/auth/email-confirmation", %{}).status == 401
     end
 
     # Catches: a resent link that doesn't go out, or goes to the wrong user.
@@ -152,7 +152,7 @@ defmodule FlirtualWeb.AuthRestTest do
       conn =
         build_conn()
         |> init_test_session(user_token: session!(user).token)
-        |> post_json("/api/rest/auth/email-confirmation", %{})
+        |> post_json("/v2/auth/email-confirmation", %{})
 
       assert conn.status == 204
       assert confirm(emailed_token(user, "confirm_email")).status == 200
@@ -174,7 +174,7 @@ defmodule FlirtualWeb.AuthRestTest do
       url |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() |> Map.fetch!("token")
     end
 
-    defp redeem(token), do: post_json("/api/rest/auth/magic-link", %{token: token})
+    defp redeem(token), do: post_json("/v2/auth/magic-link", %{token: token})
 
     # Catches: a deletion reminder whose link doesn't sign its user in, or leaves no record of
     # the login.

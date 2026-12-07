@@ -112,11 +112,11 @@ defmodule FlirtualWeb.Router do
     Ash.PlugHelpers.update_context(conn, &Map.merge(&1 || %{}, origin))
   end
 
-  scope "/api/rest" do
+  scope "/v2" do
     pipe_through([:api, :put_ash_actor, :put_ash_context])
 
     forward("/swaggerui", OpenApiSpex.Plug.SwaggerUI,
-      path: "/api/rest/open_api",
+      path: "/v2/open_api",
       default_model_expand_depth: 4
     )
 
@@ -213,6 +213,10 @@ defmodule FlirtualWeb.Router do
         end
       end
     end
+  end
+
+  scope "/v1" do
+    forward("/", FlirtualWeb.RetiredApi)
   end
 
   if Mix.env() == :dev do

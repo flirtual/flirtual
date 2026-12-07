@@ -28,7 +28,7 @@ defmodule FlirtualWeb.StatsRestTest do
   test "only an admin may read them" do
     [user, admin] = [user!(), user!(tags: [:admin])]
 
-    assert {get_as(user, "/api/rest/stats").status, get_as(user, "/api/rest/stats/signups").status,
-            get_as(admin, "/api/rest/stats").status} == {403, 403, 503}
+    assert {get_as(user, "/v2/stats").status, get_as(user, "/v2/stats/signups").status,
+            get_as(admin, "/v2/stats").status} == {403, 403, 503}
   end
 end

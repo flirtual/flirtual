@@ -248,7 +248,7 @@ struct API: Sendable {
     }
 
     // Matchmaking and reference data are served by the REST API, beside `/v1`.
-    private var restURL: URL { URL(string: "/api/rest/", relativeTo: baseURL)!.absoluteURL }
+    private var restURL: URL { URL(string: "/v2/", relativeTo: baseURL)!.absoluteURL }
 
     func queue(_ mode: Mode) async throws -> Queue {
         try await request("queues/\(mode.rawValue)", base: restURL)

@@ -113,11 +113,11 @@ function plan() {
 async function signIn(browser: Browser, base: string, apiOrigin: string, account: Account) {
 	const context = await browser.newContext({ ignoreHTTPSErrors: true });
 	const { email, ip } = accounts[account];
-	const response = await context.request.post(`${apiOrigin}/v1/session`, {
+	const response = await context.request.post(`${apiOrigin}/v2/auth/password`, {
 		data: { login: email, password, captcha: "XXXX.DUMMY.TOKEN.XXXX" },
 		headers: { "cf-connecting-ip": ip, origin: base, referer: `${base}/` }
 	});
-	if (response.status() !== 201) {
+	if (!response.ok()) {
 		throw new Error(`Couldn't sign in as ${email} (${response.status()}): ${await response.text()}. Seed first: mix run --no-start priv/repo/screenshot_seeds.exs seed`);
 	}
 	const state = await context.storageState();

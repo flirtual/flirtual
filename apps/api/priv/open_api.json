@@ -4418,7 +4418,7 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/api/rest/age-verifications": {
+    "/v2/age-verifications": {
       "post": {
         "operationId": "startAgeVerification",
         "parameters": [],
@@ -4484,7 +4484,7 @@
         ]
       }
     },
-    "/api/rest/age-verifications/age-range": {
+    "/v2/age-verifications/age-range": {
       "post": {
         "operationId": "recordAgeRange",
         "parameters": [],
@@ -4568,7 +4568,7 @@
         ]
       }
     },
-    "/api/rest/age-verifications/current": {
+    "/v2/age-verifications/current": {
       "get": {
         "operationId": "getAgeVerification",
         "parameters": [],
@@ -4613,7 +4613,7 @@
         ]
       }
     },
-    "/api/rest/appeals": {
+    "/v2/appeals": {
       "post": {
         "operationId": "createAppeal",
         "parameters": [],
@@ -4674,7 +4674,7 @@
         ]
       }
     },
-    "/api/rest/auth/email-confirmation": {
+    "/v2/auth/email-confirmation": {
       "post": {
         "operationId": "sendEmailConfirmation",
         "parameters": [],
@@ -4709,7 +4709,7 @@
         ]
       }
     },
-    "/api/rest/auth/email-confirmation/confirm": {
+    "/v2/auth/email-confirmation/confirm": {
       "post": {
         "operationId": "confirmEmail",
         "parameters": [
@@ -4779,7 +4779,7 @@
         ]
       }
     },
-    "/api/rest/auth/magic-link": {
+    "/v2/auth/magic-link": {
       "post": {
         "operationId": "redeemMagicLink",
         "parameters": [
@@ -4849,7 +4849,7 @@
         ]
       }
     },
-    "/api/rest/auth/passkey": {
+    "/v2/auth/passkey": {
       "post": {
         "operationId": "signInWithPasskey",
         "parameters": [
@@ -4941,7 +4941,7 @@
         ]
       }
     },
-    "/api/rest/auth/passkey/options": {
+    "/v2/auth/passkey/options": {
       "post": {
         "operationId": "passkeySignInOptions",
         "parameters": [],
@@ -4995,7 +4995,7 @@
         ]
       }
     },
-    "/api/rest/auth/password": {
+    "/v2/auth/password": {
       "post": {
         "operationId": "signInWithPassword",
         "parameters": [],
@@ -5091,7 +5091,7 @@
         ]
       }
     },
-    "/api/rest/auth/password-reset": {
+    "/v2/auth/password-reset": {
       "post": {
         "operationId": "requestPasswordReset",
         "parameters": [],
@@ -5145,7 +5145,7 @@
         ]
       }
     },
-    "/api/rest/auth/password-reset/confirm": {
+    "/v2/auth/password-reset/confirm": {
       "post": {
         "operationId": "resetPassword",
         "parameters": [
@@ -5223,7 +5223,7 @@
         ]
       }
     },
-    "/api/rest/auth/password/resend": {
+    "/v2/auth/password/resend": {
       "post": {
         "operationId": "resendSignInCode",
         "parameters": [],
@@ -5278,7 +5278,7 @@
         ]
       }
     },
-    "/api/rest/auth/password/verify": {
+    "/v2/auth/password/verify": {
       "post": {
         "operationId": "verifySignIn",
         "parameters": [
@@ -5353,7 +5353,7 @@
         ]
       }
     },
-    "/api/rest/auth/phone": {
+    "/v2/auth/phone": {
       "post": {
         "operationId": "sendPhoneCode",
         "parameters": [],
@@ -5426,7 +5426,7 @@
         ]
       }
     },
-    "/api/rest/auth/phone/sign-in": {
+    "/v2/auth/phone/sign-in": {
       "post": {
         "operationId": "signInWithPhone",
         "parameters": [
@@ -5509,7 +5509,7 @@
         ]
       }
     },
-    "/api/rest/auth/provider": {
+    "/v2/auth/provider": {
       "post": {
         "operationId": "signInWithProvider",
         "parameters": [
@@ -5608,7 +5608,7 @@
         ]
       }
     },
-    "/api/rest/ban-reasons": {
+    "/v2/ban-reasons": {
       "get": {
         "operationId": "listBanReasons",
         "parameters": [
@@ -5683,7 +5683,7 @@
         ]
       }
     },
-    "/api/rest/billing/checkout": {
+    "/v2/billing/checkout": {
       "post": {
         "operationId": "createCheckout",
         "parameters": [],
@@ -5780,7 +5780,7 @@
         ]
       }
     },
-    "/api/rest/billing/portal-session": {
+    "/v2/billing/portal-session": {
       "post": {
         "operationId": "createPortalSession",
         "parameters": [],
@@ -5864,7 +5864,7 @@
         ]
       }
     },
-    "/api/rest/billing/reconcile": {
+    "/v2/billing/reconcile": {
       "post": {
         "operationId": "reconcileEntitlements",
         "parameters": [],
@@ -5899,7 +5899,7 @@
         ]
       }
     },
-    "/api/rest/blocks": {
+    "/v2/blocks": {
       "post": {
         "operationId": "blockUser",
         "parameters": [],
@@ -5961,7 +5961,7 @@
         ]
       }
     },
-    "/api/rest/blocks/{target_id}": {
+    "/v2/blocks/{target_id}": {
       "delete": {
         "operationId": "unblockUser",
         "parameters": [
@@ -6006,7 +6006,7 @@
         ]
       }
     },
-    "/api/rest/config": {
+    "/v2/config": {
       "get": {
         "operationId": "getConfig",
         "parameters": [],
@@ -6078,7 +6078,7 @@
         ]
       }
     },
-    "/api/rest/config/user-count": {
+    "/v2/config/user-count": {
       "get": {
         "operationId": "countUsers",
         "parameters": [],
@@ -6113,7 +6113,7 @@
         ]
       }
     },
-    "/api/rest/connections/native": {
+    "/v2/connections/native": {
       "post": {
         "operationId": "linkConnectionWithToken",
         "parameters": [],
@@ -6194,7 +6194,7 @@
         ]
       }
     },
-    "/api/rest/connections/{id}": {
+    "/v2/connections/{id}": {
       "delete": {
         "operationId": "unlinkConnection",
         "parameters": [
@@ -6249,7 +6249,7 @@
         ]
       }
     },
-    "/api/rest/conversations": {
+    "/v2/conversations": {
       "get": {
         "operationId": "listConversations",
         "parameters": [
@@ -6324,7 +6324,7 @@
         ]
       }
     },
-    "/api/rest/conversations/observe": {
+    "/v2/conversations/observe": {
       "post": {
         "operationId": "observeConversation",
         "parameters": [],
@@ -6384,7 +6384,7 @@
         ]
       }
     },
-    "/api/rest/conversations/read": {
+    "/v2/conversations/read": {
       "post": {
         "operationId": "markConversationsRead",
         "parameters": [],
@@ -6419,7 +6419,7 @@
         ]
       }
     },
-    "/api/rest/conversations/token": {
+    "/v2/conversations/token": {
       "post": {
         "operationId": "createChatToken",
         "parameters": [],
@@ -6473,7 +6473,7 @@
         ]
       }
     },
-    "/api/rest/conversations/{conversation_id}/read": {
+    "/v2/conversations/{conversation_id}/read": {
       "post": {
         "operationId": "markConversationRead",
         "parameters": [
@@ -6536,7 +6536,7 @@
         ]
       }
     },
-    "/api/rest/conversations/{id}": {
+    "/v2/conversations/{id}": {
       "delete": {
         "operationId": "leaveConversation",
         "parameters": [
@@ -6639,7 +6639,7 @@
         ]
       }
     },
-    "/api/rest/countries": {
+    "/v2/countries": {
       "get": {
         "operationId": "listCountries",
         "parameters": [
@@ -6714,7 +6714,7 @@
         ]
       }
     },
-    "/api/rest/delete-reasons": {
+    "/v2/delete-reasons": {
       "get": {
         "operationId": "listDeleteReasons",
         "parameters": [
@@ -6789,7 +6789,7 @@
         ]
       }
     },
-    "/api/rest/entitlements": {
+    "/v2/entitlements": {
       "get": {
         "operationId": "listEntitlements",
         "parameters": [],
@@ -6827,7 +6827,7 @@
         ]
       }
     },
-    "/api/rest/flags": {
+    "/v2/flags": {
       "get": {
         "operationId": "searchFlags",
         "parameters": [
@@ -7008,7 +7008,7 @@
         ]
       }
     },
-    "/api/rest/flags/{id}": {
+    "/v2/flags/{id}": {
       "delete": {
         "operationId": "deleteFlag",
         "parameters": [
@@ -7062,7 +7062,7 @@
         ]
       }
     },
-    "/api/rest/games": {
+    "/v2/games": {
       "get": {
         "operationId": "listGames",
         "parameters": [
@@ -7139,7 +7139,7 @@
         ]
       }
     },
-    "/api/rest/genders": {
+    "/v2/genders": {
       "get": {
         "operationId": "listGenders",
         "parameters": [
@@ -7214,7 +7214,7 @@
         ]
       }
     },
-    "/api/rest/images/profile": {
+    "/v2/images/profile": {
       "post": {
         "operationId": "setProfileImages",
         "parameters": [],
@@ -7328,7 +7328,7 @@
         ]
       }
     },
-    "/api/rest/images/search": {
+    "/v2/images/search": {
       "post": {
         "operationId": "searchImages",
         "parameters": [],
@@ -7398,7 +7398,7 @@
         ]
       }
     },
-    "/api/rest/images/uploads": {
+    "/v2/images/uploads": {
       "post": {
         "operationId": "createImageUpload",
         "parameters": [],
@@ -7456,7 +7456,7 @@
         ]
       }
     },
-    "/api/rest/images/variants": {
+    "/v2/images/variants": {
       "post": {
         "operationId": "recordImageVariants",
         "parameters": [],
@@ -7535,7 +7535,7 @@
         ]
       }
     },
-    "/api/rest/images/worlds/{world_id}": {
+    "/v2/images/worlds/{world_id}": {
       "get": {
         "operationId": "listWorldImages",
         "parameters": [
@@ -7582,7 +7582,7 @@
         ]
       }
     },
-    "/api/rest/images/{id}": {
+    "/v2/images/{id}": {
       "delete": {
         "operationId": "deleteImage",
         "parameters": [
@@ -7689,7 +7689,7 @@
         ]
       }
     },
-    "/api/rest/images/{id}/illegal": {
+    "/v2/images/{id}/illegal": {
       "delete": {
         "operationId": "quarantineImage",
         "parameters": [
@@ -7744,7 +7744,7 @@
         ]
       }
     },
-    "/api/rest/images/{id}/remove": {
+    "/v2/images/{id}/remove": {
       "delete": {
         "operationId": "removeImage",
         "parameters": [
@@ -7799,7 +7799,7 @@
         ]
       }
     },
-    "/api/rest/images/{image_id}/similar": {
+    "/v2/images/{image_id}/similar": {
       "get": {
         "operationId": "listSimilarImages",
         "parameters": [
@@ -7847,7 +7847,7 @@
         ]
       }
     },
-    "/api/rest/interest-categories": {
+    "/v2/interest-categories": {
       "get": {
         "operationId": "listInterestCategories",
         "parameters": [
@@ -7922,7 +7922,7 @@
         ]
       }
     },
-    "/api/rest/interests": {
+    "/v2/interests": {
       "get": {
         "operationId": "listInterests",
         "parameters": [
@@ -7997,7 +7997,7 @@
         ]
       }
     },
-    "/api/rest/kinks": {
+    "/v2/kinks": {
       "get": {
         "operationId": "listKinks",
         "parameters": [
@@ -8072,7 +8072,7 @@
         ]
       }
     },
-    "/api/rest/languages": {
+    "/v2/languages": {
       "get": {
         "operationId": "listLanguages",
         "parameters": [
@@ -8147,7 +8147,7 @@
         ]
       }
     },
-    "/api/rest/likes": {
+    "/v2/likes": {
       "delete": {
         "operationId": "resetLikes",
         "parameters": [],
@@ -8280,7 +8280,7 @@
         ]
       }
     },
-    "/api/rest/likes/preview": {
+    "/v2/likes/preview": {
       "get": {
         "operationId": "getLikesPreview",
         "parameters": [],
@@ -8334,7 +8334,7 @@
         ]
       }
     },
-    "/api/rest/matches/{target_id}": {
+    "/v2/matches/{target_id}": {
       "delete": {
         "operationId": "unmatchUser",
         "parameters": [
@@ -8379,7 +8379,7 @@
         ]
       }
     },
-    "/api/rest/moderation-events": {
+    "/v2/moderation-events": {
       "get": {
         "operationId": "listModerationEvents",
         "parameters": [
@@ -8552,7 +8552,7 @@
         ]
       }
     },
-    "/api/rest/moderation-events/users/{user_id}": {
+    "/v2/moderation-events/users/{user_id}": {
       "get": {
         "operationId": "listUserModerationEvents",
         "parameters": [
@@ -8600,7 +8600,7 @@
         ]
       }
     },
-    "/api/rest/moderation-events/{id}/review": {
+    "/v2/moderation-events/{id}/review": {
       "patch": {
         "operationId": "reviewModerationEvent",
         "parameters": [
@@ -8662,7 +8662,7 @@
         ]
       }
     },
-    "/api/rest/passes": {
+    "/v2/passes": {
       "delete": {
         "operationId": "resetPasses",
         "parameters": [],
@@ -8704,7 +8704,7 @@
         ]
       }
     },
-    "/api/rest/passkeys": {
+    "/v2/passkeys": {
       "post": {
         "operationId": "addPasskey",
         "parameters": [],
@@ -8773,7 +8773,7 @@
         ]
       }
     },
-    "/api/rest/passkeys/options": {
+    "/v2/passkeys/options": {
       "post": {
         "operationId": "passkeyRegistrationOptions",
         "parameters": [],
@@ -8827,7 +8827,7 @@
         ]
       }
     },
-    "/api/rest/passkeys/{id}": {
+    "/v2/passkeys/{id}": {
       "delete": {
         "operationId": "removePasskey",
         "parameters": [
@@ -8881,7 +8881,7 @@
         ]
       }
     },
-    "/api/rest/plans": {
+    "/v2/plans": {
       "get": {
         "operationId": "listPlans",
         "parameters": [
@@ -8929,7 +8929,7 @@
         ]
       }
     },
-    "/api/rest/platforms": {
+    "/v2/platforms": {
       "get": {
         "operationId": "listPlatforms",
         "parameters": [
@@ -9004,7 +9004,7 @@
         ]
       }
     },
-    "/api/rest/preferences/{preferences_id}/email-notifications": {
+    "/v2/preferences/{preferences_id}/email-notifications": {
       "get": {
         "operationId": "getEmailNotifications",
         "parameters": [
@@ -9145,7 +9145,7 @@
         ]
       }
     },
-    "/api/rest/preferences/{preferences_id}/privacy": {
+    "/v2/preferences/{preferences_id}/privacy": {
       "get": {
         "operationId": "getPrivacy",
         "parameters": [
@@ -9314,7 +9314,7 @@
         ]
       }
     },
-    "/api/rest/preferences/{preferences_id}/push-notifications": {
+    "/v2/preferences/{preferences_id}/push-notifications": {
       "get": {
         "operationId": "getPushNotifications",
         "parameters": [
@@ -9455,7 +9455,7 @@
         ]
       }
     },
-    "/api/rest/preferences/{user_id}": {
+    "/v2/preferences/{user_id}": {
       "get": {
         "operationId": "getPreferences",
         "parameters": [
@@ -9631,7 +9631,7 @@
         ]
       }
     },
-    "/api/rest/preferences/{user_id}/dismiss-notice": {
+    "/v2/preferences/{user_id}/dismiss-notice": {
       "patch": {
         "operationId": "dismissNotice",
         "parameters": [
@@ -9720,7 +9720,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{profile_id}/preferences": {
+    "/v2/profiles/{profile_id}/preferences": {
       "patch": {
         "operationId": "updateProfilePreferences",
         "parameters": [
@@ -9854,7 +9854,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}": {
+    "/v2/profiles/{user_id}": {
       "get": {
         "operationId": "getProfile",
         "parameters": [
@@ -11109,7 +11109,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/advanced-filters": {
+    "/v2/profiles/{user_id}/advanced-filters": {
       "patch": {
         "operationId": "updateProfileAdvancedFilters",
         "parameters": [
@@ -11235,7 +11235,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/colors": {
+    "/v2/profiles/{user_id}/colors": {
       "patch": {
         "operationId": "updateProfileColors",
         "parameters": [
@@ -11330,7 +11330,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/custom-weights": {
+    "/v2/profiles/{user_id}/custom-weights": {
       "patch": {
         "operationId": "updateProfileCustomWeights",
         "parameters": [
@@ -11488,7 +11488,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/geolocation": {
+    "/v2/profiles/{user_id}/geolocation": {
       "patch": {
         "operationId": "updateProfileGeolocation",
         "parameters": [
@@ -11583,7 +11583,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/personality": {
+    "/v2/profiles/{user_id}/personality": {
       "patch": {
         "operationId": "updateProfilePersonality",
         "parameters": [
@@ -11720,7 +11720,7 @@
         ]
       }
     },
-    "/api/rest/profiles/{user_id}/prompts": {
+    "/v2/profiles/{user_id}/prompts": {
       "patch": {
         "operationId": "updateProfilePrompts",
         "parameters": [
@@ -11824,7 +11824,7 @@
         ]
       }
     },
-    "/api/rest/prompts": {
+    "/v2/prompts": {
       "get": {
         "operationId": "listPrompts",
         "parameters": [
@@ -11899,7 +11899,7 @@
         ]
       }
     },
-    "/api/rest/prospects/{target_id}": {
+    "/v2/prospects/{target_id}": {
       "delete": {
         "operationId": "skipProspect",
         "parameters": [
@@ -11944,7 +11944,7 @@
         ]
       }
     },
-    "/api/rest/queues/{kind}": {
+    "/v2/queues/{kind}": {
       "get": {
         "operationId": "getQueue",
         "parameters": [
@@ -12084,7 +12084,7 @@
         ]
       }
     },
-    "/api/rest/queues/{kind}/notice": {
+    "/v2/queues/{kind}/notice": {
       "delete": {
         "operationId": "dismissQueueNotice",
         "parameters": [
@@ -12132,7 +12132,7 @@
         ]
       }
     },
-    "/api/rest/relationships": {
+    "/v2/relationships": {
       "get": {
         "operationId": "listRelationships",
         "parameters": [
@@ -12207,7 +12207,7 @@
         ]
       }
     },
-    "/api/rest/report-reasons": {
+    "/v2/report-reasons": {
       "get": {
         "operationId": "listReportReasons",
         "parameters": [
@@ -12282,7 +12282,7 @@
         ]
       }
     },
-    "/api/rest/reports": {
+    "/v2/reports": {
       "get": {
         "operationId": "listReports",
         "parameters": [
@@ -12498,7 +12498,7 @@
         ]
       }
     },
-    "/api/rest/reports/review-all": {
+    "/v2/reports/review-all": {
       "post": {
         "operationId": "reviewReportsAgainst",
         "parameters": [],
@@ -12560,7 +12560,7 @@
         ]
       }
     },
-    "/api/rest/reports/{id}": {
+    "/v2/reports/{id}": {
       "get": {
         "operationId": "getReport",
         "parameters": [
@@ -12614,7 +12614,7 @@
         ]
       }
     },
-    "/api/rest/reports/{id}/review": {
+    "/v2/reports/{id}/review": {
       "patch": {
         "operationId": "reviewReport",
         "parameters": [
@@ -12676,7 +12676,7 @@
         ]
       }
     },
-    "/api/rest/responses": {
+    "/v2/responses": {
       "post": {
         "operationId": "respondToProspect",
         "parameters": [],
@@ -12792,7 +12792,7 @@
         ]
       }
     },
-    "/api/rest/responses/{kind}/last": {
+    "/v2/responses/{kind}/last": {
       "delete": {
         "operationId": "undoResponse",
         "parameters": [
@@ -12859,7 +12859,7 @@
         ]
       }
     },
-    "/api/rest/search/documents/{user_id}": {
+    "/v2/search/documents/{user_id}": {
       "get": {
         "operationId": "getSearchDocument",
         "parameters": [
@@ -12903,7 +12903,7 @@
         ]
       }
     },
-    "/api/rest/search/explain/{kind}": {
+    "/v2/search/explain/{kind}": {
       "get": {
         "operationId": "explainProspects",
         "parameters": [
@@ -12959,7 +12959,7 @@
         ]
       }
     },
-    "/api/rest/session": {
+    "/v2/session": {
       "delete": {
         "operationId": "signOut",
         "parameters": [],
@@ -13046,7 +13046,7 @@
         ]
       }
     },
-    "/api/rest/session/impersonation": {
+    "/v2/session/impersonation": {
       "delete": {
         "operationId": "stopImpersonating",
         "parameters": [],
@@ -13088,7 +13088,7 @@
         ]
       }
     },
-    "/api/rest/session/transfer": {
+    "/v2/session/transfer": {
       "post": {
         "operationId": "transferSession",
         "parameters": [],
@@ -13138,7 +13138,7 @@
         ]
       }
     },
-    "/api/rest/sexualities": {
+    "/v2/sexualities": {
       "get": {
         "operationId": "listSexualities",
         "parameters": [
@@ -13213,7 +13213,7 @@
         ]
       }
     },
-    "/api/rest/standings/search": {
+    "/v2/standings/search": {
       "post": {
         "operationId": "searchUsers",
         "parameters": [],
@@ -13356,7 +13356,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}": {
+    "/v2/standings/{id}": {
       "get": {
         "operationId": "getStanding",
         "parameters": [
@@ -13410,7 +13410,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/acknowledge-warning": {
+    "/v2/standings/{id}/acknowledge-warning": {
       "patch": {
         "operationId": "acknowledgeWarning",
         "parameters": [
@@ -13471,7 +13471,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/add-tag": {
+    "/v2/standings/{id}/add-tag": {
       "patch": {
         "operationId": "addTag",
         "parameters": [
@@ -13565,7 +13565,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/ban": {
+    "/v2/standings/{id}/ban": {
       "patch": {
         "operationId": "banUser",
         "parameters": [
@@ -13652,7 +13652,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/ban-payments": {
+    "/v2/standings/{id}/ban-payments": {
       "patch": {
         "operationId": "banPayments",
         "parameters": [
@@ -13713,7 +13713,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/note": {
+    "/v2/standings/{id}/note": {
       "patch": {
         "operationId": "updateNote",
         "parameters": [
@@ -13794,7 +13794,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/remove-tag": {
+    "/v2/standings/{id}/remove-tag": {
       "patch": {
         "operationId": "removeTag",
         "parameters": [
@@ -13888,7 +13888,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/revoke-warning": {
+    "/v2/standings/{id}/revoke-warning": {
       "patch": {
         "operationId": "revokeWarning",
         "parameters": [
@@ -13949,7 +13949,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/shadowban": {
+    "/v2/standings/{id}/shadowban": {
       "patch": {
         "operationId": "shadowbanUser",
         "parameters": [
@@ -14011,7 +14011,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/unban": {
+    "/v2/standings/{id}/unban": {
       "patch": {
         "operationId": "unbanUser",
         "parameters": [
@@ -14072,7 +14072,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/unban-payments": {
+    "/v2/standings/{id}/unban-payments": {
       "patch": {
         "operationId": "unbanPayments",
         "parameters": [
@@ -14133,7 +14133,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/unshadowban": {
+    "/v2/standings/{id}/unshadowban": {
       "patch": {
         "operationId": "unshadowbanUser",
         "parameters": [
@@ -14195,7 +14195,7 @@
         ]
       }
     },
-    "/api/rest/standings/{id}/warn": {
+    "/v2/standings/{id}/warn": {
       "patch": {
         "operationId": "warnUser",
         "parameters": [
@@ -14286,7 +14286,7 @@
         ]
       }
     },
-    "/api/rest/stats": {
+    "/v2/stats": {
       "get": {
         "operationId": "listStats",
         "parameters": [],
@@ -14321,7 +14321,7 @@
         ]
       }
     },
-    "/api/rest/stats/{name}": {
+    "/v2/stats/{name}": {
       "get": {
         "operationId": "getStat",
         "parameters": [
@@ -14388,7 +14388,7 @@
         ]
       }
     },
-    "/api/rest/support/articles": {
+    "/v2/support/articles": {
       "get": {
         "operationId": "searchSupportArticles",
         "parameters": [
@@ -14451,7 +14451,7 @@
         ]
       }
     },
-    "/api/rest/support/articles/{id}": {
+    "/v2/support/articles/{id}": {
       "get": {
         "operationId": "getSupportArticle",
         "parameters": [
@@ -14504,7 +14504,7 @@
         ]
       }
     },
-    "/api/rest/support/tickets": {
+    "/v2/support/tickets": {
       "post": {
         "operationId": "createSupportTicket",
         "parameters": [],
@@ -14601,7 +14601,7 @@
         ]
       }
     },
-    "/api/rest/talkjs/conversations": {
+    "/v2/talkjs/conversations": {
       "get": {
         "operationId": "listTalkjsConversations",
         "parameters": [
@@ -14662,7 +14662,7 @@
         ]
       }
     },
-    "/api/rest/talkjs/conversations/observe": {
+    "/v2/talkjs/conversations/observe": {
       "post": {
         "operationId": "observeTalkjsConversation",
         "parameters": [],
@@ -14722,7 +14722,7 @@
         ]
       }
     },
-    "/api/rest/talkjs/conversations/read": {
+    "/v2/talkjs/conversations/read": {
       "post": {
         "operationId": "markTalkjsConversationsRead",
         "parameters": [],
@@ -14757,7 +14757,7 @@
         ]
       }
     },
-    "/api/rest/talkjs/conversations/{id}": {
+    "/v2/talkjs/conversations/{id}": {
       "delete": {
         "operationId": "leaveTalkjsConversation",
         "parameters": [
@@ -14843,7 +14843,7 @@
         ]
       }
     },
-    "/api/rest/timezones": {
+    "/v2/timezones": {
       "get": {
         "operationId": "listTimezones",
         "parameters": [],
@@ -14881,7 +14881,7 @@
         ]
       }
     },
-    "/api/rest/translations": {
+    "/v2/translations": {
       "post": {
         "operationId": "translateText",
         "parameters": [],
@@ -14947,7 +14947,7 @@
         ]
       }
     },
-    "/api/rest/users": {
+    "/v2/users": {
       "post": {
         "operationId": "signUp",
         "parameters": [
@@ -15042,7 +15042,7 @@
         ]
       }
     },
-    "/api/rest/users/by-slug/{slug}": {
+    "/v2/users/by-slug/{slug}": {
       "get": {
         "operationId": "getUserBySlug",
         "parameters": [
@@ -15103,7 +15103,7 @@
         ]
       }
     },
-    "/api/rest/users/by-slug/{slug}/feedback": {
+    "/v2/users/by-slug/{slug}/feedback": {
       "get": {
         "operationId": "getFeedbackProfile",
         "parameters": [
@@ -15165,7 +15165,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}": {
+    "/v2/users/{id}": {
       "delete": {
         "operationId": "deleteUser",
         "parameters": [
@@ -15428,7 +15428,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/deactivate": {
+    "/v2/users/{id}/deactivate": {
       "patch": {
         "operationId": "deactivateUser",
         "parameters": [
@@ -15498,7 +15498,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/dismiss-news": {
+    "/v2/users/{id}/dismiss-news": {
       "patch": {
         "operationId": "dismissUserNews",
         "parameters": [
@@ -15590,7 +15590,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/email": {
+    "/v2/users/{id}/email": {
       "patch": {
         "operationId": "updateUserEmail",
         "parameters": [
@@ -15691,7 +15691,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/impersonate": {
+    "/v2/users/{id}/impersonate": {
       "post": {
         "operationId": "impersonateUser",
         "parameters": [
@@ -15751,7 +15751,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/password": {
+    "/v2/users/{id}/password": {
       "patch": {
         "operationId": "updateUserPassword",
         "parameters": [
@@ -15850,7 +15850,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/push-count/reset": {
+    "/v2/users/{id}/push-count/reset": {
       "patch": {
         "operationId": "resetUserPushCount",
         "parameters": [
@@ -15920,7 +15920,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/push-tokens": {
+    "/v2/users/{id}/push-tokens": {
       "patch": {
         "operationId": "addUserPushToken",
         "parameters": [
@@ -16017,7 +16017,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/rating-prompts": {
+    "/v2/users/{id}/rating-prompts": {
       "patch": {
         "operationId": "updateUserRatingPrompts",
         "parameters": [
@@ -16106,7 +16106,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/reactivate": {
+    "/v2/users/{id}/reactivate": {
       "patch": {
         "operationId": "reactivateUser",
         "parameters": [
@@ -16176,7 +16176,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/relationship": {
+    "/v2/users/{id}/relationship": {
       "get": {
         "operationId": "getRelationship",
         "parameters": [
@@ -16290,7 +16290,7 @@
         ]
       }
     },
-    "/api/rest/users/{id}/remove": {
+    "/v2/users/{id}/remove": {
       "delete": {
         "operationId": "removeUser",
         "parameters": [
@@ -16345,7 +16345,7 @@
         ]
       }
     },
-    "/api/rest/users/{user_id}/promotional-premium": {
+    "/v2/users/{user_id}/promotional-premium": {
       "delete": {
         "operationId": "revokePromotionalPremium",
         "parameters": [
@@ -16433,7 +16433,7 @@
         ]
       }
     },
-    "/api/rest/vrchat-worlds/search": {
+    "/v2/vrchat-worlds/search": {
       "get": {
         "operationId": "searchVRChatWorlds",
         "parameters": [
@@ -16489,7 +16489,7 @@
         ]
       }
     },
-    "/api/rest/vrchat-worlds/{category}": {
+    "/v2/vrchat-worlds/{category}": {
       "get": {
         "operationId": "listVRChatWorlds",
         "parameters": [
@@ -16553,7 +16553,7 @@
         ]
       }
     },
-    "/api/rest/warn-reasons": {
+    "/v2/warn-reasons": {
       "get": {
         "operationId": "listWarnReasons",
         "parameters": [

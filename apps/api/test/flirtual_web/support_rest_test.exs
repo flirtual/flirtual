@@ -25,7 +25,7 @@ defmodule FlirtualWeb.SupportRestTest do
     build_conn()
     |> put_req_header("cf-connecting-ip", ip)
     |> put_req_header("content-type", "application/json")
-    |> post("/api/rest/support/tickets", Jason.encode!(@ticket))
+    |> post("/v2/support/tickets", Jason.encode!(@ticket))
   end
 
   defp unique_ip, do: "10.#{rem(System.unique_integer([:positive]), 250)}.#{:rand.uniform(250)}.#{:rand.uniform(250)}"
@@ -54,6 +54,6 @@ defmodule FlirtualWeb.SupportRestTest do
     Application.put_env(:flirtual, Flirtual.Freshdesk, [])
 
     assert unique_ip() |> file_ticket() |> Map.fetch!(:status) == 404
-    assert build_conn() |> get("/api/rest/support/articles") |> Map.fetch!(:status) == 404
+    assert build_conn() |> get("/v2/support/articles") |> Map.fetch!(:status) == 404
   end
 end

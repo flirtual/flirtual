@@ -33,7 +33,7 @@ defmodule FlirtualWeb.AccountSettingsTest do
       Oban.Testing.with_testing_mode(:manual, fn ->
         request(
           :patch,
-          "/api/rest/users/#{owner.id}/password",
+          "/v2/users/#{owner.id}/password",
           %{
             "password" => @new_password,
             "password_confirmation" => @new_password,
@@ -57,7 +57,7 @@ defmodule FlirtualWeb.AccountSettingsTest do
     conn =
       request(
         :patch,
-        "/api/rest/preferences/#{owner.id}/privacy",
+        "/v2/preferences/#{owner.id}/privacy",
         %{"kinks" => "me"},
         Fixtures.session!(other)
       )

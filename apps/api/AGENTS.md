@@ -64,12 +64,12 @@ The index holds no relationship state. `Query.build/3` reads the user's exclusio
 
 1. **Recompute**: the `Queue` resource's AshOban trigger `:compute` (`matchmaking` queue, unique per queue row, enqueued by `Matchmaking.enqueue_compute/2`). Triggered when ≤5 uncompleted prospects remain, on profile/preference/filter updates, or after the daily reset while serving fallback. Protected rows survive: current head, next 2, and last completed prospect (undo anchor). Preference/filter updates first prune to current profile + undo anchor (`Matchmaking.refresh_queues/2`) so free users can't farm profiles. Both are listeners on `Queue`: `filters_changed` runs `:refresh`, and `matching_changed` (`Flirtual.Profiles.Signals`; outside Ash, `Profiles.matching_changed/2`) runs `:recompute`. Neither listens to `user_changed`, which every settings write emits.
 2. **Prospects** (`prospects`): ordered by `position`; `completed_at` marks acted rows; `fallback` marks relaxed results (primary always sorts first).
-3. **Fallback** (Date only): when hard filters run dry, age + advanced filters relax into soft factors (age closeness, advanced as boosts); gender stays mutual. Response carries `notice: "fallback"` until dismissed (`DELETE /api/rest/queues/:kind/notice`); re-arms only on filter updates (`queues.fallback_notified_at` vs `filters_updated_at`).
-4. **Endpoint** (`GET /api/rest/queues/:kind`, `Queue :current`): returns `{previous, next: [≤3 ids], fallback, notice, limits, can_undo, pending}`. Frontend renders previous/current/next optimistically and polls while `pending`.
-5. **Like/Pass** (`POST /api/rest/responses {type, kind, target_id, source}`, `LikesAndPasses :respond`): any readable target works (cross-mode/guest profiles get a prospect row on the spot so undo works). Completes the prospect in the acted mode, deletes it from the other. The action is DB-only; a match emits `Matchmaking.Signals :users_matched`, whose listener (`:notify_match`) opens the conversation and notifies afterward (fast match popup).
-6. **Undo** (`DELETE /api/rest/responses/:kind/last`, `:undo`): restores the last completed prospect to the head and deletes its `likes_and_passes` row (refunding limits). One undo in a row (`queues.undone`, re-armed by the next action). Undoing a match, or unmatching (`DELETE /api/rest/matches/:target_id`), emits `:users_unmatched`, whose listener (`:close_conversation`) closes the conversation unless they've matched again since.
-7. **Likes You** (`GET /api/rest/likes`, Premium; `GET /api/rest/likes/preview` for everyone): unrequited likes (they liked you, you haven't responded); blurred avatars for free users; responds via the same `POST /api/rest/responses`.
-8. **Blocks** (`POST /api/rest/blocks`, `DELETE /api/rest/blocks/:target_id`): forget the pair's answers and prospects both ways and close their conversation.
+3. **Fallback** (Date only): when hard filters run dry, age + advanced filters relax into soft factors (age closeness, advanced as boosts); gender stays mutual. Response carries `notice: "fallback"` until dismissed (`DELETE /v2/queues/:kind/notice`); re-arms only on filter updates (`queues.fallback_notified_at` vs `filters_updated_at`).
+4. **Endpoint** (`GET /v2/queues/:kind`, `Queue :current`): returns `{previous, next: [≤3 ids], fallback, notice, limits, can_undo, pending}`. Frontend renders previous/current/next optimistically and polls while `pending`.
+5. **Like/Pass** (`POST /v2/responses {type, kind, target_id, source}`, `LikesAndPasses :respond`): any readable target works (cross-mode/guest profiles get a prospect row on the spot so undo works). Completes the prospect in the acted mode, deletes it from the other. The action is DB-only; a match emits `Matchmaking.Signals :users_matched`, whose listener (`:notify_match`) opens the conversation and notifies afterward (fast match popup).
+6. **Undo** (`DELETE /v2/responses/:kind/last`, `:undo`): restores the last completed prospect to the head and deletes its `likes_and_passes` row (refunding limits). One undo in a row (`queues.undone`, re-armed by the next action). Undoing a match, or unmatching (`DELETE /v2/matches/:target_id`), emits `:users_unmatched`, whose listener (`:close_conversation`) closes the conversation unless they've matched again since.
+7. **Likes You** (`GET /v2/likes`, Premium; `GET /v2/likes/preview` for everyone): unrequited likes (they liked you, you haven't responded); blurred avatars for free users; responds via the same `POST /v2/responses`.
+8. **Blocks** (`POST /v2/blocks`, `DELETE /v2/blocks/:target_id`): forget the pair's answers and prospects both ways and close their conversation.
 
 Account state is a policy: deactivated users can't use any of these, and like/pass/undo/skip also need any moderator message acknowledged (`Checks.ActorActive`, `Checks.ActorAcknowledged`); both answer `forbidden`. Refusals the client acts on (`out_of_likes`, `out_of_browses`, `already_blocked`, …) are `Matchmaking.Refused` codes.
 
@@ -94,7 +94,7 @@ Likes-you 40, interests 3/5/20 by strength, custom interests 25, games 1, locati
 
 ## Moderation
 
-`Flirtual.Moderation` is an Ash domain served under `/api/rest` (code interfaces such as
+`Flirtual.Moderation` is an Ash domain served under `/v2` (code interfaces such as
 `Moderation.ban_user/4`, `Moderation.review_report/2`); its policies are the only access rules,
 covered by `test/flirtual/moderation/policy_test.exs`.
 

@@ -194,7 +194,7 @@ defmodule Flirtual.Media.ImageActionsTest do
 
     defp post_variants(authorization, original_file) do
       conn =
-        conn(:post, "/api/rest/images/variants", Jason.encode!(%{
+        conn(:post, "/v2/images/variants", Jason.encode!(%{
           original_file: original_file,
           external_id: Ecto.UUID.generate(),
           blur_id: Ecto.UUID.generate()
