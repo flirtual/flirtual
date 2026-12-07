@@ -63,11 +63,20 @@ defmodule Flirtual.Media.ImagePolicyTest do
 
   defp can(action, image, actor), do: Ash.can?({image, action}, actor)
 
-  # Catches: anyone deleting someone else's picture, or moderators losing the ability to.
-  test "an image is deleted by its owner or a moderator", context do
+  # Catches: anyone deleting someone else's picture, a moderator's removal going unrecorded as a
+  # plain delete, or moderators losing the ability to remove one.
+  test "an owner deletes their image, and only a moderator removes someone else's", context do
     assert Map.new(viewers(context), fn {name, actor} ->
-             {name, can(:destroy, context.processed, actor)}
-           end) == %{owner: true, other: false, moderator: true}
+             {name, {can(:destroy, context.processed, actor), can(:remove, context.processed, actor)}}
+           end) == %{owner: {true, false}, other: {false, false}, moderator: {false, true}}
+  end
+
+  # Catches: a moderator's own image recorded as a removal from their own profile.
+  test "a moderator deletes their own image, rather than removing it", context do
+    own = image(profile_id: context.moderator.id)
+
+    assert {can(:destroy, own, context.moderator), can(:remove, own, context.moderator)} ==
+             {true, false}
   end
 
   # Catches: an owner quarantining (and so reporting) their own image, or a non-moderator any.

@@ -7631,7 +7631,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Deletes an image; a moderator deleting someone else's records it as removed.",
+        "summary": "Deletes the actor's own image.",
         "tags": [
           "image"
         ]
@@ -7739,6 +7739,61 @@
           }
         },
         "summary": "Deletes an illegal image, keeping a copy in quarantine as the law requires.",
+        "tags": [
+          "image"
+        ]
+      }
+    },
+    "/api/rest/images/{id}/remove": {
+      "delete": {
+        "operationId": "removeImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Destroyed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Removes someone else's image as a moderator, keeping a copy for the record, so a\nre-upload is caught.\n",
         "tags": [
           "image"
         ]

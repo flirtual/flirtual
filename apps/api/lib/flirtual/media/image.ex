@@ -245,7 +245,17 @@ defmodule Flirtual.Media.Image do
 
     destroy :destroy do
       primary? true
-      description "Deletes an image; a moderator deleting someone else's records it as removed."
+      description "Deletes the actor's own image."
+      require_atomic? false
+      change Changes.AfterRemoval
+    end
+
+    destroy :remove do
+      description """
+      Removes someone else's image as a moderator, keeping a copy for the record, so a
+      re-upload is caught.
+      """
+
       require_atomic? false
       change Changes.RecordRemoval
       change Changes.AfterRemoval
@@ -338,8 +348,14 @@ defmodule Flirtual.Media.Image do
     end
 
     policy action(:destroy) do
-      description "the owner and moderators"
-      authorize_if {Flirtual.Checks.SelfOrModerator, owner: :profile_id}
+      description "the owner"
+      authorize_if expr(profile_id == ^actor(:id))
+    end
+
+    policy action(:remove) do
+      description "moderators, on someone else's profile"
+      forbid_unless {Flirtual.Checks.ActorHasTag, tag: :moderator}
+      authorize_if expr(not is_nil(profile_id) and profile_id != ^actor(:id))
     end
 
     policy action(:quarantine) do

@@ -130,7 +130,7 @@ defmodule Flirtual.Media.ImageActionsTest do
       removed = image(profile_id: context.owner.id, hash: 42)
 
       Oban.Testing.with_testing_mode(:manual, fn ->
-        assert :ok = Ash.destroy(removed, actor: context.moderator)
+        assert :ok = Ash.destroy(removed, action: :remove, actor: context.moderator)
       end)
 
       assert [%Event{type: :image_removed, details: %{"hash" => 42}}] =
