@@ -6,14 +6,14 @@ flow, and environment setup.
 ## Stack
 
 - **Framework**: Phoenix 1.7 (Bandit)
-- **Database**: PostgreSQL (Ecto)
+- **Database**: PostgreSQL, through Ash resources (AshPostgres)
 - **Matchmaking**: Manticore
 - **Jobs**: Oban
 - **i18n**: Gettext for emails and push notifications (`priv/gettext`). The data's text is ICU MessageFormat, like the frontend's: `Flirtual.ICU` formats it with `ex_cldr_messages` and binds `brand_name` in every message, and `Flirtual.Cldr` installs only enabled locales.
 - **Auth**: an AshAuthentication token (`Flirtual.Accounts.Sessions`) in the Plug session cookie; email/username+password, passkey (WebAuthn), OAuth; email verification for new login locations; JWT for confirmation links and Canny SSO.
 - **Push**: APNS + FCM via Pigeon; tokens synced to TalkJS, which sends message notifications unless TalkJS is unset and `Flirtual.Chat` sends them (see the root AGENTS.md).
 - **Integrations**: Chargebee (web pay), RevenueCat (mobile pay; Stripe deprecated), TalkJS (messaging), Listmonk (newsletters), VRChat (worlds/invites), OpenAI (bio moderation, translating mod messages).
-- **Key contexts**: `User.*`/`Users`/`Profiles` (profiles, auth, notifications); `Matchmaking`/`Search` (Ash domains: queue, likes and passes, blocks; Manticore via `ash_manticore`); `Talkjs`/`Conversation`/`Chat` (messaging); `Flag`/`Hash`/`Disposable`/`IpAddress`/`OpenAI`/`Turnstile` (moderation/security); `Subscription`/`Plan`/`Billing` (Ash: plans, entitlements, Chargebee and RevenueCat); `Connection` (OAuth).
+- **Key contexts**: `Accounts`/`Profiles` (Ash: accounts, auth, notifications, profiles); `Matchmaking`/`Search` (Ash domains: queue, likes and passes, blocks; Manticore via `ash_manticore`); `Talkjs`/`Conversation`/`Chat` (messaging); `Flag`/`Hash`/`Disposable`/`IpAddress`/`OpenAI`/`Turnstile` (moderation/security); `Subscription`/`Plan`/`Billing` (Ash: plans, entitlements, Chargebee and RevenueCat); `Connections` (Ash: OAuth).
 
 ## Commands
 
@@ -34,8 +34,8 @@ mix gettext.extract --merge    # extract translatable strings
 ## Patterns
 
 - **Utilities**: check `lib/flirtual/utilities.ex` (domain) and `lib/flirtual_web/utilities.ex` (web/HTTP) before adding one; put reusable helpers there.
-- **Authorization**: Ash policies decide who may do what; don't decide it in action code, changes or controllers. Rate-limit spam/security-risk endpoints: an Ash action with a `rate_limit` block (`AshRateLimiter`, backend `Flirtual.RateLimiter`, key `&Flirtual.RateLimiter.per_actor/2`), which answers 429 `rate_limited`; a controller with `ExRated` directly (by IP or user id).
-- **Changesets**: Ecto changesets validate and transform.
+- **Authorization**: Ash policies decide who may do what; don't decide it in action code, changes or controllers. Every action needs a policy of its own resource (`Flirtual.PoliciesTest`): each domain's ban gate is a policy too, so an action no resource policy names is open to anyone not banned. Name system-only actions in a policy that authorizes only `AshOban.Checks.AshObanInteraction`, and call them with `authorize?: false`. A check that refuses for a reason the app shows returns its error from `strict_check` (`Checks.ActorActive`). Rate-limit spam/security-risk endpoints: an Ash action with a `rate_limit` block (`AshRateLimiter`, backend `Flirtual.RateLimiter`, key `&Flirtual.RateLimiter.per_actor/2`), which answers 429 `rate_limited`; a controller with `ExRated` directly (by IP or user id).
+- **Changes**: an action's `validate` and `change` entries check and transform its input; give an action that differs by who runs it its own action and policy, not a branch in a change.
 - **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding), never `ShortUUID` or `Ecto.ShortUUID`, which decode existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.
 - **Sessions**: the cookie is `FlirtualWeb.Session`; `FlirtualWeb.Authentication` reads the token in it (`user_token`), converts a pre-token cookie (`token`, a `sessions` row) in place, and slides its 45-day expiry. **Errors**: `FlirtualWeb.ErrorHelpers`.

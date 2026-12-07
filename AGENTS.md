@@ -258,7 +258,7 @@ Other brands have none, so anything a brand needs from it must be optional.
 Cross-app pipeline (frontend Worker + API + image-classification):
 
 1. **Upload** (`InputFile`/Uppy): direct to R2 (`uploads.flirtual.com`, S3 API); returns object key, which the frontend sends to the API.
-2. **API** (`Flirtual.User.Profile.Image`): creates a `profile_images` row (`scanned: false`); an R2 notification queues processing.
+2. **API** (`Flirtual.Media.Image`): creates a `profile_images` row (`scanned: false`); an R2 notification queues processing.
 3. **Processing** (`apps/frontend/src/worker/queue/user-uploads/`): generates variants (Cloudflare Images/sharp) back into R2, then queues classification.
 4. **Classification** (`apps/image-classification/`): returns moderation results; API sets `scanned: true`; flagged images ping moderators via Discord webhook.
 

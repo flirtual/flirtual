@@ -9,10 +9,11 @@
 # Listmonk, Discord or the search index.
 
 defmodule Flirtual.ScreenshotSeeds do
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.User.Status
   alias Flirtual.LegacyShortUUID
   alias Flirtual.Matchmaking
   alias Flirtual.Repo
-  alias Flirtual.User
   alias Flirtual.Data.{Game, Gender, Interest, Platform, Sexuality}
 
   @domain "screenshots.flirtual.test"
@@ -323,10 +324,11 @@ defmodule Flirtual.ScreenshotSeeds do
       )
 
     for account <- accounts() do
-      user = User.get(short(id(account.key)))
+      user =
+        Accounts.get_user!(short(id(account.key)), load: Status.load(), authorize?: false)
 
       expected = String.to_atom(status(account))
-      actual = User.get_status(user)
+      actual = Status.of(user)
 
       if actual != expected,
         do: raise("#{account.name} computes as #{actual}, expected #{expected}")
