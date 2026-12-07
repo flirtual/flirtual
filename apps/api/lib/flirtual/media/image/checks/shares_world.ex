@@ -5,11 +5,12 @@ defmodule Flirtual.Media.Image.Checks.SharesWorld do
   """
   use Ash.Policy.SimpleCheck
 
-  import Ecto.Query
+  require Ash.Query
 
-  alias Flirtual.Billing.Entitlement
-  alias Flirtual.{Features, Repo}
   alias Flirtual.Accounts.User
+  alias Flirtual.Billing.Entitlement
+  alias Flirtual.Features
+  alias Flirtual.Media.Image
 
   @impl true
   def describe(_options), do: "actor subscribes and has an image of their own in the world"
@@ -17,10 +18,9 @@ defmodule Flirtual.Media.Image.Checks.SharesWorld do
   @impl true
   def match?(%User{} = actor, %{subject: %Ash.Query{arguments: %{world_id: world_id}}}, _options) do
     Features.vrchat?() and Entitlement.premium?(actor.entitlements) and
-      "profile_images"
-      |> where([image], image.world_id == ^world_id)
-      |> where([image], image.profile_id == type(^actor.id, Flirtual.LegacyShortUUID))
-      |> Repo.exists?()
+      Image
+      |> Ash.Query.filter(world_id == ^world_id and profile_id == ^actor.id)
+      |> Ash.exists?(authorize?: false)
   end
 
   def match?(_, _, _), do: false
