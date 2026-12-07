@@ -42,8 +42,9 @@ config :flirtual, :billing_req_options, plug: {Req.Test, Flirtual.Billing}
 # Turnstile answers from a `Req.Test` stub, never Cloudflare.
 config :flirtual, :turnstile_req_options, plug: {Req.Test, Flirtual.Turnstile}
 
-# Freshdesk too, for the tests that configure it.
+# Freshdesk and Discord too, for the tests that configure them.
 config :flirtual, :freshdesk_req_options, plug: {Req.Test, Flirtual.Freshdesk}
+config :flirtual, :discord_req_options, plug: {Req.Test, Flirtual.Discord}
 
 # Tests rank on demand, inside their sandbox.
 config :flirtual, Flirtual.Popularity, refresh: false

@@ -334,14 +334,16 @@ defmodule Flirtual.Discord do
         {:error, :missing_bot_token}
 
       token ->
-        Req.request(
+        [
           method: :get,
           url: url("users/" <> id),
           headers: [{"authorization", "Bot " <> token}],
           decode_body: false,
           retry: false,
           finch: [name: Flirtual.Finch]
-        )
+        ]
+        |> Keyword.merge(Application.get_env(:flirtual, :discord_req_options, []))
+        |> Req.request()
         |> handle_get_user()
     end
   end

@@ -15,8 +15,8 @@ defmodule Flirtual.Accounts.Sessions do
   import Ash.Expr, only: [expr: 1]
 
   alias AshAuthentication.{Jwt, TokenResource}
-  alias Flirtual.Accounts.{Token, User}
-  alias Flirtual.User.Session, as: LegacySession
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.{LegacySession, Token, User}
 
   @idle 45 * 24 * 60 * 60
   @lifetime 365 * 24 * 60 * 60
@@ -52,7 +52,7 @@ defmodule Flirtual.Accounts.Sessions do
   """
   def from_legacy(encoded_token) do
     with {:ok, raw} <- Base.url_decode64(encoded_token, padding: false),
-         %LegacySession{} = legacy <- LegacySession.get(token: LegacySession.encode_token(raw)) do
+         {:ok, %LegacySession{} = legacy} <- Accounts.get_legacy_session(raw, authorize?: false) do
       ends_at = DateTime.add(legacy.created_at, @lifetime)
 
       start(legacy.user_id,
@@ -110,7 +110,10 @@ defmodule Flirtual.Accounts.Sessions do
     |> Enum.reject(&(&1.jti == except_jti))
     |> Enum.each(&revoke_jti!(&1.jti, subject))
 
-    LegacySession.delete(user_id: user_id)
+    LegacySession
+    |> Ash.Query.for_read(:of_user, %{user_id: user_id})
+    |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
+
     Flirtual.Chat.disconnect(user_id)
     :ok
   end

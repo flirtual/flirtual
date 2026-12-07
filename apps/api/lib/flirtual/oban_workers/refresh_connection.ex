@@ -2,12 +2,10 @@ defmodule Flirtual.ObanWorkers.RefreshConnection do
   use Oban.Worker, queue: :connections, max_attempts: 5
   use Flirtual.Logger, :connection
 
-  import Ecto.Changeset
-  import Ecto.Query
+  require Ash.Query
 
-  alias Flirtual.Connection
+  alias Flirtual.Connections.Connection
   alias Flirtual.Discord
-  alias Flirtual.Repo
 
   @batch_size 100
   @request_interval 100
@@ -23,8 +21,8 @@ defmodule Flirtual.ObanWorkers.RefreshConnection do
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"connection_ids" => connection_ids}}) do
     Connection
-    |> where([connection], connection.id in ^connection_ids and connection.type == :discord)
-    |> Repo.all()
+    |> Ash.Query.filter(id in ^connection_ids and type == :discord)
+    |> Ash.read!(authorize?: false)
     |> Enum.reduce_while(:ok, fn connection, _ ->
       case refresh(connection) do
         # Whatever's left of the batch is refreshed when the job runs again.
@@ -61,17 +59,21 @@ defmodule Flirtual.ObanWorkers.RefreshConnection do
     end
   end
 
-  # Ecto writes and bumps `updated_at` only if there are changes.
+  # Written, and `updated_at` bumped, only if something changed.
   defp store_profile(%Connection{} = connection, profile) do
     connection
-    |> change(%{display_name: profile.display_name, avatar: profile.avatar})
-    |> Repo.update()
+    |> Ash.Changeset.for_update(
+      :refresh_profile,
+      %{display_name: profile.display_name, avatar: profile.avatar},
+      authorize?: false
+    )
+    |> Ash.update()
     |> case do
       {:ok, _} ->
         :ok
 
-      {:error, changeset} ->
-        log(:error, [:refresh], connection_id: connection.id, changeset: changeset)
+      {:error, error} ->
+        log(:error, [:refresh], connection_id: connection.id, error: error)
         :ok
     end
   end

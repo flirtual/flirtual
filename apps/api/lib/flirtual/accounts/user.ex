@@ -456,6 +456,24 @@ defmodule Flirtual.Accounts.User do
       accept [:listmonk_id]
     end
 
+    update :record_deletion_reminder do
+      description "Marks which deletion reminder an unused account was sent, the only one it keeps."
+      argument :tag, :atom, allow_nil?: false, constraints: [one_of: @reminder_tags]
+
+      change atomic_update(
+               :tags,
+               expr(
+                 fragment(
+                   "array_append(array(select tag from unnest(?::citext[]) tag where not tag = any(?::citext[])), ?)",
+                   tags,
+                   ^Enum.map(@reminder_tags, &to_string/1),
+                   type(^arg(:tag), :string)
+                 )
+               ),
+               cast_atomic?: false
+             )
+    end
+
     update :count_like do
       description "Counts a like the user sent."
       change atomic_update(:likes_count, expr(likes_count + 1))

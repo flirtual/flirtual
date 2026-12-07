@@ -10,9 +10,8 @@ defmodule FlirtualWeb.LegacySessionTest do
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Accounts.Sessions
+  alias Flirtual.Accounts.{LegacySession, Sessions}
   alias Flirtual.Repo
-  alias Flirtual.User.Session
 
   @endpoint FlirtualWeb.Endpoint
   @fixture "test/fixtures/legacy_session.json" |> File.read!() |> Jason.decode!()
@@ -24,14 +23,20 @@ defmodule FlirtualWeb.LegacySessionTest do
   end
 
   defp legacy_session!(user, attrs \\ []) do
-    Repo.insert!(
-      struct!(
-        %Session{
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    Ash.Seed.seed!(
+      LegacySession,
+      Map.merge(
+        %{
+          id: Ash.UUID.generate(),
           user_id: user.id,
           hashed_token: Base.decode64!(@fixture["hashed_token"]),
-          expire_at: DateTime.add(DateTime.utc_now(), 3600) |> DateTime.truncate(:second)
+          expire_at: DateTime.add(now, 3600),
+          created_at: now,
+          updated_at: now
         },
-        attrs
+        Map.new(attrs)
       )
     )
   end
@@ -74,7 +79,7 @@ defmodule FlirtualWeb.LegacySessionTest do
     legacy = legacy_session!(user)
 
     cookie = read_session(@fixture["cookie"]).resp_cookies["session"].value
-    Repo.delete!(legacy)
+    Ash.destroy!(legacy, authorize?: false)
 
     assert %{"user_id" => id} = cookie |> read_session() |> json_response(200)
     assert id == user.id

@@ -1,15 +1,12 @@
 defmodule Flirtual.ObanWorkers.Daily do
   use Oban.Worker, unique: [period: 60 * 60 * 20]
 
-  import Ecto.Query
-
   require Ash.Query
 
-  alias Flirtual.{Connection, Discord, Repo, User}
+  alias Flirtual.Accounts.{Email, LegacySession, Login, Push, User}
+  alias Flirtual.Connections.Connection
+  alias Flirtual.Discord
   alias Flirtual.ObanWorkers.RefreshConnection
-  alias Flirtual.Accounts
-  alias Flirtual.Accounts.{Email, Login, Push}
-  alias Flirtual.User.Session
 
   @reminders [
     {670, :reminder_670},
@@ -36,9 +33,10 @@ defmodule Flirtual.ObanWorkers.Daily do
   defp refresh_connections do
     if Discord.bot_token?() do
       Connection
-      |> where([connection], connection.type == :discord)
-      |> select([connection], connection.id)
-      |> Repo.all()
+      |> Ash.Query.filter(type == :discord)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(authorize?: false)
+      |> Enum.map(& &1.id)
       |> Enum.chunk_every(RefreshConnection.batch_size())
       |> Enum.each(&RefreshConnection.enqueue/1)
     end
@@ -48,12 +46,8 @@ defmodule Flirtual.ObanWorkers.Daily do
     cutoff = DateTime.add(DateTime.utc_now(), -30, :day)
 
     User
-    |> where(
-      [user],
-      not is_nil(user.banned_at) and user.banned_at < ^cutoff
-    )
-    |> select([user], user.id)
-    |> Repo.all()
+    |> Ash.Query.filter(exact_banned_at < ^cutoff)
+    |> ids()
     |> Enum.each(&queue_deletion/1)
   end
 
@@ -62,43 +56,27 @@ defmodule Flirtual.ObanWorkers.Daily do
 
     # Reminders 60, 30, 7 days before deletion
     for {days, tag} <- Enum.reverse(@reminders) do
-      tags_gte =
-        Flirtual.Accounts.User.reminder_tags()
-        |> Enum.drop_while(&(&1 != tag))
-        |> Enum.map(&to_string/1)
+      # This reminder, or a later one, was already sent.
+      sent = Enum.drop_while(User.reminder_tags(), &(&1 != tag))
 
       user_ids =
-        from(user in User,
-          where: user.active_at <= ^DateTime.add(now, -days, :day),
-          where: user.active_at > ^DateTime.add(now, -730, :day),
-          where: is_nil(user.banned_at),
-          where: not is_nil(user.email_confirmed_at) or not is_nil(user.phone_confirmed_at),
-          where: not fragment("? && ?::citext[]", user.tags, ^tags_gte),
-          where: not fragment("? && ?::citext[]", user.tags, ^@never_prune_tags),
-          select: user.id
+        User
+        |> Ash.Query.filter(
+          exact_active_at <= ^DateTime.add(now, -days, :day) and
+            exact_active_at > ^DateTime.add(now, -730, :day) and is_nil(exact_banned_at) and
+            (not is_nil(email_confirmed_at) or not is_nil(phone_confirmed_at)) and
+            not fragment("?::citext[] && ?::citext[]", tags, ^Enum.map(sent, &to_string/1)) and
+            not fragment("?::citext[] && ?::citext[]", tags, ^@never_prune_tags)
         )
-        |> Repo.all()
+        |> ids()
 
       if user_ids != [] do
-        tag_str = to_string(tag)
-
-        from(user in User,
-          where: user.id in ^user_ids,
-          update: [
-            set: [
-              tags:
-                fragment(
-                  "array_append(array_remove(array_remove(array_remove(?, ?), ?), ?), ?)",
-                  user.tags,
-                  "reminder_670",
-                  "reminder_700",
-                  "reminder_723",
-                  ^tag_str
-                )
-            ]
-          ]
+        User
+        |> Ash.Query.filter(id in ^user_ids)
+        |> Ash.bulk_update!(:record_deletion_reminder, %{tag: tag},
+          strategy: :atomic,
+          authorize?: false
         )
-        |> Repo.update_all([])
 
         queue_reminders(user_ids, days)
       end
@@ -107,38 +85,36 @@ defmodule Flirtual.ObanWorkers.Daily do
     # Account deletion at 730 days inactive
     deletion_cutoff = DateTime.add(now, -730, :day)
 
-    from(user in User,
-      where: is_nil(user.banned_at),
-      where: user.active_at <= ^deletion_cutoff,
-      where: not fragment("? && ?::citext[]", user.tags, ^@never_prune_tags),
-      select: user.id
+    User
+    |> Ash.Query.filter(
+      is_nil(exact_banned_at) and exact_active_at <= ^deletion_cutoff and
+        not fragment("?::citext[] && ?::citext[]", tags, ^@never_prune_tags)
     )
-    |> Repo.all()
+    |> ids()
     |> Enum.each(&queue_deletion/1)
   end
 
   defp prune_sessions do
-    now = DateTime.utc_now()
-    absolute_expire_at = DateTime.add(now, -Session.max_age(:absolute), :second)
-    login_prune_at = DateTime.add(now, -30, :day)
+    login_prune_at = DateTime.add(DateTime.utc_now(), -30, :day)
 
-    Session
-    |> where(
-      [session],
-      session.expire_at <= ^now or session.created_at <= ^absolute_expire_at
-    )
-    |> Repo.delete_all()
+    LegacySession
+    |> Ash.Query.for_read(:expired)
+    |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
 
     Login
-    |> where(
-      [login],
-      is_nil(login.session_id) and login.created_at <= ^login_prune_at
-    )
-    |> Repo.delete_all()
+    |> Ash.Query.filter(is_nil(session_id) and created_at <= ^login_prune_at)
+    |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
+  end
+
+  defp ids(query) do
+    query
+    |> Ash.Query.select([:id])
+    |> Ash.read!(authorize?: false)
+    |> Enum.map(& &1.id)
   end
 
   defp queue_reminders(user_ids, days) do
-    Accounts.User
+    User
     |> Ash.Query.filter(id in ^user_ids)
     |> Ash.read!(authorize?: false)
     |> Enum.each(fn user ->

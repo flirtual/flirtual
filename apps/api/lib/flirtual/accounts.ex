@@ -231,6 +231,10 @@ defmodule Flirtual.Accounts do
     resource Flirtual.Accounts.Passkey
     resource Flirtual.Accounts.Token
     resource Flirtual.Accounts.Session
+
+    resource Flirtual.Accounts.LegacySession do
+      define :get_legacy_session, action: :by_token, args: [:token], not_found_error?: false
+    end
   end
 
   policies do

@@ -19,6 +19,30 @@ defmodule Flirtual.Connections.ConnectionTest do
     %{user: insert_user("user"), other: insert_user("other")}
   end
 
+  describe "refresh" do
+    # Bug: a renamed Discord account still shown under its old name and avatar.
+    test "stores the name and avatar Discord shows now", %{user: user} do
+      {:ok, :linked} =
+        Connections.link_connection(:discord, account("d7", avatar: "old"), actor: user)
+
+      previous = Application.get_env(:flirtual, Flirtual.Discord)
+      Application.put_env(:flirtual, Flirtual.Discord, Keyword.put(previous || [], :access_token, "bot"))
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.Discord, previous) end)
+
+      Req.Test.stub(Flirtual.Discord, fn conn ->
+        Req.Test.json(conn, %{id: "d7", username: "renamed", discriminator: "0", avatar: "new"})
+      end)
+
+      :ok =
+        perform_job(Flirtual.ObanWorkers.RefreshConnection, %{
+          "connection_ids" => [stored(:discord, "d7").id]
+        })
+
+      assert Map.take(stored(:discord, "d7"), [:display_name, :avatar]) ==
+               %{display_name: "renamed", avatar: "new"}
+    end
+  end
+
   describe "link" do
     test "a new account is linked with its tokens encrypted at rest: else they're readable in a dump",
          %{user: user} do

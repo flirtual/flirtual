@@ -112,6 +112,11 @@ defmodule Flirtual.Connections.Connection do
       accept [:access_token, :refresh_token, :scope]
     end
 
+    update :refresh_profile do
+      description "Stores the name and avatar the provider shows now."
+      accept [:display_name, :avatar]
+    end
+
     update :transfer do
       description """
       Moves a connection to the actor, who just proved they hold the account, and flags the two
