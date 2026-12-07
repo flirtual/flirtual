@@ -16,7 +16,7 @@ defmodule Flirtual.Accounts.Actions.Feedback do
     slug = Ash.ActionInput.get_argument(input, :slug)
 
     User
-    |> Ash.Query.filter(slug == ^slug and status == :visible)
+    |> Ash.Query.filter(profile.slug == ^slug and status == :visible)
     |> Ash.Query.load(profile: :images)
     |> Ash.read_one(authorize?: false)
     |> case do

@@ -13,10 +13,12 @@ defmodule Flirtual.Test.Accounts do
   @doc """
   Inserts a user, each identity unique, as `reload!/1` gives it. `password` sets one;
   `preferences`, `privacy`, `profile` and `profile_preferences` are maps of those rows' fields;
-  `premium` gives them a lifetime plan; any other key is a user field, `nil` included.
+  `premium` gives them a lifetime plan; `slug` is their profile's; any other key is a user
+  field, `nil` included.
   """
   def user!(attrs \\ []) do
     {password, attrs} = Keyword.pop(attrs, :password)
+    {slug, attrs} = Keyword.pop(attrs, :slug)
     {rows, attrs} =
       Keyword.split(attrs, [:preferences, :privacy, :profile, :profile_preferences, :premium])
     n = System.unique_integer([:positive])
@@ -24,7 +26,6 @@ defmodule Flirtual.Test.Accounts do
     fields =
       %{
         email: "user#{n}@accounts.test",
-        slug: "user#{n}",
         password_hash: password && Argon2.hash_pwd_salt(password)
       }
       |> Map.merge(Map.new(attrs))
@@ -40,7 +41,10 @@ defmodule Flirtual.Test.Accounts do
         do: Ash.Seed.seed!(resource, %{preferences_id: id})
 
     Ash.Seed.seed!(Privacy, Map.put(rows[:privacy] || %{}, :preferences_id, id))
-    Ash.Seed.seed!(Profile, Map.put(rows[:profile] || %{}, :user_id, id))
+    Ash.Seed.seed!(
+      Profile,
+      Map.merge(%{slug: slug || "user#{n}"}, rows[:profile] || %{}) |> Map.put(:user_id, id)
+    )
     Ash.Seed.seed!(ProfilePreferences, Map.put(rows[:profile_preferences] || %{}, :profile_id, id))
 
     if rows[:premium] do

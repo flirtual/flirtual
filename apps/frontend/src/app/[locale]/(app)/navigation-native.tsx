@@ -193,14 +193,14 @@ export const NativeNavigation: FC<{ user: User }> = ({ user }) => {
 		{ id: "homies", title: t("homies"), icon: "peace", href: urls.discover("homies") },
 		{ id: "matches", title: t("matches"), icon: "bubble.fill", href: urls.conversations.list(), badge },
 		{ id: "settings", title: t("settings"), icon: "gearshape.fill", href: isDesktop ? urls.settings.matchmaking() : urls.settings.list() },
-		{ id: "profile", title: t("profile"), icon: "person.crop.circle.fill", href: urls.profile(user.slug) }
-	].filter(({ id }) => (!split || id !== "matches") && (homieMode || id !== "homies")), [t, badge, user.slug, isDesktop, split]);
+		{ id: "profile", title: t("profile"), icon: "person.crop.circle.fill", href: urls.profile(user.profile?.slug) }
+	].filter(({ id }) => (!split || id !== "matches") && (homieMode || id !== "homies")), [t, badge, user.profile?.slug, isDesktop, split]);
 
 	const active: Record<string, boolean> = {
 		dates: !!useMatch({ path: urls.discover("dates") }),
 		homies: !!useMatch({ path: urls.discover("homies") }),
 		matches: !!useMatch({ path: urls.conversations.list(), end: false }),
-		profile: !!useMatch({ path: urls.profile(user.slug) }),
+		profile: !!useMatch({ path: urls.profile(user.profile?.slug) }),
 		settings: !!useMatch({ path: urls.settings.list(), end: false })
 	};
 

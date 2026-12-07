@@ -2,7 +2,7 @@ import { Link, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { updateUser } from "@flirtual/api-client";
+import { updateProfile } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { shortHost } from "~/const";
 import { profileSharing } from "~/features";
@@ -28,7 +28,7 @@ export const PersonalActions: React.FC<{ user: User }> = ({ user }) => {
 	const toasts = useToast();
 	const { share, canShare } = useShare();
 	const [shareVisible, setShareVisible] = useState(false);
-	const [profileLink, setProfileLink] = useState(session.user.slug ?? session.user.id);
+	const [profileLink, setProfileLink] = useState(session.user.profile.slug ?? session.user.id);
 
 	return (
 		<div className={profileSharing ? "grid grid-cols-2 gap-4" : "grid gap-4"}>
@@ -53,7 +53,7 @@ export const PersonalActions: React.FC<{ user: User }> = ({ user }) => {
 								}}
 								className="flex flex-col gap-4"
 								onSubmit={async ({ slug }) => {
-									await updateUser({ path: { id: user.id }, body: { slug } })
+									await updateProfile({ path: { user_id: user.id }, body: { slug } })
 										.then(async () => {
 											setProfileLink(slug);
 

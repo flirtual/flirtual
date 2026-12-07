@@ -69,7 +69,7 @@ defmodule Flirtual.Moderation.ActionsTest do
   test "a search names only the filters it uses", %{users: users} do
     assert {:ok, %{ids: [id], has_more: false}} =
              Standing
-             |> Ash.ActionInput.for_action(:search, %{search: users.other.slug},
+             |> Ash.ActionInput.for_action(:search, %{search: users.other.profile.slug},
                actor: users.moderator
              )
              |> Ash.run_action()

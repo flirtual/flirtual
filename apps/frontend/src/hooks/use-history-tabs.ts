@@ -129,7 +129,7 @@ export function useHistoryTabs() {
 	const location = useLocation();
 	const navigationType = useNavigationType();
 	const navigate = useNavigate();
-	const slug = useOptionalSession()?.user.slug ?? undefined;
+	const slug = useOptionalSession()?.user.profile.slug ?? undefined;
 
 	useEffect(() => {
 		navigateTo = (to) => void navigate(to, { replace: true });

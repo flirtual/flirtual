@@ -21,7 +21,7 @@ export function useUser(userId?: string | null): User | null {
 	const user = useQuery({
 		queryKey: userKey(userId),
 		queryFn: (context) => {
-			if (userId && (isUid(userId) ? me.id === userId : me.slug === userId))
+			if (userId && (isUid(userId) ? me.id === userId : me.profile.slug === userId))
 				return me;
 
 			return userFetcher(context);

@@ -32,7 +32,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 				<AlertDialogHeader>
 					<AlertDialogTitle>
 						{t("block_name", {
-							name: user.profile.display_name || user.slug
+							name: user.profile.display_name || user.profile.slug
 						})}
 					</AlertDialogTitle>
 				</AlertDialogHeader>

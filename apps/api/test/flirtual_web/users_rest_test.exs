@@ -171,15 +171,18 @@ defmodule FlirtualWeb.UsersRestTest do
   end
 
   describe "updating" do
-    # Catches: a username saved without checking it's free and well formed.
+    # Catches: a username saved without checking it's free and well formed, or one as long as an
+    # id, which `/profiles/{id}` could no longer tell apart from one.
     test "takes a free, well-formed username, and refuses others" do
       [me, _them] = [insert_user("me"), insert_user("them")]
-      path = "/v2/users/#{me.id}"
+      path = "/v2/profiles/#{me.id}"
 
       assert {error(patch_as(me, path, %{slug: "profilesthem"})),
               error(patch_as(me, path, %{slug: "no spaces"})),
+              error(patch_as(me, path, %{slug: String.duplicate("a", 22)})),
               json_response(patch_as(me, path, %{slug: "new_name"}), 200)["slug"]} ==
                {%{"code" => "has_already_been_taken", "fields" => ["slug"]},
+                %{"code" => "has_invalid_format", "fields" => ["slug"]},
                 %{"code" => "has_invalid_format", "fields" => ["slug"]}, "new_name"}
     end
 
@@ -228,8 +231,8 @@ defmodule FlirtualWeb.UsersRestTest do
     test "is only for the user themselves" do
       [me, them] = [insert_user("me"), insert_user("them")]
 
-      assert patch_as(me, "/v2/users/#{them.id}", %{slug: "stolen"}).status in [403, 404]
-      assert get(them.id).slug == "profilesthem"
+      assert patch_as(me, "/v2/users/#{them.id}", %{born_at: "1990-01-01"}).status in [403, 404]
+      assert get(them.id).born_at == them.born_at
     end
   end
 
@@ -313,8 +316,8 @@ defmodule FlirtualWeb.UsersRestTest do
 
         assert {conn.status, signed_in_as(conn)} == {201, user.id}
 
-        assert {is_nil(user.slug), is_nil(user.preferences), is_nil(user.profile),
-                is_nil(user.email_confirmed_at)} == {false, false, false, true}
+        assert {is_nil(user.profile.slug), is_nil(user.preferences),
+                is_nil(user.email_confirmed_at)} == {false, false, true}
 
         assert {user.preferences.email_notifications.newsletter,
                 user.preferences.push_notifications.newsletter, is_nil(user.preferences.privacy),

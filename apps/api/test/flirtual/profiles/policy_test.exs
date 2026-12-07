@@ -167,13 +167,13 @@ defmodule Flirtual.Profiles.PolicyTest do
   defp viewer(:owner, target, _), do: target
 
   defp viewer(:match, target, options) do
-    viewer = insert_user("#{target.slug}match", options)
+    viewer = insert_user("#{target.profile.slug}match", options)
     :ok = match(viewer, target)
     viewer
   end
 
-  defp viewer(:stranger, target, options), do: insert_user("#{target.slug}stranger", options)
+  defp viewer(:stranger, target, options), do: insert_user("#{target.profile.slug}stranger", options)
 
   defp viewer(tag, target, options) when tag in [:moderator, :admin],
-    do: insert_user("#{target.slug}#{tag}", Keyword.put(options, :tags, [tag]))
+    do: insert_user("#{target.profile.slug}#{tag}", Keyword.put(options, :tags, [tag]))
 end

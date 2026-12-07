@@ -69,7 +69,7 @@ export const UserDisplayName: FC<{ userId?: string } & ComponentProps<"span">> =
 
 	return (
 		<span {...props}>
-			{user ? user.profile.display_name || user.slug : "Deleted user"}
+			{user ? user.profile.display_name || user.profile.slug : "Deleted user"}
 		</span>
 	);
 }, {

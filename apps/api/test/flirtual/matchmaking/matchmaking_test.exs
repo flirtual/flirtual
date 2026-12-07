@@ -151,7 +151,7 @@ defmodule Flirtual.MatchmakingTest do
     do: user!(name, Keyword.merge([age: 31, genders: ["man"], looking_for: ["woman"]], options))
 
   defp names(ids_and_fallbacks, users) do
-    by_id = Map.new(users, &{&1.id, &1.slug})
+    by_id = Map.new(users, &{&1.id, &1.profile.slug})
     Enum.map(ids_and_fallbacks, fn {id, fallback} -> {by_id[id], fallback} end)
   end
 
@@ -280,9 +280,9 @@ defmodule Flirtual.MatchmakingTest do
       for user <- [earlier, later] do
         Ash.Seed.seed!(Flirtual.Media.Image, %{
           id: Ash.UUID.generate(),
-          original_file: "original-#{user.slug}",
-          external_id: "sharp-#{user.slug}",
-          blur_id: "blurred-#{user.slug}",
+          original_file: "original-#{user.profile.slug}",
+          external_id: "sharp-#{user.profile.slug}",
+          blur_id: "blurred-#{user.profile.slug}",
           profile_id: user.id,
           order: 0
         })

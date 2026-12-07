@@ -116,7 +116,7 @@ defmodule Flirtual.Faker do
            user =
              Accounts.User
              |> Ash.get!(user_id, authorize?: false)
-             |> Ash.Seed.update!(%{slug: slug, born_at: born_at, exact_active_at: now}),
+             |> Ash.Seed.update!(%{born_at: born_at, exact_active_at: now}),
            {:ok, _} <-
              Accounts.update_preferences(
                Ash.get!(Accounts.Preferences, user.id, authorize?: false),
@@ -161,6 +161,7 @@ defmodule Flirtual.Faker do
              Profiles.update_profile(
                profile,
                %{
+                 slug: slug,
                  display_name: display_name,
                  biography: generate_biography(display_name),
                  relationship_types: random_n_of(0..4, Relationship.ids()),

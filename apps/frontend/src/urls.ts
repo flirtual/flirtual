@@ -187,7 +187,7 @@ export const urls = {
 	},
 	profile: (user?: User | string | null) => {
 		if (!user) return "me";
-		return `/${typeof user === "string" ? user : user.slug ?? user.id}`;
+		return `/${typeof user === "string" ? user : user.profile?.slug ?? user.id}`;
 	},
 	// browse: (kind?: ProspectKind) =>
 	// 	url("/browse", { kind: kind === "love" ? undefined : kind }),

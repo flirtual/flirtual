@@ -106,8 +106,8 @@ defmodule FlirtualWeb.PhoneLoginTest do
     user = get_by(:phone_number, phone)
     assert {conn.status, signed_in_as(conn)} == {200, user.id}
 
-    assert {is_nil(user.slug), is_nil(user.phone_confirmed_at), is_nil(user.email),
-            is_nil(user.preferences), is_nil(user.profile)} == {false, false, true, false, false}
+    assert {is_nil(user.profile.slug), is_nil(user.phone_confirmed_at), is_nil(user.email),
+            is_nil(user.preferences)} == {false, false, true, false}
   end
 
   # Catches: signing up with a number that has an account making a second one, rather than

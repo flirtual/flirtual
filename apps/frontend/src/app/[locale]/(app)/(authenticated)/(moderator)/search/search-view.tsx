@@ -60,7 +60,7 @@ const ColumnDisplayName: FC<{ userId: string }> = ({ userId }) => {
 			<UserThumbnail user={user} />
 			<div className="flex flex-col">
 				{user.profile.display_name ? <span className="truncate">{user.profile.display_name }</span> : "-"}
-				<span className="truncate text-xs brightness-75">{user.slug}</span>
+				<span className="truncate text-xs brightness-75">{user.profile?.slug}</span>
 			</div>
 		</Link>
 	);

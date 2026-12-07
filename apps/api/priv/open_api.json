@@ -3022,6 +3022,13 @@
               "null"
             ]
           },
+          "slug": {
+            "description": "The profile's handle in its link; never 22 characters, so never an id.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "timezone": {
             "description": "Only sent to the profile's owner; null otherwise.",
             "type": [
@@ -3090,6 +3097,7 @@
           "question8",
           "relationship_types",
           "sexualities",
+          "slug",
           "timezone",
           "updated_at",
           "user_id",
@@ -4151,12 +4159,6 @@
               "null"
             ]
           },
-          "slug": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "status": {
             "enum": [
               "visible",
@@ -4274,7 +4276,6 @@
           "push_count",
           "rating_prompts",
           "revenuecat_id",
-          "slug",
           "status",
           "stripe_id",
           "tags",
@@ -10939,6 +10940,7 @@
                     "description": "Fields the form requires, which must have a value afterwards.",
                     "items": {
                       "enum": [
+                        "slug",
                         "display_name",
                         "biography",
                         "new",
@@ -10978,6 +10980,13 @@
                       "type": "string"
                     },
                     "type": "array"
+                  },
+                  "slug": {
+                    "description": "The profile's handle in its link; never 22 characters, so never an id.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "timezone": {
                     "description": "An IANA time zone; null clears it.",
@@ -14795,6 +14804,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
+        "summary": "The user whose profile has this slug.",
         "tags": [
           "user"
         ]
@@ -15047,19 +15057,12 @@
                     "items": {
                       "enum": [
                         "born_at",
-                        "slug",
                         "tns_discord_in_biography"
                       ],
                       "type": "string"
                     },
                     "type": [
                       "array",
-                      "null"
-                    ]
-                  },
-                  "slug": {
-                    "type": [
-                      "string",
                       "null"
                     ]
                   },
@@ -15119,7 +15122,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Changes the user's birthday, username, and whether their Discord is in their biography.\nA birthday that makes them under 18 bans them, and answers `banned_underage`.\n",
+        "summary": "Changes the user's birthday, and whether their Discord is in their biography.\nA birthday that makes them under 18 bans them, and answers `banned_underage`.\n",
         "tags": [
           "user"
         ]

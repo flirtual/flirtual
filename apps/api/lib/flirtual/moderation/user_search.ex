@@ -17,7 +17,7 @@ defmodule Flirtual.Moderation.UserSearch do
   @identifier_fields [
     :id,
     {:profile, :display_name},
-    :slug,
+    {:profile, :slug},
     :username,
     {:connections, :uid},
     {:connections, :display_name},

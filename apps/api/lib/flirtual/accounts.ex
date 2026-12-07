@@ -105,7 +105,7 @@ defmodule Flirtual.Accounts do
           on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
 
         get :read
-        get :read, route: "/by-slug/:slug", operation_id: "getUserBySlug"
+        get :by_slug, route: "/by-slug/:slug", operation_id: "getUserBySlug"
         get :feedback, route: "/by-slug/:slug/feedback", operation_id: "getFeedbackProfile"
         get :relationship, route: "/:id/relationship", operation_id: "getRelationship"
 

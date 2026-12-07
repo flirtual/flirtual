@@ -1,14 +1,14 @@
-defmodule Flirtual.Accounts.Validations.Slug do
+defmodule Flirtual.Profiles.Validations.Slug do
   @moduledoc """
-  A new `slug`: 3 to 20 letters, digits or underscores, that no other account has and
-  moderation hasn't flagged.
+  A new `slug`: 3 to 20 letters, digits or underscores, that no other profile has and
+  moderation hasn't flagged. Never 22 characters, so it can't be mistaken for a user id.
   """
   use Ash.Resource.Validation
 
   require Ash.Query
 
-  alias Flirtual.Accounts.User
   alias Flirtual.Errors.InvalidInput
+  alias Flirtual.Profiles.Profile
 
   @impl true
   def describe(_options), do: [message: "slug is valid and available", vars: []]
@@ -19,7 +19,7 @@ defmodule Flirtual.Accounts.Validations.Slug do
          slug when is_binary(slug) <- Ash.Changeset.get_attribute(changeset, :slug) do
       cond do
         not String.match?(slug, ~r/^[a-zA-Z0-9_]{3,20}$/) -> error(:has_invalid_format)
-        taken?(slug, changeset.data.id) -> error(:has_already_been_taken)
+        taken?(slug, changeset.data.user_id) -> error(:has_already_been_taken)
         Flirtual.Moderation.get_flag!(:username, slug) -> error(:has_already_been_taken)
         true -> :ok
       end
@@ -29,8 +29,8 @@ defmodule Flirtual.Accounts.Validations.Slug do
   end
 
   defp taken?(slug, user_id) do
-    User
-    |> Ash.Query.filter(slug == ^slug and id != ^user_id)
+    Profile
+    |> Ash.Query.filter(slug == ^slug and user_id != ^user_id)
     |> Ash.exists?(authorize?: false)
   end
 

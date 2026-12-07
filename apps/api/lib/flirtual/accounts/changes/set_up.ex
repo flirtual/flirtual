@@ -34,7 +34,6 @@ defmodule Flirtual.Accounts.Changes.SetUp do
     id = Ash.Changeset.get_attribute(changeset, :id)
 
     Ash.Changeset.force_change_attributes(changeset, %{
-      slug: String.downcase(id, :ascii) |> String.slice(0..19),
       talkjs_signature: Talkjs.new_user_signature(id),
       revenuecat_id: Ash.UUID.generate(),
       unsubscribe_token: Ash.UUID.generate()

@@ -208,8 +208,8 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Profile link:</span>
 							{" "}
-							<CopyClick value={user.slug}>
-								<span className="hover:underline">{user.slug}</span>
+							<CopyClick value={user.profile?.slug}>
+								<span className="hover:underline">{user.profile?.slug}</span>
 							</CopyClick>
 						</span>
 						<span>

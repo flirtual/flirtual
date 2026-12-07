@@ -24,6 +24,7 @@ defmodule Flirtual.Profiles.Profile do
   @questions Enum.map(0..8, &:"question#{&1}")
 
   @requirable [
+    :slug,
     :display_name,
     :biography,
     :new,
@@ -47,7 +48,8 @@ defmodule Flirtual.Profiles.Profile do
     table "profiles"
     repo Flirtual.Repo
 
-    migration_types domsub: :citext,
+    migration_types slug: :citext,
+                    domsub: :citext,
                     monopoly: :citext,
                     country: :citext,
                     relationship_types: {:array, :citext},
@@ -67,6 +69,7 @@ defmodule Flirtual.Profiles.Profile do
 
   field_policies do
     field_policy [
+      :slug,
       :display_name,
       :biography,
       :new,
@@ -140,6 +143,7 @@ defmodule Flirtual.Profiles.Profile do
       description "A new account's empty profile, with its preferences."
       argument :preferences, :map, default: %{}
       change manage_relationship(:preferences, type: :create)
+      change Changes.DefaultSlug
     end
 
     read :by_user do
@@ -153,6 +157,7 @@ defmodule Flirtual.Profiles.Profile do
       require_atomic? false
 
       accept [
+        :slug,
         :display_name,
         :biography,
         :new,
@@ -188,6 +193,7 @@ defmodule Flirtual.Profiles.Profile do
         constraints items: [one_of: @requirable]
       end
 
+      validate Validations.Slug
       validate string_length(:display_name, min: 1, max: 32)
       validate {Validations.RichText, field: :biography, min: 48, max: 10_000}
       validate one_of(:country, Data.Country.ids())
@@ -208,6 +214,7 @@ defmodule Flirtual.Profiles.Profile do
       validate Flirtual.Validations.Required
       change Flirtual.Changes.RecomputeVisibility
       change Changes.FlagProfileChanges
+      change Changes.FlagSlug
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
@@ -396,6 +403,10 @@ defmodule Flirtual.Profiles.Profile do
   end
 
   attributes do
+    attribute :slug, :string,
+      public?: true,
+      description: "The profile's handle in its link; never 22 characters, so never an id."
+
     attribute :display_name, :string, public?: true
     attribute :biography, :string, public?: true
     attribute :new, :boolean, public?: true
@@ -602,5 +613,9 @@ defmodule Flirtual.Profiles.Profile do
               public?: true
 
     calculate :timezone, :string, Flirtual.Profiles.Profile.ResolvedTimezone, public?: true
+  end
+
+  identities do
+    identity :slug, [:slug]
   end
 end

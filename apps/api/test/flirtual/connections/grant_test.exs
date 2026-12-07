@@ -40,8 +40,8 @@ defmodule Flirtual.Connections.GrantTest do
 
     user = Ash.load!(user, [:profile, preferences: :email_notifications], authorize?: false)
 
-    assert {is_nil(user.slug), is_nil(user.email_confirmed_at), is_nil(user.profile),
-            user.preferences.email_notifications.newsletter} == {false, false, false, false}
+    assert {is_nil(user.profile.slug), is_nil(user.email_confirmed_at),
+            user.preferences.email_notifications.newsletter} == {false, false, false}
   end
 
   # Catches: an account made without an email counted as having a confirmed one, which lets it

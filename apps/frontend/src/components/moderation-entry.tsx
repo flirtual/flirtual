@@ -206,7 +206,7 @@ function humanize(key: string): string {
 
 const UserName: FC<{ userId: string; fallback?: string; className?: string; markBanned?: boolean }> = withSuspense(({ userId, fallback, className, markBanned }) => {
 	const user = useUser(userId);
-	const name = user ? user.profile.display_name || user.slug : fallback ?? "Deleted user";
+	const name = user ? user.profile.display_name || user.profile.slug : fallback ?? "Deleted user";
 
 	return (
 		<span className={className}>
@@ -266,7 +266,7 @@ const UserDisplayName: FC<{ userId: string; fallback?: string }> = withSuspense(
 
 	return (
 		<span className={twMerge("max-w-40 shrink-0 truncate font-semibold", !user && "italic")}>
-			{user ? user.profile.display_name || user.slug : fallback ?? "Deleted user"}
+			{user ? user.profile.display_name || user.profile.slug : fallback ?? "Deleted user"}
 		</span>
 	);
 }, {

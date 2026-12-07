@@ -20,8 +20,7 @@ defmodule Flirtual.Accounts.User do
     Email,
     EmailLogin,
     Human,
-    Password,
-    Slug
+    Password
   }
 
   alias AshAuthentication.AddOn.Confirmation.ConfirmChange
@@ -71,9 +70,8 @@ defmodule Flirtual.Accounts.User do
   @doc "What policies read of an actor besides its attributes, loaded wherever a user becomes one."
   def actor_load, do: @actor_load
 
-  @doc "The user's profile in the app, by `:id` or by `:slug`."
-  def url(user, by \\ :id) when by in [:id, :slug],
-    do: Flirtual.Brand.frontend_url("/" <> Map.fetch!(user, by))
+  @doc "The user's profile in the app."
+  def url(user), do: Flirtual.Brand.frontend_url("/" <> user.id)
 
   rest do
     load [
@@ -108,7 +106,6 @@ defmodule Flirtual.Accounts.User do
                     email: :citext,
                     previous_email: :citext,
                     username: :citext,
-                    slug: :citext,
                     stripe_id: :citext,
                     chargebee_id: :citext,
                     apns_tokens: {:array, {:varchar, 255}},
@@ -148,7 +145,7 @@ defmodule Flirtual.Accounts.User do
       authorize_if always()
     end
 
-    field_policy [:slug, :status, :tags, :age, :active_at, :talkjs_id] do
+    field_policy [:status, :tags, :age, :active_at, :talkjs_id] do
       authorize_if always()
     end
 
@@ -326,6 +323,13 @@ defmodule Flirtual.Accounts.User do
   actions do
     defaults [:read]
 
+    read :by_slug do
+      description "The user whose profile has this slug."
+      argument :slug, :string, allow_nil?: false
+      get? true
+      filter expr(profile.slug == ^arg(:slug))
+    end
+
     read :actor do
       description "The user, with what policies read of them as an actor (`actor_load/0`)."
       get_by [:id]
@@ -400,24 +404,22 @@ defmodule Flirtual.Accounts.User do
 
     update :update do
       description """
-      Changes the user's birthday, username, and whether their Discord is in their biography.
+      Changes the user's birthday, and whether their Discord is in their biography.
       A birthday that makes them under 18 bans them, and answers `banned_underage`.
       """
 
       require_atomic? false
-      accept [:born_at, :slug, :tns_discord_in_biography]
+      accept [:born_at, :tns_discord_in_biography]
 
       argument :required, {:array, :atom} do
         description "Fields the form requires, which must have a value afterwards."
         default []
-        constraints items: [one_of: [:born_at, :slug, :tns_discord_in_biography]]
+        constraints items: [one_of: [:born_at, :tns_discord_in_biography]]
       end
 
       validate Flirtual.Validations.Required
-      validate Slug
       validate BornAt
 
-      change Changes.FlagSlug
       change Changes.BanOrFlagUnderage
       change {Flirtual.Changes.RecomputeVisibility, owner: :id}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
@@ -1153,7 +1155,6 @@ defmodule Flirtual.Accounts.User do
           :email,
           :previous_email,
           :phone_number,
-          :slug,
           :talkjs_signature,
           :stripe_id,
           :chargebee_id,
@@ -1259,7 +1260,7 @@ defmodule Flirtual.Accounts.User do
       allow_nil?: false,
       description: "Whether they hold an active Premium plan."
 
-    calculate :display_name, :string, expr(profile.display_name || slug),
+    calculate :display_name, :string, expr(profile.display_name || profile.slug),
       description: "What notifications call them: their display name, else their slug."
 
     calculate :avatar_url, :string, Flirtual.Accounts.User.AvatarUrl do
@@ -1363,7 +1364,6 @@ defmodule Flirtual.Accounts.User do
     identity :email, [:email]
     identity :phone_number, [:phone_number]
     identity :revenuecat_id, [:revenuecat_id]
-    identity :slug, [:slug]
     identity :unsubscribe_token, [:unsubscribe_token]
     identity :username, [:username]
   end

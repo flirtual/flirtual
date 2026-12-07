@@ -56,7 +56,7 @@ export const ProfileDropdownCopySubmenu: FC<
 				</DropdownMenuItem>
 				<DropdownMenuItem
 					className="gap-2"
-					onClick={() => Clipboard.write({ string: user.slug ?? undefined })}
+					onClick={() => Clipboard.write({ string: user.profile?.slug ?? undefined })}
 				>
 					<CaseLower className="size-5" />
 					{t("profile_link")}

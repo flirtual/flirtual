@@ -58,7 +58,7 @@ defmodule Flirtual.Moderation.UserSearchTest do
 
     moderator = Fixtures.user!(slug: "moderator", tags: [:moderator])
 
-    %{moderator: moderator, slugs: Map.new([alice, bob, carol], &{&1.id, &1.slug}), alice: alice}
+    %{moderator: moderator, slugs: Map.new([alice, bob, carol], &{&1.id, &1.profile.slug}), alice: alice}
   end
 
   defp search(arguments, %{moderator: moderator, slugs: slugs}) do
