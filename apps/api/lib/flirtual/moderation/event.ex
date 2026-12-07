@@ -13,7 +13,7 @@ defmodule Flirtual.Moderation.Event do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Media.Image
   alias Flirtual.Moderation.Event.{ForgetUser, Queue, Related, Repeated, ReviewImageFlagsSilently}
@@ -129,7 +129,7 @@ defmodule Flirtual.Moderation.Event do
       description "The Mod Queue's events, newest or oldest first, after a cursor."
 
       argument :types, {:array, :atom}, constraints: [items: [one_of: @types]]
-      argument :event_id, AshLegacyShortUUID
+      argument :event_id, LegacyShortUUID
       argument :search, :string, default: "", constraints: [allow_empty?: true]
       argument :reason_ids, {:array, :string}, default: []
 
@@ -149,7 +149,7 @@ defmodule Flirtual.Moderation.Event do
 
     read :for_user do
       description "A user's moderation history, newest first."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
 
       filter expr(user_id == ^arg(:user_id) and type not in ^@anonymous_types)
       prepare build(sort: [created_at: :desc, id: :desc], limit: 100)
@@ -157,7 +157,7 @@ defmodule Flirtual.Moderation.Event do
 
     read :active do
       description "The action of this type still standing on a user, if any."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       argument :type, :atom, allow_nil?: false, constraints: [one_of: @types]
 
       get? true
@@ -171,7 +171,7 @@ defmodule Flirtual.Moderation.Event do
       with their perceptual hash, so a reupload is caught.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
 
       filter expr(
                ((type == :image_removed and user_id == ^arg(:user_id)) or
@@ -195,14 +195,14 @@ defmodule Flirtual.Moderation.Event do
 
     update :review_silently do
       description "Mark reviewed without telling anyone, when a moderation action takes care of it."
-      argument :reviewer_id, AshLegacyShortUUID
+      argument :reviewer_id, LegacyShortUUID
       filter expr(is_nil(reviewed_at))
       change set_attribute(:reviewed_at, &Flirtual.Moderation.Standing.now/0)
       change set_attribute(:reviewed_by, arg(:reviewer_id))
     end
 
     update :revoke do
-      argument :revoker_id, AshLegacyShortUUID
+      argument :revoker_id, LegacyShortUUID
       change set_attribute(:revoked_at, &Flirtual.Moderation.Standing.now/0)
       change set_attribute(:revoked_by, arg(:revoker_id))
     end
@@ -213,7 +213,7 @@ defmodule Flirtual.Moderation.Event do
 
     action :repeated, :boolean do
       description "Whether the same flag was raised since the user last acknowledged a warning."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       argument :type, :atom, allow_nil?: false, constraints: [one_of: @flag_types]
       argument :identity, :map, allow_nil?: false, default: %{}
       run Repeated
@@ -221,14 +221,14 @@ defmodule Flirtual.Moderation.Event do
 
     action :review_image_flags_silently do
       description "Mark an image's flags reviewed without telling anyone, once a moderator removes or quarantines it."
-      argument :image_id, AshLegacyShortUUID, allow_nil?: false
-      argument :reviewer_id, AshLegacyShortUUID
+      argument :image_id, LegacyShortUUID, allow_nil?: false
+      argument :reviewer_id, LegacyShortUUID
       run ReviewImageFlagsSilently
     end
 
     action :forget_user do
       description "Clear a self-deleted account's events, except quarantines."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       run ForgetUser
     end
   end
@@ -261,23 +261,23 @@ defmodule Flirtual.Moderation.Event do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Ash.UUID.generate/0,
       public?: true
 
     attribute :type, :atom, allow_nil?: false, constraints: [one_of: @types], public?: true
-    attribute :user_id, AshLegacyShortUUID, public?: true
-    attribute :moderator_id, AshLegacyShortUUID, public?: true
+    attribute :user_id, LegacyShortUUID, public?: true
+    attribute :moderator_id, LegacyShortUUID, public?: true
     attribute :reason_id, :string, public?: true
     attribute :message, :string, public?: true
     attribute :automatic, :boolean, allow_nil?: false, default: false, public?: true
     attribute :details, :map, allow_nil?: false, default: %{}, public?: true
     attribute :reviewed_at, :utc_datetime, public?: true
-    attribute :reviewed_by, AshLegacyShortUUID, public?: true
+    attribute :reviewed_by, LegacyShortUUID, public?: true
     attribute :revoked_at, :utc_datetime, public?: true
-    attribute :revoked_by, AshLegacyShortUUID, public?: true
+    attribute :revoked_by, LegacyShortUUID, public?: true
     attribute :acknowledged_at, :utc_datetime, public?: true
 
     create_timestamp :created_at, type: :utc_datetime, public?: true
@@ -307,7 +307,7 @@ defmodule Flirtual.Moderation.Event do
         items: [
           fields: [
             image: [type: :struct, constraints: [instance_of: Image], allow_nil?: false],
-            user_id: [type: AshLegacyShortUUID, allow_nil?: false]
+            user_id: [type: LegacyShortUUID, allow_nil?: false]
           ]
         ]
       ],

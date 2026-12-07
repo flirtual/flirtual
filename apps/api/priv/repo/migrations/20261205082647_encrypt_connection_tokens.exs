@@ -30,7 +30,7 @@ defmodule Flirtual.Repo.Migrations.EncryptConnectionTokens do
     from(connection in "connections",
       where: not is_nil(connection.access_token) or not is_nil(connection.refresh_token),
       select: %{
-        id: type(connection.id, Flirtual.LegacyShortUUID),
+        id: type(connection.id, Ecto.UUID),
         access_token: connection.access_token,
         refresh_token: connection.refresh_token
       }
@@ -38,14 +38,14 @@ defmodule Flirtual.Repo.Migrations.EncryptConnectionTokens do
     |> repo().all()
     |> Enum.each(fn %{id: id} = tokens ->
       Flirtual.Connections.Connection
-      |> Ash.get!(id, authorize?: false)
+      |> Ash.get!(Flirtual.LegacyShortUUID.encode!(id), authorize?: false)
       |> Ash.update!(Map.take(tokens, [:access_token, :refresh_token]),
         action: :reauthorize,
         authorize?: false
       )
 
       from(connection in "connections",
-        where: connection.id == type(^id, Flirtual.LegacyShortUUID)
+        where: connection.id == type(^id, Ecto.UUID)
       )
       |> repo().update_all(set: [access_token: nil, refresh_token: nil])
     end)

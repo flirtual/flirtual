@@ -70,7 +70,7 @@ defmodule Flirtual.Accounts.Verification do
     belongs_to :login, Login,
       primary_key?: true,
       allow_nil?: false,
-      attribute_type: Flirtual.AshLegacyShortUUID
+      attribute_type: Flirtual.LegacyShortUUID
   end
 
   @doc false

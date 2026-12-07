@@ -8,15 +8,15 @@ defmodule Flirtual.Matchmaking.Signals do
   signals do
     signal :users_matched do
       description "Two people liked each other: `user_id` liked back, `target_id` liked first."
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
-      argument :target_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
+      argument :target_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
     end
 
     signal :users_unmatched do
       description "A like between two matched people was taken back."
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
-      argument :target_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
+      argument :target_id, Flirtual.LegacyShortUUID, allow_nil?: false
     end
   end
 end

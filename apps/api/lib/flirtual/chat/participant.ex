@@ -11,7 +11,7 @@ defmodule Flirtual.Chat.Participant do
     extensions: [AshRest.Resource]
 
   alias Flirtual.Accounts.User
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Chat.{Actions, Checks, Conversation}
   alias Flirtual.Matchmaking.Block
 
@@ -50,7 +50,7 @@ defmodule Flirtual.Chat.Participant do
       someone no longer visible or blocked either way.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
 
       filter expr(
                user_id == ^arg(:user_id) and is_nil(left_at) and unread_count > 0 and
@@ -91,7 +91,7 @@ defmodule Flirtual.Chat.Participant do
       state follows.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       run Actions.AnnounceVisibility
     end
 
@@ -101,7 +101,7 @@ defmodule Flirtual.Chat.Participant do
       who else was in each: `%{conversation_id, user_id}`.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       run Actions.DeleteForUser
     end
   end
@@ -149,7 +149,7 @@ defmodule Flirtual.Chat.Participant do
       public?: true
 
     belongs_to :user, User,
-      attribute_type: AshLegacyShortUUID,
+      attribute_type: LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true

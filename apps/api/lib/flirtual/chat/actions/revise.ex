@@ -104,7 +104,8 @@ defmodule Flirtual.Chat.Actions.Revise do
 
   @doc "A message of the conversation by id, loaded for rendering, or nil."
   def find(conversation_id, message_id) do
-    with {:ok, message_id} <- LegacyShortUUID.cast(message_id),
+    with {:ok, message_id} when is_binary(message_id) <-
+           Ash.Type.cast_input(LegacyShortUUID, message_id),
          %Message{} = message <-
            Message
            |> where(conversation_id: ^conversation_id, id: ^message_id)

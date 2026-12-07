@@ -10,7 +10,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Matchmaking.{Block, LikesAndPasses}
   alias Flirtual.Preparations.EmitAfter
@@ -71,7 +71,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
     action :respond, LikesAndPasses.Response do
       description "Likes or passes on someone, from Discover, a profile or the likes list."
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       argument :type, :atom, allow_nil?: false, constraints: [one_of: [:like, :pass]]
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
 
@@ -109,7 +109,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
 
     action :unmatch do
       description "Takes back the actor's answers to someone, ending a match."
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
 
       emit Flirtual.Matchmaking.Signals, :users_unmatched,
         dynamic?: true,
@@ -186,12 +186,12 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
   end
 
   attributes do
-    attribute :profile_id, AshLegacyShortUUID,
+    attribute :profile_id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true
 
-    attribute :target_id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :target_id, LegacyShortUUID, primary_key?: true, allow_nil?: false
 
     attribute :kind, Flirtual.Matchmaking.Kind,
       primary_key?: true,

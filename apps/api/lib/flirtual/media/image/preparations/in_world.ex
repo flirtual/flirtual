@@ -27,8 +27,7 @@ defmodule Flirtual.Media.Image.Preparations.InWorld do
   def prepare(query, _options, _context), do: Ash.Query.filter(query, false)
 
   defp profile_ids(world_id, actor_id) do
-    {:ok, actor_uuid} = LegacyShortUUID.dump(actor_id)
-    actor_id = Ecto.UUID.load!(actor_uuid)
+    actor_id = LegacyShortUUID.decode!(actor_id)
 
     from(image in "profile_images",
       join: user in "users",

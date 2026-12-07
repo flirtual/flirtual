@@ -10,7 +10,7 @@ defmodule Flirtual.Accounts.LegacySession do
 
   require Ash.Query
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
 
   # However recently it was used, a session ends a year after it began.
   @lifetime 31_556_952
@@ -38,7 +38,7 @@ defmodule Flirtual.Accounts.LegacySession do
 
     read :of_user do
       description "Every session of a user's."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       filter expr(user_id == ^arg(:user_id))
     end
 
@@ -56,9 +56,9 @@ defmodule Flirtual.Accounts.LegacySession do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
-    attribute :user_id, AshLegacyShortUUID, allow_nil?: false
-    attribute :sudoer_id, AshLegacyShortUUID
+    attribute :id, LegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :user_id, LegacyShortUUID, allow_nil?: false
+    attribute :sudoer_id, LegacyShortUUID
     attribute :hashed_token, :binary, allow_nil?: false, sensitive?: true
     attribute :expire_at, :utc_datetime
 

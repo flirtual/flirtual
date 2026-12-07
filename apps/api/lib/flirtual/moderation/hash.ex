@@ -14,7 +14,7 @@ defmodule Flirtual.Moderation.Hash do
 
   require Ash.Query
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
 
   postgres do
     table "hashes"
@@ -50,7 +50,7 @@ defmodule Flirtual.Moderation.Hash do
     read :suspension do
       description "The post announcing the account's ban, from any of its hashes."
       get? true
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       filter expr(user_id == ^arg(:user_id) and not is_nil(suspended_url))
       prepare build(limit: 1)
     end
@@ -61,7 +61,7 @@ defmodule Flirtual.Moderation.Hash do
       …), and flags it to moderators when other accounts, or banned ones, have it too.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       argument :type, :string, allow_nil?: false
       argument :text, :string
       run Flirtual.Moderation.Hash.Check
@@ -69,7 +69,7 @@ defmodule Flirtual.Moderation.Hash do
 
     action :suspend do
       description "Links the account's hashes to the post announcing its ban."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       argument :suspended_url, :string, allow_nil?: false
 
       run fn input, _context ->
@@ -89,7 +89,7 @@ defmodule Flirtual.Moderation.Hash do
 
     action :forget do
       description "Forgets the account's hashes, so nothing recognises it again."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
 
       run fn input, _context ->
         %Ash.BulkResult{status: :success} =
@@ -116,13 +116,13 @@ defmodule Flirtual.Moderation.Hash do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Flirtual.LegacyShortUUID.generate/0
 
     # No reference: a banned account's hashes outlive it.
-    attribute :user_id, AshLegacyShortUUID
+    attribute :user_id, LegacyShortUUID
     attribute :type, :ci_string, allow_nil?: false
     attribute :hash, :string, allow_nil?: false
     attribute :suspended_url, :string

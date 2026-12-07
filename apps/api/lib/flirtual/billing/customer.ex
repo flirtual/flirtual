@@ -13,7 +13,7 @@ defmodule Flirtual.Billing.Customer do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshOban, AshRest.Resource, AshRateLimiter]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Billing.Customer
 
   postgres do
@@ -160,13 +160,13 @@ defmodule Flirtual.Billing.Customer do
 
     action :grant_promotional_premium do
       description "Gives the user promotional Premium until it is revoked."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       run {Customer.Promotional, grant: true}
     end
 
     action :revoke_promotional_premium do
       description "Ends the user's promotional Premium now."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       run {Customer.Promotional, grant: false}
     end
 
@@ -212,10 +212,10 @@ defmodule Flirtual.Billing.Customer do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :id, LegacyShortUUID, primary_key?: true, allow_nil?: false
     attribute :email, :ci_string
     attribute :chargebee_id, :string
-    attribute :revenuecat_id, AshLegacyShortUUID
+    attribute :revenuecat_id, LegacyShortUUID
     attribute :payments_banned_at, :utc_datetime
     attribute :indef_shadowbanned_at, :utc_datetime
   end

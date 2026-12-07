@@ -89,7 +89,7 @@ defmodule Flirtual.Accounts.Login do
       when either is given.
       """
 
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :ip_address, Flirtual.Types.Inet
       argument :ip_region, :string
 
@@ -114,7 +114,7 @@ defmodule Flirtual.Accounts.Login do
 
     read :platforms do
       description "One successful sign-in for each platform the account used, most recent first."
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
 
       filter expr(user_id == ^arg(:user_id) and status == :successful and not is_nil(platform))
 
@@ -131,7 +131,7 @@ defmodule Flirtual.Accounts.Login do
       `:country`), most recent first.
       """
 
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :precision, :atom, allow_nil?: false, constraints: [one_of: [:region, :country]]
 
       filter expr(
@@ -163,7 +163,7 @@ defmodule Flirtual.Accounts.Login do
   end
 
   attributes do
-    attribute :id, Flirtual.AshLegacyShortUUID,
+    attribute :id, Flirtual.LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Flirtual.LegacyShortUUID.generate/0
@@ -180,7 +180,7 @@ defmodule Flirtual.Accounts.Login do
   end
 
   relationships do
-    belongs_to :user, User, attribute_type: Flirtual.AshLegacyShortUUID
+    belongs_to :user, User, attribute_type: Flirtual.LegacyShortUUID
 
     belongs_to :session, Session,
       attribute_type: :string,

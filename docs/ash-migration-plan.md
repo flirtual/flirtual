@@ -36,7 +36,7 @@ profiles.
 | Lifecycles | ash_state_machine | user status, reports, age verification, appeals |
 | Webhooks in | ash_hooks | verified, deduplicated Chargebee, RevenueCat and Yoti receipts |
 | Secrets at rest | ash_cloak | OAuth tokens on connections |
-| Ids | ash_shortuuid (ours) | `Flirtual.AshLegacyShortUUID` |
+| Ids | ash_shortuuid (ours) | `Flirtual.LegacyShortUUID` |
 | Lint | ash_credo | in `mix check` |
 | Dropped | ash_graphql, ash_json_api, ash_typescript, bodyguard, `Flirtual.Policy` | one interface |
 

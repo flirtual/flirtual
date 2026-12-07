@@ -20,7 +20,7 @@ defmodule Flirtual.Media.Image do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource, AshOban, AshRateLimiter]
 
-  alias Flirtual.{AshLegacyShortUUID, LegacyShortUUID}
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Media.Classification
   alias Flirtual.Media.Image.{Actions, Changes, Checks, Preparations, Validations}
 
@@ -121,7 +121,7 @@ defmodule Flirtual.Media.Image do
 
     read :similar do
       description "Images on other profiles like this one, closest first."
-      argument :image_id, AshLegacyShortUUID, allow_nil?: false
+      argument :image_id, LegacyShortUUID, allow_nil?: false
       prepare {Preparations.MatchHashes, from: :image}
     end
 
@@ -183,7 +183,7 @@ defmodule Flirtual.Media.Image do
                     max_length: 15,
                     items: [
                       fields: [
-                        id: [type: AshLegacyShortUUID],
+                        id: [type: LegacyShortUUID],
                         original_file: [type: :uuid],
                         stereo: [type: :boolean],
                         author_id: [type: :string],
@@ -375,7 +375,7 @@ defmodule Flirtual.Media.Image do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID do
+    attribute :id, LegacyShortUUID do
       primary_key? true
       allow_nil? false
       public? true
@@ -407,7 +407,7 @@ defmodule Flirtual.Media.Image do
 
   relationships do
     belongs_to :profile, Flirtual.Profiles.Profile do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       destination_attribute :user_id
       public? true
     end

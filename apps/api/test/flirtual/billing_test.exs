@@ -64,7 +64,7 @@ defmodule Flirtual.BillingTest do
 
   defp entitlements(user) do
     from(entitlement in "entitlements",
-      where: entitlement.user_id == type(^user.id, Flirtual.LegacyShortUUID),
+      where: entitlement.user_id == type(^Flirtual.LegacyShortUUID.decode!(user.id), Ecto.UUID),
       order_by: [entitlement.store, entitlement.kind],
       select: {entitlement.store, entitlement.plan_id, entitlement.entitled_until}
     )

@@ -9,7 +9,7 @@ defmodule Flirtual.Matchmaking.Block do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Matchmaking.Block
 
   postgres do
@@ -32,21 +32,21 @@ defmodule Flirtual.Matchmaking.Block do
 
     create :create do
       description "Blocks someone the actor can see."
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       change set_attribute(:profile_id, actor(:id))
       change Block.Create
     end
 
     create :create_from_report do
       description "Blocks someone the actor reported, whether or not they can still see them."
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       change set_attribute(:profile_id, actor(:id))
       change {Block.Create, check_visible?: false}
     end
 
     action :unblock do
       description "Lifts the actor's block on someone."
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       run Block.Unblock
     end
   end
@@ -67,7 +67,7 @@ defmodule Flirtual.Matchmaking.Block do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Flirtual.LegacyShortUUID.generate/0
@@ -80,13 +80,13 @@ defmodule Flirtual.Matchmaking.Block do
 
   relationships do
     belongs_to :profile, Flirtual.Accounts.User,
-      attribute_type: AshLegacyShortUUID,
+      attribute_type: LegacyShortUUID,
       allow_nil?: false,
       public?: true,
       attribute_public?: true
 
     belongs_to :target, Flirtual.Accounts.User,
-      attribute_type: AshLegacyShortUUID,
+      attribute_type: LegacyShortUUID,
       allow_nil?: false,
       public?: true,
       attribute_public?: true

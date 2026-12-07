@@ -10,7 +10,7 @@ defmodule Flirtual.Accounts.Session do
     extensions: [AshRest.Resource, AshRateLimiter]
 
   alias Flirtual.Accounts.{Sessions, SessionTransfer, User}
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
 
   require Ash.Query
 
@@ -114,7 +114,7 @@ defmodule Flirtual.Accounts.Session do
 
   attributes do
     attribute :id, :string, source: :jti, primary_key?: true, allow_nil?: false, public?: true
-    attribute :user_id, AshLegacyShortUUID, allow_nil?: false, public?: true
+    attribute :user_id, LegacyShortUUID, allow_nil?: false, public?: true
     attribute :created_at, :utc_datetime_usec, allow_nil?: false, public?: true
 
     attribute :expires_at, :utc_datetime,

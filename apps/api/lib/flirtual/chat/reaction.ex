@@ -6,7 +6,7 @@ defmodule Flirtual.Chat.Reaction do
     authorizers: [Ash.Policy.Authorizer]
 
   alias Flirtual.Accounts.User
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Chat.{Checks, Message}
 
   postgres do
@@ -50,12 +50,12 @@ defmodule Flirtual.Chat.Reaction do
 
   relationships do
     belongs_to :message, Message,
-      attribute_type: AshLegacyShortUUID,
+      attribute_type: LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false
 
     belongs_to :user, User,
-      attribute_type: AshLegacyShortUUID,
+      attribute_type: LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true

@@ -7,7 +7,7 @@ defmodule Flirtual.Accounts.Preferences do
     extensions: [AshRest.Resource]
 
   alias Flirtual.Accounts.{EmailNotifications, Privacy, PushNotifications, User}
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Types.Entry
 
@@ -99,7 +99,7 @@ defmodule Flirtual.Accounts.Preferences do
 
   relationships do
     belongs_to :user, User,
-      attribute_type: AshLegacyShortUUID,
+      attribute_type: LegacyShortUUID,
       attribute_public?: true,
       primary_key?: true,
       allow_nil?: false

@@ -9,7 +9,7 @@ defmodule Flirtual.Matchmaking.Prospect do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Matchmaking.Prospect
 
   postgres do
@@ -38,7 +38,7 @@ defmodule Flirtual.Matchmaking.Prospect do
     defaults [:read, :destroy]
 
     read :uncompleted do
-      argument :profile_id, AshLegacyShortUUID, allow_nil?: false
+      argument :profile_id, LegacyShortUUID, allow_nil?: false
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
 
       filter expr(
@@ -49,7 +49,7 @@ defmodule Flirtual.Matchmaking.Prospect do
     end
 
     read :last_completed do
-      argument :profile_id, AshLegacyShortUUID, allow_nil?: false
+      argument :profile_id, LegacyShortUUID, allow_nil?: false
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       get? true
 
@@ -81,7 +81,7 @@ defmodule Flirtual.Matchmaking.Prospect do
 
     action :skip do
       description "Drops someone from the actor's queues once they can no longer be seen."
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       run Prospect.Skip
     end
 
@@ -118,7 +118,7 @@ defmodule Flirtual.Matchmaking.Prospect do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Flirtual.LegacyShortUUID.generate/0
@@ -133,13 +133,13 @@ defmodule Flirtual.Matchmaking.Prospect do
 
   relationships do
     belongs_to :profile, Flirtual.Profiles.Profile do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       destination_attribute :user_id
       allow_nil? false
     end
 
     belongs_to :target, Flirtual.Profiles.Profile do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       destination_attribute :user_id
       allow_nil? false
     end

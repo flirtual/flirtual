@@ -128,7 +128,8 @@ defmodule Flirtual.Moderation.Event.Related do
     |> Map.new(&{&1.id, &1})
   end
 
-  defp valid_id?(id), do: is_binary(id) and match?({:ok, _}, LegacyShortUUID.cast(id))
+  defp valid_id?(id),
+    do: is_binary(id) and match?({:ok, _}, Ash.Type.cast_input(LegacyShortUUID, id))
 
   # Quarantined images are in R2, whose hostname starts with the account id.
   defp quarantine_url(%Event{type: :image_quarantined, details: %{"key" => key}})

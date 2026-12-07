@@ -17,7 +17,7 @@ defmodule Flirtual.Profiles.Profile do
   alias Flirtual.Profiles.{AdvancedFilter, CustomWeights, ProfilePreferences, Prompt}
   alias Flirtual.Types.Entries
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
 
   alias Flirtual.Data
 
@@ -143,7 +143,7 @@ defmodule Flirtual.Profiles.Profile do
     end
 
     read :by_user do
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       get? true
       filter expr(user_id == ^arg(:user_id))
     end
@@ -354,7 +354,7 @@ defmodule Flirtual.Profiles.Profile do
       authorization.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       emit Flirtual.Profiles.Signals, :matching_changed
       run fn _input, _context -> :ok end
     end
@@ -484,7 +484,7 @@ defmodule Flirtual.Profiles.Profile do
 
   relationships do
     belongs_to :user, User do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       primary_key? true
       allow_nil? false
       public? true

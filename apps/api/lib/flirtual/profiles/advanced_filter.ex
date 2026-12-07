@@ -85,7 +85,7 @@ defmodule Flirtual.Profiles.AdvancedFilter do
   end
 
   attributes do
-    attribute :profile_id, Flirtual.AshLegacyShortUUID,
+    attribute :profile_id, Flirtual.LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true

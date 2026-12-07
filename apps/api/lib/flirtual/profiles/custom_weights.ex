@@ -105,7 +105,7 @@ defmodule Flirtual.Profiles.CustomWeights do
 
   relationships do
     belongs_to :profile, Flirtual.Profiles.Profile do
-      attribute_type Flirtual.AshLegacyShortUUID
+      attribute_type Flirtual.LegacyShortUUID
       destination_attribute :user_id
       primary_key? true
       allow_nil? false

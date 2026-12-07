@@ -10,7 +10,7 @@ defmodule Flirtual.Billing.Entitlement do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Billing.Entitlement.{Changes, Validations}
   alias Flirtual.Data.Plan
 
@@ -48,7 +48,7 @@ defmodule Flirtual.Billing.Entitlement do
     end
 
     read :by_user do
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       filter expr(user_id == ^arg(:user_id))
     end
 
@@ -153,7 +153,7 @@ defmodule Flirtual.Billing.Entitlement do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true,
@@ -202,7 +202,7 @@ defmodule Flirtual.Billing.Entitlement do
 
   relationships do
     belongs_to :user, Flirtual.Accounts.User,
-      attribute_type: AshLegacyShortUUID,
+      attribute_type: LegacyShortUUID,
       allow_nil?: false
   end
 

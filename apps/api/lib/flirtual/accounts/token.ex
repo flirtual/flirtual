@@ -75,7 +75,7 @@ defmodule Flirtual.Accounts.Token do
   end
 
   attributes do
-    attribute :user_id, Flirtual.AshLegacyShortUUID
+    attribute :user_id, Flirtual.LegacyShortUUID
   end
 
   @doc "The id of the user a token's subject names (`user?id=…`)."

@@ -85,7 +85,7 @@ defmodule Flirtual.Accounts.Passkey do
   end
 
   attributes do
-    attribute :id, Flirtual.AshLegacyShortUUID,
+    attribute :id, Flirtual.LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true,
@@ -106,7 +106,7 @@ defmodule Flirtual.Accounts.Passkey do
   end
 
   relationships do
-    belongs_to :user, Flirtual.Accounts.User, attribute_type: Flirtual.AshLegacyShortUUID
+    belongs_to :user, Flirtual.Accounts.User, attribute_type: Flirtual.LegacyShortUUID
   end
 
   identities do

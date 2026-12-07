@@ -10,7 +10,7 @@ defmodule Flirtual.Moderation.Flag do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
 
   @types [:text, :email, :username, :country]
@@ -89,7 +89,7 @@ defmodule Flirtual.Moderation.Flag do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Ash.UUID.generate/0,

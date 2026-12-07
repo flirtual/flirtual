@@ -10,7 +10,7 @@ defmodule Flirtual.Chat.Conversation do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Chat.{Actions, Checks, Message, Participant}
 
   rest do
@@ -47,7 +47,7 @@ defmodule Flirtual.Chat.Conversation do
       """
 
       constraints instance_of: __MODULE__
-      argument :user_ids, {:array, AshLegacyShortUUID}, allow_nil?: false
+      argument :user_ids, {:array, LegacyShortUUID}, allow_nil?: false
       argument :kind, Flirtual.Matchmaking.Kind, allow_nil?: false
       argument :id, :string
       argument :with_match_message, :boolean, allow_nil?: false, default: true
@@ -63,8 +63,8 @@ defmodule Flirtual.Chat.Conversation do
 
     action :close_between do
       description "Closes the conversation between two people, as an unmatch does."
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       run Actions.Close
     end
 
@@ -80,8 +80,8 @@ defmodule Flirtual.Chat.Conversation do
       report between them is unreviewed.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       run Actions.Observe
     end
 
@@ -134,7 +134,7 @@ defmodule Flirtual.Chat.Conversation do
   end
 
   relationships do
-    belongs_to :last_message, Message, attribute_type: AshLegacyShortUUID, public?: true
+    belongs_to :last_message, Message, attribute_type: LegacyShortUUID, public?: true
     has_many :participants, Participant
     has_many :messages, Message
   end

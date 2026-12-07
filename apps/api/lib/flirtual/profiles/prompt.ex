@@ -48,7 +48,7 @@ defmodule Flirtual.Profiles.Prompt do
   end
 
   attributes do
-    attribute :profile_id, Flirtual.AshLegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :profile_id, Flirtual.LegacyShortUUID, primary_key?: true, allow_nil?: false
 
     attribute :prompt, Flirtual.Types.Entry,
       constraints: [of: Flirtual.Data.Prompt],

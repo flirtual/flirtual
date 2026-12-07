@@ -11,7 +11,7 @@ defmodule Flirtual.Connections.Connection do
     extensions: [AshCloak, AshRest.Resource]
 
   alias Flirtual.Accounts.User
-  alias Flirtual.{AshLegacyShortUUID, Checks}
+  alias Flirtual.{Checks, LegacyShortUUID}
   alias Flirtual.Connections.{Providers, Signals, Type}
 
   alias Flirtual.Connections.Connection.{
@@ -190,7 +190,7 @@ defmodule Flirtual.Connections.Connection do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       public?: true,
@@ -208,7 +208,7 @@ defmodule Flirtual.Connections.Connection do
   end
 
   relationships do
-    belongs_to :user, User, attribute_type: AshLegacyShortUUID, allow_nil?: false
+    belongs_to :user, User, attribute_type: LegacyShortUUID, allow_nil?: false
   end
 
   signals_in do

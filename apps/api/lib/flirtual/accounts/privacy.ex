@@ -56,7 +56,7 @@ defmodule Flirtual.Accounts.Privacy do
 
   relationships do
     belongs_to :preferences, Flirtual.Accounts.Preferences do
-      attribute_type Flirtual.AshLegacyShortUUID
+      attribute_type Flirtual.LegacyShortUUID
       destination_attribute :user_id
       attribute_public? true
       primary_key? true

@@ -9,16 +9,16 @@ defmodule Flirtual.LegacyShortUUIDTest do
     {"ef034aaa-03ed-4954-bc88-c42043b7ffc0", "jBVZ29YcQ2dDXbURb6AxXk"}
   ]
 
-  test "encodes and decodes IDs as shortuuid 2.x did, as an Ecto type too" do
+  test "encodes and decodes IDs as shortuuid 2.x did, as an Ash type too" do
     for {uuid, short_uuid} <- @ids do
       binary = Ecto.UUID.dump!(uuid)
 
       assert LegacyShortUUID.encode!(uuid) == short_uuid
       assert LegacyShortUUID.decode!(short_uuid) == uuid
-      assert LegacyShortUUID.load(binary) == {:ok, short_uuid}
-      assert LegacyShortUUID.cast(uuid) == {:ok, short_uuid}
-      assert LegacyShortUUID.cast(short_uuid) == {:ok, short_uuid}
-      assert LegacyShortUUID.dump(short_uuid) == {:ok, binary}
+      assert Ash.Type.cast_stored(LegacyShortUUID, binary) == {:ok, short_uuid}
+      assert Ash.Type.cast_input(LegacyShortUUID, uuid) == {:ok, short_uuid}
+      assert Ash.Type.cast_input(LegacyShortUUID, short_uuid) == {:ok, short_uuid}
+      assert Ash.Type.dump_to_native(LegacyShortUUID, short_uuid) == {:ok, binary}
     end
   end
 end

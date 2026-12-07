@@ -40,7 +40,7 @@ defmodule Flirtual.Accounts.User do
   alias Flirtual.Matchmaking.{Block, LikesAndPasses}
   alias Flirtual.Profiles.Profile
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
 
   alias Flirtual.Accounts.User.Computed
 
@@ -657,7 +657,7 @@ defmodule Flirtual.Accounts.User do
                       type: :map,
                       constraints: [
                         fields: [
-                          login_id: [type: AshLegacyShortUUID, allow_nil?: false],
+                          login_id: [type: LegacyShortUUID, allow_nil?: false],
                           email: [
                             type: :string,
                             allow_nil?: false,
@@ -711,7 +711,7 @@ defmodule Flirtual.Accounts.User do
       description "Finishes a password sign-in with the code emailed for it, and signs in."
       constraints instance_of: __MODULE__
 
-      argument :login_id, AshLegacyShortUUID, allow_nil?: false
+      argument :login_id, LegacyShortUUID, allow_nil?: false
       argument :code, :string, allow_nil?: false, sensitive?: true
 
       run Flirtual.Accounts.Actions.VerifySignIn
@@ -719,7 +719,7 @@ defmodule Flirtual.Accounts.User do
 
     action :resend_sign_in_code do
       description "Emails a new code for a password sign-in waiting on one."
-      argument :login_id, AshLegacyShortUUID, allow_nil?: false
+      argument :login_id, LegacyShortUUID, allow_nil?: false
       run Flirtual.Accounts.Actions.ResendSignInCode
     end
 
@@ -727,7 +727,7 @@ defmodule Flirtual.Accounts.User do
       description "Signs an admin in as someone else, to see the app as they do."
       constraints instance_of: __MODULE__
 
-      argument :id, AshLegacyShortUUID, allow_nil?: false
+      argument :id, LegacyShortUUID, allow_nil?: false
 
       run Flirtual.Accounts.Actions.Impersonate
     end
@@ -863,7 +863,7 @@ defmodule Flirtual.Accounts.User do
                     distance: [type: :string]
                   ]
 
-      argument :id, AshLegacyShortUUID, allow_nil?: false
+      argument :id, LegacyShortUUID, allow_nil?: false
 
       run Flirtual.Accounts.Actions.Relationship
     end
@@ -1010,7 +1010,7 @@ defmodule Flirtual.Accounts.User do
       for code outside Ash; an action emits `user_changed` itself. Called without authorization.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
       emit Flirtual.Accounts.Signals, :user_changed
       run fn _input, _context -> :ok end
     end
@@ -1151,7 +1151,7 @@ defmodule Flirtual.Accounts.User do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Ash.UUID.generate/0,
@@ -1189,7 +1189,7 @@ defmodule Flirtual.Accounts.User do
 
     attribute :push_count, :integer, public?: true
     attribute :rating_prompts, :integer, public?: true
-    attribute :revenuecat_id, AshLegacyShortUUID, public?: true
+    attribute :revenuecat_id, LegacyShortUUID, public?: true
     attribute :born_at, :date, public?: true
 
     for field <- [

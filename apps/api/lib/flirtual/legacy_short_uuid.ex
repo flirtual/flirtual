@@ -1,7 +1,8 @@
 defmodule Flirtual.LegacyShortUUID do
   @moduledoc """
-  ShortUUID as shortuuid 2.x encoded it: the reverse of 3.x and later. Every Flirtual ID uses it,
-  so encode, decode and type ID fields with this module, never `ShortUUID` or `Ecto.ShortUUID`.
+  Flirtual's IDs: UUIDs stored as `uuid` columns and shown as ShortUUIDs, in the encoding of
+  shortuuid 2.x, the reverse of 3.x and later. Every ID attribute is of this type, and IDs are
+  encoded and decoded with this module, never `ShortUUID`.
 
       iex> Flirtual.LegacyShortUUID.encode("2a162ee5-02f4-4701-9e87-72762cbce5e2")
       {:ok, "keATfB8JP2ggT7U9JZrpV9"}
@@ -9,7 +10,11 @@ defmodule Flirtual.LegacyShortUUID do
 
   @behaviour ShortUUID.Behaviour
 
-  use Ecto.ShortUUID.Builder, encoder: __MODULE__
+  use AshShortUUID, encoder: __MODULE__
+
+  @doc "A new random ID."
+  @spec generate() :: String.t()
+  def generate, do: encode!(Ecto.UUID.generate())
 
   @impl ShortUUID.Behaviour
   def encode(uuid) do

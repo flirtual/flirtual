@@ -10,7 +10,7 @@ defmodule Flirtual.Chat.TalkjsConversation do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Chat.Actions.Talkjs
   alias Flirtual.Checks
 
@@ -67,8 +67,8 @@ defmodule Flirtual.Chat.TalkjsConversation do
       observer while `user_id`'s report of `target_id` is unreviewed, for five minutes.
       """
 
-      argument :user_id, AshLegacyShortUUID, allow_nil?: false
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, LegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
 
       run fn input, context ->
         Talkjs.observe(context.actor, input.arguments.user_id, input.arguments.target_id)
@@ -91,11 +91,11 @@ defmodule Flirtual.Chat.TalkjsConversation do
     attribute :id, :string, primary_key?: true, allow_nil?: false, public?: true
     attribute :kind, Flirtual.Matchmaking.Kind, allow_nil?: false, public?: true
 
-    attribute :user_id, AshLegacyShortUUID,
+    attribute :user_id, LegacyShortUUID,
       public?: true,
       description: "Who the actor is talking to."
 
-    attribute :participant_ids, {:array, AshLegacyShortUUID},
+    attribute :participant_ids, {:array, LegacyShortUUID},
       allow_nil?: false,
       public?: true,
       description: "Who is talking, without anyone observing."
@@ -108,7 +108,7 @@ defmodule Flirtual.Chat.TalkjsConversation do
         fields: [
           id: [type: :string, allow_nil?: false],
           masked_text: [type: :string, allow_nil?: false],
-          sender_id: [type: AshLegacyShortUUID],
+          sender_id: [type: LegacyShortUUID],
           system: [type: :boolean, allow_nil?: false],
           kind: [type: :atom, constraints: [one_of: [:match]]],
           created_at: [type: :utc_datetime_usec, allow_nil?: false]

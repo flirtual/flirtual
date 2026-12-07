@@ -13,8 +13,7 @@ defmodule Flirtual.Moderation.Event.ReviewImageFlagsSilently do
   @impl true
   def run(input, _options, _context) do
     %{image_id: image_id} = input.arguments
-    {:ok, uuid} = LegacyShortUUID.dump(image_id)
-    image_ids = [image_id, Ecto.UUID.load!(uuid)]
+    image_ids = [image_id, LegacyShortUUID.decode!(image_id)]
 
     Event
     |> Ash.Query.filter(

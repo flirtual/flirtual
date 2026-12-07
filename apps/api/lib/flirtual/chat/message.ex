@@ -11,7 +11,7 @@ defmodule Flirtual.Chat.Message do
     extensions: [AshRest.Resource]
 
   alias Flirtual.Accounts.User
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Chat.{Actions, Checks, Conversation, Reaction}
 
   rest do
@@ -167,7 +167,7 @@ defmodule Flirtual.Chat.Message do
   end
 
   attributes do
-    uuid_primary_key :id, type: AshLegacyShortUUID, public?: true, writable?: true
+    uuid_primary_key :id, type: LegacyShortUUID, public?: true, writable?: true
 
     attribute :seq, :integer, allow_nil?: false, public?: true
     attribute :version, :integer, allow_nil?: false, public?: true
@@ -193,8 +193,8 @@ defmodule Flirtual.Chat.Message do
       allow_nil?: false,
       public?: true
 
-    belongs_to :sender, User, attribute_type: AshLegacyShortUUID, public?: true
-    belongs_to :reply_to, __MODULE__, attribute_type: AshLegacyShortUUID, public?: true
+    belongs_to :sender, User, attribute_type: LegacyShortUUID, public?: true
+    belongs_to :reply_to, __MODULE__, attribute_type: LegacyShortUUID, public?: true
 
     has_many :reactions, Reaction do
       sort created_at: :asc

@@ -8,12 +8,12 @@ defmodule Flirtual.Accounts.Signals do
   signals do
     signal :user_changed do
       description "Something another area keeps a copy of changed: profile, settings, standing."
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
     end
 
     signal :user_returned do
       description "The user came back after an hour or more away; only their last-active time moved."
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
     end
 
     signal :user_deleted do
@@ -22,11 +22,11 @@ defmodule Flirtual.Accounts.Signals do
       held it no longer exists when the listeners run.
       """
 
-      argument :user_id, Flirtual.AshLegacyShortUUID, allow_nil?: false
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :email, :string
       argument :listmonk_id, :integer
       argument :chargebee_id, :string
-      argument :revenuecat_id, Flirtual.AshLegacyShortUUID
+      argument :revenuecat_id, Flirtual.LegacyShortUUID
     end
   end
 end

@@ -18,7 +18,7 @@ defmodule Flirtual.Moderation.Cursor do
   def parse(value) when is_binary(value) do
     with [at, kind, id] when kind in @kinds <- String.split(value, ","),
          {:ok, at, _} <- DateTime.from_iso8601(at),
-         {:ok, _} <- LegacyShortUUID.cast(id) do
+         {:ok, _} <- Ash.Type.cast_input(LegacyShortUUID, id) do
       {:ok, {DateTime.truncate(at, :second), kind, id}}
     else
       _ -> :error

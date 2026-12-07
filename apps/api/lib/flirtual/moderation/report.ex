@@ -15,7 +15,7 @@ defmodule Flirtual.Moderation.Report do
 
   require Ash.Query
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Data.ReportReason
   alias Flirtual.Moderation.{Signals, Standing}
@@ -60,8 +60,8 @@ defmodule Flirtual.Moderation.Report do
     read :queue do
       description "The Mod Queue's reports, newest or oldest first, after a cursor."
 
-      argument :target_id, AshLegacyShortUUID
-      argument :user_id, AshLegacyShortUUID
+      argument :target_id, LegacyShortUUID
+      argument :user_id, LegacyShortUUID
       argument :search, :string, default: "", constraints: [allow_empty?: true]
       argument :reason_ids, {:array, :string}, default: []
       argument :reviewed, :boolean, default: false
@@ -114,7 +114,7 @@ defmodule Flirtual.Moderation.Report do
 
     action :review_all_against, :integer do
       description "Review every open report against a user; answers how many there were."
-      argument :target_id, AshLegacyShortUUID, allow_nil?: false
+      argument :target_id, LegacyShortUUID, allow_nil?: false
       transaction? true
 
       run fn input, context ->
@@ -166,7 +166,7 @@ defmodule Flirtual.Moderation.Report do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Ash.UUID.generate/0,
@@ -195,13 +195,13 @@ defmodule Flirtual.Moderation.Report do
 
   relationships do
     belongs_to :user, Standing do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       public? true
       description "Who filed the report; null once they delete their account."
     end
 
     belongs_to :target, Standing do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       attribute_writable? true
       public? true
       description "Who it reports; null once they delete their account."

@@ -9,7 +9,7 @@ defmodule Flirtual.Matchmaking.Queue do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource, AshOban]
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Matchmaking.Queue
 
   postgres do
@@ -192,7 +192,7 @@ defmodule Flirtual.Matchmaking.Queue do
   end
 
   attributes do
-    attribute :profile_id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false
+    attribute :profile_id, LegacyShortUUID, primary_key?: true, allow_nil?: false
 
     attribute :kind, Flirtual.Matchmaking.Kind,
       primary_key?: true,

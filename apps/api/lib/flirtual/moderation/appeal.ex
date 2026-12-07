@@ -13,7 +13,7 @@ defmodule Flirtual.Moderation.Appeal do
 
   require Ash.Query
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Moderation.{Event, Signals, Standing}
 
@@ -68,7 +68,7 @@ defmodule Flirtual.Moderation.Appeal do
 
     read :pending_after_unban do
       description "A user's pending appeals, when the event lifted their ban."
-      argument :event_id, AshLegacyShortUUID, allow_nil?: false
+      argument :event_id, LegacyShortUUID, allow_nil?: false
 
       filter expr(
                status == :pending and exists(Event, id == ^arg(:event_id) and type == :unbanned)
@@ -94,7 +94,7 @@ defmodule Flirtual.Moderation.Appeal do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Ash.UUID.generate/0,
@@ -111,7 +111,7 @@ defmodule Flirtual.Moderation.Appeal do
       public?: true,
       constraints: [trim?: true]
 
-    attribute :ban_id, AshLegacyShortUUID,
+    attribute :ban_id, LegacyShortUUID,
       public?: true,
       description: "The ban event it appeals."
 
@@ -121,7 +121,7 @@ defmodule Flirtual.Moderation.Appeal do
 
   relationships do
     belongs_to :user, Standing do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       allow_nil? false
       public? true
     end

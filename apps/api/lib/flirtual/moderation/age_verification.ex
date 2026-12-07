@@ -17,7 +17,7 @@ defmodule Flirtual.Moderation.AgeVerification do
 
   require Ash.Query
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Moderation.AgeVerification.{Refresh, Required, Start}
   alias Flirtual.Moderation.Signals
@@ -167,7 +167,7 @@ defmodule Flirtual.Moderation.AgeVerification do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID,
+    attribute :id, LegacyShortUUID,
       primary_key?: true,
       allow_nil?: false,
       default: &Ash.UUID.generate/0,
@@ -203,7 +203,7 @@ defmodule Flirtual.Moderation.AgeVerification do
 
   relationships do
     belongs_to :user, Flirtual.Moderation.Standing do
-      attribute_type AshLegacyShortUUID
+      attribute_type LegacyShortUUID
       allow_nil? false
       public? true
     end

@@ -16,7 +16,7 @@ defmodule Flirtual.Moderation.Standing do
 
   require Ash.Expr
 
-  alias Flirtual.AshLegacyShortUUID
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Data.{BanReason, WarnReason}
   alias Flirtual.Moderation.Changes
@@ -122,7 +122,7 @@ defmodule Flirtual.Moderation.Standing do
       description "A page of the users matching a moderator's search, as their ids."
 
       constraints fields: [
-                    ids: [type: {:array, AshLegacyShortUUID}, allow_nil?: false],
+                    ids: [type: {:array, LegacyShortUUID}, allow_nil?: false],
                     has_more: [type: :boolean, allow_nil?: false]
                   ]
 
@@ -209,7 +209,7 @@ defmodule Flirtual.Moderation.Standing do
       description "Lift an underage ban once the user passed an age check made after it."
       require_atomic? false
 
-      argument :age_verification_id, AshLegacyShortUUID, allow_nil?: false
+      argument :age_verification_id, LegacyShortUUID, allow_nil?: false
 
       change Changes.VerifiedAfterBan
       change set_attribute(:born_at, nil)
@@ -416,7 +416,7 @@ defmodule Flirtual.Moderation.Standing do
   end
 
   attributes do
-    attribute :id, AshLegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
+    attribute :id, LegacyShortUUID, primary_key?: true, allow_nil?: false, public?: true
 
     attribute :moderation_status, :atom,
       constraints: [one_of: [:active, :shadowbanned, :banned]],
