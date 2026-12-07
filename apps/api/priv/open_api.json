@@ -9287,722 +9287,6 @@
         ]
       }
     },
-    "/v2/preferences/{preferences_id}/email-notifications": {
-      "get": {
-        "operationId": "getEmailNotifications",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "preferences_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/email_notifications"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "email_notifications"
-        ]
-      },
-      "patch": {
-        "operationId": "updateEmailNotifications",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "preferences_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "likes": {
-                    "type": "boolean"
-                  },
-                  "matches": {
-                    "type": "boolean"
-                  },
-                  "messages": {
-                    "type": "boolean"
-                  },
-                  "newsletter": {
-                    "type": "boolean"
-                  },
-                  "reminders": {
-                    "type": "boolean"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/email_notifications"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "email_notifications"
-        ]
-      }
-    },
-    "/v2/preferences/{preferences_id}/privacy": {
-      "get": {
-        "operationId": "getPrivacy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "preferences_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/privacy"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "privacy"
-        ]
-      },
-      "patch": {
-        "operationId": "updatePrivacy",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "preferences_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "analytics": {
-                    "type": "boolean"
-                  },
-                  "connections": {
-                    "enum": [
-                      "everyone",
-                      "matches",
-                      "me"
-                    ],
-                    "type": "string"
-                  },
-                  "country": {
-                    "enum": [
-                      "everyone",
-                      "matches",
-                      "me"
-                    ],
-                    "type": "string"
-                  },
-                  "kinks": {
-                    "enum": [
-                      "everyone",
-                      "matches",
-                      "me"
-                    ],
-                    "type": "string"
-                  },
-                  "personality": {
-                    "enum": [
-                      "everyone",
-                      "matches",
-                      "me"
-                    ],
-                    "type": "string"
-                  },
-                  "sexuality": {
-                    "enum": [
-                      "everyone",
-                      "matches",
-                      "me"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/privacy"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "privacy"
-        ]
-      }
-    },
-    "/v2/preferences/{preferences_id}/push-notifications": {
-      "get": {
-        "operationId": "getPushNotifications",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "preferences_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/push_notifications"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "push_notifications"
-        ]
-      },
-      "patch": {
-        "operationId": "updatePushNotifications",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "preferences_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "likes": {
-                    "type": "boolean"
-                  },
-                  "matches": {
-                    "type": "boolean"
-                  },
-                  "messages": {
-                    "type": "boolean"
-                  },
-                  "newsletter": {
-                    "type": "boolean"
-                  },
-                  "reminders": {
-                    "type": "boolean"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/push_notifications"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "push_notifications"
-        ]
-      }
-    },
-    "/v2/preferences/{user_id}": {
-      "get": {
-        "operationId": "getPreferences",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/preferences"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "preferences"
-        ]
-      },
-      "patch": {
-        "operationId": "updatePreferences",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "language": {
-                    "enum": [
-                      "de",
-                      "en",
-                      "es",
-                      "fr",
-                      "ja",
-                      "ko",
-                      "nl",
-                      "pt",
-                      "pt-BR",
-                      "ru",
-                      "sv",
-                      null
-                    ],
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "nsfw": {
-                    "type": [
-                      "boolean",
-                      "null"
-                    ]
-                  },
-                  "theme": {
-                    "enum": [
-                      "light",
-                      "dark",
-                      "system"
-                    ],
-                    "type": "string"
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/preferences"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "preferences"
-        ]
-      }
-    },
-    "/v2/preferences/{user_id}/dismiss-notice": {
-      "patch": {
-        "operationId": "dismissNotice",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "user_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "key": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "key"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/preferences"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Marks a notice dismissed, once however often it is sent.",
-        "tags": [
-          "preferences"
-        ]
-      }
-    },
     "/v2/profiles/{profile_id}/preferences": {
       "patch": {
         "operationId": "updateProfilePreferences",
@@ -15198,108 +14482,6 @@
         ]
       }
     },
-    "/v2/users/{id}/dismiss-news": {
-      "patch": {
-        "operationId": "dismissUserNews",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "oneOf": [
-                {
-                  "enum": [
-                    "me"
-                  ],
-                  "type": "string"
-                },
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: profile, profile.images, profile.prompts, profile.preferences, profile.custom_weights, profile.advanced_filters, preferences, preferences.email_notifications, preferences.push_notifications, preferences.privacy, entitlements, connections, passkeys.",
-            "in": "query",
-            "name": "include",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "news": {
-                    "items": {
-                      "type": "string"
-                    },
-                    "type": "array"
-                  }
-                },
-                "required": [
-                  "news"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/user"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Dismisses announcements the user has seen.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
     "/v2/users/{id}/email": {
       "patch": {
         "operationId": "updateUserEmail",
@@ -15408,6 +14590,94 @@
         "summary": "Changes the user's email, which they then confirm from the link sent to it.",
         "tags": [
           "user"
+        ]
+      }
+    },
+    "/v2/users/{id}/notices/{key}": {
+      "delete": {
+        "operationId": "dismissNotice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/preferences"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Marks a notice dismissed, once however often it is sent, and takes it off the user's news.",
+        "tags": [
+          "preferences"
         ]
       }
     },
@@ -15597,6 +14867,304 @@
         "summary": "Sets the user's password, signing them out everywhere else.",
         "tags": [
           "user"
+        ]
+      }
+    },
+    "/v2/users/{id}/preferences": {
+      "get": {
+        "operationId": "getPreferences",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/preferences"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "The preferences of the user an id names, or of the signed-in user for `me`.",
+        "tags": [
+          "preferences"
+        ]
+      },
+      "patch": {
+        "operationId": "updatePreferences",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                {
+                  "enum": [
+                    "me"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "example": "adBxtWMVuzFnCV2onyknAM",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "description": "Relationships to include, comma-separated, from: email_notifications, push_notifications, privacy.",
+            "in": "query",
+            "name": "include",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "email_notifications": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "likes": {
+                        "type": "boolean"
+                      },
+                      "matches": {
+                        "type": "boolean"
+                      },
+                      "messages": {
+                        "type": "boolean"
+                      },
+                      "newsletter": {
+                        "type": "boolean"
+                      },
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "language": {
+                    "enum": [
+                      "de",
+                      "en",
+                      "es",
+                      "fr",
+                      "ja",
+                      "ko",
+                      "nl",
+                      "pt",
+                      "pt-BR",
+                      "ru",
+                      "sv",
+                      null
+                    ],
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "nsfw": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "privacy": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "analytics": {
+                        "type": "boolean"
+                      },
+                      "connections": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "country": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "kinks": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "personality": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      },
+                      "sexuality": {
+                        "enum": [
+                          "everyone",
+                          "matches",
+                          "me"
+                        ],
+                        "type": "string"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "push_notifications": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "likes": {
+                        "type": "boolean"
+                      },
+                      "matches": {
+                        "type": "boolean"
+                      },
+                      "messages": {
+                        "type": "boolean"
+                      },
+                      "newsletter": {
+                        "type": "boolean"
+                      },
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "theme": {
+                    "enum": [
+                      "light",
+                      "dark",
+                      "system"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/preferences"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Changes the user's preferences, and any of their privacy and notification settings.",
+        "tags": [
+          "preferences"
         ]
       }
     },

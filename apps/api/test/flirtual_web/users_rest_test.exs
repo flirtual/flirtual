@@ -151,7 +151,7 @@ defmodule FlirtualWeb.UsersRestTest do
     me = insert_user("me")
 
     assert {json_response(get_as(me, "/v2/users/me"), 200)["id"],
-            json_response(patch_as(me, "/v2/users/me/dismiss-news", %{news: []}), 200)["id"],
+            json_response(patch_as(me, "/v2/users/me/rating-prompts", %{rating_prompts: 1}), 200)["id"],
             build_conn() |> get("/v2/users/me") |> Map.fetch!(:status)} == {me.id, me.id, 404}
   end
 
@@ -312,13 +312,14 @@ defmodule FlirtualWeb.UsersRestTest do
       )
     end
 
-    # Catches: dismissing one announcement losing the others, or their order.
-    test "removing news keeps the rest, in order" do
+    # Catches: dismissing one announcement losing the others or their order, or news dismissed
+    # without being recorded like any other notice.
+    test "dismissing news keeps the rest, in order" do
       me = insert_user("me")
       set!(me, %{news: ["a", "b", "c"]})
 
-      assert patch_as(me, "/v2/users/#{me.id}/dismiss-news", %{news: ["b"]}).status == 200
-      assert get(me.id).news == ["a", "c"]
+      body = json_response(delete_as(me, "/v2/users/me/notices/b", %{}), 200)
+      assert {get(me.id).news, body["dismissed"]} == {["a", "c"], ["b"]}
     end
 
     # Catches: the badge count never cleared, or cleared without saying so.

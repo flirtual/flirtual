@@ -120,7 +120,6 @@ defmodule Flirtual.Accounts do
         post :add_push_token, route: "/:id/push-tokens", read_action: :by_reference
         delete :reset_push_count, route: "/:id/notifications", read_action: :by_reference
         patch :update_rating_prompts, route: "/:id/rating-prompts", read_action: :by_reference
-        patch :dismiss_news, route: "/:id/dismiss-news", read_action: :by_reference
         patch :update_email, route: "/:id/email", read_action: :by_reference
         patch :update_password, route: "/:id/password", read_action: :by_reference
         put(:deactivate, route: "/:id/deactivation", read_action: :by_reference)
@@ -128,28 +127,22 @@ defmodule Flirtual.Accounts do
         delete :destroy, operation_id: "deleteUser", read_action: :by_reference
       end
 
-      base_route "/preferences", Preferences do
-        get :read,
-          route: "/:user_id",
+      base_route "/users", Preferences do
+        get :by_user_reference,
+          route: "/:id/preferences",
+          operation_id: "getPreferences",
           include: [:email_notifications, :push_notifications, :privacy]
 
-        patch :update, route: "/:user_id"
-        patch :dismiss_notice, route: "/:user_id/dismiss-notice", operation_id: "dismissNotice"
-      end
+        patch :update,
+          route: "/:id/preferences",
+          operation_id: "updatePreferences",
+          read_action: :by_user_reference,
+          include: [:email_notifications, :push_notifications, :privacy]
 
-      base_route "/preferences", Privacy do
-        get :read, route: "/:preferences_id/privacy"
-        patch :update, route: "/:preferences_id/privacy"
-      end
-
-      base_route "/preferences", EmailNotifications do
-        get :read, route: "/:preferences_id/email-notifications"
-        patch :update, route: "/:preferences_id/email-notifications"
-      end
-
-      base_route "/preferences", PushNotifications do
-        get :read, route: "/:preferences_id/push-notifications"
-        patch :update, route: "/:preferences_id/push-notifications"
+        delete :dismiss_notice,
+          route: "/:id/notices/:key",
+          operation_id: "dismissNotice",
+          read_action: :by_user_reference
       end
     end
   end

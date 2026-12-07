@@ -1,7 +1,7 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import { updatePreferencesMutation, updatePrivacyMutation, updateProfileMutation } from "@flirtual/api-client/react-query";
+import { updatePreferencesMutation, updateProfileMutation } from "@flirtual/api-client/react-query";
 import { ProfileDomsubList } from "~/api/user/profile";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -29,7 +29,6 @@ export const NsfwForm: React.FC = () => {
 	const [locale] = useLocale();
 	const { data: kinks } = useSuspenseQuery(kinksOptions({ locale }));
 	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());
-	const { mutateAsync: updatePrivacy } = useMutation(updatePrivacyMutation());
 
 	return (
 		<Form
@@ -46,8 +45,7 @@ export const NsfwForm: React.FC = () => {
 						path: { user_id: user.id },
 						body: { domsub: domsub ?? null, kinks }
 					}),
-					updatePreferences({ path: { user_id: user.id }, body: { nsfw } }),
-					updatePrivacy({ path: { preferences_id: user.id }, body: { kinks: kinksPrivacy } })
+					updatePreferences({ path: { id: user.id }, body: { nsfw, privacy: { kinks: kinksPrivacy } } })
 				]);
 
 				toasts.add(t("saved_nsfw"));

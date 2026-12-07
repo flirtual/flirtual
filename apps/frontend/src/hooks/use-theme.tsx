@@ -70,7 +70,7 @@ export function useTheme() {
 			const session = await getSession();
 			if (!session) return;
 
-			await updatePreferences({ path: { user_id: session.user.id }, body: { theme } });
+			await updatePreferences({ path: { id: session.user.id }, body: { theme } });
 		},
 	});
 

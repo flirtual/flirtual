@@ -57,12 +57,37 @@ defmodule FlirtualWeb.AccountSettingsTest do
     conn =
       request(
         :patch,
-        "/v2/preferences/#{owner.id}/privacy",
-        %{"kinks" => "me"},
+        "/v2/users/#{owner.id}/preferences",
+        %{"privacy" => %{"kinks" => "me"}},
         Fixtures.session!(other)
       )
 
     assert {conn.status, Ash.get!(Flirtual.Accounts.Privacy, owner.id, authorize?: false).kinks} ==
              {404, :everyone}
+  end
+
+  # Bug: the settings nested in a preferences change dropped, or only some of them saved.
+  test "preferences change with the privacy and notifications nested in them" do
+    owner = Fixtures.user!()
+
+    conn =
+      request(
+        :patch,
+        "/v2/users/me/preferences",
+        %{
+          "theme" => "dark",
+          "privacy" => %{"kinks" => "me"},
+          "email_notifications" => %{"likes" => false},
+          "push_notifications" => %{"messages" => false}
+        },
+        Fixtures.session!(owner)
+      )
+
+    body = Jason.decode!(conn.resp_body)
+
+    assert {conn.status, body["theme"], body["privacy"]["kinks"], body["email_notifications"]["likes"],
+            body["push_notifications"]["messages"],
+            Ash.get!(Flirtual.Accounts.Privacy, owner.id, authorize?: false).kinks} ==
+             {200, "dark", "me", false, false, :me}
   end
 end

@@ -2,7 +2,7 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { HelpCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { getPrivacyOptions, getPrivacyQueryKey, updatePrivacyMutation } from "@flirtual/api-client/react-query";
+import { getPreferencesOptions, getPreferencesQueryKey, updatePreferencesMutation } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InlineLink } from "~/components/inline-link";
@@ -19,20 +19,21 @@ export const PrivacyForm: React.FC = () => {
 	const toasts = useToast();
 	const { t } = useTranslation();
 
-	const path = { preferences_id: user.id };
-	const { data: { preferences_id: _, ...privacy } } = useSuspenseQuery(getPrivacyOptions({ path }));
-	const { mutateAsync: updatePrivacy } = useMutation(updatePrivacyMutation());
+	const path = { id: user.id };
+	const { data: preferences } = useSuspenseQuery(getPreferencesOptions({ path }));
+	const { preferences_id: _, ...privacy } = preferences.privacy!;
+	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());
 
 	return (
 		<Form
 			className="flex flex-col gap-8"
 			fields={privacy}
 			onSubmit={async (body) => {
-				const privacy = await updatePrivacy({ path, body });
+				const preferences = await updatePreferences({ path, body: { privacy: body } });
 				toasts.add(t("saved_privacy"));
 
 				await Promise.all([
-					mutate(getPrivacyQueryKey({ path }), privacy),
+					mutate(getPreferencesQueryKey({ path }), preferences),
 					invalidate({ queryKey: sessionKey() })
 				]);
 			}}

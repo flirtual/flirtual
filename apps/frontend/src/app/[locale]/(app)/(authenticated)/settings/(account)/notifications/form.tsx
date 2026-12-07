@@ -5,12 +5,9 @@ import { Trans, useTranslation } from "react-i18next";
 import { fromEntries } from "remeda";
 
 import {
-	getEmailNotificationsOptions,
-	getEmailNotificationsQueryKey,
-	getPushNotificationsOptions,
-	getPushNotificationsQueryKey,
-	updateEmailNotificationsMutation,
-	updatePushNotificationsMutation
+	getPreferencesOptions,
+	getPreferencesQueryKey,
+	updatePreferencesMutation
 } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -40,11 +37,11 @@ export const NotificationsForm: React.FC = () => {
 	const { status } = useNotifications();
 	const { t } = useTranslation();
 
-	const path = { preferences_id: user.id };
-	const { data: email } = useSuspenseQuery(getEmailNotificationsOptions({ path }));
-	const { data: push } = useSuspenseQuery(getPushNotificationsOptions({ path }));
-	const { mutateAsync: updateEmail } = useMutation(updateEmailNotificationsMutation());
-	const { mutateAsync: updatePush } = useMutation(updatePushNotificationsMutation());
+	const path = { id: user.id };
+	const { data: preferences } = useSuspenseQuery(getPreferencesOptions({ path }));
+	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());
+	const email = preferences.email_notifications!;
+	const push = preferences.push_notifications!;
 
 	return (
 		<Form
@@ -54,17 +51,19 @@ export const NotificationsForm: React.FC = () => {
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async (values) => {
-				const [newEmail, newPush] = await Promise.all([
-					updateEmail({ path, body: fromEntries(notifications.map((key) => [key, values.email.includes(key)])) }),
-					updatePush({ path, body: fromEntries(notifications.map((key) => [key, values.push.includes(key)])) })
-				]);
+				const newPreferences = await updatePreferences({
+					path,
+					body: {
+						email_notifications: fromEntries(notifications.map((key) => [key, values.email.includes(key)])),
+						push_notifications: fromEntries(notifications.map((key) => [key, values.push.includes(key)]))
+					}
+				});
 
 				if (values.push.length > 0 && native)
 					await requestNotificationPermission();
 
 				await Promise.all([
-					mutate(getEmailNotificationsQueryKey({ path }), newEmail),
-					mutate(getPushNotificationsQueryKey({ path }), newPush),
+					mutate(getPreferencesQueryKey({ path }), newPreferences),
 					invalidate({ queryKey: sessionKey() })
 				]);
 				await toasts.add(t("saved_notifications"));

@@ -43,14 +43,35 @@ defmodule Flirtual.Accounts.Preferences do
       change manage_relationship(:privacy, type: :create)
     end
 
+    read :by_user_reference do
+      description "The preferences of the user an id names, or of the signed-in user for `me`."
+      argument :id, Flirtual.Accounts.UserReference, allow_nil?: false
+      get? true
+      prepare {Flirtual.Accounts.Preparations.FilterByReference, argument: :id, field: :user_id}
+    end
+
     update :update do
+      description "Changes the user's preferences, and any of their privacy and notification settings."
+      require_atomic? false
       accept [:nsfw, :theme, :language]
+      argument :privacy, :map
+      argument :email_notifications, :map
+      argument :push_notifications, :map
+
+      for relationship <- [:privacy, :email_notifications, :push_notifications] do
+        change manage_relationship(relationship,
+                 on_match: {:update, :update},
+                 on_no_match: :error,
+                 on_missing: :ignore
+               )
+      end
+
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
     end
 
     update :dismiss_notice do
-      description "Marks a notice dismissed, once however often it is sent."
+      description "Marks a notice dismissed, once however often it is sent, and takes it off the user's news."
       argument :key, :string, allow_nil?: false, constraints: [max_length: 255]
 
       change atomic_update(
@@ -65,6 +86,8 @@ defmodule Flirtual.Accounts.Preferences do
                ),
                cast_atomic?: false
              )
+
+      change Flirtual.Accounts.Changes.DismissNews
     end
   end
 
