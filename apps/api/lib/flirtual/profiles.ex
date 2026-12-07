@@ -10,6 +10,7 @@ defmodule Flirtual.Profiles do
       base_route "/profiles", Flirtual.Profiles.Profile do
         get :by_reference, route: "/:profile_id", operation_id: "getProfile"
         patch :update, route: "/:profile_id", read_action: :by_reference
+        get :personality, route: "/:profile_id/personality", operation_id: "getProfilePersonality"
         patch :update_personality, route: "/:profile_id/personality", read_action: :by_reference
         patch :update_colors, route: "/:profile_id/colors", read_action: :by_reference
         patch :update_geolocation, route: "/:profile_id/geolocation", read_action: :by_reference

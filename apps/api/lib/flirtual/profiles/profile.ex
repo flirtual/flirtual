@@ -89,7 +89,7 @@ defmodule Flirtual.Profiles.Profile do
       authorize_if always()
     end
 
-    field_policy [:longitude, :latitude, :timezone, :updated_at | @questions] do
+    field_policy [:longitude, :latitude, :timezone, :updated_at] do
       description "the profile's owner"
       authorize_if expr(user_id == ^actor(:id))
     end
@@ -227,6 +227,19 @@ defmodule Flirtual.Profiles.Profile do
 
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :user_id]
       emit Flirtual.Profiles.Signals, :matching_changed, fields: [user_id: :user_id]
+    end
+
+    action :personality, :struct do
+      description "The owner's answers to the personality questions."
+      constraints fields: Enum.map(@questions, &{&1, [type: :boolean]})
+
+      argument :profile_id, LegacyShortUUID, allow_nil?: false
+
+      run fn input, _context ->
+        with {:ok, profile} <-
+               Flirtual.Profiles.get_profile(input.arguments.profile_id, authorize?: false),
+             do: {:ok, Map.take(profile, @questions)}
+      end
     end
 
     update :update_personality do
@@ -399,6 +412,11 @@ defmodule Flirtual.Profiles.Profile do
       authorize_if expr(user_id == ^actor(:id))
     end
 
+    policy action(:personality) do
+      description "the profile's owner"
+      authorize_if {Flirtual.Checks.ActorReferenced, argument: :profile_id}
+    end
+
     policy action(:update_colors) do
       description "the profile's owner, with premium"
       forbid_unless Checks.ActorPremium
@@ -496,9 +514,10 @@ defmodule Flirtual.Profiles.Profile do
 
     update_timestamp :updated_at, type: :utc_datetime, public?: true
 
-    # Answers to the personality questions, which the scores above are computed from.
+    # Answers to the personality questions, which the scores above are computed from. Only
+    # their owner reads them, with `:personality`.
     for question <- @questions do
-      attribute question, :boolean, public?: true
+      attribute question, :boolean
     end
   end
 

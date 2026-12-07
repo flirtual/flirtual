@@ -48,21 +48,21 @@
         "additionalProperties": false,
         "properties": {
           "age": {
-            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true.",
             "type": [
               "integer",
               "null"
             ]
           },
           "age_lower": {
-            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true.",
             "type": [
               "integer",
               "null"
             ]
           },
           "age_upper": {
-            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true.",
             "type": [
               "integer",
               "null"
@@ -80,7 +80,7 @@
             "type": "string"
           },
           "declaration": {
-            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true.",
             "type": [
               "string",
               "null"
@@ -93,7 +93,7 @@
             ]
           },
           "evidence_id": {
-            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true.",
             "type": [
               "string",
               "null"
@@ -125,14 +125,14 @@
             "type": "string"
           },
           "region": {
-            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true.",
             "type": [
               "string",
               "null"
             ]
           },
           "session_id": {
-            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true; null otherwise.",
+            "description": "Only sent to authorize_if actor has the moderator tag; and authorize_if always true.",
             "type": [
               "string",
               "null"
@@ -174,20 +174,13 @@
           }
         },
         "required": [
-          "age",
-          "age_lower",
-          "age_upper",
           "completed_at",
           "created_at",
-          "declaration",
           "error_code",
-          "evidence_id",
           "expires_at",
           "id",
           "method",
           "provider",
-          "region",
-          "session_id",
           "status",
           "threshold",
           "updated_at",
@@ -932,14 +925,14 @@
         "additionalProperties": false,
         "properties": {
           "author_id": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "type": [
               "string",
               "null"
             ]
           },
           "author_name": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "type": [
               "string",
               "null"
@@ -952,12 +945,9 @@
             ]
           },
           "created_at": {
-            "description": "Only sent to the owner and moderators; null otherwise.",
+            "description": "Only sent to the owner and moderators.",
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "external_id": {
             "type": [
@@ -992,12 +982,9 @@
             ]
           },
           "updated_at": {
-            "description": "Only sent to the owner and moderators; null otherwise.",
+            "description": "Only sent to the owner and moderators.",
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "world_id": {
             "type": [
@@ -1013,17 +1000,13 @@
           }
         },
         "required": [
-          "author_id",
-          "author_name",
           "blur_hash",
-          "created_at",
           "external_id",
           "id",
           "order",
           "original_file",
           "profile_id",
           "spatial_id",
-          "updated_at",
           "world_id",
           "world_name"
         ],
@@ -1439,7 +1422,7 @@
             "type": "string"
           },
           "user_id": {
-            "description": "Only sent to everyone allowed the event, except on anonymous ones; and authorize_if always true; null otherwise.",
+            "description": "Only sent to everyone allowed the event, except on anonymous ones; and authorize_if always true.",
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": [
               "string",
@@ -1476,7 +1459,6 @@
           "revoked_at",
           "revoked_by",
           "type",
-          "user_id",
           "warn"
         ],
         "type": "object"
@@ -1788,7 +1770,7 @@
             "type": "array"
           },
           "agreeableness": {
-            "description": "Only sent to the owner, and others as their personality privacy setting allows; null otherwise.",
+            "description": "Only sent to the owner, and others as their personality privacy setting allows.",
             "type": [
               "integer",
               "null"
@@ -1813,14 +1795,14 @@
             ]
           },
           "conscientiousness": {
-            "description": "Only sent to the owner, and others as their personality privacy setting allows; null otherwise.",
+            "description": "Only sent to the owner, and others as their personality privacy setting allows.",
             "type": [
               "integer",
               "null"
             ]
           },
           "country": {
-            "description": "Only sent to the owner, and others as their country privacy setting allows; null otherwise.",
+            "description": "Only sent to the owner, and others as their country privacy setting allows.",
             "type": [
               "string",
               "null"
@@ -1844,7 +1826,7 @@
             "description": "Only sent when included."
           },
           "discord": {
-            "description": "Only sent to the owner, matches and moderators; null otherwise.",
+            "description": "Only sent to the owner, matches and moderators.",
             "type": [
               "string",
               "null"
@@ -1857,7 +1839,7 @@
             ]
           },
           "domsub": {
-            "description": "Only sent to the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows; null otherwise.",
+            "description": "Only sent to the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows.",
             "enum": [
               "dominant",
               "submissive",
@@ -1870,7 +1852,7 @@
             ]
           },
           "facetime": {
-            "description": "Only sent to the owner, matches and moderators; null otherwise.",
+            "description": "Only sent to the owner, matches and moderators.",
             "type": [
               "string",
               "null"
@@ -2579,7 +2561,7 @@
             "type": "array"
           },
           "kinks": {
-            "description": "Only sent to the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows; null otherwise.",
+            "description": "Only sent to the owner, and viewers with NSFW on, of an NSFW profile, as its kinks privacy setting allows.",
             "items": {
               "enum": [
                 "boy_girl",
@@ -2604,10 +2586,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "languages": {
             "items": {
@@ -2838,14 +2817,14 @@
             "type": "array"
           },
           "latitude": {
-            "description": "Only sent to the profile's owner; null otherwise.",
+            "description": "Only sent to the profile's owner.",
             "type": [
               "number",
               "null"
             ]
           },
           "longitude": {
-            "description": "Only sent to the profile's owner; null otherwise.",
+            "description": "Only sent to the profile's owner.",
             "type": [
               "number",
               "null"
@@ -2869,7 +2848,7 @@
             ]
           },
           "openness": {
-            "description": "Only sent to the owner, and others as their personality privacy setting allows; null otherwise.",
+            "description": "Only sent to the owner, and others as their personality privacy setting allows.",
             "type": [
               "integer",
               "null"
@@ -2920,69 +2899,6 @@
             },
             "type": "array"
           },
-          "question0": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question1": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question2": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question3": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question4": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question5": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question6": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question7": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
-          "question8": {
-            "description": "Only sent to the profile's owner; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
-          },
           "relationship_types": {
             "items": {
               "enum": [
@@ -2996,7 +2912,7 @@
             "type": "array"
           },
           "sexualities": {
-            "description": "Only sent to the owner, and others as their sexuality privacy setting allows; null otherwise.",
+            "description": "Only sent to the owner, and others as their sexuality privacy setting allows.",
             "items": {
               "enum": [
                 "asexual",
@@ -3014,10 +2930,7 @@
               ],
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "slug": {
             "description": "The profile's handle in its link; never 22 characters, so never an id.",
@@ -3027,26 +2940,23 @@
             ]
           },
           "timezone": {
-            "description": "Only sent to the profile's owner; null otherwise.",
+            "description": "Only sent to the profile's owner.",
             "type": [
               "string",
               "null"
             ]
           },
           "updated_at": {
-            "description": "Only sent to the profile's owner; null otherwise.",
+            "description": "Only sent to the profile's owner.",
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "user_id": {
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": "string"
           },
           "vrchat": {
-            "description": "Only sent to the owner, matches and moderators; null otherwise.",
+            "description": "Only sent to the owner, matches and moderators.",
             "type": [
               "string",
               "null"
@@ -3060,45 +2970,22 @@
           }
         },
         "required": [
-          "agreeableness",
           "biography",
           "color_1",
           "color_2",
-          "conscientiousness",
-          "country",
           "custom_interests",
-          "discord",
           "display_name",
-          "domsub",
-          "facetime",
           "games",
           "genders",
           "interests",
-          "kinks",
           "languages",
-          "latitude",
-          "longitude",
           "monopoly",
           "new",
-          "openness",
           "platforms",
           "playlist",
-          "question0",
-          "question1",
-          "question2",
-          "question3",
-          "question4",
-          "question5",
-          "question6",
-          "question7",
-          "question8",
           "relationship_types",
-          "sexualities",
           "slug",
-          "timezone",
-          "updated_at",
           "user_id",
-          "vrchat",
           "vrchat_name"
         ],
         "type": "object"
@@ -3600,7 +3487,7 @@
         "additionalProperties": false,
         "properties": {
           "auto_shadowbanned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3608,7 +3495,7 @@
             ]
           },
           "banned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3620,7 +3507,7 @@
             "type": "string"
           },
           "indef_shadowbanned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3628,17 +3515,13 @@
             ]
           },
           "moderation_status": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "enum": [
               "active",
               "shadowbanned",
-              "banned",
-              null
+              "banned"
             ],
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "moderator_message": {
             "type": [
@@ -3647,14 +3530,14 @@
             ]
           },
           "moderator_note": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "type": [
               "string",
               "null"
             ]
           },
           "payments_banned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3668,7 +3551,7 @@
             "type": "array"
           },
           "warn_shadowbanned_at": {
-            "description": "Only sent to moderators; null otherwise.",
+            "description": "Only sent to moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3683,16 +3566,9 @@
           }
         },
         "required": [
-          "auto_shadowbanned_at",
-          "banned_at",
           "id",
-          "indef_shadowbanned_at",
-          "moderation_status",
           "moderator_message",
-          "moderator_note",
-          "payments_banned_at",
           "tags",
-          "warn_shadowbanned_at",
           "warned"
         ],
         "type": "object"
@@ -3780,7 +3656,7 @@
             ]
           },
           "age_verifications": {
-            "description": "Each provider's latest completed age check. Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Each provider's latest completed age check. Only sent to authorize_if always true; and moderators.",
             "items": {
               "properties": {
                 "age_lower": {
@@ -3839,17 +3715,14 @@
             ]
           },
           "apns_tokens": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "items": {
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "auto_shadowbanned_at": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3857,7 +3730,7 @@
             ]
           },
           "ban": {
-            "description": "Why they're banned, when they are. Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Why they're banned, when they are. Only sent to authorize_if always true; and the user.",
             "properties": {
               "appealed": {
                 "type": "boolean"
@@ -3897,7 +3770,7 @@
             ]
           },
           "banned_at": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3905,14 +3778,11 @@
             ]
           },
           "blocked_by_count": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
-            "type": [
-              "integer",
-              "null"
-            ]
+            "description": "Only sent to authorize_if always true; and moderators.",
+            "type": "integer"
           },
           "born_at": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "format": "date",
             "type": [
               "string",
@@ -3920,7 +3790,7 @@
             ]
           },
           "chargebee_id": {
-            "description": "Only sent to authorize_if always true; and admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and admins.",
             "type": [
               "string",
               "null"
@@ -3934,15 +3804,12 @@
             "type": "array"
           },
           "created_at": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "deactivated_at": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3950,14 +3817,14 @@
             ]
           },
           "email": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "type": [
               "string",
               "null"
             ]
           },
           "email_confirmed_at": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3972,7 +3839,7 @@
             "type": "array"
           },
           "exact_active_at": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -3980,17 +3847,14 @@
             ]
           },
           "fcm_tokens": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "items": {
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "has_password": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "type": [
               "boolean",
               "null"
@@ -4001,7 +3865,7 @@
             "type": "string"
           },
           "indef_shadowbanned_at": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -4009,14 +3873,14 @@
             ]
           },
           "last_login_method": {
-            "description": "How they last signed in. Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "How they last signed in. Only sent to authorize_if always true; and moderators.",
             "type": [
               "string",
               "null"
             ]
           },
           "login_countries": {
-            "description": "The countries they've signed in from, most recent first. Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "The countries they've signed in from, most recent first. Only sent to authorize_if always true; and moderators.",
             "items": {
               "type": "string"
             },
@@ -4026,7 +3890,7 @@
             ]
           },
           "login_regions": {
-            "description": "The regions they've signed in from, most recent first. Only sent to authorize_if always true; and admins; null otherwise.",
+            "description": "The regions they've signed in from, most recent first. Only sent to authorize_if always true; and admins.",
             "items": {
               "type": "string"
             },
@@ -4036,35 +3900,29 @@
             ]
           },
           "match_count": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
-            "type": [
-              "integer",
-              "null"
-            ]
+            "description": "Only sent to authorize_if always true; and moderators.",
+            "type": "integer"
           },
           "moderator_message": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "type": [
               "string",
               "null"
             ]
           },
           "moderator_note": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators.",
             "type": [
               "string",
               "null"
             ]
           },
           "news": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "items": {
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "passkeys": {
             "description": "Only sent when included.",
@@ -4074,7 +3932,7 @@
             "type": "array"
           },
           "payments_banned_at": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -4082,7 +3940,7 @@
             ]
           },
           "phone_confirmed_at": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -4090,21 +3948,18 @@
             ]
           },
           "phone_number": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "type": [
               "string",
               "null"
             ]
           },
           "platforms": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "items": {
               "type": "string"
             },
-            "type": [
-              "array",
-              "null"
-            ]
+            "type": "array"
           },
           "preferences": {
             "anyOf": [
@@ -4118,14 +3973,11 @@
             "description": "Only sent when included."
           },
           "premium": {
-            "description": "Whether they hold an active Premium plan. Only sent to authorize_if always true; and the user and moderators; null otherwise.",
-            "type": [
-              "boolean",
-              "null"
-            ]
+            "description": "Whether they hold an active Premium plan. Only sent to authorize_if always true; and the user and moderators.",
+            "type": "boolean"
           },
           "previous_email": {
-            "description": "Only sent to authorize_if always true; and admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and admins.",
             "type": [
               "string",
               "null"
@@ -4143,21 +3995,21 @@
             "description": "Only sent when included."
           },
           "push_count": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "type": [
               "integer",
               "null"
             ]
           },
           "rating_prompts": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "type": [
               "integer",
               "null"
             ]
           },
           "revenuecat_id": {
-            "description": "Only sent to authorize_if always true; and the user and admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and admins.",
             "example": "adBxtWMVuzFnCV2onyknAM",
             "type": [
               "string",
@@ -4174,7 +4026,7 @@
             "type": "string"
           },
           "stripe_id": {
-            "description": "Only sent to authorize_if always true; and admins; null otherwise.",
+            "description": "Only sent to authorize_if always true; and admins.",
             "type": [
               "string",
               "null"
@@ -4207,21 +4059,21 @@
             ]
           },
           "talkjs_signature": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "type": [
               "string",
               "null"
             ]
           },
           "talkjs_token": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "type": [
               "string",
               "null"
             ]
           },
           "tns_discord_in_biography": {
-            "description": "Only sent to authorize_if always true; and the user and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -4229,15 +4081,12 @@
             ]
           },
           "updated_at": {
-            "description": "Only sent to authorize_if always true; and the user; null otherwise.",
+            "description": "Only sent to authorize_if always true; and the user.",
             "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           },
           "warn_shadowbanned_at": {
-            "description": "Only sent to authorize_if always true; and moderators; null otherwise.",
+            "description": "Only sent to authorize_if always true; and moderators.",
             "format": "date-time",
             "type": [
               "string",
@@ -4248,48 +4097,10 @@
         "required": [
           "active_at",
           "age",
-          "age_verifications",
-          "apns_tokens",
-          "auto_shadowbanned_at",
-          "ban",
-          "banned_at",
-          "blocked_by_count",
-          "born_at",
-          "chargebee_id",
-          "created_at",
-          "deactivated_at",
-          "email",
-          "email_confirmed_at",
-          "exact_active_at",
-          "fcm_tokens",
-          "has_password",
           "id",
-          "indef_shadowbanned_at",
-          "last_login_method",
-          "login_countries",
-          "login_regions",
-          "match_count",
-          "moderator_message",
-          "moderator_note",
-          "news",
-          "payments_banned_at",
-          "phone_confirmed_at",
-          "phone_number",
-          "platforms",
-          "premium",
-          "previous_email",
-          "push_count",
-          "rating_prompts",
-          "revenuecat_id",
           "status",
-          "stripe_id",
           "tags",
-          "talkjs_id",
-          "talkjs_signature",
-          "talkjs_token",
-          "tns_discord_in_biography",
-          "updated_at",
-          "warn_shadowbanned_at"
+          "talkjs_id"
         ],
         "type": "object"
       },
@@ -12509,6 +12320,116 @@
       }
     },
     "/v2/profiles/{profile_id}/personality": {
+      "get": {
+        "operationId": "getProfilePersonality",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "profile_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "question0": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question1": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question2": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question3": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question4": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question5": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question6": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question7": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question8": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "question0",
+                    "question1",
+                    "question2",
+                    "question3",
+                    "question4",
+                    "question5",
+                    "question6",
+                    "question7",
+                    "question8"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "The owner's answers to the personality questions.",
+        "tags": [
+          "profile"
+        ]
+      },
       "patch": {
         "operationId": "updateProfilePersonality",
         "parameters": [

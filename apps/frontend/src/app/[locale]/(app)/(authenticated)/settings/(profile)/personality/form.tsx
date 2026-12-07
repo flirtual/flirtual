@@ -1,33 +1,37 @@
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { keys, pick, shuffle } from "remeda";
+import { keys, shuffle } from "remeda";
 
-import { updateProfilePersonalityMutation } from "@flirtual/api-client/react-query";
+import { getProfilePersonalityOptions, updateProfilePersonalityMutation } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputSwitch } from "~/components/inputs";
-import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
+import { profileChanged } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
+import { invalidate } from "~/query";
+
+const personalityOptions = (userId: string) => getProfilePersonalityOptions({ path: { profile_id: userId } });
 
 // The signed-in profile's answers to the personality questions, by question.
 // eslint-disable-next-line react-refresh/only-export-components
 export function usePersonality() {
 	const { user } = useSession();
-	const profile = useOwnProfile(user.id);
+	return useSuspenseQuery(personalityOptions(user.id)).data;
+}
 
-	return pick(profile, [
-		"question0",
-		"question1",
-		"question2",
-		"question3",
-		"question4",
-		"question5",
-		"question6",
-		"question7",
-		"question8"
-	]);
+// Saves the answers, then refetches them and the profile, whose scores they change.
+// eslint-disable-next-line react-refresh/only-export-components
+export function useUpdatePersonality(userId: string) {
+	return useMutation({
+		...updateProfilePersonalityMutation(),
+		onSuccess: () => Promise.all([
+			invalidate({ queryKey: personalityOptions(userId).queryKey }),
+			profileChanged(userId)
+		])
+	});
 }
 
 export const PersonalityForm: FC = () => {
@@ -35,7 +39,7 @@ export const PersonalityForm: FC = () => {
 	const { user } = session;
 
 	const personality = usePersonality();
-	const updatePersonality = useProfileMutation(user.id, updateProfilePersonalityMutation());
+	const updatePersonality = useUpdatePersonality(user.id);
 
 	const toasts = useToast();
 	const { t } = useTranslation();

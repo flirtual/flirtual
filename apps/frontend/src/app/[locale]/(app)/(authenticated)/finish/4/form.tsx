@@ -3,16 +3,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { keys, shuffle } from "remeda";
 
-import { updateProfilePersonalityMutation } from "@flirtual/api-client/react-query";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputSwitch } from "~/components/inputs";
-import { useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useNavigate } from "~/i18n";
 
-import { usePersonality } from "../../settings/(profile)/personality/form";
+import { usePersonality, useUpdatePersonality } from "../../settings/(profile)/personality/form";
 import { isLastFinishStep, nextFinishStepUrl, previousFinishStepUrl } from "../navigation";
 
 export const Finish4Form: React.FC = () => {
@@ -21,7 +19,7 @@ export const Finish4Form: React.FC = () => {
 
 	const { user } = useSession();
 	const personality = usePersonality();
-	const updatePersonality = useProfileMutation(user.id, updateProfilePersonalityMutation());
+	const updatePersonality = useUpdatePersonality(user.id);
 
 	const [questions] = useState(() => shuffle(keys(personality)));
 

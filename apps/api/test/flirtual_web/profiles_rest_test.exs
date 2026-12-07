@@ -21,6 +21,36 @@ defmodule FlirtualWeb.ProfilesRestTest do
     |> FlirtualWeb.RestRouter.call(FlirtualWeb.RestRouter.init([]))
   end
 
+  defp get_json(actor, path) do
+    conn(:get, path)
+    |> Ash.PlugHelpers.set_actor(actor)
+    |> FlirtualWeb.RestRouter.call(FlirtualWeb.RestRouter.init([]))
+  end
+
+  # Catches: the answers, which the scores are computed from, readable by someone else, or
+  # sent with the profile, where main never put them.
+  test "personality answers are their owner's alone, and only at their own route" do
+    owner = insert_user("answers", profile: %{question0: true, question2: false})
+    stranger = insert_user("answersstranger")
+    path = "/profiles/#{owner.id}/personality"
+
+    assert {get_json(owner, path) |> Map.fetch!(:resp_body) |> Jason.decode!(),
+            get_json(stranger, path).status,
+            owner |> get_json("/profiles/#{owner.id}") |> Map.fetch!(:resp_body) |> Jason.decode!()
+            |> Map.has_key?("question0")} ==
+             {%{
+                "question0" => true,
+                "question1" => nil,
+                "question2" => false,
+                "question3" => nil,
+                "question4" => nil,
+                "question5" => nil,
+                "question6" => nil,
+                "question7" => nil,
+                "question8" => nil
+              }, 403, false}
+  end
+
   test "the owner's patch is stored and answered with the profile" do
     owner = insert_user("restowner#{System.unique_integer([:positive])}")
 

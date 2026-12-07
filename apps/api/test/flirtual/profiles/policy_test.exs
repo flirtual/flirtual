@@ -85,17 +85,6 @@ defmodule Flirtual.Profiles.PolicyTest do
       assert read(target, insert_user("personalitystranger")).openness == 1
     end
 
-    # The old `GET /profile/personality` answered anyone; the answers are now their owner's.
-    test "personality answers are their owner's alone" do
-      target = insert_user("answers", profile: %{question0: true})
-
-      assert Profiles.get_profile!(target.id, actor: target).question0 == true
-
-      refute visible(
-               Profiles.get_profile!(target.id, actor: insert_user("answersstranger")).question0
-             )
-    end
-
     # Catches location, which places someone within 15 km, reaching anyone but its owner.
     test "geolocation is its owner's alone" do
       target = insert_user("geo", profile: %{longitude: 1.0, latitude: 2.0})
