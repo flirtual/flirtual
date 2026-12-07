@@ -216,6 +216,19 @@ defmodule Flirtual.Profiles.ActionsTest do
            ]
   end
 
+  # Catches: a VRChat name crashing the save where no VRChat session runs (a fork, or dev
+  # without credentials), rather than being kept as entered.
+  test "a VRChat name is kept as entered without a VRChat session", %{
+    user: user,
+    profile: profile
+  } do
+    with_feature(:vrchat?, true, fn ->
+      Profiles.update_profile!(profile, %{vrchat: "QATester"}, actor: user)
+    end)
+
+    assert {reload(user).vrchat, reload(user).vrchat_name} == {nil, "QATester"}
+  end
+
   # Catches: saving no prompts screening their joined answers, an empty string the flag
   # lookup refuses, so onboarding without prompts fails.
   test "prompts can all be removed", %{user: user, profile: profile} do
