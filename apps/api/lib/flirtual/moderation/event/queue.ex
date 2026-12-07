@@ -11,13 +11,13 @@ defmodule Flirtual.Moderation.Event.Queue do
   alias Flirtual.Moderation.{Cursor, Event, UserSearch}
 
   @impl true
-  def prepare(query, _options, context) do
+  def prepare(query, _options, _context) do
     order = Ash.Query.get_argument(query, :order)
 
     case Cursor.parse(Ash.Query.get_argument(query, :cursor)) do
       {:ok, cursor} ->
         query
-        |> Ash.Query.filter(type in ^types(query, context.actor))
+        |> Ash.Query.filter(type in ^types(query))
         |> filter_event_id(Ash.Query.get_argument(query, :event_id))
         |> filter_unreviewed(Ash.Query.get_argument(query, :reviewed))
         |> filter_search(
@@ -36,19 +36,8 @@ defmodule Flirtual.Moderation.Event.Queue do
     end
   end
 
-  # Types default to every one the viewer may see. Without a viewer the policy refuses the read,
-  # but preparations run before it.
-  defp types(query, actor) do
-    visible =
-      if actor && :admin in actor.tags,
-        do: Event.types(),
-        else: Event.types() -- Event.admin_types()
-
-    case Ash.Query.get_argument(query, :types) do
-      nil -> visible
-      types -> Enum.filter(types, &(&1 in visible))
-    end
-  end
+  # Which of these the viewer may see is the read policy's.
+  defp types(query), do: Ash.Query.get_argument(query, :types) || Event.types()
 
   defp filter_event_id(query, nil), do: query
   defp filter_event_id(query, id), do: Ash.Query.filter(query, id == ^id)

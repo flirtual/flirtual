@@ -147,18 +147,21 @@ defmodule Flirtual.Moderation.PolicyTest do
       %{events: events}
     end
 
-    test "moderators read the log, users don't", %{actors: actors, events: events} do
-      ids = fn viewer ->
-        Event
-        |> Ash.Query.for_read(:read, %{}, actor: actors[viewer])
-        |> Ash.read!()
-        |> MapSet.new(& &1.id)
-      end
+    test "moderators read the log and the queue, users don't", %{actors: actors, events: events} do
+      for {action, options} <- [read: [], queue: [page: [limit: 100]]] do
+        ids = fn viewer ->
+          Event
+          |> Ash.Query.for_read(action, %{}, actor: actors[viewer])
+          |> Ash.read!(options)
+          |> then(&if(is_list(&1), do: &1, else: &1.results))
+          |> MapSet.new(& &1.id)
+        end
 
-      # Payments bans, deletions and appeals are for admins only.
-      assert {ids.(:user), ids.(:moderator), ids.(:admin)} ==
-               {MapSet.new(), MapSet.new([events.warned.id]),
-                MapSet.new([events.warned.id, events.admin_only.id, events.survey.id])}
+        # Payments bans, deletions and appeals are for admins only.
+        assert {action, ids.(:user), ids.(:moderator), ids.(:admin)} ==
+                 {action, MapSet.new(), MapSet.new([events.warned.id]),
+                  MapSet.new([events.warned.id, events.admin_only.id, events.survey.id])}
+      end
     end
 
     test "an exit survey never says whose it is", %{actors: actors, events: events} do
