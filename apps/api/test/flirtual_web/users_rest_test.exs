@@ -334,6 +334,20 @@ defmodule FlirtualWeb.UsersRestTest do
   end
 
   describe "signing up" do
+    # Catches: sign-up leaving NSFW unset, which the search index refuses, so a new account
+    # never reaches anyone's queue once it's visible.
+    test "makes an account search can index once it's visible", %{ip: ip} do
+      :ok = AshManticore.DataLayer.create_table(Flirtual.Search.Profile)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        sign_up(ip, %{email: "indexed@users.test"})
+        user = get_by(:email, "indexed@users.test")
+        Ash.Seed.update!(user, %{status: :visible})
+
+        assert Flirtual.Search.Document.sync([user.id]) == :ok
+      end)
+    end
+
     # Catches: a bare user row without the preferences and profile every account has (or
     # their notification, privacy and profile preferences rows), declining the newsletter
     # going unsaved, a sign-up that doesn't sign in, or an address nobody is asked to confirm.

@@ -110,7 +110,7 @@ defmodule Flirtual.Accounts.Preferences do
   end
 
   attributes do
-    attribute :nsfw, :boolean, public?: true
+    attribute :nsfw, :boolean, allow_nil?: false, default: false, public?: true
 
     attribute :theme, :atom,
       constraints: [one_of: [:light, :dark, :system]],
