@@ -32,7 +32,7 @@ import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
 
-type WorldCategory = ListVrChatWorldsData["path"]["category"];
+type WorldCategory = NonNullable<NonNullable<ListVrChatWorldsData["query"]>["category"]>;
 
 const worldCategories = ["recommended", "spotlight", "active", "new", "games", "random"] as const satisfies Array<WorldCategory>;
 
@@ -204,7 +204,7 @@ const WorldCategory: FC<{ category: WorldCategory }> = ({ category }) => {
 const WorldCategoryContent = withSuspense<{ category: WorldCategory }>(({ category }) => {
 	const { data, fetchNextPage } = useSuspenseInfiniteQuery({
 		queryKey: ["vrchat", "worlds", category],
-		queryFn: async ({ pageParam: page, signal }) => (await listVrChatWorlds({ path: { category }, query: { page }, signal })).data,
+		queryFn: async ({ pageParam: page, signal }) => (await listVrChatWorlds({ query: { category, page }, signal })).data,
 		initialPageParam: 0,
 		getNextPageParam: (lastPage, allPages, lastPageParameter) => {
 			return lastPageParameter + 1;

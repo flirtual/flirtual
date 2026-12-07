@@ -19,14 +19,20 @@ defmodule Flirtual.Media do
         delete :destroy, operation_id: "deleteImage"
       end
 
-      base_route "/images", Image do
-        get :read
-        post :create_upload, route: "/uploads"
-        post :record_variants, route: "/variants"
+      base_route "/media", Image do
+        post :create_upload, route: "/uploads", operation_id: "createImageUpload"
+        post :record_variants, route: "/variants", operation_id: "recordImageVariants"
+        get :read, route: "/images/:id", operation_id: "getImage"
+      end
+
+      base_route "/moderation/images", Image do
         post :search, route: "/search", operation_id: "searchImages"
         index :similar, route: "/:image_id/similar", operation_id: "listSimilarImages"
-        index :in_world, route: "/worlds/:world_id", operation_id: "listWorldImages"
-        delete :quarantine, route: "/:id/illegal"
+        delete :quarantine, route: "/:id", operation_id: "quarantineImage"
+      end
+
+      base_route "/vrchat/worlds/:world_id/images", Image do
+        index :in_world, route: "/", operation_id: "listWorldImages"
       end
     end
   end

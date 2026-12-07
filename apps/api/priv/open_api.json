@@ -7020,417 +7020,6 @@
         ]
       }
     },
-    "/v2/images/search": {
-      "post": {
-        "operationId": "searchImages",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "data": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "url": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "type": "object"
-              }
-            }
-          },
-          "required": false
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/image"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Images on any profile like the given one: an upload, as base64 `data`, or one of our own\nimage URLs.\n",
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/images/uploads": {
-      "post": {
-        "operationId": "createImageUpload",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "upload_token": {
-                      "type": "string"
-                    },
-                    "upload_url": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "upload_url",
-                    "upload_token"
-                  ],
-                  "type": "object"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "An object key to upload an image to, where to send it and the token for it.",
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/images/variants": {
-      "post": {
-        "operationId": "recordImageVariants",
-        "parameters": [],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "blur_hash": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "blur_id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "external_id": {
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "original_file": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "original_file"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/image"
-                }
-              }
-            },
-            "description": "Created"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          }
-        },
-        "summary": "Records the variants the upload worker wrote for an upload.",
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/images/worlds/{world_id}": {
-      "get": {
-        "operationId": "listWorldImages",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "world_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/image"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "Images taken in a VRChat world, on the 50 profiles that most recently added one, newest\nfirst.\n",
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/images/{id}": {
-      "get": {
-        "operationId": "getImage",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/image"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/images/{id}/illegal": {
-      "delete": {
-        "operationId": "quarantineImage",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Destroyed."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Deletes an illegal image, keeping a copy in quarantine as the law requires.",
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/images/{image_id}/similar": {
-      "get": {
-        "operationId": "listSimilarImages",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "image_id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/image"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "Images on other profiles like this one, closest first.",
-        "tags": [
-          "image"
-        ]
-      }
-    },
     "/v2/interest-categories": {
       "get": {
         "operationId": "listInterestCategories",
@@ -8266,6 +7855,197 @@
         ]
       }
     },
+    "/v2/media/images/{id}": {
+      "get": {
+        "operationId": "getImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/image"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "tags": [
+          "image"
+        ]
+      }
+    },
+    "/v2/media/uploads": {
+      "post": {
+        "operationId": "createImageUpload",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "upload_token": {
+                      "type": "string"
+                    },
+                    "upload_url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "upload_url",
+                    "upload_token"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "An object key to upload an image to, where to send it and the token for it.",
+        "tags": [
+          "image"
+        ]
+      }
+    },
+    "/v2/media/variants": {
+      "post": {
+        "operationId": "recordImageVariants",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "blur_hash": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "blur_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "external_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "original_file": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "original_file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/image"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Records the variants the upload worker wrote for an upload.",
+        "tags": [
+          "image"
+        ]
+      }
+    },
     "/v2/moderation-events": {
       "get": {
         "operationId": "listModerationEvents",
@@ -8546,6 +8326,179 @@
         "summary": "Mark a flag or an acknowledgement as seen.",
         "tags": [
           "moderation_event"
+        ]
+      }
+    },
+    "/v2/moderation/images/search": {
+      "post": {
+        "operationId": "searchImages",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "url": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/image"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Images on any profile like the given one: an upload, as base64 `data`, or one of our own\nimage URLs.\n",
+        "tags": [
+          "image"
+        ]
+      }
+    },
+    "/v2/moderation/images/{id}": {
+      "delete": {
+        "operationId": "quarantineImage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Destroyed."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Deletes an illegal image, keeping a copy in quarantine as the law requires.",
+        "tags": [
+          "image"
+        ]
+      }
+    },
+    "/v2/moderation/images/{image_id}/similar": {
+      "get": {
+        "operationId": "listSimilarImages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "image_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/image"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Images on other profiles like this one, closest first.",
+        "tags": [
+          "image"
         ]
       }
     },
@@ -15936,70 +15889,14 @@
         ]
       }
     },
-    "/v2/vrchat-worlds/search": {
-      "get": {
-        "operationId": "searchVRChatWorlds",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Which page of 10, from 0.",
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/vrchat_world"
-                  },
-                  "type": "array"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "304": {
-            "description": "Not modified since the `ETag` sent in `If-None-Match`."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          }
-        },
-        "summary": "A page of worlds matching `query`, most relevant first.",
-        "tags": [
-          "vrchat_world"
-        ]
-      }
-    },
-    "/v2/vrchat-worlds/{category}": {
+    "/v2/vrchat/worlds": {
       "get": {
         "operationId": "listVRChatWorlds",
         "parameters": [
           {
-            "in": "path",
+            "in": "query",
             "name": "category",
-            "required": true,
+            "required": false,
             "schema": {
               "enum": [
                 "recommended",
@@ -16013,6 +15910,14 @@
             }
           },
           {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "description": "Which page of 10, from 0.",
             "in": "query",
             "name": "page",
@@ -16050,9 +15955,56 @@
             "description": "The request is invalid."
           }
         },
-        "summary": "A page of worlds in a category, as VRChat lists them.",
+        "summary": "A page of worlds: those in `category`, as VRChat lists them, or those matching `search`,\nmost relevant first. Takes one of the two.\n",
         "tags": [
           "vrchat_world"
+        ]
+      }
+    },
+    "/v2/vrchat/worlds/{world_id}/images": {
+      "get": {
+        "operationId": "listWorldImages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "world_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/image"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "Images taken in a VRChat world, on the 50 profiles that most recently added one, newest\nfirst.\n",
+        "tags": [
+          "image"
         ]
       }
     },

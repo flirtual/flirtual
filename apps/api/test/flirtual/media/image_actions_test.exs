@@ -236,7 +236,7 @@ defmodule Flirtual.Media.ImageActionsTest do
       conn =
         conn(
           :post,
-          "/v2/images/variants",
+          "/v2/media/variants",
           Jason.encode!(%{
             original_file: original_file,
             external_id: Ecto.UUID.generate(),

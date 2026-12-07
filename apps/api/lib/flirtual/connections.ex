@@ -16,9 +16,8 @@ defmodule Flirtual.Connections do
         delete :unlink, route: "/:type", operation_id: "unlinkConnection", read_action: :for_user
       end
 
-      base_route "/vrchat-worlds", Flirtual.Connections.VRChatWorld do
-        index :search, route: "/search", operation_id: "searchVRChatWorlds"
-        index :by_category, route: "/:category", operation_id: "listVRChatWorlds"
+      base_route "/vrchat/worlds", Flirtual.Connections.VRChatWorld do
+        index :list, route: "/", operation_id: "listVRChatWorlds"
       end
     end
   end

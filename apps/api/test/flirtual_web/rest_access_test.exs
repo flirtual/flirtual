@@ -97,7 +97,20 @@ defmodule FlirtualWeb.RestAccessTest do
     Application.put_env(:flirtual, :features, Keyword.put(features, :vrchat?, false))
     on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
 
-    assert request(session, :get, "/v2/vrchat-worlds/spotlight") == {404, "not_found"}
+    assert request(session, :get, "/v2/vrchat/worlds?category=spotlight") == {404, "not_found"}
+  end
+
+  # Catches: worlds listed for a category and a search at once, silently dropping one, or for
+  # neither, as an empty page that looks like no results.
+  test "VRChat worlds take a category or a search, not both or neither" do
+    session = session!(user!())
+    features = Application.fetch_env!(:flirtual, :features)
+    Application.put_env(:flirtual, :features, Keyword.put(features, :vrchat?, true))
+    on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
+
+    assert {request(session, :get, "/v2/vrchat/worlds?category=spotlight&search=club"),
+            request(session, :get, "/v2/vrchat/worlds")} ==
+             {{400, "invalid_argument"}, {400, "invalid_argument"}}
   end
 
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare users

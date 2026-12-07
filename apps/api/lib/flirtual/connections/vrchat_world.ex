@@ -19,22 +19,14 @@ defmodule Flirtual.Connections.VRChatWorld do
       manual __MODULE__.Read
     end
 
-    read :by_category do
-      description "A page of worlds in a category, as VRChat lists them."
+    read :list do
+      description """
+      A page of worlds: those in `category`, as VRChat lists them, or those matching `search`,
+      most relevant first. Takes one of the two.
+      """
 
-      argument :category, :atom, allow_nil?: false, constraints: [one_of: @categories]
-
-      argument :page, :integer,
-        default: 0,
-        constraints: [min: 0],
-        description: "Which page of #{@per_page}, from 0."
-
-      manual __MODULE__.Read
-    end
-
-    read :search do
-      description "A page of worlds matching `query`, most relevant first."
-      argument :query, :string, allow_nil?: false
+      argument :category, :atom, constraints: [one_of: @categories]
+      argument :search, :string
 
       argument :page, :integer,
         default: 0,

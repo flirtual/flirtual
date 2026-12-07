@@ -1,5 +1,5 @@
 defmodule Flirtual.Connections.VRChatWorld.Read do
-  @moduledoc "Fetches a page of a category's worlds from VRChat."
+  @moduledoc "Fetches a page of worlds from VRChat: a category's, or a search's."
   use Ash.Resource.ManualRead
 
   alias Flirtual.Features
@@ -10,18 +10,23 @@ defmodule Flirtual.Connections.VRChatWorld.Read do
     per_page = VRChatWorld.per_page()
     page = [n: per_page, offset: (Ash.Query.get_argument(query, :page) || 0) * per_page]
 
-    cond do
-      not Features.vrchat?() ->
+    case {Features.vrchat?(), Ash.Query.get_argument(query, :category),
+          Ash.Query.get_argument(query, :search)} do
+      {false, _category, _search} ->
         {:error, Ash.Error.Query.NotFound.exception(resource: VRChatWorld)}
 
-      category = Ash.Query.get_argument(query, :category) ->
+      {true, category, nil} when not is_nil(category) ->
         fetch(query, &Flirtual.VRChat.get_worlds_by_category(&1, Atom.to_string(category), page))
 
-      search = Ash.Query.get_argument(query, :query) ->
+      {true, nil, search} when not is_nil(search) ->
         fetch(query, &VRChat.Worlds.search_worlds(&1, page ++ search_options(search)))
 
-      true ->
-        {:ok, []}
+      {true, _category, _search} ->
+        {:error,
+         Ash.Error.Query.InvalidArgument.exception(
+           field: :category,
+           message: "give a category or a search, not both or neither"
+         )}
     end
   end
 
