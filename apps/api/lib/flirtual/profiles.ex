@@ -11,24 +11,38 @@ defmodule Flirtual.Profiles do
         get :by_reference, route: "/:profile_id", operation_id: "getProfile"
         patch :update, route: "/:profile_id", read_action: :by_reference
         get :personality, route: "/:profile_id/personality", operation_id: "getProfilePersonality"
-        patch :update_personality, route: "/:profile_id/personality", read_action: :by_reference
-        patch :update_colors, route: "/:profile_id/colors", read_action: :by_reference
-        patch :update_geolocation, route: "/:profile_id/geolocation", read_action: :by_reference
+
+        patch :set_personality,
+          route: "/:profile_id/personality",
+          operation_id: "updateProfilePersonality"
+
+        patch :update_colors,
+          route: "/:profile_id/colors",
+          read_action: :by_reference,
+          answer: [:color_1, :color_2]
+
+        patch :update_geolocation,
+          route: "/:profile_id/geolocation",
+          read_action: :by_reference,
+          answer: [:latitude, :longitude, :timezone]
 
         patch :update_prompts,
           route: "/:profile_id/prompts",
           read_action: :by_reference,
-          body: :prompts
+          body: :prompts,
+          answer: :prompts
 
         patch :update_custom_weights,
           route: "/:profile_id/custom-weights",
           read_action: :by_reference,
-          body: :custom_weights
+          body: :custom_weights,
+          answer: :custom_weights
 
         patch :update_advanced_filters,
           route: "/:profile_id/advanced-filters",
           read_action: :by_reference,
-          body: :advanced_filters
+          body: :advanced_filters,
+          answer: :advanced_filters
       end
 
       base_route "/profiles", Flirtual.Profiles.ProfilePreferences do

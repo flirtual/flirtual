@@ -51,6 +51,22 @@ defmodule FlirtualWeb.ProfilesRestTest do
               }, 403, false}
   end
 
+  # Catches: answering an answer the patch left out as unanswered, or storing it as such; or
+  # someone else answering for the owner.
+  test "a personality patch changes only the answers sent, and answers with every answer" do
+    owner = insert_user("patchanswers", profile: %{question0: true, question1: false})
+      stranger = insert_user("patchanswersstranger")
+      path = "/profiles/#{owner.id}/personality"
+
+      assert {patch_json(stranger, path, %{question0: false}).status,
+              owner |> patch_json(path, %{question1: true}) |> Map.fetch!(:resp_body) |> Jason.decode!()
+              |> Map.take(["question0", "question1", "question2"]),
+              owner |> get_json(path) |> Map.fetch!(:resp_body) |> Jason.decode!()
+              |> Map.take(["question0", "question1", "question2"])} ==
+               {403, %{"question0" => true, "question1" => true, "question2" => nil},
+                %{"question0" => true, "question1" => true, "question2" => nil}}
+  end
+
   test "the owner's patch is stored and answered with the profile" do
     owner = insert_user("restowner#{System.unique_integer([:positive])}")
 

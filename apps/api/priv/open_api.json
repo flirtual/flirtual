@@ -11392,7 +11392,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/profile"
+                  "items": {
+                    "$ref": "#/components/schemas/advanced_filter"
+                  },
+                  "type": "array"
                 }
               }
             },
@@ -11494,7 +11497,26 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/profile"
+                  "additionalProperties": false,
+                  "properties": {
+                    "color_1": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "color_2": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "color_1",
+                    "color_2"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -11650,7 +11672,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/profile"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/custom_weights"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             },
@@ -11822,7 +11851,32 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/profile"
+                  "additionalProperties": false,
+                  "properties": {
+                    "latitude": {
+                      "description": "Only sent to the profile's owner.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "longitude": {
+                      "description": "Only sent to the profile's owner.",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "timezone": {
+                      "description": "Only sent to the profile's owner.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
                 }
               }
             },
@@ -12163,22 +12217,7 @@
             "name": "profile_id",
             "required": true,
             "schema": {
-              "oneOf": [
-                {
-                  "example": "adBxtWMVuzFnCV2onyknAM",
-                  "type": "string"
-                },
-                {
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          {
-            "description": "Relationships to include, comma-separated, from: images, prompts, preferences, custom_weights, advanced_filters.",
-            "in": "query",
-            "name": "include",
-            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
               "type": "string"
             }
           }
@@ -12255,7 +12294,74 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/profile"
+                  "properties": {
+                    "question0": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question1": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question2": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question3": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question4": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question5": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question6": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question7": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "question8": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "question0",
+                    "question1",
+                    "question2",
+                    "question3",
+                    "question4",
+                    "question5",
+                    "question6",
+                    "question7",
+                    "question8"
+                  ],
+                  "type": "object"
                 }
               }
             },
@@ -12280,19 +12386,9 @@
               }
             },
             "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Answer the personality questions, which score the profile's traits.",
+        "summary": "Answer the personality questions, and answer with every answer.",
         "tags": [
           "profile"
         ]
@@ -12491,7 +12587,10 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/profile"
+                  "items": {
+                    "$ref": "#/components/schemas/profile_prompt"
+                  },
+                  "type": "array"
                 }
               }
             },

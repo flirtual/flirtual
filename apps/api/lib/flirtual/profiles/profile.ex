@@ -242,6 +242,31 @@ defmodule Flirtual.Profiles.Profile do
       end
     end
 
+    action :set_personality, :struct do
+      description "Answer the personality questions, and answer with every answer."
+      constraints fields: Enum.map(@questions, &{&1, [type: :boolean]})
+
+      argument :profile_id, LegacyShortUUID, allow_nil?: false
+
+      for question <- @questions do
+        argument question, :boolean
+      end
+
+      run fn input, context ->
+        answers = Map.take(input.arguments, @questions)
+
+        with {:ok, profile} <-
+               Flirtual.Profiles.get_profile(input.arguments.profile_id, authorize?: false),
+             {:ok, profile} <-
+               Flirtual.Profiles.update_personality(
+                 profile,
+                 answers,
+                 Ash.Context.to_opts(context)
+               ),
+             do: {:ok, Map.take(profile, @questions)}
+      end
+    end
+
     update :update_personality do
       description "Answer the personality questions, which score the profile's traits."
       require_atomic? false
@@ -412,7 +437,7 @@ defmodule Flirtual.Profiles.Profile do
       authorize_if expr(user_id == ^actor(:id))
     end
 
-    policy action(:personality) do
+    policy action([:personality, :set_personality]) do
       description "the profile's owner"
       authorize_if {Flirtual.Checks.ActorReferenced, argument: :profile_id}
     end
