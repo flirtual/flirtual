@@ -6473,6 +6473,74 @@
         ]
       }
     },
+    "/v2/conversations/{conversation_id}/messages": {
+      "post": {
+        "operationId": "sendMessage",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "client_id": {},
+                  "gif": {},
+                  "reply_to_id": {},
+                  "text": {}
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/message"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          }
+        },
+        "summary": "Sends a message, or returns the one already sent with the same `client_id`. Notifies the\nother person by push and email unless they are viewing the conversation.\n",
+        "tags": [
+          "message"
+        ]
+      }
+    },
     "/v2/conversations/{conversation_id}/read": {
       "post": {
         "operationId": "markConversationRead",

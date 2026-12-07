@@ -57,7 +57,7 @@ public class NotificationReplyReceiver extends BroadcastReceiver {
         CapConfig config = CapConfig.loadDefault(context);
         String apiUrl = config.getString("plugins.Flirtual.apiUrl");
 
-        URL url = new URL(apiUrl + "conversations/" + conversationId + "/messages");
+        URL url = new URL(new URL(apiUrl), "/v2/conversations/" + conversationId + "/messages");
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setRequestMethod("POST");
         connection.setRequestProperty("Content-Type", "application/json");

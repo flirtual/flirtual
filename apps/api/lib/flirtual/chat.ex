@@ -30,6 +30,11 @@ defmodule Flirtual.Chat do
         delete :leave, route: "/:id", operation_id: "leaveTalkjsConversation"
       end
 
+      base_route "/conversations", Message do
+        # Notification replies, which can't hold the chat socket open; the app sends over it.
+        post :send, route: "/:conversation_id/messages", operation_id: "sendMessage"
+      end
+
       base_route "/conversations", Participant do
         post :mark_conversations_read, route: "/read", operation_id: "markConversationsRead"
         post :mark_read, route: "/:conversation_id/read", operation_id: "markConversationRead"

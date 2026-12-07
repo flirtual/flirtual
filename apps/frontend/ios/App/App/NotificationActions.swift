@@ -77,7 +77,7 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate {
             return completion(false)
         }
 
-        var request = URLRequest(url: apiURL.appendingPathComponent("conversations/\(conversationId)/messages"))
+        var request = URLRequest(url: URL(string: "/v2/conversations/\(conversationId)/messages", relativeTo: apiURL)!.absoluteURL)
         request.httpMethod = "POST"
         request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
