@@ -44,7 +44,15 @@ defmodule AshRest.Test.Blog do
         delete(:purge, route: "/:id/purge")
       end
 
+      base_route "/articles", AshRest.Test.Post do
+        param(:post_id)
+        get :read, operation_id: "getArticle"
+        patch(:update, operation_id: "updateArticle")
+      end
+
       base_route "/members", AshRest.Test.Member do
+        param :reference
+
         get :by_reference, route: "/:reference"
         patch(:rename, route: "/:reference", read_action: :by_reference)
         delete(:destroy, route: "/:reference", read_action: :by_reference)

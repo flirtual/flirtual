@@ -115,6 +115,8 @@ defmodule AshRest.OpenApiTest do
              "patch /posts/{id}/pin" => "pinPost",
              "delete /posts/{id}/purge" => "purgePost",
              "get /members/{reference}" => "getMemberByReference",
+             "get /articles/{post_id}" => "getArticle",
+             "patch /articles/{post_id}" => "updateArticle",
              "patch /members/{reference}" => "renameMember",
              "delete /members/{reference}" => "deleteMember",
              "put /members/{reference}/name" => "setMemberName",
@@ -138,6 +140,21 @@ defmodule AshRest.OpenApiTest do
 
   # Catches: a write's path param typed as the attribute it shares a name with, rather than as
   # the argument of the read that finds the record.
+  # Catches: a base route's `param` documented under the primary key's name, or untyped.
+  test "a base route's param is documented by its own name, typed as the primary key",
+       %{spec: spec} do
+    for method <- ["get", "patch"] do
+      [param | _] = spec["paths"]["/articles/{post_id}"][method]["parameters"]
+
+      assert param == %{
+               "name" => "post_id",
+               "in" => "path",
+               "required" => true,
+               "schema" => %{"type" => "string", "format" => "uuid"}
+             }
+    end
+  end
+
   test "a write's path param is typed as the argument its record is found by", %{spec: spec} do
     for method <- ["patch", "delete"] do
       [param] = spec["paths"]["/members/{reference}"][method]["parameters"]

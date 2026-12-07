@@ -9,7 +9,8 @@ defmodule AshRest.Domain.Info do
   def routes(domain) do
     for %BaseRoute{} = base <- Extension.get_entities(domain, [:rest, :routes]),
         %Route{} = route <- base.routes do
-      %{route | resource: base.resource, path: join(base.route, Route.route(route))}
+      route = %{route | resource: base.resource, param: base.param}
+      %{route | path: join(base.route, Route.route(route))}
     end
   end
 

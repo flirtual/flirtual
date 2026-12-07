@@ -59,7 +59,7 @@ defmodule AshRest.Router do
       match = match(options[:domains], conn.method, conn.path_info) ->
         {route, path_params} = match
 
-        case run(route, path_params, conn, options) do
+        case run(route, Route.fields(route, path_params), conn, options) do
           {:written, result, answer} ->
             conn = on_success(conn, route, result)
             respond(conn, answer.(conn))

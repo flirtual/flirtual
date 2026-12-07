@@ -69,7 +69,8 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
     else
       for(
         param <- Route.params(route),
-        not param?(resource, route, action, param),
+        field = Route.field(route, param),
+        not param?(resource, route, action, field),
         do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
       ) ++ include_problems(route, action)
     end

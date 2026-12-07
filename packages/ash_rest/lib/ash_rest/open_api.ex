@@ -280,7 +280,8 @@ defmodule AshRest.OpenApi do
     action = Ash.Resource.Info.action(resource, route.action)
     inputs = Map.fetch!(context.actions, {resource, route.action}).inputs
     path_params = Route.params(route)
-    {path_inputs, other_inputs} = Enum.split_with(inputs, &(to_string(&1.name) in path_params))
+    path_fields = Enum.map(path_params, &Route.field(route, &1))
+    {path_inputs, other_inputs} = Enum.split_with(inputs, &(to_string(&1.name) in path_fields))
 
     %{
       operationId: Route.operation_id(route),
@@ -313,12 +314,12 @@ defmodule AshRest.OpenApi do
     fields = Map.fetch!(context.resources, resource).fields
     finding = finding_arguments(route, action, context)
 
-    for param <- path_params do
+    for param <- path_params, field = Route.field(route, param) do
       type =
         case {inputs, finding} do
-          {%{^param => input}, _} -> input.type
-          {_, %{^param => argument}} -> argument.type
-          _ -> Map.fetch!(fields, String.to_existing_atom(param)).type
+          {%{^field => input}, _} -> input.type
+          {_, %{^field => argument}} -> argument.type
+          _ -> Map.fetch!(fields, String.to_existing_atom(field)).type
         end
 
       %{name: param, in: :path, required: true, schema: type_schema(type, context)}

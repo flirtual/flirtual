@@ -15,6 +15,7 @@ The domain's REST routes, served by `AshRest.Router`.
      * index
      * post
      * patch
+     * put
      * delete
 
 
@@ -41,6 +42,7 @@ The routes, grouped by path prefix.
    * index
    * post
    * patch
+   * put
    * delete
 
 
@@ -60,6 +62,7 @@ A path prefix and the resource its routes read.
  * [index](#rest-routes-base_route-index)
  * [post](#rest-routes-base_route-post)
  * [patch](#rest-routes-base_route-patch)
+ * [put](#rest-routes-base_route-put)
  * [delete](#rest-routes-base_route-delete)
 
 
@@ -72,6 +75,15 @@ end
 
 ```
 
+```
+base_route "/reports", MyApp.Report do
+  param :report_id
+  get :read
+  patch :review
+end
+
+```
+
 
 
 ### Arguments
@@ -80,7 +92,11 @@ end
 |------|------|---------|------|
 | [`route`](#rest-routes-base_route-route){: #rest-routes-base_route-route .spark-required} | `String.t` |  | The path prefix. |
 | [`resource`](#rest-routes-base_route-resource){: #rest-routes-base_route-resource .spark-required} | `module` |  | The resource the contained routes read. |
+### Options
 
+| Name | Type | Default | Docs |
+|------|------|---------|------|
+| [`param`](#rest-routes-base_route-param){: #rest-routes-base_route-param } | `atom` | `:id` | The path param that names a record by its primary key, as Phoenix's `resources` takes `param`: with `param: :report_id`, `/:report_id` finds the report whose `id` it holds. A route whose action, or the read that finds its record, takes an argument of that name passes it there instead. Routes that name no path default to `/:param`. |
 
 
 ### rest.routes.base_route.get
@@ -117,6 +133,7 @@ get :by_user, route: "/:user_id"
 | [`route`](#rest-routes-base_route-get-route){: #rest-routes-base_route-get-route } | `String.t` |  | The path under the base route. Its `:params` are the action's arguments, or else fields the record must match. |
 | [`include`](#rest-routes-base_route-get-include){: #rest-routes-base_route-get-include } | `list(atom \| {atom, any})` | `[]` | Relationships always included, as a tree like the resource's `includes`. A request's `?include=` adds to them. |
 | [`description`](#rest-routes-base_route-get-description){: #rest-routes-base_route-get-description } | `String.t` |  | What the route answers, for the OpenAPI document. |
+| [`cache_control`](#rest-routes-base_route-get-cache_control){: #rest-routes-base_route-get-cache_control } | `String.t \| mfa` |  | The `Cache-Control` a successful answer carries, in place of `private`: a value, or `{module, function, args}` called with the action's query or input, then `args`, returning one. |
 
 
 
@@ -156,6 +173,7 @@ index :read
 | [`route`](#rest-routes-base_route-index-route){: #rest-routes-base_route-index-route } | `String.t` |  | The path under the base route. Its `:params` are the action's arguments, or else fields the record must match. |
 | [`include`](#rest-routes-base_route-index-include){: #rest-routes-base_route-index-include } | `list(atom \| {atom, any})` | `[]` | Relationships always included, as a tree like the resource's `includes`. A request's `?include=` adds to them. |
 | [`description`](#rest-routes-base_route-index-description){: #rest-routes-base_route-index-description } | `String.t` |  | What the route answers, for the OpenAPI document. |
+| [`cache_control`](#rest-routes-base_route-index-cache_control){: #rest-routes-base_route-index-cache_control } | `String.t \| mfa` |  | The `Cache-Control` a successful answer carries, in place of `private`: a value, or `{module, function, args}` called with the action's query or input, then `args`, returning one. |
 
 
 
@@ -171,7 +189,7 @@ post action
 ```
 
 
-Runs a create action, answering 201 with the record, or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; path params are arguments. The default route is `/`.
+Runs a create action, answering 201 with the record; an update action, as `patch` does, for a write that adds to what the record holds; or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; path params are arguments, or name the record an update runs on. The default route is `/`.
 
 
 
@@ -182,6 +200,10 @@ post :create
 
 ```
 post :respond, route: "/:id/respond"
+```
+
+```
+post :add_push_token, route: "/:id/push-tokens"
 ```
 
 
@@ -199,6 +221,8 @@ post :respond, route: "/:id/respond"
 | [`route`](#rest-routes-base_route-post-route){: #rest-routes-base_route-post-route } | `String.t` |  | The path under the base route. Its `:params` are the action's arguments, or else fields the record must match. |
 | [`include`](#rest-routes-base_route-post-include){: #rest-routes-base_route-post-include } | `list(atom \| {atom, any})` | `[]` | Relationships always included, as a tree like the resource's `includes`. A request's `?include=` adds to them. |
 | [`description`](#rest-routes-base_route-post-description){: #rest-routes-base_route-post-description } | `String.t` |  | What the route answers, for the OpenAPI document. |
+| [`on_success`](#rest-routes-base_route-post-on_success){: #rest-routes-base_route-post-on_success } | `mfa` |  | `{module, function, args}` called with the `Plug.Conn`, what the action returned (`nil` for nothing), then `args`, once it succeeds and before the answer is rendered. Returns the conn to answer on, so it can set what a body can't carry, such as a session cookie; a generic action's answer is loaded for that conn's actor, so a sign-in can answer as the user it signed in. |
+| [`read_action`](#rest-routes-base_route-post-read_action){: #rest-routes-base_route-post-read_action } | `atom` |  | The read that finds the record an update or destroy runs on, in place of the primary read. Path params that are its arguments are passed to it; the rest are fields the record must match. |
 
 
 
@@ -227,6 +251,10 @@ patch :update
 patch :dismiss, route: "/:kind/notice"
 ```
 
+```
+patch :update, read_action: :by_reference
+```
+
 
 
 ### Arguments
@@ -242,6 +270,53 @@ patch :dismiss, route: "/:kind/notice"
 | [`route`](#rest-routes-base_route-patch-route){: #rest-routes-base_route-patch-route } | `String.t` |  | The path under the base route. Its `:params` are the action's arguments, or else fields the record must match. |
 | [`include`](#rest-routes-base_route-patch-include){: #rest-routes-base_route-patch-include } | `list(atom \| {atom, any})` | `[]` | Relationships always included, as a tree like the resource's `includes`. A request's `?include=` adds to them. |
 | [`description`](#rest-routes-base_route-patch-description){: #rest-routes-base_route-patch-description } | `String.t` |  | What the route answers, for the OpenAPI document. |
+| [`on_success`](#rest-routes-base_route-patch-on_success){: #rest-routes-base_route-patch-on_success } | `mfa` |  | `{module, function, args}` called with the `Plug.Conn`, what the action returned (`nil` for nothing), then `args`, once it succeeds and before the answer is rendered. Returns the conn to answer on, so it can set what a body can't carry, such as a session cookie; a generic action's answer is loaded for that conn's actor, so a sign-in can answer as the user it signed in. |
+| [`read_action`](#rest-routes-base_route-patch-read_action){: #rest-routes-base_route-patch-read_action } | `atom` |  | The read that finds the record an update or destroy runs on, in place of the primary read. Path params that are its arguments are passed to it; the rest are fields the record must match. |
+
+
+
+
+
+### Introspection
+
+Target: `AshRest.Route`
+
+### rest.routes.base_route.put
+```elixir
+put action
+```
+
+
+Runs an update or generic action as `patch` does, for a write that sets something whole, so sending it again changes nothing more: a list replaced, a state turned on. The default route is `/:id`.
+
+
+
+### Examples
+```
+put :set_tags, route: "/:id/tags"
+```
+
+```
+put :block, route: "/:target_id/block"
+```
+
+
+
+### Arguments
+
+| Name | Type | Default | Docs |
+|------|------|---------|------|
+| [`action`](#rest-routes-base_route-put-action){: #rest-routes-base_route-put-action .spark-required} | `atom` |  | The action that answers the route. |
+### Options
+
+| Name | Type | Default | Docs |
+|------|------|---------|------|
+| [`operation_id`](#rest-routes-base_route-put-operation_id){: #rest-routes-base_route-put-operation_id } | `String.t` |  | The route's OpenAPI `operationId`, which generated clients name their function after. Defaults to the verb and resource type, as `getUser`, `listPost` or `updateProfile`; see `AshRest.Route.operation_id/1`. |
+| [`route`](#rest-routes-base_route-put-route){: #rest-routes-base_route-put-route } | `String.t` |  | The path under the base route. Its `:params` are the action's arguments, or else fields the record must match. |
+| [`include`](#rest-routes-base_route-put-include){: #rest-routes-base_route-put-include } | `list(atom \| {atom, any})` | `[]` | Relationships always included, as a tree like the resource's `includes`. A request's `?include=` adds to them. |
+| [`description`](#rest-routes-base_route-put-description){: #rest-routes-base_route-put-description } | `String.t` |  | What the route answers, for the OpenAPI document. |
+| [`on_success`](#rest-routes-base_route-put-on_success){: #rest-routes-base_route-put-on_success } | `mfa` |  | `{module, function, args}` called with the `Plug.Conn`, what the action returned (`nil` for nothing), then `args`, once it succeeds and before the answer is rendered. Returns the conn to answer on, so it can set what a body can't carry, such as a session cookie; a generic action's answer is loaded for that conn's actor, so a sign-in can answer as the user it signed in. |
+| [`read_action`](#rest-routes-base_route-put-read_action){: #rest-routes-base_route-put-read_action } | `atom` |  | The read that finds the record an update or destroy runs on, in place of the primary read. Path params that are its arguments are passed to it; the rest are fields the record must match. |
 
 
 
@@ -257,7 +332,7 @@ delete action
 ```
 
 
-Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.
+Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or an update or generic action, as `patch` does, for a write that takes something away. Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.
 
 
 
@@ -285,6 +360,8 @@ delete :unblock, route: "/:target_id"
 | [`route`](#rest-routes-base_route-delete-route){: #rest-routes-base_route-delete-route } | `String.t` |  | The path under the base route. Its `:params` are the action's arguments, or else fields the record must match. |
 | [`include`](#rest-routes-base_route-delete-include){: #rest-routes-base_route-delete-include } | `list(atom \| {atom, any})` | `[]` | Relationships always included, as a tree like the resource's `includes`. A request's `?include=` adds to them. |
 | [`description`](#rest-routes-base_route-delete-description){: #rest-routes-base_route-delete-description } | `String.t` |  | What the route answers, for the OpenAPI document. |
+| [`on_success`](#rest-routes-base_route-delete-on_success){: #rest-routes-base_route-delete-on_success } | `mfa` |  | `{module, function, args}` called with the `Plug.Conn`, what the action returned (`nil` for nothing), then `args`, once it succeeds and before the answer is rendered. Returns the conn to answer on, so it can set what a body can't carry, such as a session cookie; a generic action's answer is loaded for that conn's actor, so a sign-in can answer as the user it signed in. |
+| [`read_action`](#rest-routes-base_route-delete-read_action){: #rest-routes-base_route-delete-read_action } | `atom` |  | The read that finds the record an update or destroy runs on, in place of the primary read. Path params that are its arguments are passed to it; the rest are fields the record must match. |
 
 
 

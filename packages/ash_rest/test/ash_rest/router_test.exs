@@ -183,6 +183,19 @@ defmodule AshRest.RouterTest do
       assert %Post{title: "Draft"} = Ash.get!(Post, draft.id, authorize?: false)
     end
 
+    # Catches: a base route's `param` read as an attribute of its own name, so no record is
+    # found, or ignored, so any record is.
+    test "a base route's param names a record by its primary key",
+         %{ada: ada, bea: bea, published: published, draft: draft} do
+      assert {{200, %{"title" => "Draft"}, _}, {404, _, _}} =
+               {get("/articles/#{draft.id}", ada), get("/articles/#{draft.id}", bea)}
+
+      assert {200, %{"title" => "Renamed"}} =
+               send_json(:patch, "/articles/#{published.id}", ada, %{"title" => "Renamed"})
+
+      assert %Post{title: "Draft"} = Ash.get!(Post, draft.id, authorize?: false)
+    end
+
     test "a destroy answers 204 and the record is gone", %{ada: ada, published: published} do
       assert {204, nil} = send_json(:delete, "/posts/#{published.id}", ada, nil)
       assert {:error, _} = Ash.get(Post, published.id, authorize?: false)

@@ -141,6 +141,13 @@ defmodule AshRest.Domain do
         get :read
         index :read
       end
+      """,
+      """
+      base_route "/reports", MyApp.Report do
+        param :report_id
+        get :read
+        patch :review
+      end
       """
     ],
     args: [:route, :resource],
@@ -150,6 +157,12 @@ defmodule AshRest.Domain do
         type: {:spark, Ash.Resource},
         required: true,
         doc: "The resource the contained routes read."
+      ],
+      param: [
+        type: :atom,
+        default: :id,
+        doc:
+          "The path param that names a record by its primary key, as Phoenix's `resources` takes `param`: with `param: :report_id`, `/:report_id` finds the report whose `id` it holds. A route whose action, or the read that finds its record, takes an argument of that name passes it there instead. Routes that name no path default to `/:param`."
       ]
     ],
     entities: [routes: [@get, @index, @post, @patch, @put, @delete]]

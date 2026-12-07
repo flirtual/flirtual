@@ -14,6 +14,7 @@ defmodule AshRest.Route do
     :cache_control,
     :on_success,
     :read_action,
+    param: :id,
     include: [],
     __spark_metadata__: nil
   ]
@@ -31,12 +32,13 @@ defmodule AshRest.Route do
           cache_control: String.t() | mfa() | nil,
           on_success: mfa() | nil,
           read_action: atom() | nil,
+          param: atom(),
           include: list()
         }
 
   @doc "The path under the base route, defaulted by route type."
   def route(%__MODULE__{route: nil, type: type}) when type in [:index, :post], do: "/"
-  def route(%__MODULE__{route: nil}), do: "/:id"
+  def route(%__MODULE__{route: nil, param: param}), do: "/:#{param}"
   def route(%__MODULE__{route: route}), do: route
 
   @doc """
@@ -114,9 +116,34 @@ defmodule AshRest.Route do
   def params(%__MODULE__{path: path}) do
     for ":" <> name <- String.split(path, "/", trim: true), do: name
   end
+
+  @doc """
+  The input or field a path param fills: the one of its own name, unless it is its base route's
+  `param` and neither the action nor the read that finds its record takes it, when it is the
+  primary key. Read once the resource is compiled, so not while the domain is.
+  """
+  @spec field(t(), String.t()) :: String.t()
+  def field(%__MODULE__{resource: resource, param: param} = route, name) do
+    if name == to_string(param) and param != :id and not argument?(route, param),
+      do: resource |> Ash.Resource.Info.primary_key() |> hd() |> to_string(),
+      else: name
+  end
+
+  defp argument?(%__MODULE__{resource: resource, action: name} = route, argument) do
+    action = Ash.Resource.Info.action(resource, name)
+
+    [action, finding_read(route, action)]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.any?(&Enum.any?(&1.arguments, fn %{name: name} -> name == argument end))
+  end
+
+  @doc "The path params a request matched, keyed by the input or field each fills."
+  @spec fields(t(), %{String.t() => String.t()}) :: %{String.t() => String.t()}
+  def fields(route, path_params),
+    do: Map.new(path_params, fn {name, value} -> {field(route, name), value} end)
 end
 
 defmodule AshRest.BaseRoute do
   @moduledoc "A path prefix in `AshRest.Domain` and the routes under it."
-  defstruct [:route, :resource, routes: [], __spark_metadata__: nil]
+  defstruct [:route, :resource, param: :id, routes: [], __spark_metadata__: nil]
 end

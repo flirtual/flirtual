@@ -28,6 +28,10 @@ from the same resources.
 - **A write finds its record with any read.** An update or destroy passes the path params that
   are arguments of its `read_action` (the primary read by default) to that read, so a path can
   name a record by something other than a field, such as `me` for the actor.
+- **A path param can be named for its resource.** A base route's `param`, as Phoenix's
+  `resources` takes one, names the path param that holds the primary key: with
+  `param :report_id`, `/reports/:report_id` finds a report by its `id`. A route whose action
+  or `read_action` takes an argument of that name gets it as that argument instead.
 - **A write can answer with more than its body.** A write route's `on_success` gets the conn
   and what the action returned before the answer is sent, to set what a body can't carry, such
   as the session cookie a sign-in starts, and the actor a generic action's answer is loaded for.
