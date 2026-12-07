@@ -112,8 +112,26 @@ defmodule AshRest.OpenApiTest do
              "delete /posts/{id}" => "deletePost",
              "post /posts/{id}/touch" => "touchPost",
              "patch /posts/{id}/pin" => "pinPost",
-             "delete /posts/{id}/purge" => "purgePost"
+             "delete /posts/{id}/purge" => "purgePost",
+             "get /members/{reference}" => "getMemberByReference",
+             "patch /members/{reference}" => "renameMember",
+             "delete /members/{reference}" => "deleteMember"
            }
+  end
+
+  # Catches: a write's path param typed as the attribute it shares a name with, rather than as
+  # the argument of the read that finds the record.
+  test "a write's path param is typed as the argument its record is found by", %{spec: spec} do
+    for method <- ["patch", "delete"] do
+      [param] = spec["paths"]["/members/{reference}"][method]["parameters"]
+
+      assert param["schema"] == %{
+               "oneOf" => [
+                 %{"type" => "string", "enum" => ["me"]},
+                 %{"type" => "string", "format" => "uuid"}
+               ]
+             }
+    end
   end
 
   # Catches: a struct's nil fields left optional in an answer, which always sends them, so a

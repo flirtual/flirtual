@@ -47,6 +47,16 @@ defmodule AshRest.Domain do
                           ]
                         ]
 
+  # A patch or delete runs its update or destroy on a record it finds first.
+  @finding_route_schema @write_route_schema ++
+                          [
+                            read_action: [
+                              type: :atom,
+                              doc:
+                                "The read that finds the record an update or destroy runs on, in place of the primary read. Path params that are its arguments are passed to it; the rest are fields the record must match."
+                            ]
+                          ]
+
   @get %Spark.Dsl.Entity{
     name: :get,
     target: AshRest.Route,
@@ -86,9 +96,13 @@ defmodule AshRest.Domain do
     auto_set_fields: [type: :patch],
     describe:
       "Runs an update action on the record the path names, answering with it updated, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; a generic action takes its path params as arguments. The default route is `/:id`.",
-    examples: ["patch :update", ~s(patch :dismiss, route: "/:kind/notice")],
+    examples: [
+      "patch :update",
+      ~s(patch :dismiss, route: "/:kind/notice"),
+      "patch :update, read_action: :by_reference"
+    ],
     args: [:action],
-    schema: @write_route_schema
+    schema: @finding_route_schema
   }
 
   @delete %Spark.Dsl.Entity{
@@ -99,7 +113,7 @@ defmodule AshRest.Domain do
       "Runs a destroy action on the record the path names, answering 204, or 404 when there is none the actor may read; or a generic action, answering 200 with what it returns (204 when it returns nothing). Inputs the path doesn't hold come from a JSON body, as for `patch`. The default route is `/:id`.",
     examples: ["delete :destroy", ~s(delete :unblock, route: "/:target_id")],
     args: [:action],
-    schema: @write_route_schema
+    schema: @finding_route_schema
   }
 
   @base_route %Spark.Dsl.Entity{

@@ -41,4 +41,17 @@ defmodule AshRest.VerifyRoutesTest do
 
     assert verify("get :read, include: [:author]") == ""
   end
+
+  # Catches: a read_action that isn't a read failing only at request time, or a path param
+  # checked against the primary read when the route finds its record with another.
+  test "a write's path params may be arguments of its read_action, which must be a read" do
+    for {route, message} <- [
+          {~s(patch :update, read_action: :word_count), ":word_count is not a read action"},
+          {~s(patch :update, route: "/:slugs"), "`:slugs` in /posts/:slugs is neither"}
+        ] do
+      assert verify(route) =~ message, route
+    end
+
+    assert verify(~s(patch :update, route: "/:slugs", read_action: :by_slugs)) == ""
+  end
 end

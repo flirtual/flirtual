@@ -19,12 +19,13 @@ defmodule AshRest.OpenApi do
   def spec(options, prefix) do
     routes = Enum.flat_map(options[:domains], &AshRest.Domain.Info.routes/1)
 
-    # Only the routed actions: the document describes nothing else, and naming them makes Ash
-    # walk each one's inputs and result even on a resource it already reached another way.
+    # Only the routed actions, and the reads their writes find records with: the document
+    # describes nothing else, and naming them makes Ash walk each one's inputs and result even
+    # on a resource it already reached another way.
     {:ok, manifest} =
       Manifest.generate(
         otp_app: Keyword.fetch!(options, :otp_app),
-        action_entrypoints: routes |> Enum.map(&{&1.resource, &1.action}) |> Enum.uniq()
+        action_entrypoints: routes |> Enum.flat_map(&entrypoints/1) |> Enum.uniq()
       )
 
     context = %{
@@ -229,6 +230,13 @@ defmodule AshRest.OpenApi do
     end
   end
 
+  defp entrypoints(%Route{resource: resource, action: name} = route) do
+    case Route.finding_read(route, Ash.Resource.Info.action(resource, name)) do
+      nil -> [{resource, name}]
+      read -> [{resource, name}, {resource, read.name}]
+    end
+  end
+
   defp paths(routes, prefix, context) do
     routes
     |> Enum.group_by(&openapi_path(prefix <> &1.path))
@@ -249,7 +257,7 @@ defmodule AshRest.OpenApi do
       summary: route.description || action.description,
       tags: [Info.type(resource)],
       parameters:
-        path_parameters(resource, path_params, path_inputs, context) ++
+        path_parameters(route, action, path_params, path_inputs, context) ++
           query_parameters(route, other_inputs, context) ++
           include_parameter(route, action, context) ++ page_parameters(route, action),
       requestBody: request_body(route, other_inputs, context),
@@ -262,19 +270,41 @@ defmodule AshRest.OpenApi do
     |> compact()
   end
 
-  # A path param is an input of the action, or else an attribute the record must match.
-  defp path_parameters(resource, path_params, path_inputs, context) do
+  # A path param is an input of the action, an argument of the read a write finds its record
+  # with, or else an attribute the record must match.
+  defp path_parameters(
+         %Route{resource: resource} = route,
+         action,
+         path_params,
+         path_inputs,
+         context
+       ) do
     inputs = Map.new(path_inputs, &{to_string(&1.name), &1})
     fields = Map.fetch!(context.resources, resource).fields
+    finding = finding_arguments(route, action, context)
 
     for param <- path_params do
       type =
-        case inputs do
-          %{^param => input} -> input.type
+        case {inputs, finding} do
+          {%{^param => input}, _} -> input.type
+          {_, %{^param => argument}} -> argument.type
           _ -> Map.fetch!(fields, String.to_existing_atom(param)).type
         end
 
       %{name: param, in: :path, required: true, schema: type_schema(type, context)}
+    end
+  end
+
+  defp finding_arguments(%Route{resource: resource} = route, action, context) do
+    case Route.finding_read(route, action) do
+      nil ->
+        %{}
+
+      read ->
+        context.actions
+        |> Map.fetch!({resource, read.name})
+        |> Map.fetch!(:inputs)
+        |> Map.new(&{to_string(&1.name), &1})
     end
   end
 

@@ -5,12 +5,13 @@ defmodule AshRest.RouterTest do
 
   alias Ash.DataLayer.Ets
   alias Ash.Error.Query.InvalidFilterValue
-  alias AshRest.Test.{Author, Post, Router}
+  alias AshRest.Test.{Author, Member, Post, Router}
 
   setup do
     on_exit(fn ->
       Ets.stop(Author)
       Ets.stop(Post)
+      Ets.stop(Member)
     end)
 
     ada = Ash.create!(Author, %{name: "Ada", email: "ada@example.com"})
@@ -120,6 +121,25 @@ defmodule AshRest.RouterTest do
 
       assert {Map.keys(body), Enum.find(authors, &(&1["id"] == ada.id)), rendered["email"]} ==
                {["authors"], rendered, nil}
+    end
+
+    # Catches: a write's `read_action` ignored for the primary read, or its path params matched
+    # against attributes when they are that read's arguments, so `me` never names the actor.
+    test "a write finds its record with its read_action's arguments" do
+      me = Ash.create!(Member, %{name: "Me"})
+      other = Ash.create!(Member, %{name: "Other"})
+
+      assert {send_json(:patch, "/members/me", me, %{name: "Renamed"}),
+              send_json(:patch, "/members/#{other.id}", me, %{name: "Changed"}),
+              send_json(:delete, "/members/me", nil, nil)} ==
+               {{200, %{"id" => me.id, "name" => "Renamed"}},
+                {200, %{"id" => other.id, "name" => "Changed"}},
+                {404,
+                 %{
+                   "errors" => [
+                     %{"code" => "not_found", "fields" => [], "message" => "Not found"}
+                   ]
+                 }}}
     end
 
     test "a create takes its inputs from the body", %{ada: ada} do

@@ -245,11 +245,14 @@ defmodule AshRest.Router do
     end
   end
 
-  # Path params that aren't arguments name the record; the rest are the action's inputs.
+  # Path params that aren't arguments name the record: as arguments of the read that finds it,
+  # or else as attributes it must match. The rest are the action's inputs.
   defp changeset_for_found(route, action, body, path_params, conn) do
-    {arguments, filter} = split_arguments(action, path_params)
+    read = Route.finding_read(route, action)
+    {arguments, naming} = split_arguments(action, path_params)
+    {read_arguments, filter} = split_arguments(read, naming)
 
-    with {:ok, record} <- find(route, filter, conn) do
+    with {:ok, record} <- find(route.resource, read, read_arguments, filter, conn) do
       {:ok,
        Ash.Changeset.for_action(record, action.name, Map.merge(body, arguments), options(conn))}
     end
@@ -258,9 +261,9 @@ defmodule AshRest.Router do
   # The record a write runs on: the one the path names, if the actor may read it. The write
   # gets it as stored, since the actor's read hides the fields they may not see, and an action
   # may still check or change those; its own policies decide what the actor may do.
-  defp find(%Route{resource: resource}, filter, conn) do
+  defp find(resource, read, read_arguments, filter, conn) do
     resource
-    |> Ash.Query.for_read(Info.primary_action!(resource, :read).name, %{}, options(conn))
+    |> Ash.Query.for_read(read.name, read_arguments, options(conn))
     |> Ash.Query.filter_input(filter)
     |> Ash.read_one()
     |> case do

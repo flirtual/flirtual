@@ -13,6 +13,7 @@ defmodule AshRest.Route do
     :operation_id,
     :cache_control,
     :on_success,
+    :read_action,
     include: [],
     __spark_metadata__: nil
   ]
@@ -29,6 +30,7 @@ defmodule AshRest.Route do
           operation_id: String.t() | nil,
           cache_control: String.t() | mfa() | nil,
           on_success: mfa() | nil,
+          read_action: atom() | nil,
           include: list()
         }
 
@@ -36,6 +38,22 @@ defmodule AshRest.Route do
   def route(%__MODULE__{route: nil, type: type}) when type in [:index, :post], do: "/"
   def route(%__MODULE__{route: nil}), do: "/:id"
   def route(%__MODULE__{route: route}), do: route
+
+  @doc """
+  The read that finds the record an update or destroy runs on: the route's `read_action`, or
+  the primary read. Nil for any other action, which finds no record. `AshRest.Domain`'s
+  verifier refuses a `read_action` that isn't a read.
+  """
+  @spec finding_read(t(), Ash.Resource.Actions.action()) :: Ash.Resource.Actions.action() | nil
+  def finding_read(%__MODULE__{resource: resource, read_action: nil}, %{type: type})
+      when type in [:update, :destroy],
+      do: Ash.Resource.Info.primary_action!(resource, :read)
+
+  def finding_read(%__MODULE__{resource: resource, read_action: name}, %{type: type})
+      when type in [:update, :destroy],
+      do: Ash.Resource.Info.action(resource, name)
+
+  def finding_read(_route, _action), do: nil
 
   @doc "The HTTP method the route answers."
   @spec method(t()) :: String.t()

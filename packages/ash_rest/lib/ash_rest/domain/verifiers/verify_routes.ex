@@ -1,7 +1,8 @@
 defmodule AshRest.Domain.Verifiers.VerifyRoutes do
   @moduledoc """
   Checks each route: its resource uses `AshRest.Resource`, its action is public and of a type
-  the route can run, each path param is something the action can take, its `include` lies
+  the route can run, its `read_action` is a read on that resource, each path param is something
+  the action or that read can take, its `include` lies
   inside the resource's `includes` on a route that answers with records, no two routes answer
   the same method and path, and no two share an `operationId`.
   """
@@ -54,11 +55,23 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
         [{route, "#{inspect(route.action)} must return something to be behind `get`"}]
 
       true ->
-        for(
-          param <- Route.params(route),
-          not param?(resource, route, action, param),
-          do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
-        ) ++ include_problems(route, action)
+        record_problems(route, action)
+    end
+  end
+
+  # A route whose action it can run: its read_action, path params and include.
+  defp record_problems(%Route{resource: resource, read_action: read_action} = route, action) do
+    if read_action && not match?(%{type: :read}, Route.finding_read(route, action)) do
+      [
+        {route,
+         "#{inspect(read_action)} is not a read action on #{inspect(resource)} that #{inspect(route.action)} finds its record with"}
+      ]
+    else
+      for(
+        param <- Route.params(route),
+        not param?(resource, route, action, param),
+        do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
+      ) ++ include_problems(route, action)
     end
   end
 
@@ -94,13 +107,20 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
     end)
   end
 
-  # A route that runs on a record finds it by path params that aren't arguments; one that
-  # doesn't passes them all to the action as inputs.
+  # A route that runs on a record finds it by path params that aren't arguments: arguments of
+  # the read a write finds it with, or attributes. One that doesn't passes them all to the
+  # action.
   defp param?(resource, route, action, param) do
+    read = Route.finding_read(route, action)
+
     argument?(action, param) or
       if finds_record?(route, action),
         do:
-          Enum.any?(Ash.Resource.Info.public_attributes(resource), &(to_string(&1.name) == param)),
+          (read != nil and argument?(read, param)) or
+            Enum.any?(
+              Ash.Resource.Info.public_attributes(resource),
+              &(to_string(&1.name) == param)
+            ),
         else: to_string(param) in Enum.map(Map.get(action, :accept, []), &to_string/1)
   end
 
@@ -111,7 +131,8 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
 
   defp param_rule(route, action) do
     if finds_record?(route, action),
-      do: "neither an argument of #{inspect(action.name)} nor a public attribute",
+      do:
+        "neither an argument of #{inspect(action.name)} or of the read it finds its record with, nor a public attribute",
       else: "not an input of #{inspect(action.name)}"
   end
 

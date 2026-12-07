@@ -42,6 +42,12 @@ defmodule AshRest.Test.Blog do
         patch(:pin, route: "/:id/pin")
         delete(:purge, route: "/:id/purge")
       end
+
+      base_route "/members", AshRest.Test.Member do
+        get :by_reference, route: "/:reference"
+        patch(:rename, route: "/:reference", read_action: :by_reference)
+        delete(:destroy, route: "/:reference", read_action: :by_reference)
+      end
     end
   end
 
@@ -63,6 +69,60 @@ defmodule AshRest.Test.Blog do
   resources do
     resource AshRest.Test.Author
     resource AshRest.Test.Post
+    resource AshRest.Test.Member
+  end
+end
+
+defmodule AshRest.Test.MemberRef do
+  @moduledoc false
+  # A member by id, or `me` for the actor.
+  use Ash.Type.NewType,
+    subtype_of: :union,
+    constraints: [
+      types: [
+        me: [type: :atom, constraints: [one_of: [:me]]],
+        id: [type: :uuid]
+      ]
+    ]
+end
+
+defmodule AshRest.Test.Member do
+  @moduledoc false
+  # Found by a read's argument, as a path may name the actor rather than an id.
+  use Ash.Resource,
+    domain: AshRest.Test.Blog,
+    data_layer: Ash.DataLayer.Ets,
+    extensions: [AshRest.Resource]
+
+  actions do
+    defaults [:read, :destroy, create: [:name]]
+
+    read :by_reference do
+      get? true
+      argument :reference, AshRest.Test.MemberRef, allow_nil?: false
+
+      prepare fn query, context ->
+        require Ash.Query
+
+        case {Ash.Query.get_argument(query, :reference), context.actor} do
+          {%Ash.Union{type: :me}, nil} ->
+            Ash.Query.filter(query, false)
+
+          {%Ash.Union{type: :me}, actor} ->
+            Ash.Query.filter(query, id == ^actor.id)
+
+          {%Ash.Union{value: id}, _actor} ->
+            Ash.Query.filter(query, id == ^id)
+        end
+      end
+    end
+
+    update :rename, accept: [:name]
+  end
+
+  attributes do
+    uuid_primary_key :id, public?: true
+    attribute :name, :string, public?: true
   end
 end
 
