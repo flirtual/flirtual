@@ -25,11 +25,6 @@ defmodule Flirtual.Accounts do
           operation_id: "signUp",
           on_success: {FlirtualWeb.Authentication, :put_token, [:password]}
 
-        put :impersonate,
-          route: "/session/impersonation",
-          operation_id: "impersonateUser",
-          on_success: {FlirtualWeb.Authentication, :switch_token, []}
-
         post :redeem_magic_link,
           route: "/magic-link",
           operation_id: "redeemMagicLink",
@@ -87,7 +82,14 @@ defmodule Flirtual.Accounts do
           on_success: {FlirtualWeb.Authentication, :put_token, [:passkey]}
       end
 
-      base_route "/auth/session", Flirtual.Accounts.Session do
+      base_route "/session", User do
+        put :impersonate,
+          route: "/impersonation",
+          operation_id: "impersonateUser",
+          on_success: {FlirtualWeb.Authentication, :switch_token, []}
+      end
+
+      base_route "/session", Flirtual.Accounts.Session do
         get :current, route: "/", operation_id: "getSession"
 
         delete :sign_out,

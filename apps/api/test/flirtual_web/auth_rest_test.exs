@@ -39,7 +39,7 @@ defmodule FlirtualWeb.AuthRestTest do
     do: Accounts.get_user!(user.id, load: :last_login_method, authorize?: false).last_login_method
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/v2/auth/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end

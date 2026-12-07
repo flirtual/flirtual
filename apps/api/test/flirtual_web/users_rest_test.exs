@@ -65,7 +65,7 @@ defmodule FlirtualWeb.UsersRestTest do
   end
 
   defp signed_in_as(conn) do
-    case conn |> recycle() |> get("/v2/auth/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)["user_id"]
       _ -> nil
     end

@@ -57,7 +57,7 @@ defmodule FlirtualWeb.PasswordLoginTest do
     do: post_json("/v2/auth/password", %{login: login, password: password, captcha: "human"}, ip)
 
   defp current_session(conn) do
-    case conn |> recycle() |> get("/v2/auth/session") do
+    case conn |> recycle() |> get("/v2/session") do
       %{status: 200} = session -> json_response(session, 200)
       _ -> nil
     end
