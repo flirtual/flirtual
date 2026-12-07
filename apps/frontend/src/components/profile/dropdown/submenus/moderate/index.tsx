@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { banPayments, removeUser, shadowbanUser, unbanPayments, unbanUser, unshadowbanUser } from "@flirtual/api-client";
+import { banPayments, deleteUser, shadowbanUser, unbanPayments, unbanUser, unshadowbanUser } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
@@ -177,8 +177,9 @@ export const ProfileDropdownModerateSubmenu: FC<
 											<Button
 												size="sm"
 												onClick={async () => {
-													await removeUser({ path: { id: user.id } }).catch(toasts.addError);
-													toasts.add(t("user_deleted"));
+													await deleteUser({ path: { id: user.id } })
+														.then(() => toasts.add(t("user_deleted")))
+														.catch(toasts.addError);
 												}}
 											>
 												Delete account

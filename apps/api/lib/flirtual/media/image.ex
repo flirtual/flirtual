@@ -23,6 +23,7 @@ defmodule Flirtual.Media.Image do
   alias Flirtual.LegacyShortUUID
   alias Flirtual.Media.Classification
   alias Flirtual.Media.Image.{Actions, Changes, Checks, Preparations, Validations}
+  alias Flirtual.Validations.ActsOn
 
   @unprocessed_visible? Mix.env() == :dev
 
@@ -245,19 +246,14 @@ defmodule Flirtual.Media.Image do
 
     destroy :destroy do
       primary? true
-      description "Deletes the actor's own image."
-      require_atomic? false
-      change Changes.AfterRemoval
-    end
 
-    destroy :remove do
       description """
-      Removes someone else's image as a moderator, keeping a copy for the record, so a
+      Deletes an image. A moderator deleting someone else's keeps a copy for the record, so a
       re-upload is caught.
       """
 
       require_atomic? false
-      change Changes.RecordRemoval
+      change Changes.RecordRemoval, where: [{ActsOn, whose: :others, owner: :profile_id}]
       change Changes.AfterRemoval
     end
 
@@ -348,14 +344,10 @@ defmodule Flirtual.Media.Image do
     end
 
     policy action(:destroy) do
-      description "the owner"
+      description "the owner, and moderators; never a banned account's retained hash"
+      forbid_if expr(is_nil(profile_id))
       authorize_if expr(profile_id == ^actor(:id))
-    end
-
-    policy action(:remove) do
-      description "moderators, on someone else's profile"
-      forbid_unless {Flirtual.Checks.ActorHasTag, tag: :moderator}
-      authorize_if expr(not is_nil(profile_id) and profile_id != ^actor(:id))
+      authorize_if {Flirtual.Checks.ActorHasTag, tag: :moderator}
     end
 
     policy action(:quarantine) do

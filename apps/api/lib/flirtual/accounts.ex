@@ -123,7 +123,6 @@ defmodule Flirtual.Accounts do
         patch :deactivate, route: "/:id/deactivate"
         patch :reactivate, route: "/:id/reactivate"
         delete :destroy, operation_id: "deleteUser"
-        delete :remove, route: "/:id/remove", operation_id: "removeUser"
       end
 
       base_route "/preferences", Preferences do

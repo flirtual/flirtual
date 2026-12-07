@@ -23,7 +23,6 @@ defmodule Flirtual.Media do
         index :similar, route: "/:image_id/similar", operation_id: "listSimilarImages"
         index :in_world, route: "/worlds/:world_id", operation_id: "listWorldImages"
         delete :destroy
-        delete :remove, route: "/:id/remove"
         delete :quarantine, route: "/:id/illegal"
       end
     end

@@ -37,7 +37,9 @@ defmodule Flirtual.Media.ImagePolicyTest do
 
   # Catches: an unprocessed upload (not yet checked by anyone) shown to other users.
   test "an unprocessed image is only visible to its owner and moderators", context do
-    assert Map.new(viewers(context), fn {name, actor} -> {name, read(context.unprocessed, actor)} end) ==
+    assert Map.new(viewers(context), fn {name, actor} ->
+             {name, read(context.unprocessed, actor)}
+           end) ==
              %{owner: :visible, other: :hidden, moderator: :visible}
 
     assert read(context.unprocessed, nil) == :hidden
@@ -45,7 +47,9 @@ defmodule Flirtual.Media.ImagePolicyTest do
 
   # Catches: processed images hidden from profile viewers.
   test "a processed image is visible to everyone signed in", context do
-    assert Map.new(viewers(context), fn {name, actor} -> {name, read(context.processed, actor)} end) ==
+    assert Map.new(viewers(context), fn {name, actor} ->
+             {name, read(context.processed, actor)}
+           end) ==
              %{owner: :visible, other: :visible, moderator: :visible}
   end
 
@@ -63,20 +67,19 @@ defmodule Flirtual.Media.ImagePolicyTest do
 
   defp can(action, image, actor), do: Ash.can?({image, action}, actor)
 
-  # Catches: anyone deleting someone else's picture, a moderator's removal going unrecorded as a
-  # plain delete, or moderators losing the ability to remove one.
-  test "an owner deletes their image, and only a moderator removes someone else's", context do
+  # Catches: anyone deleting someone else's picture, or moderators losing the ability to.
+  test "an owner deletes their image, and a moderator anyone's", context do
     assert Map.new(viewers(context), fn {name, actor} ->
-             {name, {can(:destroy, context.processed, actor), can(:remove, context.processed, actor)}}
-           end) == %{owner: {true, false}, other: {false, false}, moderator: {false, true}}
+             {name, can(:destroy, context.processed, actor)}
+           end) ==
+             %{owner: true, other: false, moderator: true}
   end
 
-  # Catches: a moderator's own image recorded as a removal from their own profile.
-  test "a moderator deletes their own image, rather than removing it", context do
-    own = image(profile_id: context.moderator.id)
+  # Catches: a moderator deleting a banned account's retained hash, which catches re-uploads.
+  test "a retained hash isn't deleted, even by a moderator", context do
+    retained = image(profile_id: nil, suspended_url: "https://discord.test/ban", hash: 1)
 
-    assert {can(:destroy, own, context.moderator), can(:remove, own, context.moderator)} ==
-             {true, false}
+    refute can(:destroy, retained, context.moderator)
   end
 
   # Catches: an owner quarantining (and so reporting) their own image, or a non-moderator any.
@@ -91,7 +94,9 @@ defmodule Flirtual.Media.ImagePolicyTest do
   test "only the image pipeline records variants", context do
     actors = Map.put(viewers(context), :pipeline, %Pipeline{})
 
-    assert Map.new(actors, fn {name, actor} -> {name, Ash.can?({Image, :record_variants}, actor)} end) ==
+    assert Map.new(actors, fn {name, actor} ->
+             {name, Ash.can?({Image, :record_variants}, actor)}
+           end) ==
              %{owner: false, other: false, moderator: false, pipeline: true}
 
     refute Ash.can?({Image, :record_variants}, nil)
@@ -100,8 +105,9 @@ defmodule Flirtual.Media.ImagePolicyTest do
   # Catches: the pipeline's token, or no session, minting upload tokens or editing a profile.
   test "uploads and profile images are for signed-in users", context do
     for action <- [:create_upload, :set_profile_images] do
-      assert {action, Ash.can?({Image, action}, context.other), Ash.can?({Image, action}, %Pipeline{}),
-              Ash.can?({Image, action}, nil)} == {action, true, false, false}
+      assert {action, Ash.can?({Image, action}, context.other),
+              Ash.can?({Image, action}, %Pipeline{}), Ash.can?({Image, action}, nil)} ==
+               {action, true, false, false}
     end
   end
 
@@ -109,7 +115,9 @@ defmodule Flirtual.Media.ImagePolicyTest do
   test "only moderators search images by hash", context do
     for action <- [:similar, :search] do
       assert {action,
-              Map.new(viewers(context), fn {name, actor} -> {name, Ash.can?({Image, action}, actor)} end)} ==
+              Map.new(viewers(context), fn {name, actor} ->
+                {name, Ash.can?({Image, action}, actor)}
+              end)} ==
                {action, %{owner: false, other: false, moderator: true}}
     end
   end

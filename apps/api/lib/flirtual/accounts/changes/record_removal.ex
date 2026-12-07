@@ -1,15 +1,12 @@
 defmodule Flirtual.Accounts.Changes.RecordRemoval do
   @moduledoc """
-  Records which admin removed someone's account, and tells the other admins. Account pruning
-  removes accounts without an actor, and records nothing.
+  Records which admin deleted someone's account, and tells the other admins.
   """
   use Ash.Resource.Change
 
   alias Flirtual.{Discord, Moderation}
 
   @impl true
-  def change(changeset, _options, %{actor: nil}), do: changeset
-
   def change(changeset, _options, %{actor: admin}) do
     Ash.Changeset.after_action(changeset, fn _changeset, user ->
       with {:ok, _} <-

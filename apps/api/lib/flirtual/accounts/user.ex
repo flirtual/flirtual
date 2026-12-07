@@ -41,6 +41,7 @@ defmodule Flirtual.Accounts.User do
   alias Flirtual.Profiles.Profile
 
   alias Flirtual.LegacyShortUUID
+  alias Flirtual.Validations.ActsOn
 
   alias Flirtual.Accounts.User.Computed
 
@@ -945,15 +946,15 @@ defmodule Flirtual.Accounts.User do
 
     destroy :destroy do
       description """
-      Deletes the user's own account, saying why they're leaving. A banned account's image
-      hashes outlive it, and its moderation history stays.
+      Deletes an account: the user's own, saying why they're leaving and confirming their
+      password, or someone's as an admin, which is recorded. Account pruning deletes without an
+      actor. A banned account's image hashes outlive it, and its moderation history stays.
       """
 
       require_atomic? false
 
       argument :reason, :string,
-        allow_nil?: false,
-        description: "Why they're leaving: a `delete-reasons` id."
+        description: "Why they're leaving, for their own account: a `delete-reasons` id."
 
       argument :comment, :string,
         default: "",
@@ -961,36 +962,14 @@ defmodule Flirtual.Accounts.User do
 
       argument :current_password, :string, sensitive?: true
 
+      validate present(:reason), where: [{ActsOn, whose: :own}]
       validate {Flirtual.Moderation.Validations.Entry, argument: :reason, of: DeleteReason}
-      validate {Password, rule: :current}
+      validate {Password, rule: :current}, where: [{ActsOn, whose: :own}]
 
       change set_context(%{data_layer: %{repo_opts: [timeout: :timer.minutes(2)]}})
       change Changes.DeleteAccount
-      change Changes.RecordExitSurvey
-      # From the data, not the record: field policies hide its store ids from its own user.
-      emit Flirtual.Accounts.Signals, :user_deleted,
-        fields: [user_id: :id],
-        values: [
-          email: previous(:email),
-          listmonk_id: previous(:listmonk_id),
-          chargebee_id: previous(:chargebee_id),
-          revenuecat_id: previous(:revenuecat_id)
-        ]
-
-      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
-    end
-
-    destroy :remove do
-      description """
-      Deletes someone's account, as an admin, or as account pruning without an actor. A banned
-      account's image hashes outlive it, and its moderation history stays.
-      """
-
-      require_atomic? false
-
-      change set_context(%{data_layer: %{repo_opts: [timeout: :timer.minutes(2)]}})
-      change Changes.DeleteAccount
-      change Changes.RecordRemoval
+      change Changes.RecordExitSurvey, where: [{ActsOn, whose: :own}]
+      change Changes.RecordRemoval, where: [{ActsOn, whose: :others}]
       # From the data, not the record: field policies hide its store ids from its own user.
       emit Flirtual.Accounts.Signals, :user_deleted,
         fields: [user_id: :id],
@@ -1084,11 +1063,12 @@ defmodule Flirtual.Accounts.User do
     end
 
     policy action(:destroy) do
-      description "the user, banned or not"
+      description "the user, banned or not, and admins"
       authorize_if expr(id == ^actor(:id))
+      authorize_if {Checks.ActorHasTag, tag: :admin}
     end
 
-    policy action([:remove, :impersonate]) do
+    policy action(:impersonate) do
       description "an admin"
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end

@@ -7699,7 +7699,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Deletes the actor's own image.",
+        "summary": "Deletes an image. A moderator deleting someone else's keeps a copy for the record, so a\nre-upload is caught.\n",
         "tags": [
           "image"
         ]
@@ -7807,61 +7807,6 @@
           }
         },
         "summary": "Deletes an illegal image, keeping a copy in quarantine as the law requires.",
-        "tags": [
-          "image"
-        ]
-      }
-    },
-    "/v2/images/{id}/remove": {
-      "delete": {
-        "operationId": "removeImage",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Destroyed."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Removes someone else's image as a moderator, keeping a copy for the record, so a\nre-upload is caught.\n",
         "tags": [
           "image"
         ]
@@ -15266,18 +15211,18 @@
                     ]
                   },
                   "reason": {
-                    "description": "Why they're leaving: a `delete-reasons` id.",
-                    "type": "string"
+                    "description": "Why they're leaving, for their own account: a `delete-reasons` id.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
-                "required": [
-                  "reason"
-                ],
                 "type": "object"
               }
             }
           },
-          "required": true
+          "required": false
         },
         "responses": {
           "204": {
@@ -15314,7 +15259,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Deletes the user's own account, saying why they're leaving. A banned account's image\nhashes outlive it, and its moderation history stays.\n",
+        "summary": "Deletes an account: the user's own, saying why they're leaving and confirming their\npassword, or someone's as an admin, which is recorded. Account pruning deletes without an\nactor. A banned account's image hashes outlive it, and its moderation history stays.\n",
         "tags": [
           "user"
         ]
@@ -16353,61 +16298,6 @@
           }
         },
         "summary": "Where the signed-in user stands with another.",
-        "tags": [
-          "user"
-        ]
-      }
-    },
-    "/v2/users/{id}/remove": {
-      "delete": {
-        "operationId": "removeUser",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "example": "adBxtWMVuzFnCV2onyknAM",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Destroyed."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The request is invalid."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
-          }
-        },
-        "summary": "Deletes someone's account, as an admin, or as account pruning without an actor. A banned\naccount's image hashes outlive it, and its moderation history stays.\n",
         "tags": [
           "user"
         ]

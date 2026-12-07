@@ -110,7 +110,8 @@ defmodule FlirtualWeb.UsersRestTest do
     user
   end
 
-  defp event!(filter), do: Event |> Ash.Query.filter_input(filter) |> Ash.read_one!(authorize?: false)
+  defp event!(filter),
+    do: Event |> Ash.Query.filter_input(filter) |> Ash.read_one!(authorize?: false)
 
   defp set!(%{id: id}, fields), do: id |> get() |> Ash.Seed.update!(fields)
 
@@ -298,6 +299,7 @@ defmodule FlirtualWeb.UsersRestTest do
     test "makes a whole account, signs in to it, and asks to confirm the email", %{ip: ip} do
       Oban.Testing.with_testing_mode(:manual, fn ->
         conn = sign_up(ip, %{email: "whole@users.test", notifications: false})
+
         user =
           :email
           |> get_by("whole@users.test")
@@ -411,6 +413,15 @@ defmodule FlirtualWeb.UsersRestTest do
                {400, %{"code" => "invalid_password", "fields" => ["current_password"]}, false}
     end
 
+    # Catches: someone leaving without saying why, now that an admin's deletion takes no reason.
+    test "refuses deleting your own account without a reason, keeping it" do
+      me = user!([])
+
+      conn = delete_as(me, "/v2/users/#{me.id}", %{})
+
+      assert {conn.status, error(conn)["fields"], is_nil(get(me.id))} == {400, ["reason"], false}
+    end
+
     # Catches: a banned user erasing what would recognise them, by deleting their account to
     # sign up again.
     test "a banned account's hashes outlive it, and anyone else's go with it" do
@@ -427,16 +438,17 @@ defmodule FlirtualWeb.UsersRestTest do
       assert Hash |> Ash.read!() |> Enum.map(& &1.hash) == ["hash-#{banned.id}"]
     end
 
-    # Catches: anyone able to delete someone else, or an admin's deletion going unrecorded.
-    test "removes someone else's account only for an admin, recording who" do
+    # Catches: anyone able to delete someone else, an admin's deletion going unrecorded, or an
+    # admin asked for the password of the account they're deleting.
+    test "deletes someone else's account only for an admin, recording who" do
       [them, me, admin] = [
-        user!(status: :visible),
+        user!(status: :visible, password: "their password"),
         user!([]),
         user!(tags: [:admin, :moderator])
       ]
 
-      assert delete_as(me, "/v2/users/#{them.id}/remove", %{}).status in [403, 404]
-      assert delete_as(admin, "/v2/users/#{them.id}/remove", %{}).status == 204
+      assert delete_as(me, "/v2/users/#{them.id}", %{}).status in [403, 404]
+      assert delete_as(admin, "/v2/users/#{them.id}", %{}).status == 204
 
       assert {get(them.id), event!(type: :deleted).moderator_id} ==
                {nil, admin.id}

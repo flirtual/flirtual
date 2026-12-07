@@ -30,7 +30,11 @@ defmodule Flirtual.Media.ImageActionsTest do
       Image
       |> Ash.Changeset.for_create(
         :record_variants,
-        %{original_file: original_file, external_id: Ecto.UUID.generate(), blur_id: Ecto.UUID.generate()},
+        %{
+          original_file: original_file,
+          external_id: Ecto.UUID.generate(),
+          blur_id: Ecto.UUID.generate()
+        },
         actor: %Pipeline{}
       )
       |> Ash.create()
@@ -55,12 +59,25 @@ defmodule Flirtual.Media.ImageActionsTest do
     # Catches: the order sent ignored, an image left out kept on the profile, or a stale id
     # (deleted on another device) failing the whole save.
     test "attaches uploads, keeps and reorders ids, and deletes the rest", %{owner: owner} do
-      kept = image(profile_id: owner.id, original_file: "00000000-0000-0000-0000-00000000000a", order: 0)
-      dropped = image(profile_id: owner.id, original_file: "00000000-0000-0000-0000-00000000000b", order: 1)
+      kept =
+        image(
+          profile_id: owner.id,
+          original_file: "00000000-0000-0000-0000-00000000000a",
+          order: 0
+        )
+
+      dropped =
+        image(
+          profile_id: owner.id,
+          original_file: "00000000-0000-0000-0000-00000000000b",
+          order: 1
+        )
+
       upload = "00000000-0000-0000-0000-00000000000c"
       stale = Flirtual.LegacyShortUUID.generate()
 
-      assert {:ok, _} = set_images(owner, [%{original_file: upload}, %{id: stale}, %{id: kept.id}])
+      assert {:ok, _} =
+               set_images(owner, [%{original_file: upload}, %{id: stale}, %{id: kept.id}])
 
       assert profile_images(owner) == [
                {"00000000-0000-0000-0000-00000000000c", 0},
@@ -114,7 +131,9 @@ defmodule Flirtual.Media.ImageActionsTest do
       assert {:error, _} = set_images(owner, [%{original_file: retained.original_file}])
       assert {:error, _} = record_variants(retained.original_file)
 
-      assert %Image{profile_id: nil, external_id: external_id} = Ash.get!(Image, retained.id, authorize?: false)
+      assert %Image{profile_id: nil, external_id: external_id} =
+               Ash.get!(Image, retained.id, authorize?: false)
+
       assert external_id == retained.external_id
     end
 
@@ -126,11 +145,11 @@ defmodule Flirtual.Media.ImageActionsTest do
 
   describe "destroy" do
     # Catches: a moderator's removal leaving no record, so a re-upload isn't caught.
-    test "a moderator removing someone's image records it, with its hash", context do
+    test "a moderator deleting someone's image records it, with its hash", context do
       removed = image(profile_id: context.owner.id, hash: 42)
 
       Oban.Testing.with_testing_mode(:manual, fn ->
-        assert :ok = Ash.destroy(removed, action: :remove, actor: context.moderator)
+        assert :ok = Ash.destroy(removed, actor: context.moderator)
       end)
 
       assert [%Event{type: :image_removed, details: %{"hash" => 42}}] =
@@ -194,13 +213,21 @@ defmodule Flirtual.Media.ImageActionsTest do
 
     defp post_variants(authorization, original_file) do
       conn =
-        conn(:post, "/v2/images/variants", Jason.encode!(%{
-          original_file: original_file,
-          external_id: Ecto.UUID.generate(),
-          blur_id: Ecto.UUID.generate()
-        }))
+        conn(
+          :post,
+          "/v2/images/variants",
+          Jason.encode!(%{
+            original_file: original_file,
+            external_id: Ecto.UUID.generate(),
+            blur_id: Ecto.UUID.generate()
+          })
+        )
         |> Plug.Conn.put_req_header("content-type", "application/json")
-        |> then(&if authorization, do: Plug.Conn.put_req_header(&1, "authorization", authorization), else: &1)
+        |> then(
+          &if authorization,
+            do: Plug.Conn.put_req_header(&1, "authorization", authorization),
+            else: &1
+        )
 
       Oban.Testing.with_testing_mode(:manual, fn -> FlirtualWeb.Endpoint.call(conn, []) end).status
     end

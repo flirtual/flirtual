@@ -5,7 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useSwipeable } from "react-swipeable";
 import { twMerge } from "tailwind-merge";
 
-import { deleteImage, quarantineImage, removeImage } from "@flirtual/api-client";
+import { deleteImage, quarantineImage } from "@flirtual/api-client";
 import type { User } from "~/api/user";
 import type { ProfileImage } from "~/api/user/profile/images";
 import { Button } from "~/components/button";
@@ -117,7 +117,6 @@ export const ImageToolbar: React.FC<{
 	const { t } = useTranslation();
 	const [locale] = useLocale();
 	const now = useMountTime();
-	const session = useOptionalSession();
 	const dialogs = useDialog();
 
 	const toasts = useToast();
@@ -249,10 +248,7 @@ export const ImageToolbar: React.FC<{
 								<button
 									type="button"
 									onClick={async () => {
-										// Removing someone else's image keeps a record of it; your own is just deleted.
-										const remove = userId === session?.user.id ? deleteImage : removeImage;
-
-										await remove({ path: { id: image.id } })
+										await deleteImage({ path: { id: image.id } })
 											.then(() => toasts.add(t("image_deleted")))
 											.catch(toasts.addError);
 
