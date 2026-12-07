@@ -9,6 +9,7 @@ defmodule AshRest.Test.Blog do
         index :read, cache_control: "public, max-age=60"
         patch :nickname_from_email, route: "/:id/nickname-from-email"
         patch :edit_posts, route: "/:id/posts"
+        put :tag, route: "/:id/tags", body: :tags
         post :sign_in, route: "/sign-in", on_success: {AshRest.Test.Blog, :sign_in_as, []}
         post :find, route: "/find"
         get :directory, route: "/directory"
@@ -211,6 +212,16 @@ defmodule AshRest.Test.Author do
              )
     end
 
+    update :tag do
+      require_atomic? false
+      argument :tags, {:array, :string}, allow_nil?: false
+
+      change fn changeset, _context ->
+        tags = Ash.Changeset.get_argument(changeset, :tags)
+        Ash.Changeset.change_attribute(changeset, :nickname, Enum.join(tags, ","))
+      end
+    end
+
     update :nickname_from_email do
       require_atomic? false
 
@@ -274,7 +285,7 @@ defmodule AshRest.Test.Author do
       authorize_if always()
     end
 
-    policy action([:nickname_from_email, :edit_posts]) do
+    policy action([:nickname_from_email, :edit_posts, :tag]) do
       authorize_if always()
     end
 

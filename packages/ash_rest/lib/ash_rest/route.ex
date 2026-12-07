@@ -14,6 +14,7 @@ defmodule AshRest.Route do
     :cache_control,
     :on_success,
     :read_action,
+    :body,
     param: :id,
     include: [],
     __spark_metadata__: nil
@@ -32,6 +33,7 @@ defmodule AshRest.Route do
           cache_control: String.t() | mfa() | nil,
           on_success: mfa() | nil,
           read_action: atom() | nil,
+          body: atom() | nil,
           param: atom(),
           include: list()
         }

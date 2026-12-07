@@ -33,6 +33,18 @@ defmodule AshRest.OpenApiTest do
     assert purge["content"]["application/json"]["schema"]["required"] == ["reason"]
   end
 
+  # Catches: a route's `body` input described inside an object, as the router no longer takes it.
+  test "a route's body is described as its one input", %{spec: spec} do
+    assert spec["paths"]["/authors/{id}/tags"]["put"]["requestBody"] == %{
+             "required" => true,
+             "content" => %{
+               "application/json" => %{
+                 "schema" => %{"type" => "array", "items" => %{"type" => "string"}}
+               }
+             }
+           }
+  end
+
   # Catches: the id a logged error is answered with missing from the error schema.
   test "an error may carry the id it was logged under", %{spec: spec} do
     error = spec["components"]["schemas"]["errors"]["properties"]["errors"]["items"]
@@ -93,6 +105,7 @@ defmodule AshRest.OpenApiTest do
              "get /authors/{id}" => "getAuthor",
              "patch /authors/{id}/nickname-from-email" => "nicknameAuthorFromEmail",
              "patch /authors/{id}/posts" => "editAuthorPosts",
+             "put /authors/{id}/tags" => "tagAuthor",
              "post /authors/sign-in" => "signAuthorIn",
              "post /authors/find" => "findAuthor",
              "get /authors/directory" => "getAuthorDirectory",

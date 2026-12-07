@@ -2,7 +2,7 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
   @moduledoc """
   Checks each route: its resource uses `AshRest.Resource`, its action is public and of a type
   the route can run, its `read_action` is a read on that resource, each path param is something
-  the action or that read can take, its `include` lies
+  the action or that read can take, its `body` is an input of the action, its `include` lies
   inside the resource's `includes` on a route that answers with records, no two routes answer
   the same method and path, and no two share an `operationId`.
   """
@@ -72,8 +72,16 @@ defmodule AshRest.Domain.Verifiers.VerifyRoutes do
         field = Route.field(route, param),
         not param?(resource, route, action, field),
         do: {route, "`:#{param}` in #{route.path} is #{param_rule(route, action)}"}
-      ) ++ include_problems(route, action)
+      ) ++ body_problems(route, action) ++ include_problems(route, action)
     end
+  end
+
+  defp body_problems(%Route{body: nil}, _action), do: []
+
+  defp body_problems(%Route{body: body} = route, action) do
+    if argument?(action, to_string(body)) or body in Map.get(action, :accept, []),
+      do: [],
+      else: [{route, "#{body} is not an input of #{inspect(action.name)}"}]
   end
 
   defp include_problems(%Route{include: []}, _action), do: []

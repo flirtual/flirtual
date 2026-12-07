@@ -76,6 +76,15 @@ defmodule AshRest.RouterTest do
       refute Map.has_key?(body, "email")
     end
 
+    # Catches: a route's `body` input still looked for under its own name, so the client
+    # repeats the route in the body; or a body of another shape let through.
+    test "a route's body is its one input, whole", %{ada: ada} do
+      assert {{200, %{"nickname" => "vr,irl"}},
+              {400, %{"errors" => [%{"code" => "invalid_body"}]}}} =
+               {send_json(:put, "/authors/#{ada.id}/tags", ada, ["vr", "irl"]),
+                send_json(:put, "/authors/#{ada.id}/tags", ada, %{tags: ["vr"]})}
+    end
+
     # Catches: the body ignored.
     # Catches: the hook skipped, given the rendered body instead of what the action returned,
     # or run for a write that failed, which would sign someone in on a refused request.

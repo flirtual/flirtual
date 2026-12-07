@@ -42,6 +42,12 @@ defmodule AshRest.VerifyRoutesTest do
     assert verify("get :read, include: [:author]") == ""
   end
 
+  # Catches: a `body` naming nothing the action takes, which every request would then fail.
+  test "a route's body must be an input of its action" do
+    assert verify("patch :update, body: :nope") =~ "nope is not an input of :update"
+    assert verify("patch :update, body: :title") == ""
+  end
+
   # Catches: a read_action that isn't a read failing only at request time, or a path param
   # checked against the primary read when the route finds its record with another.
   test "a write's path params may be arguments of its read_action, which must be a read" do

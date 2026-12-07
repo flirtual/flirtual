@@ -134,7 +134,7 @@ defmodule AshRest.Router do
   defp run(%Route{resource: resource} = route, path_params, conn, options) do
     action = Info.action(resource, route.action)
 
-    with {:ok, body} <- body(conn, options[:max_body_length]),
+    with {:ok, body} <- body(conn, route, action, options[:max_body_length]),
          {:ok, include} <- Includes.parse(conn.query_params["include"], resource, route.include) do
       write(route, action, listed(body, resource, action, conn), path_params, include, conn)
     end
@@ -370,8 +370,8 @@ defmodule AshRest.Router do
   defp split_arguments(action, params),
     do: Map.split(params, Enum.map(action.arguments, &to_string(&1.name)))
 
-  # The JSON object a write was sent.
-  defp body(conn, max_length) do
+  # The JSON object a write was sent, or, for a route with a `body`, that input's value.
+  defp body(conn, route, action, max_length) do
     conn =
       case conn.body_params do
         %Plug.Conn.Unfetched{} ->
@@ -392,13 +392,32 @@ defmodule AshRest.Router do
           conn
       end
 
-    case conn.body_params do
-      %{"_json" => _} ->
+    case {route.body, conn.body_params} do
+      {nil, %{"_json" => _}} ->
         {:error,
          %Error{status: 400, code: "invalid_body", message: "The body must be a JSON object"}}
 
-      params ->
+      {nil, params} ->
         {:ok, params}
+
+      {input, %{"_json" => value}} ->
+        {:ok, %{to_string(input) => value}}
+
+      # Ash would read an object's keys as the list's items.
+      {input, params} ->
+        if array_input?(route.resource, action, input),
+          do:
+            {:error,
+             %Error{status: 400, code: "invalid_body", message: "The body must be a JSON array"}},
+          else: {:ok, %{to_string(input) => params}}
+    end
+  end
+
+  defp array_input?(resource, action, name) do
+    case Enum.find(action.arguments, &(&1.name == name)) ||
+           Ash.Resource.Info.attribute(resource, name) do
+      %{type: {:array, _}} -> true
+      _input -> false
     end
   end
 

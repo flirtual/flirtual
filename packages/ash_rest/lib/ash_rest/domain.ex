@@ -40,6 +40,11 @@ defmodule AshRest.Domain do
   # A write may answer with more than its body, such as the session a sign-in starts.
   @write_route_schema @route_schema ++
                         [
+                          body: [
+                            type: :atom,
+                            doc:
+                              "The one input the whole request body is, such as a list or map, in place of a JSON object naming each input. For a route whose body would otherwise only repeat the route, as `PUT /profiles/:id/images` with `{\"images\": [...]}`."
+                          ],
                           on_success: [
                             type: :mfa,
                             doc:

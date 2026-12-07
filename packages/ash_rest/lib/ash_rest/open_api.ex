@@ -361,6 +361,19 @@ defmodule AshRest.OpenApi do
 
   defp request_body(_route, [], _managed, _context), do: nil
 
+  defp request_body(%Route{body: body}, inputs, managed, context) when not is_nil(body) do
+    input = Enum.find(inputs, &(&1.name == body))
+
+    %{
+      required: true,
+      content: %{
+        media_type([input]) => %{
+          schema: input |> input_schema(managed, context) |> describe([input.description])
+        }
+      }
+    }
+  end
+
   defp request_body(_route, inputs, managed, context) do
     %{
       required: Enum.any?(inputs, & &1.required?),
