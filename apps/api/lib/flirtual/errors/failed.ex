@@ -14,7 +14,7 @@ defimpl AshRest.ToRestError, for: Flirtual.Errors.Failed do
     %AshRest.Error{
       status: error.status,
       code: to_string(error.code),
-      message: Flirtual.Errors.Failed.message(error)
+      message: AshRest.Error.message(error)
     }
   end
 end

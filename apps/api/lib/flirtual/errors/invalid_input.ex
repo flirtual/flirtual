@@ -13,7 +13,7 @@ defimpl AshRest.ToRestError, for: Flirtual.Errors.InvalidInput do
     %AshRest.Error{
       status: 400,
       code: to_string(error.code),
-      message: Flirtual.Errors.InvalidInput.message(error),
+      message: AshRest.Error.message(error),
       fields: [error.field]
     }
   end

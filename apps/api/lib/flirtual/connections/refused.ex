@@ -28,7 +28,7 @@ defimpl AshRest.ToRestError, for: Flirtual.Connections.Refused do
     %AshRest.Error{
       status: 400,
       code: Atom.to_string(error.reason),
-      message: Flirtual.Connections.Refused.message(error)
+      message: AshRest.Error.message(error)
     }
   end
 end
