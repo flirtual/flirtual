@@ -264,7 +264,7 @@ export function useAdvancedFilterGroups(
 // The keys of the user's own tags, so the "I only want to see..." list can
 // show them first within each category.
 export function ownFilterKeys(profile: LooseIds<Profile>): Set<string> {
-	const tagKeys = (category: AdvancedFilterCategory, ids: Array<string> | null) =>
+	const tagKeys = (category: AdvancedFilterCategory, ids?: Array<string> | null) =>
 		(ids ?? []).map((id) => `${category}:${id}`);
 
 	const pole = (value: number | null | undefined, positive: string, negative: string) =>

@@ -45,7 +45,6 @@ defmodule AshRest.OpenApiTest do
     author = spec["components"]["schemas"]["author"]
 
     assert Enum.sort(author["required"]) == [
-             "email",
              "id",
              "is_actor",
              "name",
@@ -58,7 +57,7 @@ defmodule AshRest.OpenApiTest do
 
     assert author["properties"]["email"] == %{
              "type" => ["string", "null"],
-             "description" => "Only sent to the author; null otherwise."
+             "description" => "Only sent to the author."
            }
 
     assert author["properties"]["posts"]["description"] == "Only sent when included."
@@ -105,8 +104,8 @@ defmodule AshRest.OpenApiTest do
              "get /posts/by-slugs" => "listPostBySlugs",
              "get /posts/featured" => "getPostFeatured",
              "get /posts/word-count" => "countWords",
-             "get /posts/word-ends" => "getPostWordEnds",
              "get /posts/word-stats" => "getPostWordStats",
+             "get /posts/word-ends" => "getPostWordEnds",
              "post /posts/word-count" => "wordPostCount",
              "post /posts/file-names" => "filePostNames",
              "get /posts/{id}" => "getPost",

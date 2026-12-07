@@ -16,7 +16,7 @@ import { PillEntryList } from "./entry-list";
 import { Pill } from "./pill";
 import { PillRows } from "./rows";
 
-function isDomsubMatch(value1: string | null, value2: string | null) {
+function isDomsubMatch(value1?: string | null, value2?: string | null) {
 	const a = new Set([value1, value2]);
 	return (
 		(value1 === "switch" && value2 === "switch")

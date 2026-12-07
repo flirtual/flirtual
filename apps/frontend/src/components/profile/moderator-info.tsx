@@ -28,7 +28,7 @@ import { ModeratorNoteDialog } from "./dialogs/moderator-note";
 import { ProfileModerationHistory } from "./moderation-history";
 import { getCountryName } from "./pill/country";
 
-function stripTimestamps(note: string | null): string {
+function stripTimestamps(note?: string | null): string {
 	if (!note) return "None";
 
 	const lines = note.split("\n");

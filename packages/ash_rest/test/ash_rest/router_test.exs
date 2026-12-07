@@ -67,11 +67,13 @@ defmodule AshRest.RouterTest do
   end
 
   describe "writes" do
-    test "a write sees the fields its actor may not read, and still sends them hidden",
+    test "a write sees the fields its actor may not read, and still leaves them out",
          %{ada: ada, bea: bea} do
       # Running the action on the record as the actor reads it, with its email forbidden.
-      assert {200, %{"nickname" => "ada@example.com", "email" => nil}} =
+      assert {200, %{"nickname" => "ada@example.com"} = body} =
                send_json(:patch, "/authors/#{ada.id}/nickname-from-email", bea, %{})
+
+      refute Map.has_key?(body, "email")
     end
 
     # Catches: the body ignored.
@@ -105,8 +107,10 @@ defmodule AshRest.RouterTest do
     # Catches: a record in a union dumped as stored, which sends the fields its field policies
     # hide; or the union's other members no longer answering as their type stores them.
     test "a union answers as its member, a record with only the fields the actor may see" do
-      assert {200, %{"name" => "Ada", "email" => nil}} =
+      assert {200, %{"name" => "Ada"} = ada} =
                send_json(:post, "/authors/find", nil, %{name: "Ada"})
+
+      refute Map.has_key?(ada, "email")
 
       assert {200, %{"name" => "Cy"}} = send_json(:post, "/authors/find", nil, %{name: "Cy"})
     end
@@ -243,14 +247,14 @@ defmodule AshRest.RouterTest do
   end
 
   describe "fields" do
-    # Catches: a hidden field leaking its value, or dropped so records of a type differ in keys.
-    test "a hidden field is null, like an empty one", %{ada: ada, bea: bea} do
+    # Catches: a hidden field leaking its value, or sent as null, which names every private
+    # field to whoever can't see it; or an empty field left out.
+    test "a hidden field is left out, and an empty one is null", %{ada: ada, bea: bea} do
       assert {200, body, _} = get("/authors/#{bea.id}", ada)
 
       assert body == %{
                "id" => bea.id,
                "name" => "Bea",
-               "email" => nil,
                "nickname" => "B",
                "name_length" => 3,
                "is_actor" => false
@@ -300,10 +304,6 @@ defmodule AshRest.RouterTest do
                get("/posts/word-stats?text=one+three+two", bea)
     end
 
-    test "path params reach the action as arguments", %{bea: bea} do
-      assert {200, %{"slug" => "out"}, _} = get("/posts/by-slug/out", bea)
-      assert {404, _, _} = get("/posts/by-slug/draft", bea)
-    end
     # Catches: a struct's field without a value left out, where the OpenAPI document requires
     # every field of a struct an action answers with.
     test "a generic action's struct answers with every field, null when it has no value",
@@ -311,6 +311,10 @@ defmodule AshRest.RouterTest do
       assert {200, %{"first" => "one", "last" => nil}, _} = get("/posts/word-ends?text=one", bea)
     end
 
+    test "path params reach the action as arguments", %{bea: bea} do
+      assert {200, %{"slug" => "out"}, _} = get("/posts/by-slug/out", bea)
+      assert {404, _, _} = get("/posts/by-slug/draft", bea)
+    end
 
     test "a query parameter given more than once reaches an array argument whole", %{ada: ada} do
       # Keeping only the last value, as Plug's own parsing of `?slugs=out&slugs=draft` does.

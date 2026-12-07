@@ -3,10 +3,10 @@ defmodule AshRest.OpenApi do
   The OpenAPI 3.1 document for an `AshRest.Router`, built from `Ash.Info.Manifest` so field
   and input types are Ash's own.
 
-  It states the serializer's contract: every field is `required`, and may be `null` when it
-  may have no value or sits behind a field policy, which it then describes; a relationship is
-  optional and sent only when included. So a generated client never promises a value the
-  viewer can't see. A custom type documents itself by exporting `json_schema/1`, which takes
+  It states the serializer's contract: a field is `required` and may be `null` when it may
+  have no value; a field behind a field policy, which it then describes, is optional, sent
+  only to those its policy allows; a relationship is optional and sent only when included. So
+  a generated client never promises a value the viewer can't see. A custom type documents itself by exporting `json_schema/1`, which takes
   its constraints, as for AshJsonApi. A map argument that `manage_relationship` passes on is
   described as the inputs of the action it reaches.
   """
@@ -123,7 +123,7 @@ defmodule AshRest.OpenApi do
             {name, relationship_schema(relationship)}
           end)
         ),
-      required: fields |> Enum.map(fn {name, _} -> name end) |> Enum.sort(),
+      required: for({name, _} <- fields, is_nil(restricted[name]), do: name) |> Enum.sort(),
       additionalProperties: false
     }
     |> compact()
@@ -132,8 +132,8 @@ defmodule AshRest.OpenApi do
   defp field_schema(field, audience, context) do
     field.type
     |> type_schema(context)
-    |> nullable(field.allow_nil? or not is_nil(audience))
-    |> describe([field.description, audience && "Only sent to #{audience}; null otherwise."])
+    |> nullable(field.allow_nil?)
+    |> describe([field.description, audience && "Only sent to #{audience}."])
   end
 
   defp relationship_schema(%{cardinality: :many, destination: destination}) do
