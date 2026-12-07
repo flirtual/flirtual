@@ -11344,53 +11344,44 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "advanced_filters": {
-                    "items": {
-                      "properties": {
-                        "category": {
-                          "enum": [
-                            "gender",
-                            "sexuality",
-                            "relationships",
-                            "monopoly",
-                            "interest",
-                            "game",
-                            "platform",
-                            "personality",
-                            "domsub",
-                            "country",
-                            "language",
-                            "kink"
-                          ],
-                          "type": "string"
-                        },
-                        "kind": {
-                          "enum": [
-                            "include",
-                            "exclude"
-                          ],
-                          "type": "string"
-                        },
-                        "value": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "kind",
-                        "category",
-                        "value"
+                "items": {
+                  "properties": {
+                    "category": {
+                      "enum": [
+                        "gender",
+                        "sexuality",
+                        "relationships",
+                        "monopoly",
+                        "interest",
+                        "game",
+                        "platform",
+                        "personality",
+                        "domsub",
+                        "country",
+                        "language",
+                        "kink"
                       ],
-                      "type": "object"
+                      "type": "string"
                     },
-                    "type": "array"
-                  }
+                    "kind": {
+                      "enum": [
+                        "include",
+                        "exclude"
+                      ],
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "category",
+                    "value"
+                  ],
+                  "type": "object"
                 },
-                "required": [
-                  "advanced_filters"
-                ],
-                "type": "object"
+                "type": "array"
               }
             }
           },
@@ -11579,84 +11570,75 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
                 "properties": {
-                  "custom_weights": {
-                    "properties": {
-                      "custom_interests": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "default_interests": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "domsub": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "games": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "kinks": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "languages": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "likes": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "location": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "monopoly": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "personality": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "relationship_types": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      }
-                    },
-                    "required": [],
-                    "type": "object"
+                  "custom_interests": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "default_interests": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "domsub": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "games": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "kinks": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "languages": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "likes": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "location": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "monopoly": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "personality": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "relationship_types": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
                   }
                 },
-                "required": [
-                  "custom_weights"
-                ],
+                "required": [],
                 "type": "object"
               }
             }
@@ -11901,66 +11883,57 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "images": {
-                    "items": {
-                      "properties": {
-                        "author_id": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "author_name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "id": {
-                          "example": "adBxtWMVuzFnCV2onyknAM",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "original_file": {
-                          "format": "uuid",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "stereo": {
-                          "type": [
-                            "boolean",
-                            "null"
-                          ]
-                        },
-                        "world_id": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "world_name": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [],
-                      "type": "object"
+                "items": {
+                  "properties": {
+                    "author_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     },
-                    "type": "array"
-                  }
+                    "author_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "id": {
+                      "example": "adBxtWMVuzFnCV2onyknAM",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "original_file": {
+                      "format": "uuid",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "stereo": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "world_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "world_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [],
+                  "type": "object"
                 },
-                "required": [
-                  "images"
-                ],
-                "type": "object"
+                "type": "array"
               }
             }
           },
@@ -12492,31 +12465,22 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": false,
-                "properties": {
-                  "prompts": {
-                    "items": {
-                      "properties": {
-                        "prompt": {
-                          "type": "string"
-                        },
-                        "response": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "prompt",
-                        "response"
-                      ],
-                      "type": "object"
+                "items": {
+                  "properties": {
+                    "prompt": {
+                      "type": "string"
                     },
-                    "type": "array"
-                  }
+                    "response": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "prompt",
+                    "response"
+                  ],
+                  "type": "object"
                 },
-                "required": [
-                  "prompts"
-                ],
-                "type": "object"
+                "type": "array"
               }
             }
           },

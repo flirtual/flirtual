@@ -54,7 +54,7 @@ export const Location2025: FC<{ onSaved?: () => void }> = ({ onSaved }) => {
 								}),
 								updateCustomWeights.mutateAsync({
 									path: { profile_id: user.id },
-									body: { custom_weights: { location: weightLocation } }
+									body: { location: weightLocation }
 								}),
 								applyGeolocation(geolocation).catch(toasts.addError)
 							]);

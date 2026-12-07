@@ -17,7 +17,7 @@ defmodule Flirtual.Media do
       base_route "/profiles/:profile_id/images", Image do
         param :image_id
 
-        put :set_profile_images, route: "/", operation_id: "setProfileImages"
+        put :set_profile_images, route: "/", operation_id: "setProfileImages", body: :images
         delete :destroy, operation_id: "deleteImage"
       end
 

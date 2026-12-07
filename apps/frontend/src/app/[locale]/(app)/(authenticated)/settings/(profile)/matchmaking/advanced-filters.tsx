@@ -16,7 +16,7 @@ import type { AdvancedFilterGroup, AdvancedFilterOption } from "./advanced-filte
 export const maximumAdvancedFilters = 30;
 
 type AdvancedFilterCategory = AdvancedFilter["category"];
-type AdvancedFilterInput = UpdateProfileAdvancedFiltersData["body"]["advanced_filters"][number];
+type AdvancedFilterInput = UpdateProfileAdvancedFiltersData["body"][number];
 
 // "Popular" interest-category listed separately.
 const popularInterestCategory = "popular";

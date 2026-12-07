@@ -14,15 +14,21 @@ defmodule Flirtual.Profiles do
         patch :update_personality, route: "/:profile_id/personality", read_action: :by_reference
         patch :update_colors, route: "/:profile_id/colors", read_action: :by_reference
         patch :update_geolocation, route: "/:profile_id/geolocation", read_action: :by_reference
-        patch :update_prompts, route: "/:profile_id/prompts", read_action: :by_reference
+
+        patch :update_prompts,
+          route: "/:profile_id/prompts",
+          read_action: :by_reference,
+          body: :prompts
 
         patch :update_custom_weights,
           route: "/:profile_id/custom-weights",
-          read_action: :by_reference
+          read_action: :by_reference,
+          body: :custom_weights
 
         patch :update_advanced_filters,
           route: "/:profile_id/advanced-filters",
-          read_action: :by_reference
+          read_action: :by_reference,
+          body: :advanced_filters
       end
 
       base_route "/profiles", Flirtual.Profiles.ProfilePreferences do

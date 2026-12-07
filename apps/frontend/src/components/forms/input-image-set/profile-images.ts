@@ -25,17 +25,15 @@ export async function saveProfileImages(userId: string, images: Array<ImageSetVa
 
 	await setProfileImages({
 		path: { profile_id: userId },
-		body: {
-			images: images.map((image) => image.uploaded
-				? {
-						original_file: image.id,
-						stereo: image.stereo,
-						author_id: image.authorId,
-						author_name: image.authorName,
-						world_id: image.worldId,
-						world_name: image.worldName
-					}
-				: { id: image.id })
-		}
+		body: images.map((image) => image.uploaded
+			? {
+					original_file: image.id,
+					stereo: image.stereo,
+					author_id: image.authorId,
+					author_name: image.authorName,
+					world_id: image.worldId,
+					world_name: image.worldName
+				}
+			: { id: image.id })
 	});
 }

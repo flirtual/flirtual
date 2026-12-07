@@ -167,26 +167,22 @@ export const MatchmakingForm: FC = () => {
 					updateCustomWeights.mutateAsync({
 						path: { profile_id: user.id },
 						body: {
-							custom_weights: {
-								location: values.weight_location,
-								custom_interests: values.weight_custom_interests,
-								default_interests: values.weight_default_interests,
-								domsub: values.weight_domsub,
-								games: values.weight_games,
-								kinks: values.weight_kinks,
-								likes: values.weight_likes,
-								relationship_types: values.weight_relationship_types,
-								monopoly: values.weight_monopoly,
-								languages: values.weight_languages,
-								personality: values.weight_personality
-							}
+							location: values.weight_location,
+							custom_interests: values.weight_custom_interests,
+							default_interests: values.weight_default_interests,
+							domsub: values.weight_domsub,
+							games: values.weight_games,
+							kinks: values.weight_kinks,
+							likes: values.weight_likes,
+							relationship_types: values.weight_relationship_types,
+							monopoly: values.weight_monopoly,
+							languages: values.weight_languages,
+							personality: values.weight_personality
 						}
 					}),
 					advancedFilters && updateAdvancedFilters.mutateAsync({
 						path: { profile_id: user.id },
-						body: {
-							advanced_filters: selectionsToAdvancedFilters(values.advancedIncludes, values.advancedExcludes)
-						}
+						body: selectionsToAdvancedFilters(values.advancedIncludes, values.advancedExcludes)
 					})
 				]);
 
