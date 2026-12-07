@@ -41,13 +41,15 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Received do
   end
 
   @doc "Likes someone is waiting to answer."
-  def unanswered(user_id) do
+  def unanswered(user_id), do: expr(target_id == ^user_id and ^waiting())
+
+  @doc "Whether a like is still waiting for whoever it's for to answer."
+  def waiting do
     expr(
-      target_id == ^user_id and type == :like and not blocked and
-        exists(profile.user, status == :visible) and
+      type == :like and not blocked and exists(profile.user, status == :visible) and
         not exists(
           LikesAndPasses,
-          profile_id == ^user_id and target_id == parent(profile_id) and
+          profile_id == parent(target_id) and target_id == parent(profile_id) and
             (type == :like or source in [:likes, :unknown])
         )
     )
