@@ -11,6 +11,7 @@ defmodule AshRest do
   one shape (`AshRest.Error`).
 
   `get` and `index` routes run reads, and `get` also a generic action; `post` runs creates,
-  `patch` and `put` updates, and `delete` destroys or updates, and each also generic actions.
+  `patch` and `put` updates, and `delete` destroys, and each also generic actions. `post` and
+  `delete` also run updates that add to or take away from what a record holds.
   """
 end

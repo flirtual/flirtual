@@ -433,7 +433,7 @@ defmodule AshRest.OpenApi do
       {"400", "The request is invalid.", true},
       {"403", "The actor may not do this.", type not in [:get, :index]},
       {"404", "There is nothing here the actor may read.",
-       type in [:get, :patch, :put, :delete] and action.type != :action}
+       (type == :get and action.type == :read) or action.type in [:update, :destroy]}
     ]
     |> Enum.filter(fn {_status, _description, documented?} -> documented? end)
     |> Map.new(fn {status, description, _} -> {status, error_response(description)} end)

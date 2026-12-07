@@ -142,14 +142,16 @@ defmodule AshRest.RouterTest do
                  }}}
     end
 
-    # Catches: `put` not answering, or a `delete` that runs an update refused or answered as if
-    # it destroyed the record.
-    test "put sets with an update, and delete takes away with one" do
+    # Catches: `put` not answering, or a `post` or `delete` that runs an update refused, run as
+    # a create, or answered as if it destroyed the record.
+    test "post adds, put sets and delete takes away, with updates" do
       me = Ash.create!(Member, %{name: "Me"})
 
-      assert {send_json(:put, "/members/me/name", me, %{name: "Set"}),
+      assert {send_json(:post, "/members/me/nicknames", me, %{nickname: "Too"}),
+              send_json(:put, "/members/me/name", me, %{name: "Set"}),
               send_json(:delete, "/members/me/name", me, nil)} ==
-               {{200, %{"id" => me.id, "name" => "Set"}}, {200, %{"id" => me.id, "name" => nil}}}
+               {{200, %{"id" => me.id, "name" => "Me Too"}},
+                {200, %{"id" => me.id, "name" => "Set"}}, {200, %{"id" => me.id, "name" => nil}}}
     end
 
     test "a create takes its inputs from the body", %{ada: ada} do

@@ -55,6 +55,7 @@ defmodule AshRest.Test.Blog do
         )
 
         delete(:clear_name, route: "/:reference/name", read_action: :by_reference)
+        post(:add_nickname, route: "/:reference/nicknames", read_action: :by_reference)
       end
     end
   end
@@ -129,6 +130,16 @@ defmodule AshRest.Test.Member do
 
     update :clear_name do
       change set_attribute(:name, nil)
+    end
+
+    update :add_nickname do
+      argument :nickname, :string, allow_nil?: false
+      require_atomic? false
+
+      change fn changeset, _context ->
+        nickname = Ash.Changeset.get_argument(changeset, :nickname)
+        Ash.Changeset.change_attribute(changeset, :name, changeset.data.name <> " " <> nickname)
+      end
     end
   end
 

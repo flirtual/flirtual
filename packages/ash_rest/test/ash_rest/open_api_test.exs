@@ -117,7 +117,8 @@ defmodule AshRest.OpenApiTest do
              "patch /members/{reference}" => "renameMember",
              "delete /members/{reference}" => "deleteMember",
              "put /members/{reference}/name" => "setMemberName",
-             "delete /members/{reference}/name" => "clearMemberName"
+             "delete /members/{reference}/name" => "clearMemberName",
+             "post /members/{reference}/nicknames" => "addMemberNickname"
            }
   end
 

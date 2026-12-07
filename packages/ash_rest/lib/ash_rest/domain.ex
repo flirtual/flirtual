@@ -84,10 +84,14 @@ defmodule AshRest.Domain do
     target: AshRest.Route,
     auto_set_fields: [type: :post],
     describe:
-      "Runs a create action, answering 201 with the record, or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; path params are arguments. The default route is `/`.",
-    examples: ["post :create", ~s(post :respond, route: "/:id/respond")],
+      "Runs a create action, answering 201 with the record; an update action, as `patch` does, for a write that adds to what the record holds; or a generic action, answering 200 with what it returns (204 when it returns nothing). The JSON body holds the action's inputs; path params are arguments, or name the record an update runs on. The default route is `/`.",
+    examples: [
+      "post :create",
+      ~s(post :respond, route: "/:id/respond"),
+      ~s(post :add_push_token, route: "/:id/push-tokens")
+    ],
     args: [:action],
-    schema: @write_route_schema
+    schema: @finding_route_schema
   }
 
   @patch %Spark.Dsl.Entity{

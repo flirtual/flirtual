@@ -25,7 +25,7 @@ from the same resources.
   is what a generated client names its function, and can be set with `operation_id`.
 - **Reads carry an `ETag`**, and a matching `If-None-Match` gets a 304. A route's
   `cache_control` sets its `Cache-Control`, as a value or worked out from the request.
-- **A write finds its record with any read.** A `patch`, `put` or `delete` passes the path params that
+- **A write finds its record with any read.** An update or destroy passes the path params that
   are arguments of its `read_action` (the primary read by default) to that read, so a path can
   name a record by something other than a field, such as `me` for the actor.
 - **A write can answer with more than its body.** A write route's `on_success` gets the conn
@@ -33,7 +33,8 @@ from the same resources.
   as the session cookie a sign-in starts, and the actor a generic action's answer is loaded for.
 
 Routes are `get` and `index` over read actions, `post` over create actions, `patch` and `put`
-over update actions, and `delete` over destroy actions, or updates that take something away;
+over update actions, and `delete` over destroy actions; `post` and `delete` also run updates
+that add to or take away from what a record holds;
 each but `index` also runs generic actions, and a generic action behind `get` takes its inputs
 from the query and answers with an `ETag`, like a read. `mix ash_rest.open_api` writes the OpenAPI 3.1 document to a file, or with
 `--check` fails when it is out of date.

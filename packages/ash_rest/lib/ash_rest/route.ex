@@ -67,7 +67,7 @@ defmodule AshRest.Route do
   @spec action_types(type()) :: [Ash.Resource.Actions.action_type()]
   def action_types(:get), do: [:read, :action]
   def action_types(:index), do: [:read]
-  def action_types(:post), do: [:create, :action]
+  def action_types(:post), do: [:create, :update, :action]
   def action_types(:patch), do: [:update, :action]
   def action_types(:put), do: [:update, :action]
   def action_types(:delete), do: [:destroy, :update, :action]

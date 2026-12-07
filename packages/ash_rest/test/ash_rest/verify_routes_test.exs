@@ -55,11 +55,12 @@ defmodule AshRest.VerifyRoutesTest do
     assert verify(~s(patch :update, route: "/:slugs", read_action: :by_slugs)) == ""
   end
 
-  # Catches: a delete that takes something away with an update warned about, or a put that
-  # runs a create let through.
-  test "put and delete run updates, and put no creates" do
-    assert {verify(~s(put :update, route: "/:id/x")), verify(~s(delete :update, route: "/:id/x")),
+  # Catches: a post or delete that adds or takes away with an update warned about, or a put
+  # that runs a create let through.
+  test "post, put and delete run updates, and put no creates" do
+    assert {verify(~s(post :update, route: "/:id/x")), verify(~s(put :update, route: "/:id/x")),
+            verify(~s(delete :update, route: "/:id/x")),
             verify(~s(put :create, route: "/:id/x")) =~ "is not a public update or action"} ==
-             {"", "", true}
+             {"", "", "", true}
   end
 end
