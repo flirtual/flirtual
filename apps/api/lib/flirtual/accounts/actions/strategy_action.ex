@@ -49,10 +49,10 @@ defmodule Flirtual.Accounts.Actions.StrategyAction do
   @doc """
   The user a strategy signed in, read again as themselves, with the new session's `token` in
   metadata. The strategy read them as nobody, through no policy of theirs; this reads them as
-  the actor every request has (`Flirtual.User`), so they get what they may see.
+  the actor every request has (`Flirtual.Accounts.get_actor/1`), so they get what they may see.
   """
   def signed_in(%resource{} = user, token) do
-    with {:ok, user} <- Ash.get(resource, user.id, actor: Flirtual.Users.get(user.id)),
+    with {:ok, user} <- Ash.get(resource, user.id, actor: Flirtual.Accounts.get_actor!(user.id)),
          do: {:ok, Ash.Resource.put_metadata(user, :token, token)}
   end
 end

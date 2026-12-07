@@ -26,7 +26,7 @@ defmodule Flirtual.Catalog.Config do
     action :count_users, :integer do
       description "How many accounts exist, for the landing page."
       allow_nil? false
-      run fn _input, _context -> {:ok, Flirtual.Users.count()} end
+      run fn _input, _context -> {:ok, Ash.count!(Flirtual.Accounts.User, authorize?: false)} end
     end
   end
 
