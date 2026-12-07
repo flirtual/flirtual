@@ -16,7 +16,7 @@ defmodule Flirtual.Chat.Actions.Revise do
   def run(input, _options, %{actor: actor}) do
     %{conversation_id: conversation_id, id: message_id} = input.arguments
 
-    with :ok <- Writer.check(actor, :action),
+    with :ok <- Writer.spend(actor, :action),
          {:ok, change} <- change(input) do
       result =
         Repo.transaction(fn ->

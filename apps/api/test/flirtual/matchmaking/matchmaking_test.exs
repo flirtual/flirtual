@@ -354,6 +354,16 @@ defmodule Flirtual.MatchmakingTest do
       assert respond(viewer, other, :like, :love) == {:error, :already_responded}
     end
 
+    # Catches responses from someone with a warning to read, or a refusal the app can't tell
+    # apart, so it never shows them the warning.
+    test "is refused, saying why, while a warning waits to be read" do
+      viewer = Ash.Seed.update!(viewer!(), %{moderator_message: "Be kind"})
+      other = man!("other")
+
+      assert {:error, %{errors: [%Flirtual.Moderation.Errors.WarningUnacknowledged{}]}} =
+               Matchmaking.respond(other.id, :like, :love, actor: load(viewer))
+    end
+
     # Catches likes still going through to someone on either side of a block.
     test "is refused across a block" do
       viewer = viewer!()

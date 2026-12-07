@@ -33,7 +33,7 @@ defmodule Flirtual.Chat.Actions.Send do
   def run(input, _options, %{actor: actor}) do
     conversation_id = input.arguments.conversation_id
 
-    with :ok <- Writer.check(actor, :send),
+    with :ok <- Writer.spend(actor, :send),
          {:ok, draft} <- Draft.parse(input.arguments),
          {:ok, reply_to} <- reply_target(conversation_id, input.arguments[:reply_to_id]) do
       other_ids = other_ids(conversation_id, actor.id)

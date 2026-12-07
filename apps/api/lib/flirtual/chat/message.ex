@@ -155,6 +155,8 @@ defmodule Flirtual.Chat.Message do
     end
 
     policy action([:send, :edit, :delete, :react]) do
+      forbid_unless Flirtual.Checks.ActorActive
+      forbid_unless Flirtual.Checks.ActorAcknowledged
       authorize_if {Checks.ReachesConversation, access: :write}
     end
 

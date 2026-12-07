@@ -18,7 +18,7 @@ defmodule Flirtual.Chat.Actions.React do
     %{conversation_id: conversation_id, id: message_id, emoji: emoji, add: add?} =
       input.arguments
 
-    with :ok <- Writer.check(actor, :action),
+    with :ok <- Writer.spend(actor, :action),
          true <- valid_emoji?(emoji) || Writer.error(:invalid_emoji) do
       result =
         Repo.transaction(fn ->

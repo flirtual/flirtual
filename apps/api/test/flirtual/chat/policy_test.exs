@@ -91,6 +91,23 @@ defmodule Flirtual.Chat.PolicyTest do
 
   defp promote(user, tags), do: Ash.Seed.update!(user, %{tags: tags})
 
+  # Bug: someone who deactivated their account, or hasn't read a moderator's warning, still
+  # writing; or refused without the reason the app explains.
+  test "writing needs an active account that has read its warnings", %{sender: sender} do
+    for {fields, reason} <- [
+          {%{deactivated_at: DateTime.utc_now()}, :account_deactivated},
+          {%{moderator_message: "Be kind"}, :warning_unacknowledged}
+        ] do
+      viewer = sender |> Ash.Seed.update!(fields) |> Flirtual.Test.Accounts.reload!()
+      {:error, error} = send_message(viewer)
+
+      assert {Chat.Error.reason(error), Chat.can_send_message?(viewer, @conversation, %{text: "hi"})} ==
+               {reason, false}
+
+      Ash.Seed.update!(viewer, %{deactivated_at: nil, moderator_message: nil})
+    end
+  end
+
   test "someone else's unread conversations stay theirs", %{sender: sender, recipient: recipient} do
     {:ok, _} = send_message(sender)
 

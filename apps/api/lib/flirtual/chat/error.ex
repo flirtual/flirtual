@@ -2,10 +2,13 @@ defmodule Flirtual.Chat.Error do
   @moduledoc """
   Why a chat action refused, as the reason clients are sent: `empty_message`,
   `message_too_long`, `invalid_message`, `invalid_client_id`, `invalid_emoji`,
-  `too_many_reactions`, `message_not_found`, `rate_limited`, `account_banned`,
-  `account_deactivated`, `warning_unacknowledged`, `chat_disabled`.
+  `too_many_reactions`, `message_not_found`, `rate_limited`, `chat_disabled`; and, from the
+  policies, `account_deactivated` and `warning_unacknowledged`.
   """
   use Splode.Error, fields: [:reason], class: :invalid
+
+  alias Flirtual.Accounts.Errors.AccountDeactivated
+  alias Flirtual.Moderation.Errors.WarningUnacknowledged
 
   def message(%{reason: reason}), do: "Chat refused: #{reason}"
 
@@ -15,6 +18,8 @@ defmodule Flirtual.Chat.Error do
   def reason(%{errors: errors}) when is_list(errors) do
     Enum.find_value(errors, :internal_server_error, fn
       %__MODULE__{reason: reason} -> reason
+      %AccountDeactivated{} -> :account_deactivated
+      %WarningUnacknowledged{} -> :warning_unacknowledged
       %Ash.Error.Forbidden.Policy{} -> :not_found
       %Ash.Error.Query.NotFound{} -> :not_found
       _ -> nil
@@ -27,9 +32,6 @@ defmodule Flirtual.Chat.Error do
     @statuses %{
       message_not_found: 404,
       rate_limited: 429,
-      account_banned: 403,
-      account_deactivated: 403,
-      warning_unacknowledged: 403,
       chat_disabled: 404
     }
 
