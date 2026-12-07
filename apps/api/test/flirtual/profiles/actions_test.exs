@@ -216,6 +216,18 @@ defmodule Flirtual.Profiles.ActionsTest do
            ]
   end
 
+  # Catches: saving no prompts screening their joined answers, an empty string the flag
+  # lookup refuses, so onboarding without prompts fails.
+  test "prompts can all be removed", %{user: user, profile: profile} do
+    Profiles.update_prompts!(profile, [%{prompt: "album_on_repeat", response: "one"}],
+      actor: user
+    )
+
+    Profiles.update_prompts!(profile, [], actor: user)
+
+    assert reload(user).prompts == []
+  end
+
   describe "update_custom_weights" do
     # Catches premium weights open to everyone, or the free location weight refused.
     test "without premium, only location changes", %{user: user, profile: profile} do

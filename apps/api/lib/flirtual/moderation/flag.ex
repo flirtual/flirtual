@@ -61,7 +61,7 @@ defmodule Flirtual.Moderation.Flag do
 
     read :in_text do
       description "The `text` flags that appear in the text as whole words, ignoring case."
-      argument :text, :string, allow_nil?: false
+      argument :text, :string, allow_nil?: false, constraints: [allow_empty?: true]
 
       filter expr(
                type == :text and
