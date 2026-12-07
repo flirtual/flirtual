@@ -184,6 +184,11 @@ defmodule Flirtual.Matchmaking.Queue do
     policy action([:current, :dismiss_notice]) do
       authorize_if Flirtual.Checks.ActorActive
     end
+
+    policy action([:open, :set, :count, :uncount, :refresh, :recompute, :compute]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

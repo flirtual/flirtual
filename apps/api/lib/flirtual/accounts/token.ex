@@ -52,6 +52,26 @@ defmodule Flirtual.Accounts.Token do
     bypass AshAuthentication.Checks.AshAuthenticationInteraction do
       authorize_if always()
     end
+
+    policy action([
+             :get_token,
+             :store_confirmation_changes,
+             :get_confirmation_changes,
+             :revoked?,
+             :revoke_all_stored_for_subject,
+             :revoke_jti_insert,
+             :revoke_jti,
+             :revoke_token_insert,
+             :revoke_token,
+             :read_expired,
+             :expunge_expired,
+             :read,
+             :store_token,
+             :slide
+           ]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

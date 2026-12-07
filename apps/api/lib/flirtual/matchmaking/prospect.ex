@@ -101,6 +101,20 @@ defmodule Flirtual.Matchmaking.Prospect do
       forbid_unless Flirtual.Checks.ActorActive
       authorize_if Flirtual.Checks.ActorAcknowledged
     end
+
+    policy action([
+             :destroy,
+             :read,
+             :uncompleted,
+             :last_completed,
+             :enqueue,
+             :complete,
+             :restore,
+             :of_hidden_users
+           ]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

@@ -77,6 +77,11 @@ defmodule Flirtual.Accounts.Passkey do
     policy action(:destroy) do
       authorize_if expr(user_id == ^actor(:id))
     end
+
+    policy action([:update]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

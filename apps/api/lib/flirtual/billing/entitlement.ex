@@ -139,6 +139,17 @@ defmodule Flirtual.Billing.Entitlement do
     policy action([:grant_promotional, :revoke_promotional]) do
       authorize_if {Flirtual.Checks.ActorHasTag, tag: :admin}
     end
+
+    policy action([
+             :by_user,
+             :by_store_id,
+             :record_purchase,
+             :reconcile_create,
+             :reconcile_update
+           ]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

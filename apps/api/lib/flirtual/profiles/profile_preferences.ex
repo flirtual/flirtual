@@ -55,6 +55,11 @@ defmodule Flirtual.Profiles.ProfilePreferences do
       description "the profile's owner"
       authorize_if expr(profile_id == ^actor(:id))
     end
+
+    policy action([:create]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

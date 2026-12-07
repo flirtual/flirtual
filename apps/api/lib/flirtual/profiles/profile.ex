@@ -388,6 +388,11 @@ defmodule Flirtual.Profiles.Profile do
       forbid_unless Checks.ActorPremium
       authorize_if expr(user_id == ^actor(:id))
     end
+
+    policy action([:create, :clear_discord, :matching_changed]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

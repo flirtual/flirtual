@@ -178,6 +178,11 @@ defmodule Flirtual.Matchmaking.LikesAndPasses do
       forbid_unless Checks.ActorActive
       authorize_if Checks.ActorAcknowledged
     end
+
+    policy action([:destroy, :create, :answer_from_likes, :notify_match, :close_conversation]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

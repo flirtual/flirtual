@@ -59,6 +59,11 @@ defmodule Flirtual.Matchmaking.Block do
     policy action([:create, :create_from_report, :unblock]) do
       authorize_if actor_present()
     end
+
+    policy action([:destroy_internal]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

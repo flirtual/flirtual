@@ -197,6 +197,18 @@ defmodule Flirtual.Billing.Customer do
     policy action([:grant_promotional_premium, :revoke_promotional_premium]) do
       authorize_if {Flirtual.Checks.ActorHasTag, tag: :admin}
     end
+
+    policy action([
+             :read,
+             :by_chargebee_id,
+             :by_revenuecat_id,
+             :reconcile,
+             :set_chargebee_id,
+             :forget
+           ]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

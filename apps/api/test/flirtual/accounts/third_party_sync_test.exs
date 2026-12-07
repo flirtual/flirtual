@@ -26,7 +26,7 @@ defmodule Flirtual.Accounts.ThirdPartySyncTest do
 
   defp sync_talkjs_jobs(user) do
     Oban.Testing.with_testing_mode(:manual, fn ->
-      Accounts.user_changed!(user.id)
+      Accounts.user_changed!(user.id, authorize?: false)
 
       for %Oban.Job{args: args} <-
             all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "sync_talkjs"}),

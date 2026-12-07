@@ -77,6 +77,11 @@ defmodule Flirtual.Profiles.AdvancedFilter do
     policy action_type(:read) do
       authorize_if expr(profile_id == ^actor(:id))
     end
+
+    policy action([:destroy, :create]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

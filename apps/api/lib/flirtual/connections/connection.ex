@@ -182,6 +182,11 @@ defmodule Flirtual.Connections.Connection do
       description "AshOban, delivering `connection_removed`"
       authorize_if AshOban.Checks.AshObanInteraction
     end
+
+    policy action([:refresh_profile]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

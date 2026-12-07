@@ -23,12 +23,14 @@ defmodule Flirtual.Accounts.Changes.SetUp do
     changeset
     # Once defaults are applied, so a new account has its id.
     |> Ash.Changeset.before_action(&identify(&1, options[:confirmed]))
+    # The account's own rows, part of the sign-up already authorized.
     |> Ash.Changeset.manage_relationship(
       :preferences,
       %{email_notifications: newsletter, push_notifications: newsletter},
-      type: :create
+      type: :create,
+      authorize?: false
     )
-    |> Ash.Changeset.manage_relationship(:profile, %{}, type: :create)
+    |> Ash.Changeset.manage_relationship(:profile, %{}, type: :create, authorize?: false)
     |> Ash.Changeset.after_action(fn _changeset, user ->
       with :ok <- check_email(user), do: {:ok, user}
     end)

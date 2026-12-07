@@ -351,6 +351,11 @@ defmodule Flirtual.Media.Image do
       description "the image pipeline"
       authorize_if Flirtual.Checks.ImagePipeline
     end
+
+    policy action([:classify, :make_spatial, :retain_hash]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

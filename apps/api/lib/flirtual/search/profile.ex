@@ -147,6 +147,11 @@ defmodule Flirtual.Search.Profile do
     policy action(:refresh_like_multiplier) do
       authorize_if always()
     end
+
+    policy action([:sync, :reindex_if_empty]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do

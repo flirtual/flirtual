@@ -1089,6 +1089,30 @@ defmodule Flirtual.Accounts.User do
       forbid_if expr(not is_nil(^actor(:banned_at)))
       authorize_if expr(id == ^actor(:id))
     end
+
+    policy action([
+             :request_phone,
+             :request_magic_link,
+             :rehash_password,
+             :recompute_status,
+             :record_discord_listing,
+             :record_listmonk_subscriber,
+             :record_deletion_reminder,
+             :count_like,
+             :count_pass,
+             :count_push,
+             :remove_push_token,
+             :reset_password,
+             :sign_in_with_phone,
+             :confirm_email,
+             :sign_up_with_connection,
+             :user_changed,
+             :return,
+             :update_platforms
+           ]) do
+      description "the system only: background jobs, or code that skips authorization"
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
   end
 
   attributes do
