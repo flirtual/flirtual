@@ -959,7 +959,8 @@ defmodule Flirtual.Accounts.User do
       validate {Password, rule: :current}
 
       change set_context(%{data_layer: %{repo_opts: [timeout: :timer.minutes(2)]}})
-      change {Changes.DeleteAccount, by: :user}
+      change Changes.DeleteAccount
+      change Changes.RecordExitSurvey
       # From the data, not the record: field policies hide its store ids from its own user.
       emit Flirtual.Accounts.Signals, :user_deleted,
         fields: [user_id: :id],
@@ -982,7 +983,8 @@ defmodule Flirtual.Accounts.User do
       require_atomic? false
 
       change set_context(%{data_layer: %{repo_opts: [timeout: :timer.minutes(2)]}})
-      change {Changes.DeleteAccount, by: :admin}
+      change Changes.DeleteAccount
+      change Changes.RecordRemoval
       # From the data, not the record: field policies hide its store ids from its own user.
       emit Flirtual.Accounts.Signals, :user_deleted,
         fields: [user_id: :id],

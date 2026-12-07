@@ -3,34 +3,19 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
   Clears away what a deleted account leaves behind, in the deletion's transaction: its
   conversations, connections and image files, and, unless it was banned, the hashes and
   moderation events that would recognise it again. A banned account's image hashes outlive it,
-  so a re-upload is caught.
-
-  `by: :user` records the exit survey from the `reason` and `comment` arguments; `by: :admin`
-  records the deletion against the admin who did it, when there is one. Services outside the
-  database hear of it from `user_deleted`, in jobs of their own.
+  so a re-upload is caught. Services outside the database hear of it from `user_deleted`, in
+  jobs of their own.
   """
   use Ash.Resource.Change
 
   require Ash.Query
 
-  alias Flirtual.{Chat, Discord, Media, Moderation}
-  alias Flirtual.Data.DeleteReason
+  alias Flirtual.{Chat, Media, Moderation}
   alias Flirtual.Media.{Image, Storage}
 
-  import Flirtual.Utilities, only: [get_years_since: 1]
-
   @impl true
-  def init(options) do
-    if options[:by] in [:user, :admin],
-      do: {:ok, options},
-      else: {:error, "by must be :user or :admin"}
-  end
-
-  @impl true
-  def change(changeset, options, context) do
-    # Read before the row goes: the survey and the announcements describe who it was.
-    user =
-      Ash.load!(changeset.data, [preferences: :privacy, profile: :preferences], authorize?: false)
+  def change(changeset, _options, _context) do
+    user = changeset.data
 
     changeset
     |> Ash.Changeset.before_action(fn changeset ->
@@ -41,9 +26,6 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
         {:error, error} ->
           Ash.Changeset.add_error(changeset, error)
       end
-    end)
-    |> Ash.Changeset.after_action(fn _changeset, record ->
-      with :ok <- record(options[:by], user, changeset, context.actor), do: {:ok, record}
     end)
     |> Ash.Changeset.after_transaction(fn
       changeset, {:ok, _} = result ->
@@ -88,38 +70,5 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
       |> Ash.bulk_destroy!(:remove, %{}, authorize?: false, strategy: [:atomic, :stream])
 
     :ok
-  end
-
-  defp record(:user, user, changeset, _actor) do
-    reason = DeleteReason.get(Ash.Changeset.get_argument(changeset, :reason))
-    comment = Ash.Changeset.get_argument(changeset, :comment) || ""
-
-    with {:ok, _} <-
-           Moderation.record_event(:exit_survey, %{
-             reason_id: reason.id,
-             message: comment,
-             details: survey_details(user)
-           }),
-         do: Discord.deliver_webhook(:exit_survey, user: user, reason: reason, comment: comment)
-  end
-
-  defp record(:admin, _user, _changeset, nil), do: :ok
-
-  defp record(:admin, user, _changeset, moderator) do
-    with {:ok, _} <-
-           Moderation.record_event(:deleted, %{user_id: user.id, moderator_id: moderator.id}),
-         do: Discord.deliver_webhook(:admin_deleted, user: user, moderator: moderator)
-  end
-
-  defp survey_details(user) do
-    if user.preferences.privacy.analytics do
-      %{
-        age: get_years_since(user.born_at),
-        gender_ids: user.profile.genders |> Enum.map(& &1.id),
-        looking_for_ids: user.profile.preferences.genders |> Enum.map(& &1.id)
-      }
-    else
-      %{}
-    end
   end
 end
