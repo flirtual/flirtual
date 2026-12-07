@@ -6,7 +6,7 @@ defmodule Flirtual.ObanWorkers.Daily do
   alias Flirtual.{Connection, Discord, Repo, User}
   alias Flirtual.ObanWorkers.RefreshConnection
   alias Flirtual.Accounts.Login
-  alias Flirtual.User.{Email, Push, Session, SessionTransfer}
+  alias Flirtual.User.{Email, Push, Session}
 
   @reminders [
     {670, :reminder_670},
@@ -125,8 +125,6 @@ defmodule Flirtual.ObanWorkers.Daily do
       session.expire_at <= ^now or session.created_at <= ^absolute_expire_at
     )
     |> Repo.delete_all()
-
-    SessionTransfer.delete_expired()
 
     Login
     |> where(

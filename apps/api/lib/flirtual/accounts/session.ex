@@ -9,8 +9,7 @@ defmodule Flirtual.Accounts.Session do
     authorizers: [Ash.Policy.Authorizer],
     extensions: [AshRest.Resource, AshRateLimiter]
 
-  alias Flirtual.Accounts.{Sessions, User}
-  alias Flirtual.User.SessionTransfer
+  alias Flirtual.Accounts.{Sessions, SessionTransfer, User}
   alias Flirtual.AshLegacyShortUUID
 
   require Ash.Query
@@ -64,8 +63,8 @@ defmodule Flirtual.Accounts.Session do
       constraints fields: [token: [type: :string, allow_nil?: false]]
 
       run fn input, _context ->
-        with {:ok, transfer} <- SessionTransfer.create(input.context.session.id),
-             do: {:ok, %{token: transfer.token}}
+        with {:ok, token} <- SessionTransfer.issue(input.context.session.id),
+             do: {:ok, %{token: token}}
       end
     end
 
