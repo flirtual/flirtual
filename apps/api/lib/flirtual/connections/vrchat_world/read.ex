@@ -2,6 +2,7 @@ defmodule Flirtual.Connections.VRChatWorld.Read do
   @moduledoc "Fetches a page of worlds from VRChat: a category's, or a search's."
   use Ash.Resource.ManualRead
 
+  alias Flirtual.Errors.Failed
   alias Flirtual.Features
   alias Flirtual.Connections.VRChatWorld
 
@@ -35,9 +36,17 @@ defmodule Flirtual.Connections.VRChatWorld.Read do
 
   defp fetch(query, request) do
     case Flirtual.VRChat.with_session(request) do
-      {:ok, worlds} -> Ash.Query.apply_to(query, Enum.map(worlds, &world/1))
-      {:error, %{status: 429}} -> {:error, AshRateLimiter.LimitExceeded.exception([])}
-      {:error, reason} -> {:error, reason}
+      {:ok, worlds} ->
+        Ash.Query.apply_to(query, Enum.map(worlds, &world/1))
+
+      {:error, %{status: 429}} ->
+        {:error, AshRateLimiter.LimitExceeded.exception([])}
+
+      {:error, :not_configured} ->
+        {:error, Failed.exception(status: 503, code: :vrchat_unavailable)}
+
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 

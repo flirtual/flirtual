@@ -116,6 +116,18 @@ defmodule FlirtualWeb.RestAccessTest do
              {{400, "invalid_argument"}, {400, "invalid_argument"}}
   end
 
+  # Catches: VRChat turned on without an account to browse as answering with a 500 and an
+  # error id, instead of saying VRChat is unavailable.
+  test "VRChat worlds are unavailable without a VRChat account" do
+    session = session!(user!())
+    features = Application.fetch_env!(:flirtual, :features)
+    Application.put_env(:flirtual, :features, Keyword.put(features, :vrchat?, true))
+    on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
+
+    assert request(session, :get, "/v2/vrchat/worlds?category=spotlight") ==
+             {503, "vrchat_unavailable"}
+  end
+
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare users
   # don't have the rows for. Answers the status, and the first error's code if there is one.
   defp request(session, method, path, body \\ nil) do
