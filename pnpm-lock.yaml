@@ -459,8 +459,8 @@ importers:
         specifier: 1.13.0
         version: 1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547)
       '@talkjs/react-components':
-        specifier: 0.3.18
-        version: 0.3.18(@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.3.19
+        version: 0.3.19(@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.101.2
         version: 5.108.4(@types/react@19.3.3)(react@19.3.1)
@@ -4676,8 +4676,8 @@ packages:
   '@talkjs/core@1.13.0':
     resolution: {integrity: sha512-AWZSAX8ATzghLhexIl4HOIXY8e44dm8OSHZtZTpg0657FS6KkbMhZ1sIA79dkZh81zc3+GSi06pNJ8svNKgIzg==}
 
-  '@talkjs/react-components@0.3.18':
-    resolution: {integrity: sha512-XmMDascrDDFtw2ac3wk4Hd1skg6nul6od317vHLX3BZ2dbdWAC6ljTeFTuITCm5sMMI8XVD6wX49cQzugjLUXw==}
+  '@talkjs/react-components@0.3.19':
+    resolution: {integrity: sha512-zJ1LkoAc9iALWbZyy1LIKg09rTAdjq5ynBNGcx6z4TMinL8Nj3LP42aFGemB0z88V6vpQzjOvGWybCWid0em/w==}
     peerDependencies:
       '@talkjs/core': ^1.13.0
       react: '>=17.0.0 <20.0.0'
@@ -12335,7 +12335,7 @@ snapshots:
 
   '@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547)': {}
 
-  '@talkjs/react-components@0.3.18(@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@talkjs/react-components@0.3.19(@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@talkjs/core': 1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547)
       react: 19.3.1
