@@ -218,7 +218,7 @@ A new file gets its struct and getters on the next compile.
 - **Storage**: every reference is text holding the entry's id. A profile keeps one `text[]` column
   per file it draws from, named for it (`genders`, `sexualities`, `interests`, `games`,
   `platforms`, `kinks`; preferences `genders` and `kinks`), declared as
-  `field :genders, Flirtual.Entries, of: Gender`, which loads that file's structs in display
+  `attribute :genders, Flirtual.Types.Entries, constraints: [of: Gender]`, which loads that file's structs in display
   order and refuses ids it doesn't have. Nothing stores a list that mixes files, and profile JSON
   sends each field as its ids. `Flirtual.Catalog.Entry` makes each served file a resource
   (`Flirtual.Catalog.Gender`) with the fields of its schema and text, listed at
