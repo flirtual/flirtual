@@ -1,48 +1,40 @@
 defmodule Flirtual.EntriesTest do
+  @moduledoc "How profiles store `packages/data` entries: by id, in display order."
   use ExUnit.Case, async: false
 
-  import Ecto.Changeset
-  alias Flirtual.LegacyShortUUID
-  alias Flirtual.Repo
-  alias Flirtual.User.Profile
+  alias Ecto.Adapters.SQL.Sandbox
+  alias Flirtual.{LegacyShortUUID, Repo}
   alias Flirtual.Data.{Gender, Interest, Kink}
+  alias Flirtual.Profiles.{Profile, ProfilePreferences}
+  alias Flirtual.Test.Accounts, as: Fixtures
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-
-    {:ok, user} =
-      Oban.Testing.with_testing_mode(:manual, fn ->
-        Flirtual.Faker.create_user(images: {:new, []})
-      end)
-
-    %{profile_id: user.id}
+    :ok = Sandbox.checkout(Repo)
+    %{profile_id: Fixtures.user!().id}
   end
 
   defp entries(module, count), do: module.all() |> Enum.take(count)
 
-  defp reload(profile_id), do: Repo.get!(Profile, profile_id)
+  defp reload(resource, id), do: Ash.get!(resource, id, authorize?: false)
 
+  defp update(resource, id, input) do
+    resource
+    |> reload(id)
+    |> Ash.Changeset.for_update(:update, input, authorize?: false)
+  end
+
+  defp ids(entries), do: Enum.map(entries, & &1.id)
+
+  # Bug: entries kept in the order they were given, rather than the data's.
   test "entries survive a round trip, in display order", %{profile_id: profile_id} do
     [first, second] = entries(Interest, 2)
 
-    reload(profile_id)
-    |> change(interests: [second, first])
-    |> Repo.update!()
+    Profile |> update(profile_id, %{interests: [second.id, first.id]}) |> Ash.update!()
 
-    assert Enum.map(reload(profile_id).interests, & &1.id) == [first.id, second.id]
+    assert ids(reload(Profile, profile_id).interests) == [first.id, second.id]
   end
 
-  test "entries can be set by id", %{profile_id: profile_id} do
-    [gender] = entries(Gender, 1)
-
-    reload(profile_id)
-    |> cast(%{genders: [gender.id]}, [:genders])
-    |> Repo.update!()
-
-    assert [%Gender{id: id}] = reload(profile_id).genders
-    assert id == gender.id
-  end
-
+  # Bug: a row failing to load, or keeping an id, once the data drops an entry it holds.
   test "an id the data doesn't have is dropped when loaded", %{profile_id: profile_id} do
     [gender] = entries(Gender, 1)
 
@@ -51,25 +43,28 @@ defmodule Flirtual.EntriesTest do
       [gender.id, profile_id |> LegacyShortUUID.decode!() |> Ecto.UUID.dump!()]
     )
 
-    assert Enum.map(reload(profile_id).genders, & &1.id) == [gender.id]
+    assert ids(reload(Profile, profile_id).genders) == [gender.id]
   end
 
-  test "an id of another type, or of none, is refused when cast", %{profile_id: profile_id} do
+  # Bug: a kink saved as a gender, or an id nothing has.
+  test "an id of another type, or of none, is refused", %{profile_id: profile_id} do
     [kink] = entries(Kink, 1)
 
     for id <- [kink.id, "2222222222222222222222"] do
-      refute (reload(profile_id) |> cast(%{genders: [id]}, [:genders])).valid?
+      refute update(Profile, profile_id, %{genders: [id]}).valid?
     end
   end
 
-  test "preferences take their genders by id, at least one and at most three", %{profile_id: profile_id} do
+  # Bug: preferences saved with no gender to look for, or more than three.
+  test "preferences take their genders by id, at least one and at most three",
+       %{profile_id: profile_id} do
     [gender] = entries(Gender, 1)
-    preferences = Repo.get!(Profile.Preferences, profile_id)
 
-    changeset = Profile.Preferences.changeset(preferences, %{"genders" => [gender.id]})
-    assert Enum.map(get_field(changeset, :genders), & &1.id) == [gender.id]
+    ProfilePreferences |> update(profile_id, %{genders: [gender.id]}) |> Ash.update!()
+    assert ids(reload(ProfilePreferences, profile_id).genders) == [gender.id]
 
-    refute Profile.Preferences.changeset(preferences, %{"genders" => []}).valid?
-    refute Profile.Preferences.changeset(preferences, %{"genders" => Enum.map(entries(Gender, 4), & &1.id)}).valid?
+    for genders <- [[], ids(entries(Gender, 4))] do
+      refute update(ProfilePreferences, profile_id, %{genders: genders}).valid?
+    end
   end
 end

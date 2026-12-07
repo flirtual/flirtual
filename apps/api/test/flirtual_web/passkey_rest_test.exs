@@ -10,8 +10,8 @@ defmodule FlirtualWeb.PasskeyRestTest do
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
+  alias Flirtual.Accounts.{Login, Passkey}
   alias Flirtual.Repo
-  alias Flirtual.Accounts.Login
 
   @endpoint FlirtualWeb.Endpoint
   @origin "https://localhost:3000"
@@ -116,7 +116,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
       assert {conn.status, json_response(conn, 201)["aaguid"]} == {201, @aaguid}
 
       assert [%{user_id: user_id, credential_id: credential_id}] =
-               Repo.all(Flirtual.User.Passkey)
+               Ash.read!(Passkey, authorize?: false)
 
       assert {user_id, credential_id} == {user.id, key.id}
     end
@@ -202,7 +202,7 @@ defmodule FlirtualWeb.PasskeyRestTest do
 
       assert delete(as(other), "/api/rest/passkeys/#{id}").status == 404
       assert delete(as(user), "/api/rest/passkeys/#{id}").status == 204
-      assert Repo.all(Flirtual.User.Passkey) == []
+      assert Ash.read!(Passkey, authorize?: false) == []
     end
   end
 end

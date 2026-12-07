@@ -1,6 +1,10 @@
 defmodule Flirtual.Test.Accounts do
   @moduledoc "Users as signup leaves them: with their preferences, privacy and notification rows."
 
+  import Ash.Expr
+
+  require Ash.Query
+
   alias Flirtual.{Accounts, Repo}
   alias Flirtual.Accounts.{EmailNotifications, Preferences, Privacy, PushNotifications, Sessions}
   alias Flirtual.Accounts.User
@@ -57,6 +61,13 @@ defmodule Flirtual.Test.Accounts do
   """
   def reload!(%{id: id}),
     do: Accounts.get_user!(id, load: [:profile | User.actor_load()], authorize?: false)
+
+  @doc "The user whose `field` holds `value`, as `reload!/1` gives it, or nil."
+  def get_by(field, value) do
+    User
+    |> Ash.Query.filter(^ref(field) == ^value)
+    |> Ash.read_one!(load: [:profile | User.actor_load()], authorize?: false)
+  end
 
   @doc "Bans the user as moderation leaves them: the timestamp and the status tied to it."
   def ban!(%{id: id} = user) do

@@ -31,7 +31,9 @@ defmodule Flirtual.Accounts.StatusTest do
           {"onboarded", @onboarded, :no_image, :onboarded},
           {"finished without an image", @finished, :no_image, :onboarded},
           {"finished", @finished, :image, :finished_profile},
-          {"contact confirmed", @confirmed, :image, :visible},
+          {"email confirmed", @confirmed, :image, :visible},
+          {"phone confirmed", Map.put(@finished, :phone_confirmed_at, ~U[2026-12-01 00:00:00Z]),
+           :image, :visible},
           {"deactivated", Map.put(@confirmed, :deactivated_at, ~U[2026-12-02 00:00:00Z]), :image,
            :finished_profile},
           {"banned", @confirmed, :banned, :finished_profile}

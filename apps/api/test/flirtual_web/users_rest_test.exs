@@ -6,18 +6,16 @@ defmodule FlirtualWeb.UsersRestTest do
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Flirtual.Repo
 
-  import Flirtual.Test.Accounts, only: [ban!: 1, session!: 1, user!: 1]
+  import Flirtual.Test.Accounts, only: [ban!: 1, get_by: 2, session!: 1, user!: 1]
   import Flirtual.Test.Profiles
   import Phoenix.ConnTest
   import Plug.Conn
 
-  require Ecto.Query
-
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Repo, User, Users}
-  alias Flirtual.Moderation.Hash
-  alias Flirtual.Moderation.Event
-  alias Flirtual.User.Profile.LikesAndPasses
+  alias Flirtual.Accounts.User
+  alias Flirtual.Matchmaking.LikesAndPasses
+  alias Flirtual.Moderation.{Event, Hash}
+  alias Flirtual.Repo
 
   @endpoint FlirtualWeb.Endpoint
 
@@ -99,13 +97,22 @@ defmodule FlirtualWeb.UsersRestTest do
   defp years_ago(years), do: Date.add(Date.utc_today(), -round(years * 365.25))
 
   defp like(%{id: profile_id}, %{id: target_id}) do
-    Repo.insert!(%LikesAndPasses{
+    Ash.Seed.seed!(LikesAndPasses, %{
       profile_id: profile_id,
       target_id: target_id,
       type: :like,
       kind: :love
     })
   end
+
+  defp get(id) do
+    {:ok, user} = Ash.get(User, id, authorize?: false, not_found_error?: false)
+    user
+  end
+
+  defp event!(filter), do: Event |> Ash.Query.filter_input(filter) |> Ash.read_one!(authorize?: false)
+
+  defp set!(%{id: id}, fields), do: id |> get() |> Ash.Seed.update!(fields)
 
   describe "by slug" do
     # Catches: the slug ignored, so some other user comes back.
@@ -198,7 +205,7 @@ defmodule FlirtualWeb.UsersRestTest do
       born_at = years_ago(15)
 
       conn = patch_as(me, "/api/rest/users/#{me.id}", %{born_at: Date.to_iso8601(born_at)})
-      user = Repo.get!(User, me.id)
+      user = get(me.id)
 
       assert {conn.status, error(conn)["code"], user.born_at, is_nil(user.banned_at)} ==
                {403, "banned_underage", born_at, false}
@@ -208,13 +215,11 @@ defmodule FlirtualWeb.UsersRestTest do
     test "flags someone who was under 18 when they signed up" do
       me = insert_user("me")
 
-      Repo.update_all(Ecto.Query.where(User, id: ^me.id),
-        set: [created_at: DateTime.add(DateTime.utc_now(), -730, :day)]
-      )
+      set!(me, %{created_at: DateTime.add(DateTime.utc_now(), -730, :day)})
 
       conn = patch_as(me, "/api/rest/users/#{me.id}", %{born_at: Date.to_iso8601(years_ago(19))})
 
-      assert {conn.status, Repo.get_by!(Event, user_id: me.id).type} ==
+      assert {conn.status, event!(user_id: me.id).type} ==
                {200, :flagged_registered_underage}
     end
 
@@ -223,7 +228,7 @@ defmodule FlirtualWeb.UsersRestTest do
       [me, them] = [insert_user("me"), insert_user("them")]
 
       assert patch_as(me, "/api/rest/users/#{them.id}", %{slug: "stolen"}).status in [403, 404]
-      assert Repo.get!(User, them.id).slug == "profilesthem"
+      assert get(them.id).slug == "profilesthem"
     end
   end
 
@@ -236,7 +241,7 @@ defmodule FlirtualWeb.UsersRestTest do
       for _ <- 1..2,
           do: assert(patch_as(me, "/api/rest/users/#{me.id}/push-tokens", body).status == 200)
 
-      assert Repo.get!(User, me.id).fcm_tokens == ["device-token"]
+      assert get(me.id).fcm_tokens == ["device-token"]
     end
 
     # Catches: TalkJS called while adding the token, so its failure answers an error for a token
@@ -259,7 +264,7 @@ defmodule FlirtualWeb.UsersRestTest do
           patch_as(me, "/api/rest/users/#{me.id}/push-tokens", %{type: "fcm", token: "device"}).status
         end)
 
-      assert {status, Repo.get!(User, me.id).fcm_tokens} == {200, ["device"]}
+      assert {status, get(me.id).fcm_tokens} == {200, ["device"]}
 
       assert_enqueued(
         worker: Flirtual.Accounts.PushNotifications.AshOban.Worker.SyncToTalkjs,
@@ -270,19 +275,19 @@ defmodule FlirtualWeb.UsersRestTest do
     # Catches: dismissing one announcement losing the others, or their order.
     test "removing news keeps the rest, in order" do
       me = insert_user("me")
-      Repo.update_all(Ecto.Query.where(User, id: ^me.id), set: [news: ["a", "b", "c"]])
+      set!(me, %{news: ["a", "b", "c"]})
 
       assert patch_as(me, "/api/rest/users/#{me.id}/dismiss-news", %{news: ["b"]}).status == 200
-      assert Repo.get!(User, me.id).news == ["a", "c"]
+      assert get(me.id).news == ["a", "c"]
     end
 
     # Catches: the badge count never cleared, or cleared without saying so.
     test "the push count resets" do
       me = insert_user("me")
-      Repo.update_all(Ecto.Query.where(User, id: ^me.id), set: [push_count: 4])
+      set!(me, %{push_count: 4})
 
       assert patch_as(me, "/api/rest/users/#{me.id}/push-count/reset", %{}).status == 200
-      assert Repo.get!(User, me.id).push_count == 0
+      assert get(me.id).push_count == 0
     end
   end
 
@@ -293,7 +298,16 @@ defmodule FlirtualWeb.UsersRestTest do
     test "makes a whole account, signs in to it, and asks to confirm the email", %{ip: ip} do
       Oban.Testing.with_testing_mode(:manual, fn ->
         conn = sign_up(ip, %{email: "whole@users.test", notifications: false})
-        user = Users.get_by_email("whole@users.test")
+        user =
+          :email
+          |> get_by("whole@users.test")
+          |> Ash.load!(
+            [
+              preferences: [:email_notifications, :push_notifications, :privacy],
+              profile: :preferences
+            ],
+            authorize?: false
+          )
 
         assert {conn.status, signed_in_as(conn)} == {201, user.id}
 
@@ -327,7 +341,7 @@ defmodule FlirtualWeb.UsersRestTest do
         assert {body, conn.status, error(conn)} == {body, 400, error}
       end
 
-      assert Repo.aggregate(User, :count) == 1
+      assert Ash.count!(User, authorize?: false) == 1
     end
 
     # Catches: accounts made without limit, or a refused form using one up.
@@ -342,9 +356,9 @@ defmodule FlirtualWeb.UsersRestTest do
     # Catches: the field only bots fill in going unread.
     test "flags an account whose hidden field came back filled in", %{ip: ip} do
       assert sign_up(ip, %{email: "bot@users.test", url: "https://spam.test"}).status == 201
-      user = Users.get_by_email("bot@users.test")
+      user = get_by(:email, "bot@users.test")
 
-      assert Repo.get_by!(Event, user_id: user.id).type == :flagged_honeypot
+      assert event!(user_id: user.id).type == :flagged_honeypot
     end
 
     # Catches: password sign-up reachable on a deployment that doesn't offer it.
@@ -366,7 +380,7 @@ defmodule FlirtualWeb.UsersRestTest do
 
       me = user!(password: "current password")
       revenuecat_id = Flirtual.LegacyShortUUID.encode!(Ecto.UUID.generate())
-      Repo.update_all(Ecto.Query.where(User, id: ^me.id), set: [revenuecat_id: revenuecat_id])
+      set!(me, %{revenuecat_id: revenuecat_id})
 
       conn =
         delete_as(me, "/api/rest/users/#{me.id}", %{
@@ -375,9 +389,9 @@ defmodule FlirtualWeb.UsersRestTest do
           current_password: "current password"
         })
 
-      survey = Repo.get_by!(Event, type: :exit_survey)
+      survey = event!(type: :exit_survey)
 
-      assert {conn.status, Repo.get(User, me.id), survey.reason_id, survey.message} ==
+      assert {conn.status, get(me.id), survey.reason_id, survey.message} ==
                {204, nil, "bad_matches", "Nobody near me"}
 
       assert_received {:store, "DELETE", "/v1/subscribers/" <> ^revenuecat_id}
@@ -393,7 +407,7 @@ defmodule FlirtualWeb.UsersRestTest do
           current_password: "guess"
         })
 
-      assert {conn.status, error(conn), is_nil(Repo.get(User, me.id))} ==
+      assert {conn.status, error(conn), is_nil(get(me.id))} ==
                {400, %{"code" => "invalid_password", "fields" => ["current_password"]}, false}
     end
 
@@ -424,7 +438,7 @@ defmodule FlirtualWeb.UsersRestTest do
       assert delete_as(me, "/api/rest/users/#{them.id}/remove", %{}).status in [403, 404]
       assert delete_as(admin, "/api/rest/users/#{them.id}/remove", %{}).status == 204
 
-      assert {Repo.get(User, them.id), Repo.get_by!(Event, type: :deleted).moderator_id} ==
+      assert {get(them.id), event!(type: :deleted).moderator_id} ==
                {nil, admin.id}
     end
   end

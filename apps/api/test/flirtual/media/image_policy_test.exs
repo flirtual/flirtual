@@ -3,7 +3,7 @@ defmodule Flirtual.Media.ImagePolicyTest do
   use ExUnit.Case, async: false
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Entitlement
+  alias Flirtual.Billing.Entitlement
   alias Flirtual.Media.{Image, Pipeline}
   alias Flirtual.Repo
 
@@ -108,7 +108,7 @@ defmodule Flirtual.Media.ImagePolicyTest do
   # Catches: browsing a world's photos without Premium, or without a photo of your own there.
   test "a world's images are for moderators, and subscribers with an image in it", context do
     image(profile_id: context.owner.id, world_id: "wrld_shared", order: 2)
-    premium = [%Entitlement{plan_id: "lifetime", kind: :non_consumable}]
+    premium = [%Entitlement{plan_id: "lifetime", kind: :one_time}]
 
     can_browse = fn actor ->
       Image

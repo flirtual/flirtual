@@ -8,7 +8,6 @@ defmodule FlirtualWeb.FeedbackRestTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Repo
-  alias Flirtual.User.Profile.Image
 
   @endpoint FlirtualWeb.Endpoint
 
@@ -29,20 +28,13 @@ defmodule FlirtualWeb.FeedbackRestTest do
     put_req_header(build_conn(), "authorization", "Bearer " <> token)
   end
 
-  defp image!(user, external_id, order) do
-    Repo.insert!(%Image{
-      profile_id: user.id,
-      original_file: Ecto.UUID.generate(),
-      external_id: external_id,
-      order: order
-    })
-  end
+  defp image!(user, external_id, order),
+    do: Flirtual.Test.Media.image(profile_id: user.id, external_id: external_id, order: order)
 
   # Catches: the first image picked by insertion rather than order, or the bio and count
   # read from the wrong place.
   test "the bot reads a visible user's bio and first image" do
-    user = user!(slug: "elias", status: :visible)
-    Repo.update_all(Flirtual.User.Profile, set: [biography: "<p>Hi</p>"])
+    user = user!(slug: "elias", status: :visible, profile: %{biography: "<p>Hi</p>"})
     image!(user, "second", 1)
     image!(user, "first", 0)
 

@@ -14,8 +14,8 @@ defmodule FlirtualWeb.PhoneLoginTest do
   alias AshAuthentication.Strategy
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Accounts.Actions.SignInWithPhoneCode
-  alias Flirtual.{Repo, User, Users}
-  alias Flirtual.Accounts.Login
+  alias Flirtual.Accounts.{Login, User}
+  alias Flirtual.Repo
 
   @endpoint FlirtualWeb.Endpoint
 
@@ -95,7 +95,7 @@ defmodule FlirtualWeb.PhoneLoginTest do
     assert {conn.status, error(conn)} ==
              {400, %{"code" => "phone_not_registered", "fields" => ["phone_number"]}}
 
-    assert Users.get_by_phone(phone) == nil
+    assert get_by(:phone_number, phone) == nil
   end
 
   # Catches: a sign-up that makes a bare user row, without the preferences, profile and
@@ -103,7 +103,7 @@ defmodule FlirtualWeb.PhoneLoginTest do
   test "an unknown number signs up, as a whole account", %{phone: phone} do
     conn = sign_in(%{phone_number: phone, code: code_for(phone), signup: true})
 
-    user = Users.get_by_phone(phone)
+    user = get_by(:phone_number, phone)
     assert {conn.status, signed_in_as(conn)} == {200, user.id}
 
     assert {is_nil(user.slug), is_nil(user.phone_confirmed_at), is_nil(user.email),
@@ -117,7 +117,7 @@ defmodule FlirtualWeb.PhoneLoginTest do
 
     conn = sign_in(%{phone_number: phone, code: code_for(phone), signup: true})
 
-    assert {conn.status, signed_in_as(conn), Repo.aggregate(User, :count)} == {200, user.id, 1}
+    assert {conn.status, signed_in_as(conn), Ash.count!(User, authorize?: false)} == {200, user.id, 1}
   end
 
   # Catches: a wrong code accepted, or a refused sign-up leaving its account behind.
@@ -127,7 +127,7 @@ defmodule FlirtualWeb.PhoneLoginTest do
 
     conn = sign_in(%{phone_number: phone, code: wrong, signup: true})
 
-    assert {conn.status, error(conn), Users.get_by_phone(phone)} ==
+    assert {conn.status, error(conn), get_by(:phone_number, phone)} ==
              {400, %{"code" => "verification_invalid_code", "fields" => ["code"]}, nil}
   end
 

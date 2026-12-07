@@ -22,7 +22,7 @@ defmodule Flirtual.PopularityTest do
         Flirtual.Faker.create_user(images: {:new, []})
       end)
 
-    picked = Flirtual.Users.get(user.id).profile.games |> Enum.map(& &1.id)
+    picked = Flirtual.Accounts.get_user!(user.id, load: :profile, authorize?: false).profile.games |> Enum.map(& &1.id)
     [unpicked | _] = Game.all() |> Enum.map(& &1.id) |> Kernel.--(picked)
 
     # Only visible profiles count.

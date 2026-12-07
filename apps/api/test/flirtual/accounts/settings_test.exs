@@ -6,7 +6,7 @@ defmodule Flirtual.Accounts.SettingsTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.{Accounts, Moderation, Repo}
-  alias Flirtual.Accounts.{Preferences, PushNotifications, Sessions, User}
+  alias Flirtual.Accounts.{PasswordHash, Preferences, PushNotifications, Sessions, User}
   alias Flirtual.Errors.InvalidInput
   alias Flirtual.Test.Accounts, as: Fixtures
 
@@ -103,7 +103,7 @@ defmodule Flirtual.Accounts.SettingsTest do
       end)
 
       assert "$argon2id$" <> _ = hash = get!(User, owner.id).password_hash
-      assert Flirtual.User.valid_password?(hash, @new_password)
+      assert PasswordHash.valid?(@new_password, hash)
 
       assert {Sessions.active?(current.id, owner.id), Sessions.active?(other.id, owner.id)} ==
                {true, false}
@@ -178,7 +178,7 @@ defmodule Flirtual.Accounts.SettingsTest do
         )
       end)
 
-      assert Flirtual.User.valid_password?(get!(User, owner.id).password_hash, @new_password)
+      assert PasswordHash.valid?(@new_password, get!(User, owner.id).password_hash)
     end
   end
 

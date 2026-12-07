@@ -1,7 +1,7 @@
 defmodule Flirtual.Connections.ConnectionPolicyTest do
   @moduledoc """
   Who sees and changes which connection, viewer × owner. Written from the rules before the move
-  to Ash (`Flirtual.Connection.Policy` and `Flirtual.User.Policy`'s `:connections`), except
+  to Ash (the old `Connection.Policy`, and the user policy's `:connections`), except
   that matches no longer see Google and Apple, which only log in.
   """
   use ExUnit.Case, async: false

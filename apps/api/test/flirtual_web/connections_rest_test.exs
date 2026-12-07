@@ -4,10 +4,13 @@ defmodule FlirtualWeb.ConnectionsRestTest do
   import Phoenix.ConnTest
   import Plug.Conn
 
+  require Ash.Query
+
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{Connections, Repo, User, Users}
+  alias Flirtual.{Connections, Repo}
+  alias Flirtual.Connections.Connection
+  alias Flirtual.Matchmaking.LikesAndPasses
   alias Flirtual.Test.Accounts
-  alias Flirtual.User.Profile.LikesAndPasses
 
   @endpoint FlirtualWeb.Endpoint
 
@@ -23,7 +26,7 @@ defmodule FlirtualWeb.ConnectionsRestTest do
     id = link(user, :discord)
 
     assert user |> delete_connection(id) |> response(204)
-    assert [] = Repo.all(Ecto.assoc(user, :connections))
+    assert [] = connections(user)
   end
 
   test "a match, who sees the connection, can't unlink it over REST: else a match removes your connection",
@@ -33,12 +36,12 @@ defmodule FlirtualWeb.ConnectionsRestTest do
     id = link(user, :discord)
 
     assert other |> delete_connection(id) |> response(403)
-    assert [_] = Repo.all(Ecto.assoc(user, :connections))
+    assert [_] = connections(user)
   end
 
   test "a refusal reaches the app as its code: else it shows a generic error, or a 500",
-       %{user: user} do
-    {:ok, user} = user |> Ecto.Changeset.change(email: nil) |> Repo.update()
+       %{} do
+    user = insert_user("nomail", email: nil)
     id = link(user, :meta)
 
     assert %{"errors" => [%{"code" => "connection_email_required"}]} =
@@ -62,32 +65,33 @@ defmodule FlirtualWeb.ConnectionsRestTest do
     {:ok, :linked} =
       Connections.link_connection(type, %{uid: "#{type}-1", display_name: "name"}, actor: user)
 
-    [connection] = Repo.all(Ecto.assoc(user, :connections))
+    [connection] = connections(user)
     connection.id
   end
 
-  defp respond(%User{id: profile_id}, %User{id: target_id}) do
-    Repo.insert!(%LikesAndPasses{
-      profile_id: profile_id,
-      target_id: target_id,
+  defp connections(user) do
+    Connection
+    |> Ash.Query.filter(user_id == ^user.id)
+    |> Ash.read!(authorize?: false)
+  end
+
+  defp respond(from, to) do
+    Ash.Seed.seed!(LikesAndPasses, %{
+      profile_id: from.id,
+      target_id: to.id,
       type: :like,
       kind: :love
     })
   end
 
-  defp insert_user(name) do
-    user =
-      Repo.insert!(%User{
+  defp insert_user(name, attrs \\ []) do
+    Accounts.user!(
+      [
         email: "#{name}@connections-rest.test",
         slug: "connectionsrest#{name}",
         status: :visible,
         password_hash: "x"
-      })
-
-    Repo.insert_all(Flirtual.User.Profile, [
-      %{user_id: user.id, updated_at: DateTime.truncate(DateTime.utc_now(), :second)}
-    ])
-
-    Users.get(user.id, [])
+      ] ++ attrs
+    )
   end
 end
