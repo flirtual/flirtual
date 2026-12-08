@@ -34,7 +34,36 @@ defmodule FlirtualWeb.ChatRestTest do
            |> Ash.read!(authorize?: false) == []
   end
 
-  defp post_message(user, text) do
+  # Catches: a reply from a build installed before `/v2`, which posts to `/v1` (iOS with a
+  # `client_id`, Android without), refused or not stored.
+  test "installed builds still reply at the old path", %{sender: sender} do
+    replies = [
+      %{text: "from ios", client_id: Ecto.UUID.generate()},
+      %{text: "from android"}
+    ]
+
+    assert Enum.map(
+             replies,
+             &post_message(sender, &1, "/v1/conversations/chattest/messages").status
+           ) ==
+             [200, 200]
+
+    assert Message
+           |> Ash.Query.filter(conversation_id == "chattest")
+           |> Ash.Query.sort(:seq)
+           |> Ash.read!(authorize?: false)
+           |> Enum.map(& &1.text) == ["from ios", "from android"]
+  end
+
+  defp post_message(user, text) when is_binary(text),
+    do:
+      post_message(
+        user,
+        %{text: text, client_id: Ecto.UUID.generate()},
+        "/v2/conversations/chattest/messages"
+      )
+
+  defp post_message(user, body, path) do
     session = Accounts.session!(user)
 
     Oban.Testing.with_testing_mode(:manual, fn ->
@@ -42,10 +71,7 @@ defmodule FlirtualWeb.ChatRestTest do
       |> init_test_session(user_token: session.token)
       |> put_req_header("accept", "application/json")
       |> put_req_header("content-type", "application/json")
-      |> post(
-        "/v2/conversations/chattest/messages",
-        Jason.encode!(%{text: text, client_id: Ecto.UUID.generate()})
-      )
+      |> post(path, Jason.encode!(body))
     end)
   end
 end

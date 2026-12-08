@@ -162,12 +162,17 @@ defmodule FlirtualWeb.Router do
     end
   end
 
-  # The upload worker's and the feedback bot's, which moved to `/v2`.
+  # Callers that can't move to `/v2` with a deploy: the upload worker, the feedback bot, and
+  # notification replies from iOS and Android builds installed before it.
   scope "/v1", alias: false do
     pipe_through([:api, :put_ash_actor, :idempotent, :put_ash_context])
 
     post("/images/variants", FlirtualWeb.MovedRoute, to: ["media", "variants"])
     get("/feedback/:slug", FlirtualWeb.MovedRoute, to: ["profiles", :slug, "feedback"])
+
+    post("/conversations/:conversation_id/messages", FlirtualWeb.MovedRoute,
+      to: ["conversations", :conversation_id, "messages"]
+    )
   end
 
   scope "/", FlirtualWeb do
