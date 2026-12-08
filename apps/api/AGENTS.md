@@ -39,7 +39,8 @@ mix gettext.extract --merge    # extract translatable strings
 - **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding, as an Ash type), never `ShortUUID`, which decodes existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.
 - **Sessions**: the cookie is `FlirtualWeb.Session`; `FlirtualWeb.Authentication` reads the token in it (`user_token`), converts a pre-token cookie (`token`, a `sessions` row) in place, and slides its 45-day expiry. **Errors**: `FlirtualWeb.ErrorHelpers`.
-- **Native clients**: the watchOS app (`apps/frontend/ios/App/Watch/API.swift`) isn't kept in step with the API: its `/v1` session, user and conversation routes are gone, and nothing is preserved for it.
+- **Native clients**: code in the bundle reloads with a deploy; native code only updates from the stores, so the `/v1` paths it calls stay in `FlirtualWeb.LegacyController` (notification replies) until old builds age out. The watchOS app (`apps/frontend/ios/App/Watch/API.swift`) is the exception: its `/v1` session, user and conversation routes are gone, and nothing is preserved for it.
+- **Legacy jobs**: `lib/flirtual/oban_workers/legacy.ex` keeps the names of workers the Ash move removed, so jobs queued before it still run; delete it once `oban_jobs` holds none of theirs.
 
 ## Matchmaking
 
@@ -165,7 +166,7 @@ Key tables:
 
 ### API
 
-Fly app `flirtual` at `https://api.flirtu.al` (not `.com`); routes under `/v1` (`lib/flirtual_web/router.ex`).
+Fly app `flirtual` at `https://api.flirtu.al` (not `.com`); REST under `/v2`, webhooks and the legacy paths under `/v1` (`lib/flirtual_web/router.ex`).
 
 Health: `GET /v1/health?check=<type>` where `<type>` is `api`, `database`, `matchmaking`, or `notifications` (default `api`); returns `200 {"status":"ok"}` or `503 {"status":"error"}`. A down dependency is 503, not 500: `database`/`notifications` hit `Repo` and rescue `DBConnection.ConnectionError`; `matchmaking` calls `Search.healthy?/0` against Manticore (boolean, not raise). No way to force 503 in prod without a real outage; reproduce locally by stopping the dependency (e.g. `?check=database` with Postgres down).
 

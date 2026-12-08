@@ -115,9 +115,12 @@ read the errors AshRest answers with.
 
 ## Data flow
 
-Frontend → `/v1/*` (wretch) → Phoenix router (`lib/flirtual_web/router.ex`, auth pipelines) →
-controllers → context modules → Ecto. Oban runs async/scheduled work (email/push, TalkJS/Listmonk
-sync, session/account pruning).
+Frontend → `/v2/*` (`@flirtual/api-client`) → Phoenix router (`lib/flirtual_web/router.ex`, auth
+pipelines) → `FlirtualWeb.RestRouter` (AshRest) → the Ash domains' actions → AshPostgres. Oban
+runs async and scheduled work (AshOban triggers, signal listeners, email and push, TalkJS and
+Listmonk sync, pruning). What remains under `/v1` is webhooks, OAuth callbacks, email links,
+uploads, and `FlirtualWeb.LegacyController`, which serves callers that don't update with a
+deploy from the `/v2` routes that replaced theirs; everything else there answers 410.
 
 Apple's `URLSession` loses writes on an idle HTTP/3 connection the network dropped, so the app
 keeps it alive on Apple devices (`api/keep-alive.ts`) and retries a lost `/v2` write once
