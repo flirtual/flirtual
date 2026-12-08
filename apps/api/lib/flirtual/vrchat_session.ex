@@ -16,7 +16,7 @@ defmodule Flirtual.VRChatSession do
   end
 
   def invalidate_session do
-    GenServer.call(@name, :invalidate_session)
+    GenServer.cast(@name, :invalidate_session)
   end
 
   @impl true
