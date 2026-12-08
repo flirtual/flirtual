@@ -1,7 +1,8 @@
 defmodule FlirtualWeb.RetiredApi do
   @moduledoc """
   Answers whatever is left of the first API, under `/v1`, with 410 Gone: it moved to `/v2`. The
-  `/v1` routes outside services call (webhooks, OAuth callbacks, email links, uploads) stay.
+  `/v1` routes outside services call (webhooks, OAuth callbacks, email links, uploads) stay, and
+  `FlirtualWeb.MovedRoute` serves the ones that moved.
   """
   @behaviour Plug
 

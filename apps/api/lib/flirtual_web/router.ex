@@ -162,6 +162,14 @@ defmodule FlirtualWeb.Router do
     end
   end
 
+  # The upload worker's and the feedback bot's, which moved to `/v2`.
+  scope "/v1", alias: false do
+    pipe_through([:api, :put_ash_actor, :idempotent, :put_ash_context])
+
+    post("/images/variants", FlirtualWeb.MovedRoute, to: ["media", "variants"])
+    get("/feedback/:slug", FlirtualWeb.MovedRoute, to: ["profiles", :slug, "feedback"])
+  end
+
   scope "/", FlirtualWeb do
     pipe_through(:api)
 
