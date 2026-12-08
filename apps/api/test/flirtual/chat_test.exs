@@ -10,7 +10,6 @@ defmodule Flirtual.ChatTest do
   alias Flirtual.Accounts.Sessions
   alias Flirtual.Chat.{Broadcast, Conversation, Participant, Render}
   alias Flirtual.Test.Accounts
-  alias Flirtual.Matchmaking.LikesAndPasses
 
   defp state do
     conversation = Repo.get(Conversation, @conversation)
