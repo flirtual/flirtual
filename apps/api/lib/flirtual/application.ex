@@ -78,6 +78,10 @@ defmodule Flirtual.Application do
         {
           has_config?(Flirtual.Yoti, [:sdk_id, :private_key]),
           [{2, Flirtual.Yoti.Token}]
+        },
+        {
+          has_config?(Flirtual.Tunnel, [:token]),
+          [{10, Flirtual.Tunnel}]
         }
       ]
       |> Enum.flat_map(fn {start?, specs} -> if start?, do: specs, else: [] end)

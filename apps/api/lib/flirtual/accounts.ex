@@ -163,6 +163,8 @@ defmodule Flirtual.Accounts do
   end
 
   resources do
+    resource Flirtual.IdempotentRequest
+
     resource User do
       define :get_user, action: :read, get_by: [:id]
 

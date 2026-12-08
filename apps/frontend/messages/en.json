@@ -579,7 +579,10 @@
 		"sms_unavailable": "Phone login isn't available right now.",
 		"vrchat_unavailable": "VRChat isn't available right now.",
 		"phone_login_disabled": "Phone login isn't available.",
-		"rate_limited": "You're doing that too often. Please try again later."
+		"rate_limited": "You're doing that too often. Please try again later.",
+		"request_in_progress": "Still saving your change, please wait or try again later.",
+		"request_completed": "Something went wrong, please try logging in again.",
+		"idempotency_key_reused": "Something went wrong sending your request, please try again."
 	},
 	"support": "Support",
 	"forgot_your_password": "Forgot your password?",

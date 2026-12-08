@@ -14,6 +14,10 @@ defmodule FlirtualWeb.Router do
     plug(:accepts, ["json"])
   end
 
+  pipeline :idempotent do
+    plug(FlirtualWeb.Idempotency)
+  end
+
   def fetch_authorization_token(conn, _) do
     with authorization_header when is_list(authorization_header) <-
            get_req_header(conn, "authorization"),
@@ -113,7 +117,7 @@ defmodule FlirtualWeb.Router do
   end
 
   scope "/v2" do
-    pipe_through([:api, :put_ash_actor, :put_ash_context])
+    pipe_through([:api, :put_ash_actor, :idempotent, :put_ash_context])
 
     forward("/swaggerui", OpenApiSpex.Plug.SwaggerUI,
       path: "/v2/open_api",

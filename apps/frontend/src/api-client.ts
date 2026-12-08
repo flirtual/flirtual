@@ -8,16 +8,22 @@ import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { urls } from "~/urls";
 import { newIdempotencyKey } from "~/utilities";
 
-// Every request gives up after 30 seconds, and a write carries an idempotency key.
+import { noteApiRequest } from "./api/keep-alive";
+import { sendRetryingLostWrite } from "./api/retry-write";
+
+// Every request gives up after 30 seconds, and a write carries an idempotency key, so one lost
+// to a dropped connection can be sent again.
 async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+	noteApiRequest();
+
 	const request = new Request(input, init);
 	const headers = new Headers(request.headers);
 	if (request.method !== "GET") headers.set("idempotency-key", newIdempotencyKey());
 
-	const response = await fetch(new Request(request, {
+	const response = await sendRetryingLostWrite(new Request(request, {
 		headers,
 		signal: AbortSignal.any([request.signal, AbortSignal.timeout(ms("30s"))])
-	}));
+	}), ms("15s"));
 
 	if (response.status === 403) await onForbidden(response);
 	return response;
