@@ -20,11 +20,13 @@ defmodule Flirtual.ObanWorkers.WeeklyTest do
     :ok
   end
 
-  defp user!(name) do
+  defp user!(name, attrs \\ []) do
     Fixtures.user!(
-      slug: "weekly#{name}",
-      status: :visible,
-      email_confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      [
+        slug: "weekly#{name}",
+        status: :visible,
+        email_confirmed_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      ] ++ attrs
     )
   end
 
@@ -34,7 +36,8 @@ defmodule Flirtual.ObanWorkers.WeeklyTest do
       target_id: to.id,
       type: type,
       kind: :love,
-      created_at: DateTime.utc_now() |> DateTime.add(-days_ago, :day) |> DateTime.truncate(:second)
+      created_at:
+        DateTime.utc_now() |> DateTime.add(-days_ago, :day) |> DateTime.truncate(:second)
     })
   end
 
@@ -55,5 +58,22 @@ defmodule Flirtual.ObanWorkers.WeeklyTest do
     :ok = perform_job(Weekly, %{})
 
     assert Enum.map(all_enqueued(worker: LikeDigest), & &1.args["user_id"]) == [waiting.id]
+  end
+
+  # Bug: the digest read through the Premium-only list of likes, so free users, the ones it
+  # nudges toward Premium, stop getting it.
+  test "is sent to free and Premium users alike" do
+    liker = user!("digestliker")
+    [free, premium] = [user!("digestfree"), user!("digestpremium", premium: true)]
+    for target <- [free, premium], do: respond!(liker, target, :like)
+
+    cutoff = DateTime.utc_now() |> DateTime.add(-7, :day) |> DateTime.to_iso8601()
+
+    for user <- [free, premium],
+        do: :ok = perform_job(LikeDigest, %{"user_id" => user.id, "cutoff" => cutoff})
+
+    assert all_enqueued(worker: Flirtual.ObanWorkers.Email)
+           |> Enum.map(& &1.args["user_id"])
+           |> Enum.sort() == Enum.sort([free.id, premium.id])
   end
 end

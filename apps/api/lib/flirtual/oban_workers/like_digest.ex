@@ -26,12 +26,13 @@ defmodule Flirtual.ObanWorkers.LikeDigest do
     :ok
   end
 
-  # Who liked them since the cutoff and is still waiting on an answer, newest first.
+  # Who liked them since the cutoff and is still waiting on an answer, newest first. Read for
+  # them, not as them: the list itself is Premium's, but the digest goes to everyone.
   defp likes(user, cutoff) do
     LikesAndPasses
     |> Ash.Query.for_read(:received, %{}, actor: user)
     |> Ash.Query.filter(created_at >= ^cutoff)
-    |> Ash.read!()
+    |> Ash.read!(authorize?: false)
     |> Enum.map(& &1.profile_id)
   end
 end
