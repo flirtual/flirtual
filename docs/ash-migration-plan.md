@@ -23,22 +23,22 @@ profiles.
 
 ## Stack
 
-| Concern | Package | Why |
-|---|---|---|
-| Resources, policies | ash, ash_postgres | as the spike |
-| HTTP + OpenAPI | **ash_rest** (ours) | plain JSON, OpenAPI 3.1 with named operation ids for Hey API |
-| Frontend client | Hey API `@hey-api/openapi-ts` + `@tanstack/react-query` plugin | generates `getUserOptions()` etc. from operation ids; `useSuspenseQuery(getUserOptions(...))` |
-| Watch | swift-openapi-generator, same spec | one contract for every client |
-| Jobs, cron | **ash_oban** | triggers and scheduled actions replace the 27 workers; `AshOban.Signals` runs signal listeners as jobs |
-| Fan-out | **Ash signals** | replace `ObanWorkers.update_user`: `user_changed` → search index, TalkJS, Listmonk, Chargebee, queue listeners, each in its own job |
-| Search | **ash_manticore** (new package) | a data layer for Manticore: the search document is a resource, matchmaking is a read action |
-| Auth | **ash_authentication** | strategies (password, magic link, Apple, Google, OIDC/OAuth2 built in; passkey and phone as custom strategies, candidates to upstream) and its token sessions; old sessions convert on first use (decision 8) |
-| Lifecycles | ash_state_machine | user status, reports, age verification, appeals |
-| Webhooks in | ash_hooks | verified, deduplicated Chargebee, RevenueCat and Yoti receipts |
-| Secrets at rest | ash_cloak | OAuth tokens on connections |
-| Ids | ash_shortuuid (ours) | `Flirtual.LegacyShortUUID` |
-| Lint | ash_credo | in `mix check` |
-| Dropped | ash_graphql, ash_json_api, ash_typescript, bodyguard, `Flirtual.Policy` | one interface |
+| Concern             | Package                                                                 | Why                                                                                                                                                                                                           |
+| ------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Resources, policies | ash, ash_postgres                                                       | as the spike                                                                                                                                                                                                  |
+| HTTP + OpenAPI      | **ash_rest** (ours)                                                     | plain JSON, OpenAPI 3.1 with named operation ids for Hey API                                                                                                                                                  |
+| Frontend client     | Hey API `@hey-api/openapi-ts` + `@tanstack/react-query` plugin          | generates `getUserOptions()` etc. from operation ids; `useSuspenseQuery(getUserOptions(...))`                                                                                                                 |
+| Watch               | swift-openapi-generator, same spec                                      | one contract for every client                                                                                                                                                                                 |
+| Jobs, cron          | **ash_oban**                                                            | triggers and scheduled actions replace the 27 workers; `AshOban.Signals` runs signal listeners as jobs                                                                                                        |
+| Fan-out             | **Ash signals**                                                         | replace `ObanWorkers.update_user`: `user_changed` → search index, TalkJS, Listmonk, Chargebee, queue listeners, each in its own job                                                                           |
+| Search              | **ash_manticore** (new package)                                         | a data layer for Manticore: the search document is a resource, matchmaking is a read action                                                                                                                   |
+| Auth                | **ash_authentication**                                                  | strategies (password, magic link, Apple, Google, OIDC/OAuth2 built in; passkey and phone as custom strategies, candidates to upstream) and its token sessions; old sessions convert on first use (decision 8) |
+| Lifecycles          | ash_state_machine                                                       | user status, reports, age verification, appeals                                                                                                                                                               |
+| Webhooks in         | ash_hooks                                                               | verified, deduplicated Chargebee, RevenueCat and Yoti receipts                                                                                                                                                |
+| Secrets at rest     | ash_cloak                                                               | OAuth tokens on connections                                                                                                                                                                                   |
+| Ids                 | ash_shortuuid (ours)                                                    | `Flirtual.LegacyShortUUID`                                                                                                                                                                                    |
+| Lint                | ash_credo                                                               | in `mix check`                                                                                                                                                                                                |
+| Dropped             | ash_graphql, ash_json_api, ash_typescript, bodyguard, `Flirtual.Policy` | one interface                                                                                                                                                                                                 |
 
 Evaluate when we get there, not adopted up front: ash_rate_limiter (login, signup, reports),
 ash_onetime (idempotent message send; chat already dedupes), ash_archival (deactivation).
