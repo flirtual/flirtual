@@ -22,10 +22,11 @@ defmodule Flirtual.Moderation.AgeVerification.YotiProvider do
          {:ok, signature} <- Base.decode64(signature),
          {:ok, payload} <- signed_payload(values),
          [entry] <- :public_key.pem_decode(public_key),
+         {:RSAPublicKey, modulus, _} = key <- :public_key.pem_entry_decode(entry),
          true <-
-           :public_key.verify(payload, :sha256, signature, :public_key.pem_entry_decode(entry),
+           :public_key.verify(payload, :sha256, signature, key,
              rsa_padding: :rsa_pkcs1_pss_padding,
-             rsa_pss_saltlen: byte_size(signature) - 32 - 2,
+             rsa_pss_saltlen: byte_size(:binary.encode_unsigned(modulus)) - 32 - 2,
              rsa_mgf1_md: :sha256
            ) do
       :ok
