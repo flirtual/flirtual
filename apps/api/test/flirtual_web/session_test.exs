@@ -52,10 +52,10 @@ defmodule FlirtualWeb.SessionTest do
   end
 
   # As the session transfer worker mints one: the cookie alone, no body or content type.
-  defp transfer(token) do
+  defp transfer(token, path \\ "/v2/session/transfer") do
     build_conn()
     |> init_test_session(user_token: token)
-    |> post("/v2/session/transfer")
+    |> post(path)
   end
 
   defp redeem(transfer_token) do
@@ -70,6 +70,15 @@ defmodule FlirtualWeb.SessionTest do
 
     assert {is_binary(redeem(transfer_token) |> get_session("user_token")),
             redeem(transfer_token) |> get_session("user_token")} == {true, nil}
+  end
+
+  # Catches: the worker deployed before `/v2`, which mints at the old path, refused, so
+  # everyone moving across signs in again.
+  test "a transfer token minted at the old path signs in elsewhere" do
+    %{"token" => transfer_token} =
+      session!(user!()).token |> transfer("/v1/session/transfer") |> json_response(200)
+
+    assert is_binary(redeem(transfer_token) |> get_session("user_token"))
   end
 
   # Catches: the minting rate limit lost in the move, or a visitor minting one.
@@ -111,6 +120,7 @@ defmodule FlirtualWeb.SessionTest do
     sudo = request(session.token, :put, "/v2/session/impersonation", %{user_id: target.id})
     sudo_token = get_session(sudo, "user_token")
     acting = json_response(request(sudo_token, :get, "/v2/session"), 200)
+
     assert {json_response(sudo, 200)["id"], acting["user_id"], acting["sudoer_id"]} ==
              {target.id, target.id, admin.id}
 
@@ -119,6 +129,7 @@ defmodule FlirtualWeb.SessionTest do
     back = request(sudo_token, :delete, "/v2/session/impersonation")
     back_token = get_session(back, "user_token")
     returned = json_response(request(back_token, :get, "/v2/session"), 200)
+
     assert {json_response(back, 200)["id"], returned["user_id"], returned["sudoer_id"]} ==
              {admin.id, admin.id, nil}
 

@@ -169,6 +169,7 @@ defmodule FlirtualWeb.Router do
     post("/images/variants", LegacyController, :record_variants)
     get("/feedback/:slug", LegacyController, :feedback)
     post("/conversations/:conversation_id/messages", LegacyController, :send_message)
+    post("/session/transfer", LegacyController, :transfer_session)
   end
 
   scope "/", FlirtualWeb do
