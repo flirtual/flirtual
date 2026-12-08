@@ -32,282 +32,282 @@ msgstr ""
 msgid "x"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:15
+#: lib/flirtual/accounts/email.ex:22
 #, elixir-autogen, elixir-format
 msgid "suspended.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:55
+#: lib/flirtual/accounts/email.ex:68
 #, elixir-autogen, elixir-format
 msgid "confirm_email.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:53
+#: lib/flirtual/accounts/email.ex:66
 #, elixir-autogen, elixir-format
 msgid "confirm_email.body_text"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:47
-#: lib/flirtual/user/email.ex:61
+#: lib/flirtual/accounts/email.ex:60
+#: lib/flirtual/accounts/email.ex:74
 #, elixir-autogen, elixir-format
 msgid "confirm_email.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:101
+#: lib/flirtual/accounts/email.ex:115
 #, elixir-autogen, elixir-format
 msgid "reset_password.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:99
+#: lib/flirtual/accounts/email.ex:113
 #, elixir-autogen, elixir-format
 msgid "reset_password.body_text"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:93
-#: lib/flirtual/user/email.ex:107
+#: lib/flirtual/accounts/email.ex:107
+#: lib/flirtual/accounts/email.ex:121
 #, elixir-autogen, elixir-format
 msgid "reset_password.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:20
+#: lib/flirtual/accounts/email.ex:27
 #, elixir-autogen, elixir-format
 msgid "suspended.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:19
+#: lib/flirtual/accounts/email.ex:26
 #, elixir-autogen, elixir-format
 msgid "suspended.body_text"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:65
-#: lib/flirtual/user/email.ex:111
-#: lib/flirtual/user/email.ex:339
+#: lib/flirtual/accounts/email.ex:78
+#: lib/flirtual/accounts/email.ex:125
+#: lib/flirtual/accounts/email.ex:366
 #, elixir-autogen, elixir-format
 msgid "continue"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:424
+#: lib/flirtual/accounts/email.ex:454
 #, elixir-autogen, elixir-format
 msgid "email_changed.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:423
+#: lib/flirtual/accounts/email.ex:453
 #, elixir-autogen, elixir-format
 msgid "email_changed.body_text"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:422
+#: lib/flirtual/accounts/email.ex:452
 #, elixir-autogen, elixir-format
 msgid "email_changed.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:403
+#: lib/flirtual/accounts/email.ex:433
 #, elixir-autogen, elixir-format
 msgid "password_changed.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:401
+#: lib/flirtual/accounts/email.ex:431
 #, elixir-autogen, elixir-format
 msgid "password_changed.body_text"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:399
+#: lib/flirtual/accounts/email.ex:429
 #, elixir-autogen, elixir-format
 msgid "password_changed.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:191
-#: lib/flirtual/user/email.ex:203
+#: lib/flirtual/accounts/email.ex:209
+#: lib/flirtual/accounts/email.ex:221
 #, elixir-autogen, elixir-format
 msgid "message"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:177
+#: lib/flirtual/accounts/email.ex:195
 #, elixir-autogen, elixir-format
 msgid "new_match.looking_for_date_ideas"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:186
+#: lib/flirtual/accounts/email.ex:204
 #, elixir-autogen, elixir-format
 msgid "new_match.looking_for_date_ideas_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:199
+#: lib/flirtual/accounts/email.ex:217
 #, elixir-autogen, elixir-format
 msgid "send_them_a_message"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:14
+#: lib/flirtual/accounts/push.ex:19
 #, elixir-autogen, elixir-format
 msgid "daily_profiles_ready"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:16
+#: lib/flirtual/accounts/push.ex:21
 #, elixir-autogen, elixir-format
 msgid "daily_profiles_ready_message"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:175
-#: lib/flirtual/user/email.ex:184
-#: lib/flirtual/user/push.ex:48
+#: lib/flirtual/accounts/email.ex:193
+#: lib/flirtual/accounts/email.ex:202
+#: lib/flirtual/accounts/push.ex:56
 #, elixir-autogen, elixir-format
 msgid "homied_you"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:168
-#: lib/flirtual/user/push.ex:42
+#: lib/flirtual/accounts/email.ex:186
+#: lib/flirtual/accounts/push.ex:50
 #, elixir-autogen, elixir-format
 msgid "its_a_match"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:169
-#: lib/flirtual/user/push.ex:43
+#: lib/flirtual/accounts/email.ex:187
+#: lib/flirtual/accounts/push.ex:51
 #, elixir-autogen, elixir-format
 msgid "its_a_match_homie"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:174
-#: lib/flirtual/user/email.ex:183
-#: lib/flirtual/user/push.ex:47
+#: lib/flirtual/accounts/email.ex:192
+#: lib/flirtual/accounts/email.ex:201
+#: lib/flirtual/accounts/push.ex:55
 #, elixir-autogen, elixir-format
 msgid "liked_you"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:305
-#: lib/flirtual/user/push.ex:68
+#: lib/flirtual/accounts/email.ex:330
+#: lib/flirtual/accounts/push.ex:76
 #, elixir-autogen, elixir-format
 msgid "someone_liked_you"
 msgid_plural "x_people_liked_you"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/flirtual/user/email.ex:314
-#: lib/flirtual/user/push.ex:76
+#: lib/flirtual/accounts/email.ex:339
+#: lib/flirtual/accounts/push.ex:84
 #, elixir-autogen, elixir-format
 msgid "browse_profiles_to_see_if_its_a_match"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:74
+#: lib/flirtual/accounts/push.ex:82
 #, elixir-autogen, elixir-format
 msgid "see_who_likes_you_and_match"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:335
+#: lib/flirtual/accounts/email.ex:362
 #, elixir-autogen, elixir-format
 msgid "browse_profiles"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:324
+#: lib/flirtual/accounts/email.ex:349
 #, elixir-autogen, elixir-format
 msgid "browse_profiles_to_see_if_its_a_match_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:317
+#: lib/flirtual/accounts/email.ex:342
 #, elixir-autogen, elixir-format
 msgid "or_upgrade_to_premium"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:313
-#: lib/flirtual/user/email.ex:323
-#: lib/flirtual/user/email.ex:334
+#: lib/flirtual/accounts/email.ex:338
+#: lib/flirtual/accounts/email.ex:348
+#: lib/flirtual/accounts/email.ex:361
 #, elixir-autogen, elixir-format
 msgid "see_who_likes_you"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:310
-#: lib/flirtual/user/email.ex:320
+#: lib/flirtual/accounts/email.ex:335
+#: lib/flirtual/accounts/email.ex:345
 #, elixir-autogen, elixir-format
 msgid "this_week_1_person_liked_you"
 msgid_plural "this_week_x_people_liked_you"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/flirtual/user/email.ex:139
+#: lib/flirtual/accounts/email.ex:153
 #, elixir-autogen, elixir-format
 msgid "verification_code.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:138
+#: lib/flirtual/accounts/email.ex:152
 #, elixir-autogen, elixir-format
 msgid "verification_code.body_text"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:137
+#: lib/flirtual/accounts/email.ex:151
 #, elixir-autogen, elixir-format
 msgid "verification_code.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:435
+#: lib/flirtual/accounts/email.ex:465
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_670.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:434
+#: lib/flirtual/accounts/email.ex:464
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_670.body_text"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:105
+#: lib/flirtual/accounts/push.ex:113
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_670.push_message"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:104
+#: lib/flirtual/accounts/push.ex:112
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_670.push_title"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:433
+#: lib/flirtual/accounts/email.ex:463
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_670.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:443
+#: lib/flirtual/accounts/email.ex:473
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_700.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:442
+#: lib/flirtual/accounts/email.ex:472
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_700.body_text"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:112
+#: lib/flirtual/accounts/push.ex:120
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_700.push_message"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:111
+#: lib/flirtual/accounts/push.ex:119
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_700.push_title"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:441
+#: lib/flirtual/accounts/email.ex:471
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_700.subject"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:451
+#: lib/flirtual/accounts/email.ex:481
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_723.body_html"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:450
+#: lib/flirtual/accounts/email.ex:480
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_723.body_text"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:119
+#: lib/flirtual/accounts/push.ex:127
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_723.push_message"
 msgstr ""
 
-#: lib/flirtual/user/push.ex:118
+#: lib/flirtual/accounts/push.ex:126
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_723.push_title"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:449
+#: lib/flirtual/accounts/email.ex:479
 #, elixir-autogen, elixir-format
 msgid "deletion_reminder_723.subject"
 msgstr ""
@@ -322,23 +322,23 @@ msgstr ""
 msgid "instagram"
 msgstr ""
 
-#: lib/flirtual/push_notification.ex:80
+#: lib/flirtual/push_notification.ex:85
 #, elixir-autogen, elixir-format
 msgid "gif"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:253
+#: lib/flirtual/accounts/email.ex:276
 #, elixir-autogen, elixir-format
 msgid "new_message.action"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:243
-#: lib/flirtual/user/email.ex:248
+#: lib/flirtual/accounts/email.ex:266
+#: lib/flirtual/accounts/email.ex:271
 #, elixir-autogen, elixir-format
 msgid "new_message.body"
 msgstr ""
 
-#: lib/flirtual/user/email.ex:240
+#: lib/flirtual/accounts/email.ex:263
 #, elixir-autogen, elixir-format
 msgid "new_message.subject"
 msgstr ""
