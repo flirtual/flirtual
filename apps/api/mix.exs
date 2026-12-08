@@ -6,7 +6,12 @@ defmodule Flirtual.MixProject do
       app: :flirtual,
       version: "0.1.0",
       elixir: "~> 1.20",
-      hex: [cooldown: "3d"],
+      hex: [
+        cooldown: "3d",
+        # Cloak's AES-CTR ciphers, which `Flirtual.Vault` never configures: it uses only AES-GCM,
+        # the advisory's own workaround (https://osv.dev/vulnerability/EEF-CVE-2026-95105).
+        ignore_advisories: ["EEF-CVE-2026-95105"]
+      ],
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:ash_signals] ++ Mix.compilers(),
       start_permanent: Mix.env() == :prod,
