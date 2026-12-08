@@ -46,6 +46,11 @@ overrides:
   # Override shepherd.js's pinned deepmerge-ts ^7 to fix GHSA-ggr8-5vv4-36mx.
   # Drop once shipshapecode/shepherd#3485 lands and shepherd releases.
   "shepherd.js>deepmerge-ts": ">=8.0.0"
+  # Override @hey-api/openapi-ts's pinned cross-spawn 7.0.6 and js-yaml 4.2.0 to fix
+  # GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f and GHSA-2883-xcg3-v3hh,
+  # GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj.
+  "@hey-api/shared>cross-spawn": ">=7.1.1 <8"
+  "@hey-api/json-schema-ref-parser>js-yaml": ">=4.3.2 <5"
 
 auditConfig:
   ignoreGhsas:
