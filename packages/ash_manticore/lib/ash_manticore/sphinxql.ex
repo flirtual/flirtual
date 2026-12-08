@@ -592,6 +592,8 @@ defmodule AshManticore.SphinxQL do
     ["(", expr(left, query), Keyword.fetch!(@operators, op), expr(right, query), ")"]
   end
 
+  defp do_expr({:not, _, [inner]}, query), do: ["NOT (", expr(inner, query), ")"]
+
   defp do_expr(nil, query),
     do: raise(Ecto.QueryError, query: query, message: "Manticore has no NULL values")
 

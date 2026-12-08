@@ -198,7 +198,7 @@ defmodule AshManticoreTest do
     setup do
       create!(%{id: 1, boosts: [5], active_at: 1_000_000})
       create!(%{id: 2, boosts: [], active_at: 1_000_000 - 1_209_600})
-      create!(%{id: 3, boosts: [5], active_at: 1_000_000 - 2 * 1_209_600})
+      create!(%{id: 3, boosts: [5], active_at: 1_000_000 - 2 * 1_209_600, has_geo: true})
       :ok
     end
 
@@ -218,6 +218,18 @@ defmodule AshManticoreTest do
                {3, [5], 2.25},
                {2, [], 0.5}
              ]
+    end
+
+    # Bug: NOT rendered only in WHERE, so a loaded expression holding one raises.
+    test "may negate a column" do
+      boosts =
+        Profile
+        |> Ash.Query.load(missing_geo_boost: %{boost: 5})
+        |> Ash.Query.sort(:id)
+        |> Ash.read!()
+        |> Enum.map(&{&1.id, &1.missing_geo_boost})
+
+      assert boosts == [{1, 1.0}, {2, 0.0}, {3, 0.0}]
     end
 
     # Bug: rand() evaluated once in Elixir would give every row the same score.

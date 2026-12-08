@@ -103,7 +103,9 @@ defmodule Flirtual.MatchmakingTest do
         genders: Keyword.fetch!(options, :genders),
         interests: Keyword.get(options, :interests, []),
         languages: Keyword.get(options, :languages, ["en"]),
-        country: Keyword.get(options, :country)
+        country: Keyword.get(options, :country),
+        latitude: options[:geolocation] && elem(options[:geolocation], 0),
+        longitude: options[:geolocation] && elem(options[:geolocation], 1)
       },
       profile_preferences: %{
         genders: Keyword.fetch!(options, :looking_for),
@@ -208,6 +210,30 @@ defmodule Flirtual.MatchmakingTest do
                {"matchmakingliker", false},
                {"matchmakingstranger", false},
                {"matchmakingolder", true}
+             ]
+    end
+
+    # Catches a geolocated viewer's queue failing to compute: their score boosts same-country
+    # people without a geolocation of their own, an expression Manticore must be able to run.
+    test "a viewer with a geolocation still gets same-country people first" do
+      viewer =
+        user!("geoviewer",
+          age: 30,
+          genders: ["woman"],
+          looking_for: ["man"],
+          country: "us",
+          geolocation: {40.7, -74.0}
+        )
+
+      same_country = man!("country", country: "us")
+      stranger = man!("stranger", country: "ca")
+
+      index_all()
+      compute(viewer, :love)
+
+      assert names(prospect_ids(viewer, :love), [viewer, same_country, stranger]) == [
+               {"matchmakingcountry", false},
+               {"matchmakingstranger", false}
              ]
     end
   end

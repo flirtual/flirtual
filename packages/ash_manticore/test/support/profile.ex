@@ -82,5 +82,12 @@ defmodule AshManticore.Test.Profile do
                       ^arg(:random_weight) * rand()
                   )
     end
+
+    # Matchmaking's same-country boost for people without a geolocation of their own.
+    calculate :missing_geo_boost, :float do
+      argument :boost, :integer, allow_nil?: false
+
+      calculation expr(if(not has_geo and has(boosts, ^arg(:boost)), do: 1.0, else: 0.0))
+    end
   end
 end
