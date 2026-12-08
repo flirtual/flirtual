@@ -7,7 +7,8 @@ import { ButtonLink } from "~/components/button";
 import { ModelCard } from "~/components/model-card";
 import { preloadProfileData, Profile } from "~/components/profile";
 import { useLikesQueue } from "~/hooks/use-likes-queue";
-import { i18n } from "~/i18n";
+import { useSession } from "~/hooks/use-session";
+import { i18n, Navigate } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import type { LikesYouFilters, LikesYouGenderFilter, ProspectKind } from "~/matchmaking";
 import {
@@ -58,6 +59,10 @@ export default function LikesPage() {
 	const { t } = useTranslation();
 	const [searchParameters, setSearchParameters] = useSearchParams();
 	const { filters, initialUserId } = parseFilters(searchParameters);
+	const { user } = useSession();
+
+	// Only Premium lists who likes you; everyone else is offered it, as the matches page does.
+	if (!user.premium) return <Navigate replace to={urls.subscription.default} />;
 
 	const browsing = !!initialUserId;
 
