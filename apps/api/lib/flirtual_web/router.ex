@@ -162,17 +162,13 @@ defmodule FlirtualWeb.Router do
     end
   end
 
-  # Callers that can't move to `/v2` with a deploy: the upload worker, the feedback bot, and
-  # notification replies from iOS and Android builds installed before it.
-  scope "/v1", alias: false do
+  # Callers that don't update with a deploy; see `FlirtualWeb.LegacyController`.
+  scope "/v1", FlirtualWeb do
     pipe_through([:api, :put_ash_actor, :idempotent, :put_ash_context])
 
-    post("/images/variants", FlirtualWeb.MovedRoute, to: ["media", "variants"])
-    get("/feedback/:slug", FlirtualWeb.MovedRoute, to: ["profiles", :slug, "feedback"])
-
-    post("/conversations/:conversation_id/messages", FlirtualWeb.MovedRoute,
-      to: ["conversations", :conversation_id, "messages"]
-    )
+    post("/images/variants", LegacyController, :record_variants)
+    get("/feedback/:slug", LegacyController, :feedback)
+    post("/conversations/:conversation_id/messages", LegacyController, :send_message)
   end
 
   scope "/", FlirtualWeb do
