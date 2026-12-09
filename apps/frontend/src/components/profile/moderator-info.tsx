@@ -218,6 +218,17 @@ export const ProfileModeratorInfo: FC<{
 								{isAdmin && <HelpdeskLink email={user.previousEmail} />}
 							</span>
 						)}
+						{user.previousPhoneNumber && (
+							<span>
+								<span className="font-bold">Previous phone:</span>
+								{" "}
+								<CopyClick value={user.previousPhoneNumber}>
+									<span className="cursor-pointer hover:underline">
+										{user.previousPhoneNumber}
+									</span>
+								</CopyClick>
+							</span>
+						)}
 						{authConnectionTypes.map((type) => {
 							const connection = user.connections?.find((connection) => connection.type === type);
 							if (!connection) return null;

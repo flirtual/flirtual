@@ -592,6 +592,12 @@ defmodule Flirtual.Users do
           else: %{}
         )
       )
+      |> Map.merge(
+        if(user.phone_number,
+          do: %{phone_number: nil, previous_phone_number: user.phone_number},
+          else: %{}
+        )
+      )
 
     Repo.transaction(fn ->
       with {:ok, _} <- Listmonk.delete_subscriber(user),

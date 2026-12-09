@@ -117,6 +117,7 @@ export type User = {
 	activeAt?: string;
 	emailConfirmedAt?: string;
 	previousEmail?: string;
+	previousPhoneNumber?: string;
 	autoShadowbannedAt?: string;
 	indefShadowbannedAt?: string;
 	warnShadowbannedAt?: string;

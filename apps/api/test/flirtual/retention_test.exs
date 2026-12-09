@@ -105,6 +105,17 @@ defmodule Flirtual.RetentionTest do
     assert {:ok, _} = Users.create_from_connection("retained@flirtual.com")
   end
 
+  test "a deleted user's phone number is set aside so they can sign up again", %{user: user} do
+    {:ok, user} = user |> change(%{phone_number: "+15555550123"}) |> Repo.update()
+
+    {:ok, user} = Users.defer_deletion(user)
+
+    assert is_nil(user.phone_number)
+    assert user.previous_phone_number == "+15555550123"
+    assert is_nil(user.listmonk_id)
+    assert is_nil(Users.get_by_phone("+15555550123"))
+  end
+
   test "an admin can't impersonate a deleted account", %{user: user, admin: admin} do
     {:ok, user} = Users.defer_deletion(user)
     session = Session.create(%{admin | tags: [:admin]})

@@ -445,6 +445,7 @@ defmodule Flirtual.User.Policy do
   @admin_property_keys [
     :email,
     :previous_email,
+    :previous_phone_number,
     :born_at,
     :chargebee_id,
     :stripe_id,

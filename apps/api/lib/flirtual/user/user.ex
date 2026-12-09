@@ -75,6 +75,7 @@ defmodule Flirtual.User do
     field(:email, :string)
     field(:previous_email, :string)
     field(:phone_number, :string)
+    field(:previous_phone_number, :string)
     field(:username, :string)
     field(:slug, :string)
     field(:password_hash, :string, redact: true)
@@ -758,6 +759,7 @@ defmodule Flirtual.User do
     {:profile, :facetime},
     :email,
     :previous_email,
+    :previous_phone_number,
     :stripe_id,
     :chargebee_id,
     :revenuecat_id,
@@ -1603,6 +1605,7 @@ defimpl Jason.Encoder, for: Flirtual.User do
       :email,
       :previous_email,
       :phone_number,
+      :previous_phone_number,
       :phone_confirmed_at,
       :slug,
       :age,
