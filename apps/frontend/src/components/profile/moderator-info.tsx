@@ -218,6 +218,17 @@ export const ProfileModeratorInfo: FC<{
 								{isAdmin && <HelpdeskLink email={user.previousEmail} />}
 							</span>
 						)}
+						{user.previousPhoneNumber && (
+							<span>
+								<span className="font-bold">Previous phone:</span>
+								{" "}
+								<CopyClick value={user.previousPhoneNumber}>
+									<span className="cursor-pointer hover:underline">
+										{user.previousPhoneNumber}
+									</span>
+								</CopyClick>
+							</span>
+						)}
 						{authConnectionTypes.map((type) => {
 							const connection = user.connections?.find((connection) => connection.type === type);
 							if (!connection) return null;
@@ -468,6 +479,24 @@ export const ProfileModeratorInfo: FC<{
 										<span>No</span>
 									)}
 						</span>
+						{user.retainedUntil && (
+							<span>
+								<span className="font-bold">Retained until:</span>
+								{" "}
+								<CopyClick value={user.retainedUntil}>
+									<DateTimeRelative className="text-orange-600" value={user.retainedUntil} />
+								</CopyClick>
+							</span>
+						)}
+						{user.deletedAt && (
+							<span>
+								<span className="font-bold">Deleted:</span>
+								{" "}
+								<CopyClick value={user.deletedAt}>
+									<DateTimeRelative className="text-red-600" value={user.deletedAt} />
+								</CopyClick>
+							</span>
+						)}
 						<span>
 							<span className="font-bold">Discord in bio:</span>
 							{" "}

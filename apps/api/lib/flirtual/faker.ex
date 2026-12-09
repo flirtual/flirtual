@@ -1,6 +1,7 @@
 defmodule Flirtual.Faker do
   use Flirtual.Logger, :faker
 
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.User.Profile.Image
   alias Flirtual.User.Profile.LikesAndPasses
   alias Flirtual.User.Profile.Prospect
@@ -357,7 +358,7 @@ defmodule Flirtual.Faker do
       |> Enum.with_index()
       |> Enum.map(fn {img, idx} ->
         %{
-          id: Ecto.ShortUUID.generate(),
+          id: LegacyShortUUID.generate(),
           profile_id: profile.user_id,
           original_file: img.original_file,
           external_id: img.external_id,

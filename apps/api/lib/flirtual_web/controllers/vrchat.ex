@@ -8,6 +8,8 @@ defmodule FlirtualWeb.VRChatController do
 
   require Logger
 
+  alias Flirtual.LegacyShortUUID
+
   action_fallback FlirtualWeb.FallbackController
 
   # Not in the router: runtime config loads after it compiles.
@@ -161,7 +163,7 @@ defmodule FlirtualWeb.VRChatController do
       Flirtual.Chat.send_message(user, conversation_id, %{"text" => text})
     else
       Flirtual.Talkjs.create_messages(conversation_id, [
-        %{text: text, sender: ShortUUID.decode!(user.id)}
+        %{text: text, sender: LegacyShortUUID.decode!(user.id)}
       ])
     end
   rescue

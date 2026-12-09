@@ -9,6 +9,7 @@
 # Listmonk, Discord or the search index.
 
 defmodule Flirtual.ScreenshotSeeds do
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Matchmaking
   alias Flirtual.Repo
   alias Flirtual.User
@@ -237,7 +238,7 @@ defmodule Flirtual.ScreenshotSeeds do
     <<a::48, 4::4, b::12, 2::2, c::62>>
   end
 
-  defp short(binary), do: binary |> Ecto.UUID.load!() |> ShortUUID.encode!()
+  defp short(binary), do: binary |> Ecto.UUID.load!() |> LegacyShortUUID.encode!()
 
   defp accounts, do: @viewers ++ @targets
   defp account_ids, do: Enum.map(accounts(), &uuid("user:" <> &1.key))

@@ -2,6 +2,7 @@ defmodule Flirtual.PopularityTest do
   use ExUnit.Case, async: false
 
   alias Flirtual.Data.Game
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Popularity
   alias Flirtual.Repo
 
@@ -26,7 +27,7 @@ defmodule Flirtual.PopularityTest do
 
     # Only visible profiles count.
     Repo.query!("update users set status = 'visible' where id = $1", [
-      user.id |> ShortUUID.decode!() |> Ecto.UUID.dump!()
+      user.id |> LegacyShortUUID.decode!() |> Ecto.UUID.dump!()
     ])
 
     assert :ok = Popularity.update()

@@ -5,7 +5,7 @@ defmodule Flirtual.AgeVerification do
   import Ecto.Changeset
   import Ecto.Query
 
-  alias Flirtual.{AgeVerification, ModerationEvent, Repo, User, Users, Yoti}
+  alias Flirtual.{AgeVerification, LegacyShortUUID, ModerationEvent, Repo, User, Users, Yoti}
 
   @threshold 18
 
@@ -49,7 +49,7 @@ defmodule Flirtual.AgeVerification do
   def threshold, do: @threshold
 
   def get(id) when is_binary(id) do
-    case Ecto.ShortUUID.cast(id) do
+    case LegacyShortUUID.cast(id) do
       {:ok, id} -> AgeVerification |> where(id: ^id) |> Repo.one()
       _ -> nil
     end

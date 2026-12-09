@@ -6,7 +6,7 @@ defmodule Flirtual.ChatTest do
 
   @endpoint FlirtualWeb.Endpoint
 
-  alias Flirtual.{Chat, Report, Repo, User, Users}
+  alias Flirtual.{Chat, LegacyShortUUID, Report, Repo, User, Users}
   alias Flirtual.Chat.{Conversation, Participant}
   alias Flirtual.User.Profile.{Block, LikesAndPasses}
   alias Flirtual.User.Session
@@ -145,7 +145,7 @@ defmodule Flirtual.ChatTest do
 
     Repo.insert_all(Block, [
       %{
-        id: Ecto.ShortUUID.generate(),
+        id: LegacyShortUUID.generate(),
         profile_id: recipient.id,
         target_id: sender.id,
         created_at: now
@@ -286,7 +286,7 @@ defmodule Flirtual.ChatTest do
     sender: sender,
     recipient: recipient
   } do
-    moderator = %User{id: Ecto.ShortUUID.generate(), tags: [:moderator]}
+    moderator = %User{id: LegacyShortUUID.generate(), tags: [:moderator]}
     admin = insert_admin("admin")
     participants = [sender.id, recipient.id]
 

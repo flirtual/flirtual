@@ -17,6 +17,8 @@ defmodule Flirtual.Repo.Migrations.MoveDataToPackage do
     WarnReason
   }
 
+  alias Flirtual.LegacyShortUUID
+
   # Each data entry keeps the ShortUUID of its old `attributes` (or `plans`) row as
   # `internal.legacy_id`, which maps every stored reference to its readable id.
 
@@ -87,7 +89,7 @@ defmodule Flirtual.Repo.Migrations.MoveDataToPackage do
       [Plan | @types]
       |> Enum.flat_map(& &1.all())
       |> Enum.filter(& &1.internal["legacy_id"])
-      |> Enum.map(&{ShortUUID.decode!(&1.internal["legacy_id"]), &1.id})
+      |> Enum.map(&{LegacyShortUUID.decode!(&1.internal["legacy_id"]), &1.id})
       |> Enum.unzip()
 
     repo().query!("insert into attribute_ids select * from unnest($1::text[], $2::text[])", [

@@ -103,6 +103,11 @@ Frontend → `/v1/*` (wretch) → Phoenix router (`lib/flirtual_web/router.ex`, 
 controllers → context modules → Ecto. Oban runs async/scheduled work (email/push, TalkJS/Listmonk
 sync, session/account pruning).
 
+Apple's `URLSession` loses writes on an idle HTTP/3 connection the network dropped, so the app
+keeps it alive on Apple devices (`api/keep-alive.ts`) and retries a lost write once
+(`api/middleware/retry-write.ts`), which `FlirtualWeb.Idempotency` replays by `idempotency-key`
+rather than running twice.
+
 ## pnpm workspace
 
 One workspace at the repo root: `pnpm-workspace.yaml` (`apps/*`, `packages/*`, `pulumi`) and a

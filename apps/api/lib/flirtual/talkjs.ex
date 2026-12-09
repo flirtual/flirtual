@@ -4,6 +4,7 @@ defmodule Flirtual.Talkjs do
   require Flirtual.Utilities
   import Flirtual.Utilities
 
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.ObanWorkers
   alias Flirtual.User
 
@@ -42,7 +43,7 @@ defmodule Flirtual.Talkjs do
         nil
 
       access_token ->
-        :crypto.mac(:hmac, :sha256, access_token, ShortUUID.decode!(user_id))
+        :crypto.mac(:hmac, :sha256, access_token, LegacyShortUUID.decode!(user_id))
         |> Base.encode16(case: :lower)
     end
   end
@@ -71,7 +72,7 @@ defmodule Flirtual.Talkjs do
                %{
                  "tokenType" => "user",
                  "iss" => app_id,
-                 "sub" => ShortUUID.decode!(user_id),
+                 "sub" => LegacyShortUUID.decode!(user_id),
                  "exp" => expires_at
                },
                signer
@@ -145,7 +146,7 @@ defmodule Flirtual.Talkjs do
   end
 
   def get_user(user_id) do
-    case fetch(:get, "users/" <> ShortUUID.decode!(user_id)) do
+    case fetch(:get, "users/" <> LegacyShortUUID.decode!(user_id)) do
       {:ok, %Req.Response{status: 200, body: body}} ->
         {:ok, Jason.decode!(body)}
 
@@ -161,17 +162,22 @@ defmodule Flirtual.Talkjs do
   end
 
   def update_user(%User{} = user) do
-    update_user(user.id, %{
-      name: User.display_name(user),
-      email:
-        if(user.email && user.preferences.email_notifications.messages,
-          do: [user.email],
-          else: []
-        ),
-      photoUrl: User.avatar_url(user, "icon"),
-      locale: User.locale(user),
-      role: "user"
-    })
+    update_user(
+      user.id,
+      %{
+        name: User.display_name(user),
+        email:
+          if(
+            user.email && is_nil(user.deleted_at) && user.preferences.email_notifications.messages,
+            do: [user.email],
+            else: []
+          ),
+        photoUrl: User.avatar_url(user, "icon"),
+        locale: User.locale(user),
+        role: "user"
+      }
+      |> Map.merge(if(user.deleted_at, do: %{pushTokens: nil}, else: %{}))
+    )
   end
 
   def add_push_token(%User{} = user, type, token) do
@@ -275,7 +281,7 @@ defmodule Flirtual.Talkjs do
   end
 
   def update_user(user_id, params) do
-    case fetch(:put, "users/" <> ShortUUID.decode!(user_id), params) do
+    case fetch(:put, "users/" <> LegacyShortUUID.decode!(user_id), params) do
       {:ok, %Req.Response{status: 200, body: body}} ->
         {:ok, Jason.decode!(body)}
 
@@ -300,7 +306,8 @@ defmodule Flirtual.Talkjs do
   def add_participant(conversation_id, user_id, observer \\ false) do
     case fetch(
            :put,
-           "conversations/" <> conversation_id <> "/participants/" <> ShortUUID.decode!(user_id),
+           "conversations/" <>
+             conversation_id <> "/participants/" <> LegacyShortUUID.decode!(user_id),
            if observer do
              %{
                "access" => "Read",
@@ -331,7 +338,8 @@ defmodule Flirtual.Talkjs do
   def delete_participant(conversation_id, user_id) do
     case fetch(
            :delete,
-           "conversations/" <> conversation_id <> "/participants/" <> ShortUUID.decode!(user_id)
+           "conversations/" <>
+             conversation_id <> "/participants/" <> LegacyShortUUID.decode!(user_id)
          ) do
       {:ok, %Req.Response{status: 200, body: body}} ->
         {:ok, Jason.decode!(body)}
@@ -368,7 +376,7 @@ defmodule Flirtual.Talkjs do
   end
 
   def list_conversations(user_id, options \\ []) do
-    case fetch(:get, "users/" <> ShortUUID.decode!(user_id) <> "/conversations", nil,
+    case fetch(:get, "users/" <> LegacyShortUUID.decode!(user_id) <> "/conversations", nil,
            query: options
          ) do
       {:ok, %Req.Response{status: 200, body: body}} ->
@@ -380,7 +388,7 @@ defmodule Flirtual.Talkjs do
   end
 
   def mark_conversations_read(user_id) when is_uid(user_id) do
-    participant_id = ShortUUID.decode!(user_id)
+    participant_id = LegacyShortUUID.decode!(user_id)
 
     list_conversations(user_id, %{"limit" => 100, "unreadsOnly" => true})
     |> Enum.with_index()
@@ -393,7 +401,8 @@ defmodule Flirtual.Talkjs do
   def mark_conversation_read(conversation_id, user_id) when is_uid(user_id) do
     case fetch(
            :post,
-           "conversations/" <> conversation_id <> "/readBy/" <> ShortUUID.decode!(user_id)
+           "conversations/" <>
+             conversation_id <> "/readBy/" <> LegacyShortUUID.decode!(user_id)
          ) do
       {:ok, %Req.Response{status: 200}} ->
         {:ok, nil}

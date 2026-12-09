@@ -29,7 +29,7 @@ defmodule Flirtual.Users do
   alias Flirtual.Data.{BanReason, DeleteReason}
 
   alias Flirtual.AgeVerification
-  alias Flirtual.User.{Login, Preferences}
+  alias Flirtual.User.{Login, Preferences, Session}
   alias Flirtual.User.Profile.Image
 
   def get(id, preload \\ User.default_assoc())
@@ -551,6 +551,79 @@ defmodule Flirtual.Users do
   @delete_timeout :timer.minutes(2)
 
   def delete(%User{} = user, attrs) do
+    if User.retained?(user),
+      do: delete_retained(user, attrs),
+      else: erase(user, attrs)
+  end
+
+  defp delete_retained(%User{} = user, attrs) do
+    Repo.transaction(fn ->
+      with {:ok, attrs} <- Delete.apply(attrs, context: %{user: user}),
+           {:ok, user} <- defer_deletion(user),
+           {:ok, _} <-
+             ModerationEvent.create(:exit_survey, %{
+               reason: attrs.reason,
+               message: attrs.comment,
+               details: exit_survey_details(user)
+             }),
+           :ok <-
+             Discord.deliver_webhook(:exit_survey,
+               user: user,
+               reason: attrs.reason,
+               comment: attrs.comment
+             ) do
+        user
+      else
+        {:error, %Ecto.Changeset{} = changeset} -> Repo.rollback(changeset)
+        _ -> Repo.rollback({:service_unavailable, :account_deletion_failed})
+      end
+    end)
+  end
+
+  def defer_deletion(%User{} = user) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+    user = Repo.preload(user, :connections, force: true)
+
+    changes =
+      %{deleted_at: now, deactivated_at: user.deactivated_at || now, listmonk_id: nil}
+      |> Map.merge(
+        if(user.email,
+          do: %{email: retained_email(user), previous_email: user.email},
+          else: %{}
+        )
+      )
+      |> Map.merge(
+        if(user.phone_number,
+          do: %{phone_number: nil, previous_phone_number: user.phone_number},
+          else: %{}
+        )
+      )
+
+    Repo.transaction(fn ->
+      with {:ok, _} <- Listmonk.delete_subscriber(user),
+           :ok <- enqueue_revocations(user),
+           {_, _} <-
+             Connection
+             |> where(user_id: ^user.id)
+             |> Repo.update_all(set: [access_token: nil, refresh_token: nil]),
+           {:ok, user} <- user |> change(changes) |> Repo.update(),
+           {_, _} <- Session.delete(user_id: user.id),
+           {:ok, user} <- User.update_status(user),
+           {:ok, _} <- ObanWorkers.update_user(user.id, [:search_index, :talkjs]),
+           :ok <- Chargebee.cancel_subscriptions(user),
+           :ok <- RevenueCat.cancel_subscriptions(user) do
+        user
+      else
+        {:error, reason} -> Repo.rollback(reason)
+        reason -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  defp retained_email(%User{id: id, email: email}),
+    do: "#{String.replace(email, "@", "_")}+#{id}@retained.test"
+
+  defp erase(%User{} = user, attrs) do
     Repo.transaction(
       fn ->
         with {:ok, attrs} <- Delete.apply(attrs, context: %{user: user}),

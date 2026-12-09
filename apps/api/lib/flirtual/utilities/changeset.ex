@@ -1,9 +1,11 @@
 defmodule Flirtual.Utilities.Changeset do
   import Ecto.Changeset
 
+  alias Flirtual.LegacyShortUUID
+
   def validate_uid(changeset, field) do
     validate_change(changeset, field, fn field, value ->
-      case Ecto.ShortUUID.dump(value) do
+      case LegacyShortUUID.dump(value) do
         :error -> [{field, "is not a valid uid"}]
         {:ok, _} -> []
       end
@@ -22,7 +24,7 @@ defmodule Flirtual.Utilities.Changeset do
   def validate_uids(changeset, field) do
     validate_change(changeset, field, fn field, values ->
       if Enum.any?(values, fn value ->
-           case Ecto.ShortUUID.dump(value) do
+           case LegacyShortUUID.dump(value) do
              :error -> true
              {:ok, _} -> false
            end
@@ -96,6 +98,14 @@ defmodule Flirtual.Utilities.Changeset do
     else
       changeset
     end
+  end
+
+  def validate_future(changeset, field) do
+    validate_change(changeset, field, fn ^field, value ->
+      if DateTime.after?(value, DateTime.utc_now()),
+        do: [],
+        else: [{field, "must be in the future"}]
+    end)
   end
 
   def cast_arbitrary(data, attrs) do

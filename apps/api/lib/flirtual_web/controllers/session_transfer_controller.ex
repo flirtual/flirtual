@@ -30,7 +30,7 @@ defmodule FlirtualWeb.SessionTransferController do
     next = next_url(params["next"])
 
     case SessionTransfer.consume(token) do
-      %Session{user: %User{banned_at: nil} = user} = session ->
+      %Session{user: %User{banned_at: nil, deleted_at: nil} = user} = session ->
         Session.delete(id: session.id)
 
         {_, conn} = SessionController.create(conn, user, method: :transfer)

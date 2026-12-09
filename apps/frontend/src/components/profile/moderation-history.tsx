@@ -43,6 +43,7 @@ export const ProfileModerationHistory: FC<{ user: User }> = ({ user }) => {
 		user.indefShadowbannedAt,
 		user.warnShadowbannedAt,
 		user.paymentsBannedAt,
+		user.retainedUntil,
 		user.moderatorMessage
 	].join();
 

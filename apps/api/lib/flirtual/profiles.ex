@@ -5,7 +5,7 @@ defmodule Flirtual.Profiles do
   import Flirtual.Utilities
   import Flirtual.Utilities.Changeset
 
-  alias Flirtual.{Data, Features, Flag, ObanWorkers, Repo, User}
+  alias Flirtual.{Data, Features, Flag, LegacyShortUUID, ObanWorkers, Repo, User}
   alias Flirtual.User.Profile
   alias Flirtual.User.Profile.{Block, Image, Prompt}
 
@@ -628,7 +628,7 @@ defmodule Flirtual.Profiles do
           Image.changeset(
             %Image{},
             Map.merge(attrs, %{
-              id: Ecto.ShortUUID.generate(),
+              id: LegacyShortUUID.generate(),
               original_file: file["id"],
               created_at: now
             })

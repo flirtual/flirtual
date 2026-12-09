@@ -200,7 +200,7 @@ export const InputDateSelect: React.FC<InputDateSelectProps> = (props) => {
 				avoidCollisions={false}
 				// The scaled-down calendar (mobile) is smaller than its layout box;
 				// presses on the dead area land outside the content, dismissing.
-				className="pointer-events-none"
+				className="pointer-events-none z-50"
 				onCloseAutoFocus={(event) => {
 					event.preventDefault();
 

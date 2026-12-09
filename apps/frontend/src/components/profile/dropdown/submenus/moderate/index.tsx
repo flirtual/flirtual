@@ -29,6 +29,8 @@ import { useToast } from "~/hooks/use-toast";
 import { invalidate, userKey } from "~/query";
 import { urls } from "~/urls";
 
+import { RetainAction } from "./actions/retain";
+import { isRetained } from "./actions/retention";
 import { SuspendAction } from "./actions/suspend";
 import { WarnAction } from "./actions/warn";
 
@@ -105,6 +107,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 									Unban
 								</button>
 							</DropdownMenuItem>
+							<RetainAction user={user} />
 							{user.paymentsBannedAt
 								? (
 										<DropdownMenuItem
@@ -146,6 +149,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 								<AlertDialogTrigger asChild>
 									<DropdownMenuItem
 										className="w-full gap-2 text-red-500"
+										disabled={isRetained(user)}
 										onSelect={(event) => event.preventDefault()}
 									>
 										<Trash2 className="size-5" />
@@ -176,8 +180,9 @@ export const ProfileDropdownModerateSubmenu: FC<
 											<Button
 												size="sm"
 												onClick={async () => {
-													await User.delete(user.id).catch(toasts.addError);
-													toasts.add(t("user_deleted"));
+													await User.delete(user.id)
+														.then(() => toasts.add(t("user_deleted")))
+														.catch(toasts.addError);
 												}}
 											>
 												Delete account

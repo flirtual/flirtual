@@ -1,6 +1,8 @@
 defmodule Flirtual.ModerationCursor do
   import Ecto.Query
 
+  alias Flirtual.LegacyShortUUID
+
   # Mod Queue position over events and reports, ordered by (created_at, kind, id).
   # Ids only order rows within a table, so ties across tables break on kind.
   @kinds ["event", "report"]
@@ -10,7 +12,7 @@ defmodule Flirtual.ModerationCursor do
   def parse(value) when is_binary(value) do
     with [at, kind, id] when kind in @kinds <- String.split(value, ","),
          {:ok, at, _} <- DateTime.from_iso8601(at),
-         {:ok, id} <- Ecto.ShortUUID.cast(id) do
+         {:ok, id} <- LegacyShortUUID.cast(id) do
       {:ok, {DateTime.truncate(at, :second), kind, id}}
     else
       _ -> :error

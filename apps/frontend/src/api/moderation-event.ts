@@ -29,7 +29,8 @@ export const moderationEventTypes = [
 	"flagged_country",
 	"appealed",
 	"deleted",
-	"exit_survey"
+	"exit_survey",
+	"account_retained"
 ] as const;
 
 export type ModerationEventType = (typeof moderationEventTypes)[number];
@@ -39,7 +40,8 @@ export const adminModerationEventTypes: ReadonlyArray<ModerationEventType> = [
 	"payments_banned",
 	"payments_unbanned",
 	"appealed",
-	"exit_survey"
+	"exit_survey",
+	"account_retained"
 ];
 
 export const reviewableModerationEventTypes: ReadonlyArray<ModerationEventType> = [

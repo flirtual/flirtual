@@ -5,6 +5,7 @@ defmodule Flirtual.User.Policy do
 
   alias Flirtual.AgeVerification
   alias Flirtual.Appeal
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.ModerationEvent
   alias Flirtual.Policy
   alias Flirtual.Talkjs
@@ -103,6 +104,7 @@ defmodule Flirtual.User.Policy do
 
   @admin_actions [
     :unsuspend,
+    :retain,
     :payments_ban,
     :payments_unban,
     :update_tags,
@@ -330,7 +332,7 @@ defmodule Flirtual.User.Policy do
         _,
         %User{id: user_id}
       ),
-      do: ShortUUID.decode!(user_id)
+      do: LegacyShortUUID.decode!(user_id)
 
   def transform(
         :talkjs_token,
@@ -443,10 +445,13 @@ defmodule Flirtual.User.Policy do
   @admin_property_keys [
     :email,
     :previous_email,
+    :previous_phone_number,
     :born_at,
     :chargebee_id,
     :stripe_id,
-    :revenuecat_id
+    :revenuecat_id,
+    :retained_until,
+    :deleted_at
   ]
 
   def transform(

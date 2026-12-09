@@ -4,6 +4,7 @@ defmodule Flirtual.Matchmaking do
   import Ecto.Query
 
   alias Flirtual.Conversation
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Matchmaking.Query
   alias Flirtual.ObanWorkers
   alias Flirtual.Repo
@@ -735,7 +736,10 @@ defmodule Flirtual.Matchmaking do
            Talkjs.update_conversation(
              conversation_id,
              %{
-               participants: [ShortUUID.decode!(user_a.id), ShortUUID.decode!(user_b.id)],
+               participants: [
+                 LegacyShortUUID.decode!(user_a.id),
+                 LegacyShortUUID.decode!(user_b.id)
+               ],
                subject: Conversation.encode(:kind, kind)
              }
            ),

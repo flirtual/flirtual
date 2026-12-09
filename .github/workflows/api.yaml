@@ -284,7 +284,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@98172f70657cb3e15db199af139be99bd3e61200 # master
+        uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master
 
       - name: Compute preview label
         id: preview
@@ -406,6 +406,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           KV_NAMESPACE: 413cd83515854c738f758131b600fee2
+          STOP_CONFIG: '{"stop_config":{"signal":"SIGTERM","timeout":"30s"}}'
         run: |
           # Beta tracks main on a stable origin, unlike the per-commit
           # previews; updating in place keeps the machine id (and the
@@ -419,6 +420,7 @@ jobs:
           if [ -z "$id" ]; then
             flyctl machine run "$FLY_IMAGE" -a "$FLY_APP" \
               --name beta \
+              --machine-config "$STOP_CONFIG" \
               --region iad \
               --port 443:4000/tcp:http:tls \
               --autostart --autostop=off \
@@ -431,6 +433,7 @@ jobs:
             id=$(machine_id)
           else
             flyctl machine update "$id" -a "$FLY_APP" -y \
+              --machine-config "$STOP_CONFIG" \
               --image "$FLY_IMAGE" \
               --env CANARY=1 \
               --env GIT_COMMIT_SHA="$GITHUB_SHA" \
@@ -485,7 +488,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install flyctl
-        uses: superfly/flyctl-actions/setup-flyctl@98172f70657cb3e15db199af139be99bd3e61200 # master
+        uses: superfly/flyctl-actions/setup-flyctl@bbcd1a56a152a17ba6a0f72011ea586b7364cbaa # master
       - name: Deploy to Fly
         run: |
           GIT_COMMIT_SHA=$(git rev-parse HEAD)

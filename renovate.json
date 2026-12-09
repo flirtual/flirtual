@@ -225,18 +225,6 @@
 			"enabled": false
 		},
 		{
-			"description": "v3 encodes MSB-first and breaks our existing IDs/links",
-			"matchPackageNames": ["shortuuid"],
-			"matchDatasources": ["hex"],
-			"allowedVersions": "<3"
-		},
-		{
-			"description": "v1 requires shortuuid ~> 4.3, which encodes in reverse, so the IDs already in URLs, API responses and TalkJS would decode to the wrong UUID: https://github.com/gpedic/ex_shortuuid/blob/master/CHANGELOG.md",
-			"matchPackageNames": ["ecto_shortuuid"],
-			"matchDatasources": ["hex"],
-			"allowedVersions": "<1"
-		},
-		{
 			"matchPackageNames": ["flyio/postgres-flex"],
 			"groupName": "postgres"
 		},

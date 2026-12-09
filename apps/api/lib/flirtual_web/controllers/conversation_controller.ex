@@ -5,7 +5,7 @@ defmodule FlirtualWeb.ConversationController do
   import FlirtualWeb.Utilities
   import Phoenix.Controller
 
-  alias Flirtual.{Chat, Conversation, Policy, Report, Talkjs}
+  alias Flirtual.{Chat, Conversation, LegacyShortUUID, Policy, Report, Talkjs}
   alias Flirtual.User.Profile.LikesAndPasses
 
   action_fallback(FlirtualWeb.FallbackController)
@@ -128,7 +128,7 @@ defmodule FlirtualWeb.ConversationController do
       Talkjs.create_messages(conversation_id, [
         %{
           "text" => text,
-          "sender" => ShortUUID.decode!(user.id),
+          "sender" => LegacyShortUUID.decode!(user.id),
           "type" => "UserMessage"
         }
       ])

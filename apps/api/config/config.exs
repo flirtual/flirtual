@@ -55,6 +55,7 @@ config :flirtual, Oban,
     {Oban.Plugins.Cron,
      crontab: [
        {"@daily", Flirtual.ObanWorkers.Daily},
+       {"*/10 * * * *", Flirtual.ObanWorkers.PruneIdempotency},
        {"0 18 * * SAT", Flirtual.ObanWorkers.Weekly}
      ]}
   ]

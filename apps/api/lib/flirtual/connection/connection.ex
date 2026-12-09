@@ -94,6 +94,8 @@ defmodule Flirtual.Connection do
   def get(uid: uid, type: type) when type in @provider_types do
     Connection
     |> where(uid: ^uid, type: ^type)
+    |> join(:inner, [connection], user in assoc(connection, :user))
+    |> where([_, user], is_nil(user.deleted_at))
     |> preload(user: ^User.default_assoc())
     |> Repo.one()
   end

@@ -12,6 +12,8 @@ defmodule FlirtualWeb.Endpoint do
 
   use Sentry.PlugCapture
 
+  plug FlirtualWeb.ClientIp
+
   if Code.ensure_loaded?(Tidewave) do
     plug FlirtualWeb.Tidewave
   end

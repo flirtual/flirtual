@@ -444,6 +444,20 @@ config :flirtual, Flirtual.Search.Repo,
   queue_target: 5000,
   socket_options: if(Env.get("MANTICORE_IPV6"), do: [:inet6], else: [])
 
+config :flirtual, Flirtual.Tunnel, token: Env.get("TUNNEL_TOKEN")
+
+config :flirtual, FlirtualWeb.ClientIp,
+  header:
+    (case Env.get("CLIENT_IP_HEADER", default: "cf-connecting-ip") do
+       "none" -> nil
+       header -> String.downcase(header)
+     end),
+  proxies:
+    "CLIENT_IP_PROXIES"
+    |> Env.get(default: "127.0.0.0/8,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7")
+    |> String.split(",", trim: true)
+    |> Enum.map(&String.trim/1)
+
 if prod? do
   app_name =
     Env.get("FLY_APP_NAME") ||

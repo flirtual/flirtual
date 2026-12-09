@@ -45,7 +45,7 @@ defmodule FlirtualWeb.SessionController do
                |> validate_required([:login, :password])
                |> update_change(:login, &String.trim/1)
                |> apply_action(:update),
-             %User{} = user <-
+             %User{deleted_at: nil} = user <-
                Users.get_by_login_and_password(
                  attrs[:login],
                  attrs[:password]
@@ -67,11 +67,12 @@ defmodule FlirtualWeb.SessionController do
                 {:error, {:unauthorized, code}}
             end
           else
-            {session, conn} = create(conn, user, method: :password, device_id: attrs[:device_id])
-
-            conn
-            |> put_status(:created)
-            |> json(Policy.transform(conn, %{session | leaked_password: leaked_password}))
+            with {%Session{} = session, conn} <-
+                   create(conn, user, method: :password, device_id: attrs[:device_id]) do
+              conn
+              |> put_status(:created)
+              |> json(Policy.transform(conn, %{session | leaked_password: leaked_password}))
+            end
           end
         else
           false ->
@@ -110,7 +111,7 @@ defmodule FlirtualWeb.SessionController do
 
   def verify(conn, %{"login_id" => login_id, "code" => code}) do
     with %Login{user_id: user_id} <- Login.get(login_id),
-         %User{} = user <- Users.get(user_id),
+         %User{deleted_at: nil} = user <- Users.get(user_id),
          :ok <- Verification.verify(login_id, code) do
       session = Session.create(user)
 
@@ -131,6 +132,9 @@ defmodule FlirtualWeb.SessionController do
       nil ->
         {:error, {:unauthorized, :verification_invalid_code}}
 
+      %User{} ->
+        {:error, {:unauthorized, :verification_invalid_code}}
+
       {:error, :verification_rate_limit} ->
         with %Login{user_id: user_id} <- Login.get(login_id) do
           Login.untrust(user_id)
@@ -146,9 +150,8 @@ defmodule FlirtualWeb.SessionController do
   def magic_login(conn, %{"token" => token}) do
     with {:ok, claims} <-
            Joken.verify_and_validate(Jwt.config("magic-login", 30 * 24 * 60 * 60), token),
-         %User{} = user <- Users.get(claims["sub"]) do
-      {session, conn} = create(conn, user, method: :magic)
-
+         %User{} = user <- Users.get(claims["sub"]),
+         {%Session{} = session, conn} <- create(conn, user, method: :magic) do
       conn
       |> put_status(:created)
       |> json(Policy.transform(conn, session))
@@ -167,15 +170,20 @@ defmodule FlirtualWeb.SessionController do
         else: Users.get(user_id)
       )
 
-    if is_nil(user) or Policy.cannot?(conn, :sudo, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      with {:ok, session} <-
-             session |> Session.sudo(user) do
-        conn
-        |> assign(:session, session)
-        |> then(&json(&1, Policy.transform(&1, session)))
-      end
+    cond do
+      is_nil(user) or Policy.cannot?(conn, :sudo, user) ->
+        {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
+
+      not is_nil(user.deleted_at) ->
+        {:error, {:conflict, :account_deleted}}
+
+      true ->
+        with {:ok, session} <-
+               session |> Session.sudo(user) do
+          conn
+          |> assign(:session, session)
+          |> then(&json(&1, Policy.transform(&1, session)))
+        end
     end
   end
 
@@ -194,7 +202,15 @@ defmodule FlirtualWeb.SessionController do
     end
   end
 
-  def create(%Plug.Conn{} = conn, %User{} = user, opts \\ []) do
+  def create(conn, user, opts \\ [])
+
+  def create(%Plug.Conn{} = conn, %User{deleted_at: deleted_at} = user, opts)
+      when not is_nil(deleted_at) do
+    Login.log_login_attempt(conn, user.id, nil, opts)
+    {:error, {:unauthorized, :invalid_credentials}}
+  end
+
+  def create(%Plug.Conn{} = conn, %User{} = user, opts) do
     session = Session.create(user)
 
     Login.log_login_attempt(conn, user.id, session.id, opts)
@@ -234,7 +250,7 @@ defmodule FlirtualWeb.SessionController do
     with token when not is_nil(token) <- get_session(conn, :token),
          %Session{} = session <- Session.get(token: token),
          {:ok, session} <- Session.maybe_update_activity(session),
-         %User{} = user <- session.user do
+         %User{deleted_at: nil} = user <- session.user do
       Sentry.Context.set_user_context(%{
         id: user.id
       })

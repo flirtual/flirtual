@@ -10,7 +10,7 @@
 	"devDependencies": {
 		"@flirtual/config": "workspace:*",
 		"oxfmt": "catalog:",
-		"portless": "0.18.1"
+		"portless": "0.19.0"
 	},
-	"packageManager": "pnpm@12.25.1"
+	"packageManager": "pnpm@12.27.0"
 }

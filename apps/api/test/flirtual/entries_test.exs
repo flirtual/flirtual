@@ -2,6 +2,7 @@ defmodule Flirtual.EntriesTest do
   use ExUnit.Case, async: false
 
   import Ecto.Changeset
+  alias Flirtual.LegacyShortUUID
   alias Flirtual.Repo
   alias Flirtual.User.Profile
   alias Flirtual.Data.{Gender, Interest, Kink}
@@ -47,7 +48,7 @@ defmodule Flirtual.EntriesTest do
 
     Repo.query!(
       "update profiles set genders = array[$1, 'gone'] where user_id = $2",
-      [gender.id, profile_id |> ShortUUID.decode!() |> Ecto.UUID.dump!()]
+      [gender.id, profile_id |> LegacyShortUUID.decode!() |> Ecto.UUID.dump!()]
     )
 
     assert Enum.map(reload(profile_id).genders, & &1.id) == [gender.id]
