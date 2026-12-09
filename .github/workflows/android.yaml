@@ -145,6 +145,8 @@ jobs:
             "$RUNNER_TEMP/bundle/app-$FLAVOR-release.aab" "$ANDROID_KEY_ALIAS"
 
       - name: Upload to Google Play
+        id: upload
+        continue-on-error: true
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -152,7 +154,17 @@ jobs:
           releaseFiles: ${{ runner.temp }}/bundle/app-${{ env.FLAVOR }}-release.aab
           tracks: internal
           status: completed
-          changesNotSentForReview: ${{ env.FLAVOR == 'production' }}
+
+      - name: Upload to Google Play without sending for review
+        if: steps.upload.outcome == 'failure'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.VITE_APP_BUNDLE_ID }}
+          releaseFiles: ${{ runner.temp }}/bundle/app-${{ env.FLAVOR }}-release.aab
+          tracks: internal
+          status: completed
+          changesNotSentForReview: true
 
   android:
     name: Android
