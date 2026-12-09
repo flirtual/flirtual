@@ -72,12 +72,12 @@ msgstr "Password reset request"
 #: lib/flirtual/user/email.ex:20
 #, elixir-autogen, elixir-format
 msgid "suspended.body_html"
-msgstr "<p>Our moderation team has found your %{brand_name} account in violation of our rules.</p>\n\n<p><strong>Reason</strong>: %{message}</p>\n\n<p>Your account data will be kept for 30 days, and then deleted as described in our Privacy Policy.</p><p>Please reply to this message within 30 days if you would like to appeal this moderation decision to unban your account. We review all appeals, and will notify you if your appeal is accepted. If you do not hear from us within 30 days, our moderation decision has been upheld.</p><p>The %{brand_name} Team</p>"
+msgstr "<p>Our moderation team has found your %{brand_name} account in violation of our rules.</p>\n\n<p><strong>Reason</strong>: %{message}</p>\n\n<p>Your account data will be kept for 30 days and then deleted, subject to the exceptions in our Privacy Policy.</p><p>Please reply to this message within 30 days if you would like to appeal this moderation decision to unban your account. We review all appeals, and will notify you if your appeal is accepted. If you do not hear from us within 30 days, our moderation decision has been upheld.</p><p>The %{brand_name} Team</p>"
 
 #: lib/flirtual/user/email.ex:19
 #, elixir-autogen, elixir-format
 msgid "suspended.body_text"
-msgstr "Our moderation team has found your %{brand_name} account in violation of our rules.\n\nReason: %{message}\n\nYour account data will be kept for 30 days, and then deleted as described in our Privacy Policy.\n\nPlease reply to this message within 30 days if you would like to appeal this moderation decision to unban your account. We review all appeals, and will notify you if your appeal is accepted. If you do not hear from us within 30 days, our moderation decision has been upheld.\n\nThe %{brand_name} Team"
+msgstr "Our moderation team has found your %{brand_name} account in violation of our rules.\n\nReason: %{message}\n\nYour account data will be kept for 30 days and then deleted, subject to the exceptions in our Privacy Policy.\n\nPlease reply to this message within 30 days if you would like to appeal this moderation decision to unban your account. We review all appeals, and will notify you if your appeal is accepted. If you do not hear from us within 30 days, our moderation decision has been upheld.\n\nThe %{brand_name} Team"
 
 #: lib/flirtual/user/email.ex:65
 #: lib/flirtual/user/email.ex:111

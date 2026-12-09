@@ -104,6 +104,7 @@ defmodule Flirtual.User.Policy do
 
   @admin_actions [
     :unsuspend,
+    :retain,
     :payments_ban,
     :payments_unban,
     :update_tags,
@@ -447,7 +448,9 @@ defmodule Flirtual.User.Policy do
     :born_at,
     :chargebee_id,
     :stripe_id,
-    :revenuecat_id
+    :revenuecat_id,
+    :retained_until,
+    :deleted_at
   ]
 
   def transform(

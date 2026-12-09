@@ -162,17 +162,22 @@ defmodule Flirtual.Talkjs do
   end
 
   def update_user(%User{} = user) do
-    update_user(user.id, %{
-      name: User.display_name(user),
-      email:
-        if(user.email && user.preferences.email_notifications.messages,
-          do: [user.email],
-          else: []
-        ),
-      photoUrl: User.avatar_url(user, "icon"),
-      locale: User.locale(user),
-      role: "user"
-    })
+    update_user(
+      user.id,
+      %{
+        name: User.display_name(user),
+        email:
+          if(
+            user.email && is_nil(user.deleted_at) && user.preferences.email_notifications.messages,
+            do: [user.email],
+            else: []
+          ),
+        photoUrl: User.avatar_url(user, "icon"),
+        locale: User.locale(user),
+        role: "user"
+      }
+      |> Map.merge(if(user.deleted_at, do: %{pushTokens: nil}, else: %{}))
+    )
   end
 
   def add_push_token(%User{} = user, type, token) do

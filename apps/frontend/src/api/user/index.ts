@@ -123,6 +123,8 @@ export type User = {
 	paymentsBannedAt?: string;
 	bannedAt?: string;
 	ban?: UserBan;
+	retainedUntil?: string;
+	deletedAt?: string;
 	loginLocations?: Array<string>;
 	ageVerifications?: Array<UserAgeVerification>;
 	lastLoginMethod?: string;
@@ -301,6 +303,7 @@ export const User = {
 		options: {
 			reasonId?: string;
 			message?: string;
+			retainedUntil?: string;
 		}
 	) {
 		return this.api.url(`/${userId}/suspend`).json(options).post().json<User>();
@@ -319,6 +322,12 @@ export const User = {
 	},
 	paymentsUnban(userId: string) {
 		return this.api.url(`/${userId}/payments-ban`).delete().json<User>();
+	},
+	retain(userId: string, options: { until: string }) {
+		return this.api.url(`/${userId}/retain`).json(options).post().json<User>();
+	},
+	releaseRetention(userId: string) {
+		return this.api.url(`/${userId}/retain`).delete().json<User>();
 	},
 	grantPromotionalPremium(userId: string) {
 		return this.api.url(`/${userId}/promotional-premium`).post().json<User>();

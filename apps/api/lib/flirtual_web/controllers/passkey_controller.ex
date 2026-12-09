@@ -5,7 +5,7 @@ defmodule FlirtualWeb.PasskeyController do
   alias Ecto.UUID
   alias Flirtual.Policy
   alias Flirtual.User
-  alias Flirtual.User.{Login, Passkey}
+  alias Flirtual.User.{Login, Passkey, Session}
   alias FlirtualWeb.SessionController
 
   action_fallback(FlirtualWeb.FallbackController)
@@ -152,12 +152,12 @@ defmodule FlirtualWeb.PasskeyController do
              [{credential_id, :erlang.binary_to_term(cose_key, [:safe])}]
            ),
          %User{} = login_user <- User.get(user_id) do
-      {session, conn} =
-        SessionController.create(conn, login_user, method: :passkey, device_id: device_id)
-
-      conn
-      |> put_status(:ok)
-      |> json(Policy.transform(conn, session))
+      with {%Session{} = session, conn} <-
+             SessionController.create(conn, login_user, method: :passkey, device_id: device_id) do
+        conn
+        |> put_status(:ok)
+        |> json(Policy.transform(conn, session))
+      end
     else
       _ ->
         Login.log_login_attempt(conn, nil, nil, method: :passkey, device_id: device_id)

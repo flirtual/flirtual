@@ -3,7 +3,7 @@ defmodule Flirtual.ObanWorkers.Daily do
 
   import Ecto.Query
 
-  alias Flirtual.{Connection, Discord, Entitlement, Repo, User}
+  alias Flirtual.{Connection, Discord, Entitlement, Repo, User, Users}
   alias Flirtual.ObanWorkers.Reconcile
   alias Flirtual.ObanWorkers.RefreshConnection
   alias Flirtual.User.{Email, Login, Push, Session, SessionTransfer}
@@ -23,6 +23,7 @@ defmodule Flirtual.ObanWorkers.Daily do
 
     if :prune_banned in enabled, do: prune_banned()
     if :prune_inactive in enabled, do: prune_inactive()
+    if :prune_banned in enabled or :prune_inactive in enabled, do: prune_deleted()
     if :prune_sessions in enabled, do: prune_sessions()
     if :reconcile_entitlements in enabled, do: reconcile_entitlements()
     if :refresh_connections in enabled, do: refresh_connections()
@@ -80,10 +81,36 @@ defmodule Flirtual.ObanWorkers.Daily do
     cutoff = DateTime.add(DateTime.utc_now(), -30, :day)
 
     User
-    |> where(
-      [user],
-      not is_nil(user.banned_at) and user.banned_at < ^cutoff
-    )
+    |> where([user], not is_nil(user.banned_at) and user.banned_at < ^cutoff)
+    |> prune()
+  end
+
+  defp prune(query) do
+    now = DateTime.utc_now()
+
+    query
+    |> where([user], is_nil(user.deleted_at))
+    |> select([user], {user.id, not is_nil(user.retained_until) and user.retained_until > ^now})
+    |> Repo.all()
+    |> Enum.each(fn
+      {user_id, false} -> queue_deletion(user_id)
+      {user_id, true} -> defer_deletion(user_id)
+    end)
+  end
+
+  defp defer_deletion(user_id) do
+    case User.get(user_id) do
+      %User{} = user -> Users.defer_deletion(user)
+      nil -> :ok
+    end
+  end
+
+  defp prune_deleted do
+    now = DateTime.utc_now()
+
+    User
+    |> where([user], not is_nil(user.deleted_at))
+    |> where([user], is_nil(user.retained_until) or user.retained_until <= ^now)
     |> select([user], user.id)
     |> Repo.all()
     |> Enum.each(&queue_deletion/1)
@@ -103,7 +130,7 @@ defmodule Flirtual.ObanWorkers.Daily do
         from(user in User,
           where: user.active_at <= ^DateTime.add(now, -days, :day),
           where: user.active_at > ^DateTime.add(now, -730, :day),
-          where: is_nil(user.banned_at),
+          where: is_nil(user.banned_at) and is_nil(user.deleted_at),
           where: not is_nil(user.email_confirmed_at) or not is_nil(user.phone_confirmed_at),
           where: not fragment("? && ?::citext[]", user.tags, ^tags_gte),
           where: not fragment("? && ?::citext[]", user.tags, ^@never_prune_tags),
@@ -142,11 +169,9 @@ defmodule Flirtual.ObanWorkers.Daily do
     from(user in User,
       where: is_nil(user.banned_at),
       where: user.active_at <= ^deletion_cutoff,
-      where: not fragment("? && ?::citext[]", user.tags, ^@never_prune_tags),
-      select: user.id
+      where: not fragment("? && ?::citext[]", user.tags, ^@never_prune_tags)
     )
-    |> Repo.all()
-    |> Enum.each(&queue_deletion/1)
+    |> prune()
   end
 
   defp prune_sessions do
@@ -167,6 +192,13 @@ defmodule Flirtual.ObanWorkers.Daily do
     |> where(
       [login],
       is_nil(login.session_id) and login.created_at <= ^login_prune_at
+    )
+    |> where(
+      [login],
+      is_nil(login.user_id) or
+        login.user_id not in subquery(
+          from(user in User, where: user.retained_until > ^now, select: user.id)
+        )
     )
     |> Repo.delete_all()
   end

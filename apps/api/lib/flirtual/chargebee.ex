@@ -371,6 +371,33 @@ defmodule Flirtual.Chargebee do
     })
   end
 
+  def cancel_subscriptions(%User{chargebee_id: nil}), do: :ok
+
+  def cancel_subscriptions(%User{chargebee_id: customer_id}) when is_binary(customer_id) do
+    case Chargebeex.Subscription.list(%{"customer_id[is]" => customer_id}) do
+      {:ok, subscriptions, _} ->
+        subscriptions
+        |> Enum.filter(&(&1.status in @active_statuses))
+        |> Enum.map(&cancel_subscription(customer_id, &1))
+        |> Enum.find(:ok, &(&1 != :ok))
+
+      error ->
+        failure(:cancel_subscriptions, customer_id, error)
+    end
+  end
+
+  defp cancel_subscription(customer_id, subscription) do
+    case Chargebeex.Action.generic_action(
+           :post,
+           "subscription",
+           "cancel_for_items",
+           subscription.id
+         ) do
+      {:ok, _} -> :ok
+      error -> failure(:cancel_subscriptions, customer_id, error)
+    end
+  end
+
   # User isn't an existing Chargebee Customer, do nothing.
   def delete_customer(%User{chargebee_id: nil}), do: {:ok, nil}
 

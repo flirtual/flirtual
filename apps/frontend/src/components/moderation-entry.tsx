@@ -1,5 +1,6 @@
 import { queryOptions, useSuspenseQueries, useSuspenseQuery } from "@tanstack/react-query";
 import {
+	Archive,
 	ArrowRightLeft,
 	AtSign,
 	Baby,
@@ -101,7 +102,8 @@ const entryTypes: Record<"report" | ModerationEventType, { title: string; Icon: 
 	flagged_country: { title: "Country flagged", Icon: Globe, color: yellow },
 	appealed: { title: "Ban appealed", Icon: Megaphone, color: gray },
 	deleted: { title: "Admin deleted user", Icon: Trash2, color: red },
-	exit_survey: { title: "New exit survey", Icon: DoorOpen, color: gray }
+	exit_survey: { title: "New exit survey", Icon: DoorOpen, color: gray },
+	account_retained: { title: "Account retained", Icon: Archive, color: yellow }
 };
 
 const dataLabels: Record<string, string> = {

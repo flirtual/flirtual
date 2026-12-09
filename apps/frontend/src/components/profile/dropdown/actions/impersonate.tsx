@@ -14,7 +14,7 @@ export const ImpersonateAction: FC<{ user: User }> = ({ user }) => {
 		<DropdownMenuItem
 			asChild
 			disabled={
-				!!user.bannedAt || (session.user.id === user.id && !session.sudoerId)
+				!!user.bannedAt || !!user.deletedAt || (session.user.id === user.id && !session.sudoerId)
 			}
 		>
 			<button

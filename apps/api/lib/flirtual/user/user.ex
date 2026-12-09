@@ -124,6 +124,8 @@ defmodule Flirtual.User do
     field(:indef_shadowbanned_at, :utc_datetime)
     field(:warn_shadowbanned_at, :utc_datetime)
     field(:payments_banned_at, :utc_datetime)
+    field(:retained_until, :utc_datetime)
+    field(:deleted_at, :utc_datetime)
     field(:active_at, :utc_datetime)
 
     has_many(:connections, Flirtual.Connection)
@@ -250,7 +252,8 @@ defmodule Flirtual.User do
       is_nil(user.auto_shadowbanned_at) and
       is_nil(user.indef_shadowbanned_at) and
       is_nil(user.warn_shadowbanned_at) and
-      is_nil(user.deactivated_at)
+      is_nil(user.deactivated_at) and
+      is_nil(user.deleted_at)
   end
 
   def preview(%User{} = user) do
@@ -1085,6 +1088,44 @@ defmodule Flirtual.User do
     end)
   end
 
+  def retained?(%User{retained_until: %DateTime{} = until}),
+    do: DateTime.after?(until, DateTime.utc_now())
+
+  def retained?(%User{}), do: false
+
+  def retain(%User{} = user, %DateTime{} = until, %User{} = moderator) do
+    Repo.transaction(fn ->
+      with {:ok, user} <-
+             user
+             |> change(%{retained_until: DateTime.truncate(until, :second)})
+             |> Repo.update(),
+           {_, _} <- ModerationEvent.revoke(user.id, [:account_retained], moderator),
+           {:ok, _} <-
+             ModerationEvent.create(:account_retained, %{
+               user: user,
+               moderator: moderator,
+               details: %{until: DateTime.to_iso8601(until)}
+             }) do
+        user
+      else
+        {:error, reason} -> Repo.rollback(reason)
+        reason -> Repo.rollback(reason)
+      end
+    end)
+  end
+
+  def release_retention(%User{} = user, %User{} = moderator) do
+    Repo.transaction(fn ->
+      with {:ok, user} <- user |> change(%{retained_until: nil}) |> Repo.update(),
+           {_, _} <- ModerationEvent.revoke(user.id, [:account_retained], moderator) do
+        user
+      else
+        {:error, reason} -> Repo.rollback(reason)
+        reason -> Repo.rollback(reason)
+      end
+    end)
+  end
+
   def warn(
         %User{} = user,
         reason,
@@ -1592,6 +1633,8 @@ defimpl Jason.Encoder, for: Flirtual.User do
       :indef_shadowbanned_at,
       :warn_shadowbanned_at,
       :payments_banned_at,
+      :retained_until,
+      :deleted_at,
       :email_confirmed_at,
       :deactivated_at,
       :active_at,

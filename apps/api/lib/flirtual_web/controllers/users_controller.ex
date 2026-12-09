@@ -10,7 +10,7 @@ defmodule FlirtualWeb.UsersController do
 
   import FlirtualWeb.Utilities
   import Flirtual.Utilities
-  import Flirtual.Utilities.Changeset, only: [validate_entry: 3]
+  import Flirtual.Utilities.Changeset, only: [validate_entry: 3, validate_future: 2]
 
   alias Flirtual.{
     AgeVerification,
@@ -393,17 +393,22 @@ defmodule FlirtualWeb.UsersController do
   defmodule Suspend do
     use Flirtual.EmbeddedSchema
 
+    @optional [:retained_until]
+
     embedded_schema do
       field(:message, :string)
 
       field(:reason_id, :string)
       field(:reason, Flirtual.Entry, of: BanReason, virtual: true)
+
+      field(:retained_until, :utc_datetime)
     end
 
     def changeset(value, _, _) do
       value
       |> validate_entry(:reason_id, BanReason)
       |> validate_length(:message, min: 8)
+      |> validate_future(:retained_until)
     end
   end
 
@@ -412,16 +417,31 @@ defmodule FlirtualWeb.UsersController do
 
   def suspend(conn, %{"user_id" => user_id} = attrs) do
     user = Users.get(user_id)
+    moderator = conn.assigns[:session].user
 
-    if is_nil(user) or Policy.cannot?(conn, :suspend, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
+    with false <- is_nil(user) or Policy.cannot?(conn, :suspend, user),
+         {:ok, attrs} <- Suspend.apply(attrs),
+         false <- not is_nil(attrs.retained_until) and Policy.cannot?(conn, :retain, user),
+         {:ok, user} <- suspend_and_retain(user, attrs, moderator) do
+      conn |> json(Policy.transform(conn, user))
     else
-      with {:ok, attrs} <- Suspend.apply(attrs),
-           {:ok, user} <-
-             User.suspend(user, attrs.reason, attrs.message, conn.assigns[:session].user) do
-        conn |> json(Policy.transform(conn, user))
-      end
+      true -> {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
+      error -> error
     end
+  end
+
+  defp suspend_and_retain(user, %{retained_until: nil} = attrs, moderator),
+    do: User.suspend(user, attrs.reason, attrs.message, moderator)
+
+  defp suspend_and_retain(user, attrs, moderator) do
+    Repo.transaction(fn ->
+      with {:ok, user} <- User.suspend(user, attrs.reason, attrs.message, moderator),
+           {:ok, user} <- User.retain(user, attrs.retained_until, moderator) do
+        user
+      else
+        {:error, reason} -> Repo.rollback(reason)
+      end
+    end)
   end
 
   def unsuspend(conn, %{"user_id" => user_id}) do
@@ -479,6 +499,44 @@ defmodule FlirtualWeb.UsersController do
       {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
     else
       with {:ok, user} <- User.payments_unban(user, conn.assigns[:session].user) do
+        conn |> json(Policy.transform(conn, user))
+      end
+    end
+  end
+
+  defmodule Retain do
+    use Flirtual.EmbeddedSchema
+
+    embedded_schema do
+      field(:until, :utc_datetime)
+    end
+
+    def changeset(value, _, _) do
+      value
+      |> validate_future(:until)
+    end
+  end
+
+  def retain(conn, %{"user_id" => user_id} = attrs) do
+    user = Users.get(user_id)
+
+    if is_nil(user) or Policy.cannot?(conn, :retain, user) do
+      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
+    else
+      with {:ok, attrs} <- Retain.apply(attrs),
+           {:ok, user} <- User.retain(user, attrs.until, conn.assigns[:session].user) do
+        conn |> json(Policy.transform(conn, user))
+      end
+    end
+  end
+
+  def release_retention(conn, %{"user_id" => user_id}) do
+    user = Users.get(user_id)
+
+    if is_nil(user) or Policy.cannot?(conn, :retain, user) do
+      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
+    else
+      with {:ok, user} <- User.release_retention(user, conn.assigns[:session].user) do
         conn |> json(Policy.transform(conn, user))
       end
     end
@@ -797,20 +855,25 @@ defmodule FlirtualWeb.UsersController do
   def admin_delete(conn, %{"user_id" => user_id}) do
     user = Users.get(user_id)
 
-    if is_nil(user) or Policy.cannot?(conn, :delete, user) do
-      {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
-    else
-      moderator = conn.assigns[:session].user
+    cond do
+      is_nil(user) or Policy.cannot?(conn, :delete, user) ->
+        {:error, {:forbidden, :missing_permission, %{user_id: user_id}}}
 
-      with {:ok, _} <- Users.admin_delete(user),
-           {:ok, _} <- ModerationEvent.create(:deleted, %{user: user, moderator: moderator}) do
-        Discord.deliver_webhook(:admin_deleted,
-          user: user,
-          moderator: moderator
-        )
+      User.retained?(user) ->
+        {:error, {:conflict, :account_retained}}
 
-        conn |> json(%{deleted: true})
-      end
+      true ->
+        moderator = conn.assigns[:session].user
+
+        with {:ok, _} <- Users.admin_delete(user),
+             {:ok, _} <- ModerationEvent.create(:deleted, %{user: user, moderator: moderator}) do
+          Discord.deliver_webhook(:admin_deleted,
+            user: user,
+            moderator: moderator
+          )
+
+          conn |> json(%{deleted: true})
+        end
     end
   end
 

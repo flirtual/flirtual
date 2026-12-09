@@ -100,6 +100,14 @@ defmodule Flirtual.Utilities.Changeset do
     end
   end
 
+  def validate_future(changeset, field) do
+    validate_change(changeset, field, fn ^field, value ->
+      if DateTime.after?(value, DateTime.utc_now()),
+        do: [],
+        else: [{field, "must be in the future"}]
+    end)
+  end
+
   def cast_arbitrary(data, attrs) do
     cast({%{}, data}, attrs, Map.keys(data))
   end

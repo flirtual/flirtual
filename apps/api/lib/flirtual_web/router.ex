@@ -539,6 +539,9 @@ defmodule FlirtualWeb.Router do
             post("/payments-ban", UsersController, :payments_ban)
             delete("/payments-ban", UsersController, :payments_unban)
 
+            post("/retain", UsersController, :retain)
+            delete("/retain", UsersController, :release_retention)
+
             post("/promotional-premium", UsersController, :grant_promotional)
             delete("/promotional-premium", UsersController, :revoke_promotional)
 

@@ -6,6 +6,7 @@ defmodule FlirtualWeb.PhoneLoginController do
   import FlirtualWeb.Utilities
 
   alias Flirtual.{Features, IpAddress, Notify, Phone, PhoneVerification, Policy, Turnstile, Users}
+  alias Flirtual.User.Session
   alias FlirtualWeb.SessionController
 
   action_fallback(FlirtualWeb.FallbackController)
@@ -29,10 +30,9 @@ defmodule FlirtualWeb.PhoneLoginController do
     with :ok <- available(),
          {:ok, phone_number} <- parse(params["phone_number"]),
          :ok <- verified(PhoneVerification.verify(phone_number, params["code"])),
-         {:ok, user, status} <- account(phone_number, params["signup"] == true) do
-      {session, conn} =
-        SessionController.create(conn, user, method: :phone, device_id: params["device_id"])
-
+         {:ok, user, status} <- account(phone_number, params["signup"] == true),
+         {%Session{} = session, conn} <-
+           SessionController.create(conn, user, method: :phone, device_id: params["device_id"]) do
       conn
       |> put_status(status)
       |> json(Policy.transform(conn, session))

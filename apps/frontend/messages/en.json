@@ -613,7 +613,7 @@
 	"banned_title": "You have been suspended",
 	"banned_description": "Our moderation team has found your account in violation of our rules.",
 	"banned_reason": "<strong>Reason:</strong> {message}",
-	"banned_retention": "Your account data will be kept for 30 days, and then deleted as described in our <privacy>Privacy Policy</privacy>.",
+	"banned_retention": "Your account data will be kept for 30 days and then deleted, subject to the exceptions in our <privacy>Privacy Policy</privacy>.",
 	"banned_underage": "Underaged. You must be at least 18 years of age to use {brand_name}.",
 	"banned_verify_hint": "If you believe you have been banned in error, you can securely verify your age to restore your account.",
 	"banned_verify_action": "Verify my age",
