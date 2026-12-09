@@ -100,31 +100,16 @@ defmodule FlirtualWeb.Utilities do
     end
   end
 
-  def get_conn_ip(conn) do
-    connecting_ip =
-      conn
-      |> get_req_header("cf-connecting-ip")
-      |> List.first()
+  def get_conn_ip(conn), do: conn.remote_ip |> :inet.ntoa() |> to_string()
 
-    if connecting_ip do
-      connecting_ip
-    else
-      conn.remote_ip
-      |> :inet_parse.ntoa()
-      |> to_string()
-    end
+  def get_cloudflare_header(conn, name) do
+    if FlirtualWeb.ClientIp.cloudflare?(conn),
+      do: conn |> get_req_header(name) |> List.first()
   end
 
   def get_conn_region(conn) do
-    region =
-      conn
-      |> get_req_header("cf-region")
-      |> List.first()
-
-    country =
-      conn
-      |> get_req_header("cf-ipcountry")
-      |> List.first()
+    region = get_cloudflare_header(conn, "cf-region")
+    country = get_cloudflare_header(conn, "cf-ipcountry")
 
     case {region, country} do
       {_, "XX"} -> "Unknown"

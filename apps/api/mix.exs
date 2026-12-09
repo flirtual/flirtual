@@ -42,6 +42,7 @@ defmodule Flirtual.MixProject do
       {:bodyguard, "~> 2.4"},
       {:phoenix_ecto, "~> 4.4"},
       {:cors_plug, "~> 3.0"},
+      {:remote_ip, "~> 1.3"},
       {:shortuuid, "~> 4.3"},
       {:ecto_shortuuid, "~> 1.0"},
       {:ecto_network, "~> 1.6"},

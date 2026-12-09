@@ -13,8 +13,7 @@ defmodule FlirtualWeb.ConfigController do
   def get(conn, _) do
     country =
       conn
-      |> get_req_header("cf-ipcountry")
-      |> List.first()
+      |> get_cloudflare_header("cf-ipcountry")
       |> case do
         "XX" ->
           nil
