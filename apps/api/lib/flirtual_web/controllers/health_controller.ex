@@ -3,7 +3,7 @@ defmodule FlirtualWeb.HealthController do
 
   import Ecto.Query
 
-  alias Flirtual.{Repo, Search}
+  alias Flirtual.{Repo, Search, Tunnel}
   alias Flirtual.User
 
   def check("api"), do: :ok
@@ -17,6 +17,10 @@ defmodule FlirtualWeb.HealthController do
 
   def check("matchmaking") do
     if Search.healthy?(), do: :ok, else: :error
+  end
+
+  def check("tunnel") do
+    if Tunnel.ready?(), do: :ok, else: :error
   end
 
   def check("notifications") do
