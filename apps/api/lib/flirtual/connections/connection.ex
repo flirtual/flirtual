@@ -37,7 +37,7 @@ defmodule Flirtual.Connections.Connection do
   end
 
   cloak do
-    vault Flirtual.Vault
+    vault Flirtual.Vault.Connections
     attributes [:access_token, :refresh_token]
     encrypt_nil? false
   end

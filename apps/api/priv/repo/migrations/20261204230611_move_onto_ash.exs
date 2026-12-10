@@ -14,13 +14,13 @@ defmodule Flirtual.Repo.Migrations.MoveOntoAsh do
     them); session transfers are signed tokens now, so their table goes.
   - A passkey's public key, as CBOR in `public_key`, with its signature count; `cose_key`
     stays until the old controllers are gone.
-  - Connections' OAuth tokens, encrypted into `encrypted_*` columns by the resource's own
-    `:reauthorize`. The plaintext columns stay, cleared, until a later migration drops them,
-    since machines still running the previous release select them while this one deploys.
+  - Connections' OAuth tokens, encrypted into `encrypted_*` columns in AshCloak's stored format.
   """
   use Ecto.Migration
 
   import Ecto.Query
+
+  alias Flirtual.Vault.Connections
 
   def up do
     install_ash_functions()
@@ -278,37 +278,13 @@ defmodule Flirtual.Repo.Migrations.MoveOntoAsh do
 
     flush()
 
-    # Started here when the app isn't, as in a release's migrate; stopped again below.
-    vault =
-      case Flirtual.Vault.start_link() do
-        {:ok, pid} -> pid
-        {:error, {:already_started, _pid}} -> nil
-      end
+    encrypt("connections", :access_token, Connections)
+    encrypt("connections", :refresh_token, Connections)
 
-    from(connection in "connections",
-      where: not is_nil(connection.access_token) or not is_nil(connection.refresh_token),
-      select: %{
-        id: type(connection.id, Ecto.UUID),
-        access_token: connection.access_token,
-        refresh_token: connection.refresh_token
-      }
-    )
-    |> repo().all()
-    |> Enum.each(fn %{id: id} = tokens ->
-      Flirtual.Connections.Connection
-      |> Ash.get!(Flirtual.LegacyShortUUID.encode!(id), authorize?: false)
-      |> Ash.update!(Map.take(tokens, [:access_token, :refresh_token]),
-        action: :reauthorize,
-        authorize?: false
-      )
-
-      from(connection in "connections",
-        where: connection.id == type(^id, Ecto.UUID)
-      )
-      |> repo().update_all(set: [access_token: nil, refresh_token: nil])
-    end)
-
-    if vault, do: GenServer.stop(vault)
+    alter table(:connections) do
+      remove :access_token
+      remove :refresh_token
+    end
   end
 
   defp install_ash_functions do
@@ -446,5 +422,35 @@ defmodule Flirtual.Repo.Migrations.MoveOntoAsh do
     SET search_path = ''
     VOLATILE;
     """)
+  end
+
+  defp encrypt(table, column, vault) do
+    rows =
+      from(row in table,
+        where: not is_nil(field(row, ^column)) and is_nil(field(row, ^:"encrypted_#{column}")),
+        limit: 1000,
+        select: {row.id, field(row, ^column)}
+      )
+      |> repo().all()
+
+    if rows != [] do
+      {ids, values} =
+        rows
+        |> Enum.map(fn {id, plaintext} ->
+          {id, plaintext |> :erlang.term_to_binary() |> vault.encrypt!() |> Base.encode64()}
+        end)
+        |> Enum.unzip()
+
+      repo().query!(
+        """
+        UPDATE #{table} SET encrypted_#{column} = batch.value
+        FROM unnest($1::uuid[], $2::bytea[]) AS batch(id, value)
+        WHERE #{table}.id = batch.id
+        """,
+        [ids, values]
+      )
+
+      encrypt(table, column, vault)
+    end
   end
 end

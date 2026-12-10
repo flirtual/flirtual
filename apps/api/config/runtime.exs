@@ -190,6 +190,22 @@ config :flirtual, FlirtualWeb.Endpoint,
   live_view: [signing_salt: Env.get!("LIVE_VIEW_SIGNING_SALT", default: "local_gwbAO9QRWu")],
   url: [host: origin.host, port: origin.port]
 
+encryption_keys = [
+  "ENCRYPTION_KEY"
+  |> Env.get!(default: "local_cqaKQPUzwgkOM7sQrcRn2upTMnTV4vImZPg702")
+  |> String.trim()
+  | "PREVIOUS_ENCRYPTION_KEYS"
+    |> Env.get(default: "")
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+]
+
+if Enum.any?(encryption_keys, &(byte_size(&1) < 32)),
+  do: raise("encryption keys must be at least 32 characters")
+
+config :flirtual, Flirtual.Vault, keys: encryption_keys
+
 config :flirtual, FlirtualWeb.Session,
   # Browsers drop a SameSite=None cookie that isn't Secure.
   same_site: if(dev? and origin.scheme == "https", do: "None", else: "Lax"),

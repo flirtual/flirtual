@@ -91,7 +91,6 @@ defmodule Flirtual.Application do
        {0, {Cluster.Supervisor, [topologies, [name: Flirtual.ClusterSupervisor]]}},
        {1, Flirtual.Repo},
        {1, Flirtual.Search.Repo},
-       {1, Flirtual.Vault},
        {2, {Finch, name: Swoosh.Finch}},
        {2, {Finch, name: Flirtual.Finch}},
        {2,

@@ -7,10 +7,7 @@ defmodule Flirtual.MixProject do
       version: "0.1.0",
       elixir: "~> 1.20",
       hex: [
-        cooldown: "3d",
-        # Cloak's AES-CTR ciphers, which `Flirtual.Vault` never configures: it uses only AES-GCM,
-        # the advisory's own workaround (https://osv.dev/vulnerability/EEF-CVE-2026-95105).
-        ignore_advisories: ["EEF-CVE-2026-95105"]
+        cooldown: "3d"
       ],
       elixirc_paths: elixirc_paths(Mix.env()),
       compilers: [:ash_signals] ++ Mix.compilers(),
@@ -63,7 +60,6 @@ defmodule Flirtual.MixProject do
       # 5.0 for its WebAuthn and OTP strategies; an exact pin, as release candidates break.
       {:ash_authentication, "== 5.0.0-rc.21"},
       {:ash_cloak, "~> 0.5.0"},
-      {:cloak, "~> 1.1"},
       {:ash_oban, "~> 0.10.3"},
       {:ash_state_machine, "~> 0.3.1"},
       {:ash_hooks, "~> 3.18"},
@@ -85,6 +81,7 @@ defmodule Flirtual.MixProject do
       {:cors_plug, "~> 3.0"},
       {:shortuuid, "~> 4.3"},
       {:ecto_network, "~> 1.6"},
+      {:ecto, "~> 3.15"},
       {:ecto_sql, "~> 3.10"},
       {:postgrex, ">= 0.0.0"},
       {:oban, "~> 2.16"},

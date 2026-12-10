@@ -51,11 +51,11 @@ defmodule Flirtual.Connections.ConnectionTest do
                  actor: user
                )
 
-      assert [{raw, nil}] =
+      assert [raw] =
                Repo.all(
                  from(connection in "connections",
                    where: connection.user_id == type(^Flirtual.LegacyShortUUID.decode!(user.id), Ecto.UUID),
-                   select: {connection.encrypted_access_token, connection.access_token}
+                   select: connection.encrypted_access_token
                  )
                )
 
