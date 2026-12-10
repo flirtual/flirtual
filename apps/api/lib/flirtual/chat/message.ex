@@ -21,7 +21,7 @@ defmodule Flirtual.Chat.Message do
     field(:version, :integer)
     field(:system, :boolean, default: false)
     field(:kind, Ecto.Enum, values: [:match])
-    field(:text, :string)
+    field(:text, Flirtual.Encrypted, purpose: "messages.text", redact: true)
     field(:gif_width, :integer)
     field(:gif_height, :integer)
     field(:client_id, Ecto.UUID)
@@ -37,7 +37,9 @@ defmodule Flirtual.Chat.Message do
     |> update_change(:text, &(&1 |> String.replace("\r\n", "\n") |> String.trim()))
     |> validate_required(:text)
     |> validate_change(:text, fn :text, text ->
-      if String.valid?(text), do: [], else: [text: {"is not valid text", validation: :format}]
+      if String.valid?(text) and not String.contains?(text, <<0>>),
+        do: [],
+        else: [text: {"is not valid text", validation: :format}]
     end)
     |> validate_length(:text, max: @max_text_length)
     |> put_gif(attrs["gif"])

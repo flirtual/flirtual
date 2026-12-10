@@ -37,6 +37,15 @@ mix gettext.extract --merge    # extract translatable strings
 - **Changesets**: Ecto changesets validate and transform.
 - **IDs**: encode, decode and type ID fields with `Flirtual.LegacyShortUUID` (shortuuid 2.x's encoding), never `ShortUUID` or `Ecto.ShortUUID`, which decode existing IDs to different UUIDs.
 - **Jobs**: Oban workers in `lib/flirtual/oban_workers/`, configured in `config/runtime.exs`.
+- **Encryption at rest**: `messages.text` and the `connections` tokens are `Flirtual.Encrypted`
+  (`Ecto.Encrypted`'s format, AES-256-GCM), so nothing can filter on them in SQL;
+  `RevokeConnection` args hold the tokens encrypted too. Each field names a `purpose`,
+  and its key is the HMAC-SHA256 of `ENCRYPTION_KEY` with it, so a value copied into another
+  column won't decrypt there. Never rename a purpose. Values from before encryption still load
+  as plaintext, but one under a key that isn't configured raises rather than loading as text.
+  To rotate, move the old key to `PREVIOUS_ENCRYPTION_KEYS`, set a new `ENCRYPTION_KEY`, deploy,
+  run `ObanWorkers.Reencrypt`, and drop the old key once it finishes, it logs no rows it
+  couldn't decrypt, and no `RevokeConnection` job enqueued before the deploy is left.
 - **Sessions**: `FlirtualWeb.Session`. **Errors**: `FlirtualWeb.ErrorHelpers`.
 - **Native clients**: the watchOS app (`apps/frontend/ios/App/Watch/API.swift`) should be updated with any relevant breaking API changes. Unlike the web frontend, watchOS doesn't get API changes until an App Store update.
 
