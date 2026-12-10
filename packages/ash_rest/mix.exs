@@ -34,11 +34,11 @@ defmodule AshRest.MixProject do
       {:spark, "~> 2.0"},
       {:plug, "~> 1.14"},
       {:jason, "~> 1.4"},
-      {:picosat_elixir, "~> 0.2", only: :test},
-      {:sourceror, "~> 1.8", only: [:dev, :test]},
-      {:ex_doc, "~> 0.37", only: :dev, runtime: false},
-      {:igniter, "~> 0.6", only: [:dev, :test]},
-      {:credo, "~> 1.7", only: [:dev, :test], runtime: false}
+      {:picosat_elixir, "== 0.2.3", only: :test},
+      {:sourceror, "== 1.13.0", only: [:dev, :test]},
+      {:ex_doc, "== 0.40.5", only: :dev, runtime: false},
+      {:igniter, "== 0.9.0", only: [:dev, :test]},
+      {:credo, "== 1.7.19", only: [:dev, :test], runtime: false}
     ]
   end
 

@@ -30,7 +30,7 @@ defmodule AshShortUUID.MixProject do
       {:ash, "~> 3.0"},
       {:ecto, "~> 3.10"},
       {:shortuuid, "~> 4.1"},
-      {:ex_doc, "~> 0.40", only: :dev, runtime: false}
+      {:ex_doc, "== 0.40.5", only: :dev, runtime: false}
     ]
   end
 
