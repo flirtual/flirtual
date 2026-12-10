@@ -30,8 +30,8 @@ export default function TermsPage() {
 		<ModelCard className="w-full select-children desktop:max-w-2xl" title={t("terms_of_service")}>
 			<div className="flex flex-col gap-4">
 				<PolicyDates
-					introduced={new Date("2025-12-04")}
-					otherPolicy="/terms-20231011"
+					introduced={new Date("2026-12-18")}
+					otherPolicy="/terms-20251204"
 				/>
 				<MachineTranslatedLegal />
 				<Trans

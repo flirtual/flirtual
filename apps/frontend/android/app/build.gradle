@@ -52,7 +52,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode System.getenv("CI_VERSION_CODE") ? System.getenv("CI_VERSION_CODE").toInteger() : 1
-        versionName '1.4.4'
+        versionName '1.4.5'
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -126,7 +126,7 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
-    implementation "com.google.firebase:firebase-messaging:26.0.2"
+    implementation "com.google.firebase:firebase-messaging:26.0.3"
     implementation "androidx.datastore:datastore-preferences:1.3.0"
     implementation "androidx.core:core:1.6.0"
 }

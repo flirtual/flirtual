@@ -93,7 +93,15 @@ const pages: Array<Redirect> = [
 		destination: "/terms"
 	},
 	{
+		source: "/terms-20231011",
+		destination: "/terms"
+	},
+	{
 		source: "/privacy-20221022",
+		destination: "/privacy"
+	},
+	{
+		source: "/privacy-20230605",
 		destination: "/privacy"
 	},
 	{

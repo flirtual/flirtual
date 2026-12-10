@@ -54,9 +54,15 @@ defmodule Flirtual.Listmonk do
           auth: {:basic, username <> ":" <> password},
           decode_body: false,
           retry: false,
-          finch: [name: Flirtual.Finch]
+          finch: [name: finch(basename)]
         )
     end
+  end
+
+  defp finch(basename) do
+    if String.ends_with?(URI.parse(basename).host, [".flycast", ".internal"]),
+      do: Flirtual.FinchInternal,
+      else: Flirtual.Finch
   end
 
   def get_subscriber_lists(%User{} = user) do
