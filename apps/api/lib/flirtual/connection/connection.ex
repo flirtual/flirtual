@@ -45,8 +45,8 @@ defmodule Flirtual.Connection do
     field(:display_name, :string)
     field(:avatar, :string)
 
-    field(:access_token, Flirtual.Encrypted, purpose: "connections.access_token", redact: true)
-    field(:refresh_token, Flirtual.Encrypted, purpose: "connections.refresh_token", redact: true)
+    field(:access_token, :string, redact: true)
+    field(:refresh_token, :string, redact: true)
     field(:scope, {:array, :string})
 
     field(:avatar_url, :string, virtual: true)
@@ -139,8 +139,12 @@ defmodule Flirtual.Connection do
       do: :ok
 
   def enqueue_revocation(%Connection{} = connection) do
-    connection
-    |> Flirtual.ObanWorkers.RevokeConnection.new_for()
+    %{
+      "type" => to_string(connection.type),
+      "access_token" => connection.access_token,
+      "refresh_token" => connection.refresh_token
+    }
+    |> Flirtual.ObanWorkers.RevokeConnection.new()
     |> Oban.insert()
 
     :ok

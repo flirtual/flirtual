@@ -142,13 +142,10 @@ defmodule Flirtual.RetentionTest do
     Oban.Testing.with_testing_mode(:manual, fn ->
       {:ok, _} = Users.defer_deletion(Users.get(user.id))
 
-      assert [%Oban.Job{args: %{"type" => "discord"} = args}] =
-               all_enqueued(worker: RevokeConnection)
-
-      refute Map.has_key?(args, "access_token")
-
-      assert %Connection{access_token: "access", refresh_token: "refresh"} =
-               RevokeConnection.connection(args)
+      assert_enqueued(
+        worker: RevokeConnection,
+        args: %{"access_token" => "access", "refresh_token" => "refresh"}
+      )
     end)
 
     assert %Connection{uid: "retained", access_token: nil, refresh_token: nil} =
