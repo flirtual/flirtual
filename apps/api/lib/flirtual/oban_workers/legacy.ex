@@ -11,10 +11,12 @@ defmodule Flirtual.ObanWorkers.Reconcile do
 
   alias Flirtual.Billing
 
+  @unique [period: :infinity, states: :incomplete, keys: [:primary_key]]
+
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"user_id" => user_id}}) do
     case Billing.get_customer(user_id, authorize?: false) do
-      {:ok, %Billing.Customer{} = customer} -> Billing.queue_reconcile(customer)
+      {:ok, %Billing.Customer{} = customer} -> Billing.queue_reconcile(customer, unique: @unique)
       {:ok, nil} -> :ok
     end
   end

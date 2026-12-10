@@ -183,7 +183,12 @@ defmodule Flirtual.BillingTest do
       |> Profiles.get_profile!(authorize?: false)
       |> Ash.Seed.update!(%{color_1: "#ff0000", color_2: "#00ff00"})
 
-      Ash.Seed.seed!(CustomWeights, %{profile_id: target.id, location: 3.0, games: 4.0, likes: 0.0})
+      Ash.Seed.seed!(CustomWeights, %{
+        profile_id: target.id,
+        location: 3.0,
+        games: 4.0,
+        likes: 0.0
+      })
 
       assert :ok = run(:grant_promotional_premium, %{user_id: target.id}, admin)
 
@@ -192,7 +197,11 @@ defmodule Flirtual.BillingTest do
 
       assert :ok = run(:revoke_promotional_premium, %{user_id: target.id}, admin)
 
-      assert %{color_1: nil, color_2: nil, custom_weights: %{location: 3.0, games: 1.0, likes: 1.0}} =
+      assert %{
+               color_1: nil,
+               color_2: nil,
+               custom_weights: %{location: 3.0, games: 1.0, likes: 1.0}
+             } =
                Profiles.get_profile!(target.id, authorize?: false, load: [:custom_weights])
     end
   end
@@ -348,6 +357,32 @@ defmodule Flirtual.BillingTest do
       }
 
       assert Reconciliation.plan([row], [:chargebee], [], @now) == :fresher
+    end
+
+    # Timing a reconcile from when it writes rather than when it asked, so a slow store's stale
+    # answer overwrites what a reconcile that asked after it wrote meanwhile.
+    test "skips writing when a reconcile that asked later wrote while the store answered" do
+      user = Billing.user!(chargebee_id: "cb_slow")
+
+      entitlement!(user, %{
+        store: "chargebee",
+        plan_id: "monthly",
+        entitled_until: @far_future,
+        store_id: "sub_slow"
+      })
+
+      Req.Test.stub(Flirtual.Billing, fn conn ->
+        later = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(1, :second)
+        Repo.update_all("entitlements", set: [reconciled_at: later])
+        Process.sleep(max(DateTime.diff(later, DateTime.utc_now(), :millisecond) + 1000, 0))
+        Req.Test.json(conn, %{"list" => []})
+      end)
+
+      user.id
+      |> Flirtual.Billing.get_customer!(authorize?: false)
+      |> Ash.update!(%{}, action: :reconcile, authorize?: false)
+
+      assert [{"chargebee", "monthly", ~N[2100-01-01 00:00:00]}] = entitlements(user)
     end
   end
 end

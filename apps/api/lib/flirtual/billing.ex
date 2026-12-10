@@ -74,8 +74,8 @@ defmodule Flirtual.Billing do
   end
 
   @doc "Queues a reconcile of the customer's entitlements, retried until the stores answer."
-  def queue_reconcile(%Customer{} = customer) do
-    AshOban.run_trigger(customer, :reconcile)
+  def queue_reconcile(%Customer{} = customer, opts \\ []) do
+    AshOban.run_trigger(customer, :reconcile, opts)
     :ok
   end
 end

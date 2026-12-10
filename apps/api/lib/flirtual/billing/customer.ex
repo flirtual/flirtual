@@ -31,6 +31,13 @@ defmodule Flirtual.Billing.Customer do
         max_attempts 8
         backoff &Customer.Reconcile.backoff/1
         lock_for_update? false
+
+        worker_opts unique: [
+                      period: :infinity,
+                      states: [:suspended, :available, :scheduled, :retryable],
+                      keys: [:primary_key]
+                    ]
+
         worker_module_name Flirtual.Billing.Customer.AshOban.Worker.Reconcile
         scheduler_module_name Flirtual.Billing.Customer.AshOban.Scheduler.Reconcile
       end
