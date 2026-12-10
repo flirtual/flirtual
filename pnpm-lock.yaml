@@ -284,7 +284,7 @@ catalogs:
 overrides:
   tsup>esbuild: '>=0.28.1'
   shepherd.js>deepmerge-ts: '>=8.0.0'
-  '@hey-api/shared>cross-spawn': '>=7.1.1 <8'
+  '@hey-api/shared>cross-spawn': '>=7.1.1 <9'
   '@hey-api/json-schema-ref-parser>js-yaml': '>=4.3.2 <5'
 
 patchedDependencies:
