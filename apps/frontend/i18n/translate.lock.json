@@ -15804,16 +15804,16 @@
 		"ko": "1a17bc568736dc00"
 	},
 	"flirtual:banned_retention": {
-		"de": "921202c5c485f9ac",
-		"es": "921202c5c485f9ac",
-		"fr": "921202c5c485f9ac",
-		"nl": "921202c5c485f9ac",
-		"pt": "921202c5c485f9ac",
-		"pt-BR": "921202c5c485f9ac",
-		"ru": "921202c5c485f9ac",
-		"sv": "921202c5c485f9ac",
-		"ja": "921202c5c485f9ac",
-		"ko": "921202c5c485f9ac"
+		"de": "ad02d98fa8cda116",
+		"es": "ad02d98fa8cda116",
+		"fr": "ad02d98fa8cda116",
+		"nl": "ad02d98fa8cda116",
+		"pt": "ad02d98fa8cda116",
+		"pt-BR": "ad02d98fa8cda116",
+		"ru": "ad02d98fa8cda116",
+		"sv": "ad02d98fa8cda116",
+		"ja": "ad02d98fa8cda116",
+		"ko": "ad02d98fa8cda116"
 	},
 	"flirtual:banned_title": {
 		"de": "3b957625e335d14c",
@@ -18095,6 +18095,18 @@
 		"ko": "918485e8aa403300",
 		"pt-BR": "918485e8aa403300"
 	},
+	"flirtual:errors.idempotency_key_reused": {
+		"ru": "f2b1f8011e0c9f90",
+		"es": "f2b1f8011e0c9f90",
+		"fr": "f2b1f8011e0c9f90",
+		"sv": "f2b1f8011e0c9f90",
+		"pt": "f2b1f8011e0c9f90",
+		"de": "f2b1f8011e0c9f90",
+		"nl": "f2b1f8011e0c9f90",
+		"ko": "f2b1f8011e0c9f90",
+		"pt-BR": "f2b1f8011e0c9f90",
+		"ja": "f2b1f8011e0c9f90"
+	},
 	"flirtual:errors.image_not_found": {
 		"de": "8a7775782f392616",
 		"es": "8a7775782f392616",
@@ -18610,6 +18622,30 @@
 		"ja": "849fdb61bbb7a182",
 		"ko": "849fdb61bbb7a182",
 		"pt-BR": "849fdb61bbb7a182"
+	},
+	"flirtual:errors.request_completed": {
+		"ru": "4dcbfaa342ac4fd3",
+		"es": "4dcbfaa342ac4fd3",
+		"fr": "4dcbfaa342ac4fd3",
+		"sv": "4dcbfaa342ac4fd3",
+		"pt": "4dcbfaa342ac4fd3",
+		"de": "4dcbfaa342ac4fd3",
+		"nl": "4dcbfaa342ac4fd3",
+		"ko": "4dcbfaa342ac4fd3",
+		"pt-BR": "4dcbfaa342ac4fd3",
+		"ja": "4dcbfaa342ac4fd3"
+	},
+	"flirtual:errors.request_in_progress": {
+		"ru": "86a43f647b85f80a",
+		"es": "86a43f647b85f80a",
+		"fr": "86a43f647b85f80a",
+		"sv": "86a43f647b85f80a",
+		"pt": "86a43f647b85f80a",
+		"de": "86a43f647b85f80a",
+		"nl": "86a43f647b85f80a",
+		"ko": "86a43f647b85f80a",
+		"pt-BR": "86a43f647b85f80a",
+		"ja": "86a43f647b85f80a"
 	},
 	"flirtual:errors.reset_password_link_invalid": {
 		"de": "7241c5b9b6c0ad94",
@@ -20796,16 +20832,16 @@
 		"ko": "e480aa814f3dc4da"
 	},
 	"flirtual:guidelines_body": {
-		"de": "1bbd0ddc322728c0",
-		"es": "1bbd0ddc322728c0",
-		"fr": "1bbd0ddc322728c0",
-		"nl": "1bbd0ddc322728c0",
-		"pt": "1bbd0ddc322728c0",
-		"pt-BR": "1bbd0ddc322728c0",
-		"ru": "1bbd0ddc322728c0",
-		"sv": "1bbd0ddc322728c0",
-		"ja": "1bbd0ddc322728c0",
-		"ko": "1bbd0ddc322728c0"
+		"de": "f469b69cff6a2e44",
+		"es": "f469b69cff6a2e44",
+		"fr": "f469b69cff6a2e44",
+		"nl": "f469b69cff6a2e44",
+		"pt": "f469b69cff6a2e44",
+		"pt-BR": "f469b69cff6a2e44",
+		"ru": "f469b69cff6a2e44",
+		"sv": "f469b69cff6a2e44",
+		"ja": "f469b69cff6a2e44",
+		"ko": "f469b69cff6a2e44"
 	},
 	"flirtual:guides": {
 		"de": "892d5dd34372028b",
@@ -24684,16 +24720,16 @@
 		"ko": "0afb547bbe92b243"
 	},
 	"flirtual:privacy_policy_body": {
-		"de": "182eca384ed27075",
-		"es": "182eca384ed27075",
-		"fr": "182eca384ed27075",
-		"nl": "182eca384ed27075",
-		"pt": "182eca384ed27075",
-		"pt-BR": "182eca384ed27075",
-		"ru": "182eca384ed27075",
-		"sv": "182eca384ed27075",
-		"ja": "182eca384ed27075",
-		"ko": "182eca384ed27075"
+		"de": "d1df2b199167ed36",
+		"es": "d1df2b199167ed36",
+		"fr": "d1df2b199167ed36",
+		"nl": "d1df2b199167ed36",
+		"pt": "d1df2b199167ed36",
+		"pt-BR": "d1df2b199167ed36",
+		"ru": "d1df2b199167ed36",
+		"sv": "d1df2b199167ed36",
+		"ja": "d1df2b199167ed36",
+		"ko": "d1df2b199167ed36"
 	},
 	"flirtual:privacy_policy_outdated": {
 		"de": "2dcd9196ad2127a1",
@@ -26580,16 +26616,16 @@
 		"ko": "358a84a11bc6a131"
 	},
 	"flirtual:terms_body": {
-		"de": "d737f2b3fbd32b6a",
-		"es": "d737f2b3fbd32b6a",
-		"fr": "d737f2b3fbd32b6a",
-		"nl": "d737f2b3fbd32b6a",
-		"pt": "d737f2b3fbd32b6a",
-		"pt-BR": "d737f2b3fbd32b6a",
-		"ru": "d737f2b3fbd32b6a",
-		"sv": "d737f2b3fbd32b6a",
-		"ja": "d737f2b3fbd32b6a",
-		"ko": "d737f2b3fbd32b6a"
+		"de": "7f81b020063e5a32",
+		"es": "7f81b020063e5a32",
+		"fr": "7f81b020063e5a32",
+		"nl": "7f81b020063e5a32",
+		"pt": "7f81b020063e5a32",
+		"pt-BR": "7f81b020063e5a32",
+		"ru": "7f81b020063e5a32",
+		"sv": "7f81b020063e5a32",
+		"ja": "7f81b020063e5a32",
+		"ko": "7f81b020063e5a32"
 	},
 	"flirtual:terms_of_service": {
 		"de": "29e6fa122da88e0e",
@@ -28920,28 +28956,28 @@
 		"ko": "425887af585974a5"
 	},
 	"notifications:suspended.body_html": {
-		"de": "d17776670860da37",
-		"es": "d17776670860da37",
-		"fr": "d17776670860da37",
-		"nl": "d17776670860da37",
-		"pt": "d17776670860da37",
-		"pt-BR": "d17776670860da37",
-		"ru": "d17776670860da37",
-		"sv": "d17776670860da37",
-		"ja": "d17776670860da37",
-		"ko": "d17776670860da37"
+		"de": "af9c5483dde1899f",
+		"es": "af9c5483dde1899f",
+		"fr": "af9c5483dde1899f",
+		"nl": "af9c5483dde1899f",
+		"pt": "af9c5483dde1899f",
+		"pt-BR": "af9c5483dde1899f",
+		"ru": "af9c5483dde1899f",
+		"sv": "af9c5483dde1899f",
+		"ja": "af9c5483dde1899f",
+		"ko": "af9c5483dde1899f"
 	},
 	"notifications:suspended.body_text": {
-		"de": "ae4c215650e6f089",
-		"es": "ae4c215650e6f089",
-		"fr": "ae4c215650e6f089",
-		"nl": "ae4c215650e6f089",
-		"pt": "ae4c215650e6f089",
-		"pt-BR": "ae4c215650e6f089",
-		"ru": "ae4c215650e6f089",
-		"sv": "ae4c215650e6f089",
-		"ja": "ae4c215650e6f089",
-		"ko": "ae4c215650e6f089"
+		"de": "773bc3c5e90ae5c2",
+		"es": "773bc3c5e90ae5c2",
+		"fr": "773bc3c5e90ae5c2",
+		"nl": "773bc3c5e90ae5c2",
+		"pt": "773bc3c5e90ae5c2",
+		"pt-BR": "773bc3c5e90ae5c2",
+		"ru": "773bc3c5e90ae5c2",
+		"sv": "773bc3c5e90ae5c2",
+		"ja": "773bc3c5e90ae5c2",
+		"ko": "773bc3c5e90ae5c2"
 	},
 	"notifications:suspended.reason.underage": {
 		"de": "1fe6a27fa0e729e3",
