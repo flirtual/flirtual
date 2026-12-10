@@ -31,7 +31,7 @@ defmodule AshManticore.MixProject do
       {:ash_sql, "~> 0.8"},
       {:ecto_sql, "~> 3.13"},
       {:myxql, "~> 0.8"},
-      {:ex_doc, "~> 0.40", only: :dev, runtime: false}
+      {:ex_doc, "== 0.40.5", only: :dev, runtime: false}
     ]
   end
 
