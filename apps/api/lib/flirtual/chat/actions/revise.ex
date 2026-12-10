@@ -99,7 +99,7 @@ defmodule Flirtual.Chat.Actions.Revise do
     message
     |> Ash.Changeset.for_update(:revise, Map.put(changes, :version, version), authorize?: false)
     |> Ash.update!()
-    |> Ash.load!([:reactions, :reply_to], authorize?: false, reuse_values?: false)
+    |> Ash.load!([:text, :reactions, :reply_to], authorize?: false, reuse_values?: false)
   end
 
   @doc "A message of the conversation by id, loaded for rendering, or nil."
@@ -110,7 +110,7 @@ defmodule Flirtual.Chat.Actions.Revise do
            Message
            |> where(conversation_id: ^conversation_id, id: ^message_id)
            |> Repo.one() do
-      Ash.load!(message, [:reactions, :reply_to], authorize?: false)
+      Ash.load!(message, [:text, :reactions, :reply_to], authorize?: false)
     else
       _ -> nil
     end

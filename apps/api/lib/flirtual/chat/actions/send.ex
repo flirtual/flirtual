@@ -101,7 +101,7 @@ defmodule Flirtual.Chat.Actions.Send do
         }),
         authorize?: false
       )
-      |> Ash.create!(load: [:reactions, :reply_to])
+      |> Ash.create!(load: [:text, :reactions, :reply_to])
 
     record_read_state!(message)
     message
@@ -170,7 +170,7 @@ defmodule Flirtual.Chat.Actions.Send do
     Message
     |> where(conversation_id: ^conversation_id, sender_id: ^sender_id, client_id: ^client_id)
     |> Repo.one()
-    |> then(&(&1 && Ash.load!(&1, [:reactions, :reply_to], authorize?: false)))
+    |> then(&(&1 && Ash.load!(&1, [:text, :reactions, :reply_to], authorize?: false)))
   end
 
   defp reply_target(_conversation_id, nil), do: {:ok, nil}

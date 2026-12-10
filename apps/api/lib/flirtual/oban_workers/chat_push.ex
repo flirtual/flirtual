@@ -12,8 +12,8 @@ defmodule Flirtual.ObanWorkers.ChatPush do
   def perform(%Oban.Job{
         args: %{"message_id" => message_id, "recipient_id" => recipient_id} = args
       }) do
-    with %Message{deleted_at: nil, sender_id: sender_id} = message when is_binary(sender_id) <-
-           Repo.get(Message, message_id),
+    with {:ok, %Message{deleted_at: nil, sender_id: sender_id} = message}
+         when is_binary(sender_id) <- Ash.get(Message, message_id, authorize?: false),
          %Participant{left_at: nil} = participant <-
            Participant
            |> where(conversation_id: ^message.conversation_id, user_id: ^recipient_id)

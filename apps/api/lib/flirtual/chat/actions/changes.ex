@@ -30,7 +30,7 @@ defmodule Flirtual.Chat.Actions.Changes do
         {:ok,
          %{
            reset: false,
-           messages: Ash.load!(messages, [:reactions, :reply_to], authorize?: false)
+           messages: Ash.load!(messages, [:text, :reactions, :reply_to], authorize?: false)
          }}
   end
 end

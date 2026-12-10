@@ -1,6 +1,6 @@
 defmodule Flirtual.Chat.Message do
   @moduledoc """
-  A message in a conversation. Its text is stored as sent and masked when rendered
+  A message in a conversation. Its text is stored as sent, encrypted, and masked when rendered
   (`Flirtual.Chat.Links`). Its `seq` orders it and `version` is the seq of its last change; a
   deleted message stays as an empty tombstone so clients can catch up by version.
   """
@@ -8,7 +8,7 @@ defmodule Flirtual.Chat.Message do
     domain: Flirtual.Chat,
     data_layer: AshPostgres.DataLayer,
     authorizers: [Ash.Policy.Authorizer],
-    extensions: [AshRest.Resource]
+    extensions: [AshCloak, AshRest.Resource]
 
   alias Flirtual.Accounts.User
   alias Flirtual.LegacyShortUUID
@@ -40,6 +40,12 @@ defmodule Flirtual.Chat.Message do
         unique: true,
         where: "client_id IS NOT NULL"
     end
+  end
+
+  cloak do
+    vault Flirtual.Vault.Messages
+    attributes [:text]
+    decrypt_by_default [:text]
   end
 
   actions do

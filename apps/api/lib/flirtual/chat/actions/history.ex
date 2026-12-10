@@ -39,7 +39,7 @@ defmodule Flirtual.Chat.Actions.History do
          messages
          |> Enum.take(limit)
          |> Enum.reverse()
-         |> Ash.load!([:reactions, :reply_to], authorize?: false),
+         |> Ash.load!([:text, :reactions, :reply_to], authorize?: false),
        more: more
      }}
   end
