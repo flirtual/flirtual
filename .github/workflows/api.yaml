@@ -313,19 +313,20 @@ jobs:
       - name: Look for new migrations
         id: migrations
         env:
-          GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: |
           # Previews share the canary database, so migrating is a no-op unless
           # this push carries a migration. Anything we can't work out falls
-          # through to migrating, which is idempotent anyway.
+          # through to migrating, which is idempotent anyway. Git, not the
+          # compare API, which lists at most 300 files.
           changed=yes
 
           case "$BASE" in
             "" | 0000000000000000000000000000000000000000) ;;
             *)
-              if files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BASE...$GITHUB_SHA" --jq '.files[].filename' 2>/dev/null); then
-                printf '%s\n' "$files" | grep -q '^apps/api/priv/repo/migrations/' || changed=no
+              if git fetch --quiet --depth=1 origin "$BASE" &&
+                git diff --quiet "$BASE" "$GITHUB_SHA" -- apps/api/priv/repo/migrations; then
+                changed=no
               fi
               ;;
           esac
