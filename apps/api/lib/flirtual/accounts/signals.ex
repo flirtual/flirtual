@@ -16,6 +16,17 @@ defmodule Flirtual.Accounts.Signals do
       argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
     end
 
+    signal :user_deletion_deferred do
+      description """
+      A retained account was deleted, and is kept only until its retention ends; carries what
+      the stores know it by, to cancel its subscriptions.
+      """
+
+      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
+      argument :chargebee_id, :string
+      argument :revenuecat_id, Flirtual.LegacyShortUUID
+    end
+
     signal :user_deleted do
       description """
       The account is gone. Carries what other services know the user by, since the row that

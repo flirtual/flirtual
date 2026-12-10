@@ -8,6 +8,7 @@ defmodule Flirtual.Tunnel do
   @restart_delay 5_000
   @max_restart_delay 300_000
   @stable_after 60_000
+  @metrics "127.0.0.1:20241"
 
   @wrapper ~S"""
   kill_after=$1
@@ -28,6 +29,17 @@ defmodule Flirtual.Tunnel do
   """
 
   def start_link(options), do: GenServer.start_link(__MODULE__, options, name: __MODULE__)
+
+  def ready? do
+    if Application.get_env(:flirtual, __MODULE__)[:token] do
+      match?(
+        {:ok, %{status: 200}},
+        Req.get("http://#{@metrics}/ready", retry: false, receive_timeout: 1_000)
+      )
+    else
+      true
+    end
+  end
 
   @impl true
   def init(_options) do
@@ -94,7 +106,7 @@ defmodule Flirtual.Tunnel do
         line: 4096,
         args:
           ["-c", @wrapper, "cloudflared", to_string(@kill_after), state.executable] ++
-            ~w(tunnel --no-autoupdate --post-quantum --grace-period #{@grace_period}s --metrics 127.0.0.1:20241 run)
+            ~w(tunnel --no-autoupdate --post-quantum --grace-period #{@grace_period}s --metrics #{@metrics} run)
       ])
 
     %{state | port: port, started_at: System.monotonic_time(:millisecond)}

@@ -131,7 +131,7 @@ defmodule Flirtual.Accounts do
         put :deactivate, route: "/:user_id/deactivation", read_action: :by_reference
         delete :reactivate, route: "/:user_id/deactivation", read_action: :by_reference
 
-        delete :destroy, operation_id: "deleteUser", read_action: :by_reference
+        delete :delete, route: "/:user_id", operation_id: "deleteUser"
       end
 
       base_route "/relationships", User do
@@ -255,7 +255,9 @@ defmodule Flirtual.Accounts do
                       {Flirtual.Accounts.Session, :current},
                       {User, :read},
                       {User, :by_reference},
-                      {User, :destroy}
+                      {User, :destroy},
+                      {User, :delete},
+                      {User, :defer_deletion}
                     ]}
     end
   end

@@ -24,7 +24,7 @@ defmodule FlirtualWeb.Authentication do
     with token when is_binary(token) <- get_session(conn, @token_key),
          {:ok, user_id, claims} <- Sessions.authenticate(token),
          :ok <- Sessions.slide(claims),
-         {:ok, %Accounts.User{} = user} <- Accounts.get_actor(user_id),
+         {:ok, %Accounts.User{deleted_at: nil} = user} <- Accounts.get_actor(user_id),
          {:ok, user} <- keep_active(user, claims["sudoer"]) do
       Sentry.Context.set_user_context(%{id: user.id})
 

@@ -65,6 +65,11 @@ defmodule Flirtual.Moderation.Standing do
       description "moderators"
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
+
+    field_policy :retained_until do
+      description "admins"
+      authorize_if {Checks.ActorHasTag, tag: :admin}
+    end
   end
 
   state_machine do
@@ -160,13 +165,21 @@ defmodule Flirtual.Moderation.Standing do
     end
 
     update :ban do
-      description "Ban a user: they are signed out of everything but their ban."
+      description """
+      Ban a user: they are signed out of everything but their ban. With `retained_until`, an
+      admin also keeps their account until then, as `retain` does.
+      """
+
       require_atomic? false
 
       argument :reason_id, :string, allow_nil?: false
       argument :message, :string, constraints: [min_length: 8, max_length: 10_000]
+      argument :retained_until, :utc_datetime
 
       validate {Flirtual.Moderation.Validations.Entry, argument: :reason_id, of: BanReason}
+      validate compare(:retained_until, greater_than: &DateTime.utc_now/0)
+
+      change {Changes.Retain, until: :retained_until}
 
       change set_attribute(:banned_at, &Flirtual.Moderation.Standing.now/0)
       change set_attribute(:auto_shadowbanned_at, nil)
@@ -324,6 +337,25 @@ defmodule Flirtual.Moderation.Standing do
       change {Changes.Record, type: :payments_unbanned, revokes: [:payments_banned]}
     end
 
+    update :retain do
+      description """
+      Keep a user's account until a date, past their deleting it and past pruning, which would
+      otherwise erase it; retaining again moves the date.
+      """
+
+      require_atomic? false
+
+      argument :until, :utc_datetime, allow_nil?: false
+      validate compare(:until, greater_than: &DateTime.utc_now/0)
+      change {Changes.Retain, until: :until}
+    end
+
+    update :release_retention do
+      description "Stop keeping a user's account; pruning erases it once it would have."
+      require_atomic? false
+      change Changes.Retain
+    end
+
     update :update_note do
       description "Replace the moderators' note on a user; null clears it."
       accept [:moderator_note]
@@ -382,6 +414,11 @@ defmodule Flirtual.Moderation.Standing do
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
 
+    policy [action(:ban), changing_attributes([:retained_until])] do
+      description "admins, to retain the account they ban"
+      authorize_if {Checks.ActorHasTag, tag: :admin}
+    end
+
     policy action(:warn) do
       description "moderators, never on themselves"
       forbid_unless expr(id != ^actor(:id))
@@ -392,7 +429,15 @@ defmodule Flirtual.Moderation.Standing do
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
 
-    policy action([:unban, :ban_payments, :unban_payments, :add_tag, :remove_tag]) do
+    policy action([
+             :unban,
+             :ban_payments,
+             :unban_payments,
+             :retain,
+             :release_retention,
+             :add_tag,
+             :remove_tag
+           ]) do
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end
 
@@ -434,7 +479,8 @@ defmodule Flirtual.Moderation.Standing do
           :auto_shadowbanned_at,
           :indef_shadowbanned_at,
           :warn_shadowbanned_at,
-          :payments_banned_at
+          :payments_banned_at,
+          :retained_until
         ] do
       attribute field, :utc_datetime, public?: true
     end

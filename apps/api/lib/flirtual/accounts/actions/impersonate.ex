@@ -17,6 +17,7 @@ defmodule Flirtual.Accounts.Actions.Impersonate do
 
     with {:ok, user} <- Ash.get(User, user_id, authorize?: false),
          :ok <- someone_else(user, sudoer_id),
+         :ok <- not_deleted(user),
          {:ok, token, _claims} <- Sessions.start(user.id, sudoer_id: sudoer_id) do
       StrategyAction.signed_in(user, token)
     end
@@ -26,4 +27,9 @@ defmodule Flirtual.Accounts.Actions.Impersonate do
     do: {:error, Failed.exception(status: 400, code: :impersonating_self)}
 
   defp someone_else(_user, _sudoer_id), do: :ok
+
+  defp not_deleted(%User{deleted_at: nil}), do: :ok
+
+  defp not_deleted(_user),
+    do: {:error, Failed.exception(status: 409, code: :account_deleted)}
 end

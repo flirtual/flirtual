@@ -4,6 +4,7 @@ import { AgeRangeStatus, AgeSignals } from "@capawesome/capacitor-age-signals";
 import type { DevicePlatform } from "~/hooks/use-device";
 import { device } from "~/hooks/use-device";
 import { log as _log } from "~/log";
+import { getPreferences, setPreferences } from "~/preferences";
 
 const log = _log.extend("age-range");
 
@@ -29,18 +30,28 @@ function boundsGroup({ ageLower, ageUpper }: Bounds): AgeGroup | undefined {
 	if (ageLower !== undefined && ageLower >= 18) return "adult";
 }
 
+const declinedKey = "age_range_declined";
+
 async function ageAssuranceRequired() {
 	try {
 		const { ageAssuranceRequired } = await AgeSignals.getRegulatoryRequirements();
 		return ageAssuranceRequired;
 	}
-	catch {
+	catch (reason) {
+		log("getRegulatoryRequirements unavailable: %o", reason);
 		return false;
 	}
 }
 
+async function declined() {
+	return device.android && !!(await getPreferences<boolean>(declinedKey).catch(() => null));
+}
+
 // Current method for plugin 0.5.0.
 async function requestAgeRange(): Promise<AgeRange> {
+	const required = await ageAssuranceRequired();
+	if (!required && (await declined())) return unknown;
+
 	const { status, ageRange } = await AgeSignals.requestAgeRange({ ageGates });
 
 	const {
@@ -60,11 +71,11 @@ async function requestAgeRange(): Promise<AgeRange> {
 	if (status === AgeRangeStatus.Shared)
 		return { group: boundsGroup({ ageLower, ageUpper }) ?? "adult", ...report };
 
-	if (status === AgeRangeStatus.VerificationRequired)
+	if (status === AgeRangeStatus.VerificationRequired || required)
 		return { group: "unresolved", ...report };
 
-	if (device.apple && (await ageAssuranceRequired()))
-		return { group: "unresolved", ...report };
+	if (device.android && status === AgeRangeStatus.NotShared)
+		await setPreferences(declinedKey, true).catch(() => {});
 
 	return { group: "unknown", ...report };
 }

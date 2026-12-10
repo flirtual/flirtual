@@ -23,6 +23,7 @@ defmodule Flirtual.ObanWorkers.Daily do
 
     if :prune_banned in enabled, do: prune_banned()
     if :prune_inactive in enabled, do: prune_inactive()
+    if :prune_banned in enabled or :prune_inactive in enabled, do: prune_deleted()
     if :prune_sessions in enabled, do: prune_sessions()
     if :refresh_connections in enabled, do: refresh_connections()
 
@@ -47,6 +48,26 @@ defmodule Flirtual.ObanWorkers.Daily do
 
     User
     |> Ash.Query.filter(exact_banned_at < ^cutoff)
+    |> prune()
+  end
+
+  # A retained account is only hidden until its retention ends, when `prune_deleted` erases it.
+  defp prune(query) do
+    query
+    |> Ash.Query.filter(is_nil(deleted_at))
+    |> Ash.read!(authorize?: false)
+    |> Enum.each(fn user ->
+      if User.retained?(user),
+        do: Ash.update!(user, %{}, action: :defer_deletion, authorize?: false),
+        else: queue_deletion(user.id)
+    end)
+  end
+
+  defp prune_deleted do
+    User
+    |> Ash.Query.filter(
+      not is_nil(deleted_at) and (is_nil(retained_until) or retained_until <= now())
+    )
     |> ids()
     |> Enum.each(&queue_deletion/1)
   end
@@ -64,6 +85,7 @@ defmodule Flirtual.ObanWorkers.Daily do
         |> Ash.Query.filter(
           exact_active_at <= ^DateTime.add(now, -days, :day) and
             exact_active_at > ^DateTime.add(now, -730, :day) and is_nil(exact_banned_at) and
+            is_nil(deleted_at) and
             (not is_nil(email_confirmed_at) or not is_nil(phone_confirmed_at)) and
             not fragment("?::citext[] && ?::citext[]", tags, ^Enum.map(sent, &to_string/1)) and
             not fragment("?::citext[] && ?::citext[]", tags, ^@never_prune_tags)
@@ -90,8 +112,7 @@ defmodule Flirtual.ObanWorkers.Daily do
       is_nil(exact_banned_at) and exact_active_at <= ^deletion_cutoff and
         not fragment("?::citext[] && ?::citext[]", tags, ^@never_prune_tags)
     )
-    |> ids()
-    |> Enum.each(&queue_deletion/1)
+    |> prune()
   end
 
   defp prune_sessions do
@@ -102,7 +123,10 @@ defmodule Flirtual.ObanWorkers.Daily do
     |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
 
     Login
-    |> Ash.Query.filter(is_nil(session_id) and created_at <= ^login_prune_at)
+    |> Ash.Query.filter(
+      is_nil(session_id) and created_at <= ^login_prune_at and
+        (is_nil(user.retained_until) or user.retained_until <= now())
+    )
     |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
   end
 

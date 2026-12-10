@@ -9,6 +9,9 @@ defmodule Flirtual.ObanWorkers.Email do
 
   defp send_email(%Accounts.User{email: nil}, _), do: {:cancel, :no_email}
 
+  defp send_email(%Accounts.User{deleted_at: deleted_at}, _) when not is_nil(deleted_at),
+    do: {:cancel, :deleted}
+
   defp send_email(recipient, options) do
     with {:ok, _} <-
            ExRated.check_rate(

@@ -187,17 +187,24 @@ defmodule Flirtual.Talkjs do
         authorize?: false
       )
 
-    update_user(user.id, %{
-      name: user.display_name,
-      email:
-        if(user.email && user.preferences.email_notifications.messages,
-          do: [user.email],
-          else: []
-        ),
-      photoUrl: user.avatar_url,
-      locale: user.locale,
-      role: "user"
-    })
+    # A deleted account is only kept while it's retained; it hears from no one.
+    deleted? = not is_nil(user.deleted_at)
+
+    update_user(
+      user.id,
+      %{
+        name: user.display_name,
+        email:
+          if(user.email && not deleted? && user.preferences.email_notifications.messages,
+            do: [user.email],
+            else: []
+          ),
+        photoUrl: user.avatar_url,
+        locale: user.locale,
+        role: "user"
+      }
+      |> Map.merge(if(deleted?, do: %{pushTokens: nil}, else: %{}))
+    )
   end
 
   def remove_push_token(%{id: _} = user, type, token) do

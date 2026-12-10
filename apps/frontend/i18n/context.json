@@ -17721,12 +17721,12 @@
 			"/banned"
 		],
 		"element": "body",
-		"description": "Paragraph on the banned page telling the user how long their account data is kept after the ban before deletion.",
+		"description": "Paragraph on the page a banned user sees, telling them their account data is kept for 30 days after the ban and then deleted, except for data the Privacy Policy's retention section says is kept longer (accounting records, data that stops a banned user signing up again, safety and legal matters). The ban email says the same (notifications:suspended.body_html); keep the wording consistent.",
 		"tags": {
-			"privacy": "Link to the Privacy Policy page; wraps the link text"
+			"privacy": "Link to the Privacy Policy page; wraps \"Privacy Policy\" (match the key privacy_policy)"
 		},
 		"tone": "Serious, formal",
-		"hash": "921202c5c485f9ac"
+		"hash": "ad02d98fa8cda116"
 	},
 	"flirtual:banned_title": {
 		"group": "banned",
@@ -19898,6 +19898,16 @@
 		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. The value doesn't match the expected pattern (e.g. a username with disallowed characters).",
 		"hash": "918485e8aa403300"
 	},
+	"flirtual:errors.idempotency_key_reused": {
+		"group": "errors",
+		"screens": [
+			"toast"
+		],
+		"element": "error",
+		"description": "Generic error shown (as a toast or under a form) when the server refuses a retried request because it doesn't match the original one. An internal failure the person can't fix other than by trying the action again.",
+		"tone": "Apologetic",
+		"hash": "f2b1f8011e0c9f90"
+	},
 	"flirtual:errors.image_not_found": {
 		"group": "errors",
 		"screens": [
@@ -20358,6 +20368,28 @@
 		"element": "error",
 		"description": "Server error message shown in a red toast or form error list when a moderator acts on a user report that no longer exists (moderator-facing).",
 		"hash": "849fdb61bbb7a182"
+	},
+	"flirtual:errors.request_completed": {
+		"group": "errors",
+		"screens": [
+			"/login",
+			"toast"
+		],
+		"element": "error",
+		"description": "Error shown when a login or sign-in request went through on the server but its response was lost to a dropped connection, so the app can't tell whether the person is signed in. The app sends them to the login page and shows this in red above the form, asking them to log in again.",
+		"tone": "Apologetic",
+		"hash": "4dcbfaa342ac4fd3"
+	},
+	"flirtual:errors.request_in_progress": {
+		"group": "errors",
+		"screens": [
+			"toast",
+			"/login"
+		],
+		"element": "error",
+		"description": "Error shown when the app resends a change the server is still processing (after a dropped connection, the app retries the same request and the server refuses the duplicate while the first is still running). The app normally waits and retries on its own, so people rarely see it; when they do it appears as an error toast or under a form. \"Change\" is whatever the person just saved or submitted.",
+		"tone": "Reassuring, apologetic",
+		"hash": "86a43f647b85f80a"
 	},
 	"flirtual:errors.reset_password_link_invalid": {
 		"group": "forgot-password",
@@ -22358,7 +22390,13 @@
 			"/guidelines"
 		],
 		"element": "legal",
-		"description": "Full text of the Community Guidelines page: rules, the child-safety policy and its point of contact for law enforcement and others, and how to report and appeal. Keep all tags and their structure. \"Report\" in quotes is the label of the report button at the bottom of profiles; match that translation. Canada is where Flirtual (the company) is based; the sentence now says \"based\", not \"hosted\". In the \"Make a report\" section, the <report> link opens an in-app report form for people who can't find the profile they want to report; its \"Make a report\" heading should match the translation of the key make_a_report.",
+		"description": "Full text of the Community Guidelines page: rules, the child-safety policy and its point of contact for law enforcement and others, and how to report and appeal. The child-safety section now says Flirtual reports child sexual abuse material, and users who exploit or endanger minors, to child protection organizations and law enforcement. Keep all tags and their structure. \"Report\" in quotes is the label of the report button at the bottom of profiles; match that translation. Canada is where Flirtual (the company) is based; the sentence says \"based\", not \"hosted\". In the \"Make a report\" section, the <report> link opens an in-app report form for people who can't find the profile they want to report; its \"Make a report\" heading should match the translation of the key make_a_report. \"Terms of Service\" and \"Privacy Policy\" should match the keys terms_of_service and privacy_policy.",
+		"placeholders": {
+			"safety_email": {
+				"meaning": "Email address of the child safety point of contact, filled in from the brand config; shown as-is, never translated",
+				"example": "safety@flirtu.al"
+			}
+		},
 		"tags": {
 			"p": "Paragraph",
 			"section": "A page section block",
@@ -22375,14 +22413,8 @@
 			"safety-email": "Mailto link to the child safety email address; wraps the address",
 			"hr": "Horizontal rule separating the rules from the reporting section (self-closing; keep in place)"
 		},
-		"placeholders": {
-			"safety_email": {
-				"meaning": "Email address of the child safety point of contact, filled in from the brand config; shown as-is, never translated",
-				"example": "safety@flirtu.al"
-			}
-		},
 		"tone": "Clear, firm, policy",
-		"hash": "1bbd0ddc322728c0"
+		"hash": "f469b69cff6a2e44"
 	},
 	"flirtual:guides": {
 		"group": "guides",
@@ -26029,7 +26061,7 @@
 			"/privacy"
 		],
 		"element": "legal",
-		"description": "Full text of the Privacy Policy (data controller, data collected, legal basis, sharing, rights, retention, California notice, contact), rendered as rich text. Company names and the postal address must stay as-is. The maintainer says don't worry about this one unless you're confident translating legal policies; a machine translation is shown with a disclaimer that the English version governs.",
+		"description": "Full text of the Privacy Policy (data controller, data collected, legal basis, sharing, rights, retention, children, California notice, contact), rendered as rich text. The retention section ends with a list of exceptions, each a bold label (Accounting Records, Suspended Accounts, Safety and Legal Matters) followed by what is kept and for how long; the ban page (banned_retention), the Terms of Service and the ban email refer to these as \"the exceptions in our Privacy Policy\". Company names and the postal address must stay as-is. The maintainer says don't worry about this one unless you're confident translating legal policies; a machine translation is shown with a disclaimer that the English version governs.",
 		"placeholders": {
 			"privacy_email": {
 				"meaning": "Email address for privacy requests and the Data Protection Officer, filled in from the brand config; shown as-is, never translated",
@@ -26052,7 +26084,7 @@
 			"complaint-us-ca": "Link to the California Attorney General's office"
 		},
 		"tone": "Legal",
-		"hash": "182eca384ed27075"
+		"hash": "78b58b2b8568ad6a"
 	},
 	"flirtual:privacy_policy_outdated": {
 		"group": "legal/privacy",
@@ -27725,13 +27757,13 @@
 			"/terms"
 		],
 		"element": "legal",
-		"description": "Full text of the Terms of Service (rules, safety, content, privacy, purchases, third parties, rights, security, disclaimers, governing law), rendered as rich text. 'ROVR LABS INC.' stays as-is. The maintainer says don't worry about this one unless you're confident translating legal policies; a machine translation is shown with a disclaimer that the English version governs.",
+		"description": "Full text of the Terms of Service (rules, safety, content, privacy, purchases, third parties, rights, security, disclaimers, governing law), rendered as rich text. In Rights, a suspended account is deleted after 30 days \"except as described in our Privacy Policy\": this points to the retention exceptions listed in the Privacy Policy. 'ROVR LABS INC.' stays as-is. The maintainer says don't worry about this one unless you're confident translating legal policies; a machine translation is shown with a disclaimer that the English version governs.",
 		"tags": {
 			"h1": "Section heading",
 			"p": "Paragraph",
 			"ol": "Numbered list",
 			"li": "List item",
-			"privacy": "Link to the Privacy Policy page",
+			"privacy": "Link to the Privacy Policy page; wraps \"Privacy Policy\"",
 			"guidelines": "Link to the Community Guidelines page",
 			"payments": "Link to the Payment Terms page",
 			"contact": "Link to the support site",
@@ -27739,7 +27771,7 @@
 			"ssltest": "Link to an external SSL Labs test of the site's encryption"
 		},
 		"tone": "Legal",
-		"hash": "d737f2b3fbd32b6a"
+		"hash": "9a2115594f6476f4"
 	},
 	"flirtual:terms_of_service": {
 		"group": "legal",
@@ -30194,7 +30226,7 @@
 			"email: Your account has been disabled"
 		],
 		"element": "email-body",
-		"description": "HTML body of the ban email. Replies go to the moderation team, so \"reply to this message\" is how the user appeals. Keep the HTML tags and their order. %{brand_name} appears in the opening sentence and in the sign-off \"The %{brand_name} Team\" (the company team, not a literal group).",
+		"description": "HTML body of the ban email. Replies go to the moderation team, so \"reply to this message\" is how the user appeals. The retention sentence matches the ban page (banned_retention): data is kept 30 days, then deleted, except what the Privacy Policy's retention section says is kept longer; \"Privacy Policy\" here is plain text, not a link, and should match the translated page title. Keep the HTML tags and their order. %{brand_name} appears in the opening sentence and in the sign-off \"The %{brand_name} Team\" (the company team, not a literal group).",
 		"placeholders": {
 			"message": {
 				"meaning": "The ban reason, either a note a moderator typed (usually in English) or, for underage bans, the translated text of suspended.reason.underage",
@@ -30210,7 +30242,7 @@
 			"strong": "Bold label before the reason"
 		},
 		"tone": "Formal, firm, policy-like",
-		"hash": "d17776670860da37"
+		"hash": "af9c5483dde1899f"
 	},
 	"notifications:suspended.body_text": {
 		"group": "email/suspended",
@@ -30218,7 +30250,7 @@
 			"email: Your account has been disabled"
 		],
 		"element": "email-body",
-		"description": "Plain-text version of the ban email; should match suspended.body_html. Replies go to the moderation team, so replying is how the user appeals. %{brand_name} appears in the opening sentence and in the sign-off \"The %{brand_name} Team\".",
+		"description": "Plain-text version of the ban email; should match suspended.body_html, including its retention sentence (data kept 30 days, then deleted, except what the Privacy Policy's retention section says is kept longer). Replies go to the moderation team, so replying is how the user appeals. %{brand_name} appears in the opening sentence and in the sign-off \"The %{brand_name} Team\".",
 		"placeholders": {
 			"message": {
 				"meaning": "The ban reason, either a note a moderator typed (usually in English) or, for underage bans, the translated text of suspended.reason.underage",
@@ -30230,7 +30262,7 @@
 			}
 		},
 		"tone": "Formal, firm, policy-like",
-		"hash": "ae4c215650e6f089"
+		"hash": "773bc3c5e90ae5c2"
 	},
 	"notifications:suspended.reason.underage": {
 		"group": "email/suspended",

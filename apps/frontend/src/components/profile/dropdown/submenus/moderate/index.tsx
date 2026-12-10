@@ -30,6 +30,8 @@ import { useToast } from "~/hooks/use-toast";
 import { standingChanged } from "~/moderation";
 import { urls } from "~/urls";
 
+import { RetainAction } from "./actions/retain";
+import { isRetained } from "./actions/retention";
 import { SuspendAction } from "./actions/suspend";
 import { WarnAction } from "./actions/warn";
 
@@ -106,6 +108,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 									Unban
 								</button>
 							</DropdownMenuItem>
+							<RetainAction user={user} />
 							{user.payments_banned_at
 								? (
 										<DropdownMenuItem
@@ -147,6 +150,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 								<AlertDialogTrigger asChild>
 									<DropdownMenuItem
 										className="w-full gap-2 text-red-500"
+										disabled={isRetained(user)}
 										onSelect={(event) => event.preventDefault()}
 									>
 										<Trash2 className="size-5" />

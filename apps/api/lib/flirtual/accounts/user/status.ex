@@ -44,6 +44,7 @@ defmodule Flirtual.Accounts.User.Status do
       is_nil(user.auto_shadowbanned_at) and
       is_nil(user.indef_shadowbanned_at) and
       is_nil(user.warn_shadowbanned_at) and
-      is_nil(user.deactivated_at)
+      is_nil(user.deactivated_at) and
+      is_nil(user.deleted_at)
   end
 end

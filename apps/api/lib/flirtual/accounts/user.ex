@@ -70,6 +70,12 @@ defmodule Flirtual.Accounts.User do
   @doc "What policies read of an actor besides its attributes, loaded wherever a user becomes one."
   def actor_load, do: @actor_load
 
+  @doc "Whether the account is kept (`retainUser`) until a date still to come."
+  def retained?(%{retained_until: %DateTime{} = until}),
+    do: DateTime.after?(until, DateTime.utc_now())
+
+  def retained?(_user), do: false
+
   @doc "The user's profile in the app."
   def url(user), do: Flirtual.Brand.frontend_url("/" <> user.id)
 
@@ -215,7 +221,14 @@ defmodule Flirtual.Accounts.User do
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end
 
-    field_policy [:previous_email, :chargebee_id, :stripe_id] do
+    field_policy [
+      :previous_email,
+      :previous_phone_number,
+      :chargebee_id,
+      :stripe_id,
+      :retained_until,
+      :deleted_at
+    ] do
       description "admins"
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end
@@ -340,7 +353,7 @@ defmodule Flirtual.Accounts.User do
       description "The user a username or email names; a username wins over someone's email."
       get? true
       argument :login, :string, allow_nil?: false
-      filter expr(username == ^arg(:login) or email == ^arg(:login))
+      filter expr((username == ^arg(:login) or email == ^arg(:login)) and is_nil(deleted_at))
 
       prepare fn query, _context ->
         login = Ash.Query.get_argument(query, :login)
@@ -968,6 +981,7 @@ defmodule Flirtual.Accounts.User do
       validate {Flirtual.Moderation.Validations.Entry, argument: :reason, of: DeleteReason}
       validate {Password, rule: :current}, where: [{ActsOn, whose: :own}]
 
+      validate Flirtual.Accounts.Validations.NotRetained
       change set_context(%{data_layer: %{repo_opts: [timeout: :timer.minutes(2)]}})
       change Changes.DeleteAccount
       change Changes.RecordExitSurvey, where: [{ActsOn, whose: :own}]
@@ -978,6 +992,65 @@ defmodule Flirtual.Accounts.User do
         values: [
           email: previous(:email),
           listmonk_id: previous(:listmonk_id),
+          chargebee_id: previous(:chargebee_id),
+          revenuecat_id: previous(:revenuecat_id)
+        ]
+
+      emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
+    end
+
+    action :delete do
+      description """
+      Deletes an account, as `destroy` does. A retained account (`retainUser`) its own user
+      deletes is only hidden from everyone and signed out (`defer_deletion`) until its
+      retention ends; an admin can't delete one at all, and is refused `account_retained`.
+      """
+
+      argument :user_id, LegacyShortUUID, allow_nil?: false
+
+      argument :reason, :string,
+        description: "Why they're leaving, for their own account: a `delete-reasons` id."
+
+      argument :comment, :string,
+        default: "",
+        constraints: [max_length: 1_000, allow_empty?: true]
+
+      argument :current_password, :string, sensitive?: true
+
+      run Flirtual.Accounts.Actions.Delete
+    end
+
+    update :defer_deletion do
+      description """
+      Deletes a retained account as far as anyone can tell, keeping it until its retention ends,
+      when pruning erases it: hidden and signed out, its connections' grants revoked, its email
+      and phone number set aside for a new account, and its subscriptions cancelled. Its own
+      user, saying why they're leaving, or pruning, without an actor.
+      """
+
+      require_atomic? false
+      accept []
+
+      argument :reason, :string
+
+      argument :comment, :string,
+        default: "",
+        constraints: [max_length: 1_000, allow_empty?: true]
+
+      argument :current_password, :string, sensitive?: true
+
+      validate attribute_equals(:deleted_at, nil), message: "is already deleted"
+      validate present(:reason), where: [{ActsOn, whose: :own}]
+      validate {Flirtual.Moderation.Validations.Entry, argument: :reason, of: DeleteReason}
+      validate {Password, rule: :current}, where: [{ActsOn, whose: :own}]
+
+      change Changes.DeferDeletion
+      change Changes.RecomputeStatus
+      change Changes.RecordExitSurvey, where: [{ActsOn, whose: :own}]
+
+      emit Flirtual.Accounts.Signals, :user_deletion_deferred,
+        fields: [user_id: :id],
+        values: [
           chargebee_id: previous(:chargebee_id),
           revenuecat_id: previous(:revenuecat_id)
         ]
@@ -1070,6 +1143,17 @@ defmodule Flirtual.Accounts.User do
       authorize_if {Checks.ActorHasTag, tag: :admin}
     end
 
+    policy action(:delete) do
+      description "a signed-in user; `destroy` and `defer_deletion` decide whose account"
+      authorize_if actor_present()
+    end
+
+    policy action(:defer_deletion) do
+      description "the user, banned or not, and pruning"
+      authorize_if expr(id == ^actor(:id))
+      authorize_if AshOban.Checks.AshObanInteraction
+    end
+
     policy action(:impersonate) do
       description "an admin"
       authorize_if {Checks.ActorHasTag, tag: :admin}
@@ -1155,6 +1239,7 @@ defmodule Flirtual.Accounts.User do
           :email,
           :previous_email,
           :phone_number,
+          :previous_phone_number,
           :talkjs_signature,
           :stripe_id,
           :chargebee_id,
@@ -1182,6 +1267,8 @@ defmodule Flirtual.Accounts.User do
           :indef_shadowbanned_at,
           :warn_shadowbanned_at,
           :payments_banned_at,
+          :retained_until,
+          :deleted_at,
           :tns_discord_in_biography
         ] do
       attribute field, :utc_datetime, public?: true

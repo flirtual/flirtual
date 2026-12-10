@@ -1417,7 +1417,8 @@
               "flagged_country",
               "appealed",
               "deleted",
-              "exit_survey"
+              "exit_survey",
+              "account_retained"
             ],
             "type": "string"
           },
@@ -3544,6 +3545,14 @@
               "null"
             ]
           },
+          "retained_until": {
+            "description": "Only sent to admins.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -3816,6 +3825,14 @@
               "null"
             ]
           },
+          "deleted_at": {
+            "description": "Only sent to authorize_if always true; and admins.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "email": {
             "description": "Only sent to authorize_if always true; and the user and moderators.",
             "type": [
@@ -3983,6 +4000,13 @@
               "null"
             ]
           },
+          "previous_phone_number": {
+            "description": "Only sent to authorize_if always true; and admins.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "profile": {
             "anyOf": [
               {
@@ -4005,6 +4029,14 @@
             "description": "Only sent to authorize_if always true; and the user.",
             "type": [
               "integer",
+              "null"
+            ]
+          },
+          "retained_until": {
+            "description": "Only sent to authorize_if always true; and admins.",
+            "format": "date-time",
+            "type": [
+              "string",
               "null"
             ]
           },
@@ -7999,7 +8031,8 @@
                   "flagged_country",
                   "appealed",
                   "deleted",
-                  "exit_survey"
+                  "exit_survey",
+                  "account_retained"
                 ],
                 "type": "string"
               },
@@ -9328,6 +9361,13 @@
                   },
                   "reason_id": {
                     "type": "string"
+                  },
+                  "retained_until": {
+                    "format": "date-time",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -9381,7 +9421,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Ban a user: they are signed out of everything but their ban.",
+        "summary": "Ban a user: they are signed out of everything but their ban. With `retained_until`, an\nadmin also keeps their account until then, as `retain` does.\n",
         "tags": [
           "standing"
         ]
@@ -9631,6 +9671,148 @@
             "description": "There is nothing here the actor may read."
           }
         },
+        "tags": [
+          "standing"
+        ]
+      }
+    },
+    "/v2/moderation/standings/{user_id}/retention": {
+      "delete": {
+        "operationId": "releaseRetention",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Stop keeping a user's account; pruning erases it once it would have.",
+        "tags": [
+          "standing"
+        ]
+      },
+      "put": {
+        "operationId": "retainUser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "example": "adBxtWMVuzFnCV2onyknAM",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "until": {
+                    "format": "date-time",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "until"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/standing"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The actor may not do this."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "There is nothing here the actor may read."
+          }
+        },
+        "summary": "Keep a user's account until a date, past their deleting it and past pruning, which would\notherwise erase it; retaining again moves the date.\n",
         "tags": [
           "standing"
         ]
@@ -13727,7 +13909,7 @@
         },
         "responses": {
           "204": {
-            "description": "Destroyed."
+            "description": "Done."
           },
           "400": {
             "content": {
@@ -13748,19 +13930,9 @@
               }
             },
             "description": "The actor may not do this."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errors"
-                }
-              }
-            },
-            "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Deletes an account: the user's own, saying why they're leaving and confirming their\npassword, or someone's as an admin, which is recorded. Account pruning deletes without an\nactor. A banned account's image hashes outlive it, and its moderation history stays.\n",
+        "summary": "Deletes an account, as `destroy` does. A retained account (`retainUser`) its own user\ndeletes is only hidden from everyone and signed out (`defer_deletion`) until its\nretention ends; an admin can't delete one at all, and is refused `account_retained`.\n",
         "tags": [
           "user"
         ]

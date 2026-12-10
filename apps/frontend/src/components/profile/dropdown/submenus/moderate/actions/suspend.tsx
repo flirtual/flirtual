@@ -19,11 +19,12 @@ import {
 } from "~/components/dialog/dialog";
 import { DropdownMenuItem } from "~/components/dropdown";
 import { Form, FormButton, FormMessage } from "~/components/forms";
-import { InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
+import { InputCheckbox, InputDateSelect, InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
 import { banReasonsOptions, byId, languagesOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
 import { useQueue } from "~/hooks/use-queue";
+import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
@@ -31,6 +32,7 @@ import type { ProspectKind } from "~/matchmaking";
 import { standingChanged } from "~/moderation";
 import { queryClient } from "~/query";
 
+import { defaultRetention, minimumRetention, retainedUntil } from "./retention";
 import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
 
 const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ user, onClose }) => {
@@ -54,6 +56,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 	const reasonsById = byId(reasons);
 	const defaultReason = reasons[0]?.id;
 	const { t } = useTranslation();
+	const admin = useOptionalSession()?.user.tags?.includes("admin");
 
 	const expectedLanguageName = languages[user.preferences?.language ?? defaultLocale]?.name
 		?? languageNames.of(user.preferences?.language ?? defaultLocale)
@@ -77,11 +80,13 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 						fields={{
 							targetId: user.id,
 							reasonId: defaultReason,
-							message: (defaultReason && reasonsById[defaultReason]?.details) || ""
+							message: (defaultReason && reasonsById[defaultReason]?.details) || "",
+							retain: false,
+							retainUntil: defaultRetention()
 						}}
 						className="flex flex-col gap-8"
 						requireChange={false}
-						onSubmit={async ({ targetId, reasonId, message }) => {
+						onSubmit={async ({ targetId, reasonId, message, retain, retainUntil }) => {
 							const messageChanged = message !== reasonsById[reasonId]?.details;
 
 							if (!messageChanged) {
@@ -91,7 +96,14 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							await banUser({ path: { user_id: targetId }, body: { reason_id: reasonId, message } });
+							await banUser({
+								path: { user_id: targetId },
+								body: {
+									reason_id: reasonId,
+									message,
+									retained_until: retain ? retainedUntil(retainUntil) : undefined
+								}
+							});
 
 							await standingChanged(user.id);
 							await forwardQueue();
@@ -100,7 +112,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 							onClose();
 						}}
 					>
-						{({ FormField, fields: { message, reasonId } }) => (
+						{({ FormField, fields: { message, reasonId, retain } }) => (
 							<>
 								<FormField name="targetId">
 									{(field) => (
@@ -185,6 +197,26 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 											{expectedLanguageName}
 										</Button>
 									</div>
+								)}
+								{admin && (
+									<FormField name="retain">
+										{(field) => (
+											<div className="flex items-center gap-4">
+												<InputCheckbox {...field.props} />
+												<InputLabel {...field.labelProps}>Retain account</InputLabel>
+											</div>
+										)}
+									</FormField>
+								)}
+								{admin && retain.props.value && (
+									<FormField name="retainUntil">
+										{(field) => (
+											<>
+												<InputLabel {...field.labelProps}>Retain until (UTC)</InputLabel>
+												<InputDateSelect {...field.props} min={minimumRetention()} />
+											</>
+										)}
+									</FormField>
 								)}
 								<DialogFooter>
 									<Button

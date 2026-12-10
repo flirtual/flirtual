@@ -43,10 +43,18 @@ defmodule Flirtual.Moderation.Event do
     :flagged_country,
     :appealed,
     :deleted,
-    :exit_survey
+    :exit_survey,
+    :account_retained
   ]
 
-  @admin_types [:deleted, :payments_banned, :payments_unbanned, :appealed, :exit_survey]
+  @admin_types [
+    :deleted,
+    :payments_banned,
+    :payments_unbanned,
+    :appealed,
+    :exit_survey,
+    :account_retained
+  ]
 
   @anonymous_types [:exit_survey]
 

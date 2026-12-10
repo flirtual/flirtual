@@ -50,9 +50,23 @@ defmodule Flirtual.Accounts.Actions.StrategyAction do
   The user a strategy signed in, read again as themselves, with the new session's `token` in
   metadata. The strategy read them as nobody, through no policy of theirs; this reads them as
   the actor every request has (`Flirtual.Accounts.get_actor/1`), so they get what they may see.
+  A deleted account's session is ended at once, and refused as `invalid_credentials`.
   """
   def signed_in(%resource{} = user, token) do
-    with {:ok, user} <- Ash.get(resource, user.id, actor: Flirtual.Accounts.get_actor!(user.id)),
+    with :ok <- not_deleted(resource, user.id, token),
+         {:ok, user} <- Ash.get(resource, user.id, actor: Flirtual.Accounts.get_actor!(user.id)),
          do: {:ok, Ash.Resource.put_metadata(user, :token, token)}
+  end
+
+  # A deleted account is kept only while it's retained, and never signs in again.
+  defp not_deleted(resource, user_id, token) do
+    case Ash.get(resource, user_id, authorize?: false) do
+      {:ok, %{deleted_at: nil}} ->
+        :ok
+
+      _ ->
+        Flirtual.Accounts.Sessions.finish(token)
+        {:error, Flirtual.Errors.Failed.exception(status: 401, code: :invalid_credentials)}
+    end
   end
 end

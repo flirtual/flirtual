@@ -79,6 +79,7 @@ defmodule Flirtual.MixProject do
       {:ecto_psql_extras, "~> 0.8.8"},
       {:phoenix_ecto, "~> 4.4"},
       {:cors_plug, "~> 3.0"},
+      {:remote_ip, "~> 1.3"},
       {:shortuuid, "~> 4.3"},
       {:ecto_network, "~> 1.6"},
       {:ecto, "~> 3.15"},

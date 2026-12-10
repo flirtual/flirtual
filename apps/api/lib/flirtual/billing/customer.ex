@@ -179,6 +179,16 @@ defmodule Flirtual.Billing.Customer do
       argument :signal, Flirtual.Accounts.Signals.UserDeleted, allow_nil?: false
       run Customer.Forget
     end
+
+    action :cancel_subscriptions do
+      description """
+      Cancels the subscriptions of a retained account its user deleted, which would otherwise
+      keep charging; Apple doesn't let us cancel theirs. The customers stay until it's erased.
+      """
+
+      argument :signal, Flirtual.Accounts.Signals.UserDeletionDeferred, allow_nil?: false
+      run Customer.CancelSubscriptions
+    end
   end
 
   policies do
@@ -204,7 +214,8 @@ defmodule Flirtual.Billing.Customer do
              :by_revenuecat_id,
              :reconcile,
              :set_chargebee_id,
-             :forget
+             :forget,
+             :cancel_subscriptions
            ]) do
       description "the system only: background jobs, or code that skips authorization"
       authorize_if AshOban.Checks.AshObanInteraction
@@ -238,6 +249,9 @@ defmodule Flirtual.Billing.Customer do
         delivery: {AshOban.Signals, queue: :billing}
 
       on :user_deleted, :forget, delivery: {AshOban.Signals, queue: :billing}
+
+      on :user_deletion_deferred, :cancel_subscriptions,
+        delivery: {AshOban.Signals, queue: :billing}
     end
   end
 

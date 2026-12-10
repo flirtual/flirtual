@@ -65,9 +65,15 @@ defmodule Flirtual.Listmonk do
           auth: {:basic, username <> ":" <> password},
           decode_body: false,
           retry: false,
-          finch: [name: Flirtual.Finch]
+          finch: [name: finch(basename)]
         )
     end
+  end
+
+  defp finch(basename) do
+    if String.ends_with?(URI.parse(basename).host, [".flycast", ".internal"]),
+      do: Flirtual.FinchInternal,
+      else: Flirtual.Finch
   end
 
   def get_subscriber_lists(%User{} = user) do
@@ -130,6 +136,16 @@ defmodule Flirtual.Listmonk do
         log(:error, [reason], body)
         {:error, :unknown}
     end
+  end
+
+  def update_subscriber(%User{deleted_at: deleted_at, listmonk_id: nil})
+      when not is_nil(deleted_at) do
+    {:ok, nil}
+  end
+
+  def update_subscriber(%User{deleted_at: deleted_at} = user) when not is_nil(deleted_at) do
+    with {:ok, _} <- delete_subscriber(user),
+         do: Accounts.record_listmonk_subscriber(user, nil)
   end
 
   def update_subscriber(%User{email_confirmed_at: nil, listmonk_id: nil}) do

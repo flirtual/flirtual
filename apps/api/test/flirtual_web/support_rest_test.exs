@@ -28,7 +28,9 @@ defmodule FlirtualWeb.SupportRestTest do
     |> post("/v2/support/tickets", Jason.encode!(@ticket))
   end
 
-  defp unique_ip, do: "10.#{rem(System.unique_integer([:positive]), 250)}.#{:rand.uniform(250)}.#{:rand.uniform(250)}"
+  # Public, so `FlirtualWeb.ClientIp` takes it from the header rather than skipping it as a proxy.
+  defp unique_ip,
+    do: "198.18.#{rem(System.unique_integer([:positive]), 250)}.#{:rand.uniform(250)}"
 
   # Catches: a visitor's ticket filed without passing Turnstile.
   test "a visitor's ticket needs a captcha" do

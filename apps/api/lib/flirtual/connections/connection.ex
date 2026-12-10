@@ -54,11 +54,15 @@ defmodule Flirtual.Connections.Connection do
     end
 
     read :by_account do
-      description "The connection to one account on a provider, whoever it belongs to."
+      description """
+      The connection to one account on a provider, whoever it belongs to, unless their account
+      is deleted.
+      """
+
       get? true
       argument :type, Type, allow_nil?: false
       argument :uid, :string, allow_nil?: false
-      filter expr(type == ^arg(:type) and uid == ^arg(:uid))
+      filter expr(type == ^arg(:type) and uid == ^arg(:uid) and is_nil(user.deleted_at))
     end
 
     action :link_with_token, :atom do
@@ -153,6 +157,23 @@ defmodule Flirtual.Connections.Connection do
       emit Signals, :connection_removed
     end
 
+    update :revoke do
+      description """
+      Revokes a connection's grant and forgets its tokens, keeping the connection: one of a
+      retained account its user deleted.
+      """
+
+      change set_attribute(:encrypted_access_token, nil)
+      change set_attribute(:encrypted_refresh_token, nil)
+
+      emit Signals, :connection_removed,
+        fields: [type: :type],
+        values: [
+          encrypted_access_token: previous(:encrypted_access_token),
+          encrypted_refresh_token: previous(:encrypted_refresh_token)
+        ]
+    end
+
     action :revoke_grant do
       description "Asks the provider to revoke a removed connection's grant."
       argument :signal, Signals.ConnectionRemoved, allow_nil?: false
@@ -187,7 +208,7 @@ defmodule Flirtual.Connections.Connection do
       authorize_if expr(user_id == ^actor(:id))
     end
 
-    policy action([:transfer, :remove]) do
+    policy action([:transfer, :remove, :revoke]) do
       description "only `:link` and account deletion, which skip authorization, move or remove another user's connection"
       forbid_if always()
     end

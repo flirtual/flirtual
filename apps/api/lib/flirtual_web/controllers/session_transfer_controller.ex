@@ -13,7 +13,7 @@ defmodule FlirtualWeb.SessionTransferController do
 
     with {:ok, session_id} <- SessionTransfer.redeem(token),
          {:ok, user_id} <- Sessions.take(session_id),
-         {:ok, %{banned_at: nil}} <-
+         {:ok, %{banned_at: nil, deleted_at: nil}} <-
            Accounts.get_user(user_id, authorize?: false, not_found_error?: false) do
       conn = Authentication.sign_in(conn, user_id, method: :transfer)
       redirect(conn, external: next)

@@ -68,7 +68,7 @@ const categories: Record<Category, {
 	},
 	admin: {
 		label: "Admin",
-		types: ["deleted", "payments_banned", "payments_unbanned", "appealed", "exit_survey"],
+		types: ["deleted", "payments_banned", "payments_unbanned", "appealed", "exit_survey", "account_retained"],
 		reviewable: false,
 		adminOnly: true
 	}
@@ -105,7 +105,8 @@ const typeLabels: Record<ModerationEventType, string> = {
 	flagged_country: "Country",
 	appealed: "Appealed",
 	deleted: "Deleted",
-	exit_survey: "Exit Survey"
+	exit_survey: "Exit Survey",
+	account_retained: "Account Retained"
 };
 
 // Moderation.Event's @duplicate_types.

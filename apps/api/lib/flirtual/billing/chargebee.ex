@@ -169,6 +169,22 @@ defmodule Flirtual.Billing.Chargebee do
     end
   end
 
+  @doc "Cancels every live subscription of the customer, if there is one."
+  def cancel_subscriptions(nil), do: :ok
+
+  def cancel_subscriptions(customer_id) do
+    case Chargebeex.Subscription.list(%{"customer_id[is]" => customer_id}) do
+      {:ok, subscriptions, _} ->
+        subscriptions
+        |> Enum.filter(&(&1.status in @active_statuses))
+        |> Enum.map(&cancel_subscription(&1.id))
+        |> Enum.find(:ok, &(&1 != :ok))
+
+      error ->
+        failure(:cancel_subscriptions, customer_id, error)
+    end
+  end
+
   @doc "Opens a hosted checkout for the plan, replacing the plan of a live subscription."
   def checkout(
         %Customer{chargebee_id: customer_id} = customer,

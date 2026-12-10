@@ -36,6 +36,8 @@ defmodule Flirtual.Moderation do
         delete :unshadowban, route: "/:user_id/shadowban", operation_id: "unshadowbanUser"
         put :ban_payments, route: "/:user_id/payments-ban", operation_id: "banPayments"
         delete :unban_payments, route: "/:user_id/payments-ban", operation_id: "unbanPayments"
+        put :retain, route: "/:user_id/retention", operation_id: "retainUser"
+        delete :release_retention, route: "/:user_id/retention", operation_id: "releaseRetention"
         put :warn, route: "/:user_id/warning", operation_id: "warnUser"
         patch :acknowledge_warning, route: "/:user_id/warning", operation_id: "acknowledgeWarning"
         delete :revoke_warning, route: "/:user_id/warning", operation_id: "revokeWarning"
@@ -106,6 +108,8 @@ defmodule Flirtual.Moderation do
       define :acknowledge_warning, action: :acknowledge_warning
       define :ban_payments, action: :ban_payments
       define :unban_payments, action: :unban_payments
+      define :retain_user, action: :retain, args: [:until]
+      define :release_retention, action: :release_retention
       define :update_note, action: :update_note, args: [:moderator_note]
       define :add_tag, action: :add_tag, args: [:tag]
       define :remove_tag, action: :remove_tag, args: [:tag]

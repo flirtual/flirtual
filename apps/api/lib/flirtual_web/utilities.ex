@@ -100,19 +100,11 @@ defmodule FlirtualWeb.Utilities do
     end
   end
 
-  def get_conn_ip(conn) do
-    connecting_ip =
-      conn
-      |> get_req_header("cf-connecting-ip")
-      |> List.first()
+  def get_conn_ip(conn), do: conn.remote_ip |> :inet.ntoa() |> to_string()
 
-    if connecting_ip do
-      connecting_ip
-    else
-      conn.remote_ip
-      |> :inet_parse.ntoa()
-      |> to_string()
-    end
+  def get_cloudflare_header(conn, name) do
+    if FlirtualWeb.ClientIp.cloudflare?(conn),
+      do: conn |> get_req_header(name) |> List.first()
   end
 
   @doc "Where a request comes from, as `Flirtual.Accounts.Login` records it."
@@ -120,15 +112,8 @@ defmodule FlirtualWeb.Utilities do
     do: %{ip: get_conn_ip(conn), region: get_conn_region(conn), platform: get_conn_platform(conn)}
 
   def get_conn_region(conn) do
-    region =
-      conn
-      |> get_req_header("cf-region")
-      |> List.first()
-
-    country =
-      conn
-      |> get_req_header("cf-ipcountry")
-      |> List.first()
+    region = get_cloudflare_header(conn, "cf-region")
+    country = get_cloudflare_header(conn, "cf-ipcountry")
 
     case {region, country} do
       {_, "XX"} -> "Unknown"
@@ -142,8 +127,8 @@ defmodule FlirtualWeb.Utilities do
 
   @doc "The request's country as a lowercase ISO 3166 code, or nil when Cloudflare can't tell."
   def get_conn_country(conn) do
-    case get_req_header(conn, "cf-ipcountry") do
-      [country | _] when country not in ["XX", "T1"] -> String.downcase(country)
+    case get_cloudflare_header(conn, "cf-ipcountry") do
+      country when country not in [nil, "XX", "T1"] -> String.downcase(country)
       _ -> nil
     end
   end

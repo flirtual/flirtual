@@ -36,6 +36,8 @@ defmodule Flirtual.Accounts.StatusTest do
            :image, :visible},
           {"deactivated", Map.put(@confirmed, :deactivated_at, ~U[2026-12-02 00:00:00Z]), :image,
            :finished_profile},
+          {"deleted", Map.put(@confirmed, :deleted_at, ~U[2026-12-02 00:00:00Z]), :image,
+           :finished_profile},
           {"banned", @confirmed, :banned, :finished_profile}
         ] do
       user = fields |> Map.to_list() |> Fixtures.user!()
