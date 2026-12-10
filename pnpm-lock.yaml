@@ -285,7 +285,7 @@ overrides:
   tsup>esbuild: '>=0.28.1'
   shepherd.js>deepmerge-ts: '>=8.0.0'
   '@hey-api/shared>cross-spawn': '>=7.1.1 <8'
-  '@hey-api/json-schema-ref-parser>js-yaml': '>=4.3.2 <5'
+  '@hey-api/json-schema-ref-parser>js-yaml': '>=4.3.2 <6'
 
 patchedDependencies:
   '@talkjs/core': 5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547
