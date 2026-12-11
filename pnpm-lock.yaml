@@ -240,7 +240,7 @@ catalogs:
   pulumi:
     '@pulumi/aws':
       specifier: ^7.46.0
-      version: 7.55.0
+      version: 7.56.0
     '@pulumi/aws-native':
       specifier: ^1.85.0
       version: 1.89.0
@@ -1231,7 +1231,7 @@ importers:
         version: file:pulumi/sdks/apple(supports-color@10.2.2)
       '@pulumi/aws':
         specifier: catalog:pulumi
-        version: 7.55.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
+        version: 7.56.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       '@pulumi/aws-native':
         specifier: catalog:pulumi
         version: 1.89.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
@@ -3722,8 +3722,8 @@ packages:
   '@pulumi/aws-native@1.89.0':
     resolution: {integrity: sha512-zdV2wTbFJCUZr7WCpVkRhQ1dDQ3Zza/HMRwxDd85nD2J2k143k/1Q+F3svh4NLEYj9SysX19LR8Vq5h6X8WDhg==}
 
-  '@pulumi/aws@7.55.0':
-    resolution: {integrity: sha512-lrCwgPGi6o10FR70UZrtvAkqYi9mgoK72z77iStfntHK1V+MH+R3+ZhlWMjpriKwtRADlffUwnmp6bQsNpSa4w==}
+  '@pulumi/aws@7.56.0':
+    resolution: {integrity: sha512-0JsVslEueltfw1iHX2FwotXu6oztixQj8Ohg0aWuDL4xrTOlM2fBz5YCh5BRGBQXy1cTZ0kuiUykxAGxkmpG+w==}
 
   '@pulumi/cloudflare@6.25.0':
     resolution: {integrity: sha512-5hhE7GqskZD0gXAPpFehRDiJlFE6DBhjrb2b2YdpUEPtt2hsOgITtWG5qg4CpX6UNcqkyjyZCumbgQ0REngtZw==}
@@ -11519,7 +11519,7 @@ snapshots:
       - ts-node
       - typescript
 
-  '@pulumi/aws@7.55.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)':
+  '@pulumi/aws@7.56.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)':
     dependencies:
       '@pulumi/pulumi': 3.279.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       mime: 2.6.0
