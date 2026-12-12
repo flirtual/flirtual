@@ -29,6 +29,9 @@ config :ash,
   many_to_many_destroy_destination_on_match?: true,
   known_types: [AshPostgres.Timestamptz, AshPostgres.TimestamptzUsec]
 
+# A span for each action, under the request's; Sentry receives them with the rest.
+config :ash, :tracer, [OpentelemetryAsh]
+
 config :spark,
   formatter: [
     remove_parens?: true,

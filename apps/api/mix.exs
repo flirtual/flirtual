@@ -120,6 +120,7 @@ defmodule Flirtual.MixProject do
       {:opentelemetry_phoenix, "~> 2.0"},
       {:opentelemetry_bandit, "~> 0.3.0"},
       {:opentelemetry_ecto, "~> 1.2"},
+      {:opentelemetry_ash, "~> 0.1.4"},
       {:opentelemetry_oban, "~> 1.2"},
       # 0.2.0 crashes on Req 0.7's stream results; the fix is unreleased:
       # https://github.com/open-telemetry/opentelemetry-erlang-contrib/commit/7f48f84

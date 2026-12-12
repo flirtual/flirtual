@@ -33,6 +33,7 @@ defmodule Flirtual.Application do
 
     OpentelemetryBandit.setup()
     OpentelemetryPhoenix.setup(adapter: :bandit)
+    FlirtualWeb.RestTracing.setup()
     OpentelemetryEcto.setup([:flirtual, :repo], db_statement: :enabled)
     OpentelemetryEcto.setup([:flirtual, :search, :repo], db_statement: :enabled)
     OpentelemetryOban.setup()
