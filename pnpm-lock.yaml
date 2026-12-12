@@ -452,8 +452,8 @@ importers:
         specifier: 15.0.0
         version: 15.0.0(@capacitor/core@8.6.3)
       '@sableclient/twemoji-font':
-        specifier: 1.0.4
-        version: 1.0.4
+        specifier: 1.1.2
+        version: 1.1.2
       '@sentry/react-router':
         specifier: ^11.0.0
         version: 11.23.0(@react-router/node@8.5.3(@typescript/typescript6@6.0.2)(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(react-router@8.5.3(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rollup@4.69.0)
@@ -4449,8 +4449,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@sableclient/twemoji-font@1.0.4':
-    resolution: {integrity: sha512-LzvQB/VZtv5KEq1VYq2azr7v7cYT8oklOVRGkAN2RNwa3sF0XcnqM3lBHSYRFXQleGLSUgs3gA0slbwkD2+sJw==}
+  '@sableclient/twemoji-font@1.1.2':
+    resolution: {integrity: sha512-4W8djBqzHnhs+rE6BcF44ovzfXApgIU8jZeqNsCJVByqDcmh/9KGhB6gJ/Z8daAbzFZxxumXe4y8peIdqV+hJA==}
 
   '@sec-ant/readable-stream@0.4.1':
     resolution: {integrity: sha512-831qok9r2t8AlxLko40y2ebgSDhenenCatLVeW/uBtnHPyhHOvG0C7TvfgecV+wHzIm5KUICgzmVpWS+IMEAeg==}
@@ -12272,7 +12272,7 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.69.0':
     optional: true
 
-  '@sableclient/twemoji-font@1.0.4': {}
+  '@sableclient/twemoji-font@1.1.2': {}
 
   '@sec-ant/readable-stream@0.4.1': {}
 
