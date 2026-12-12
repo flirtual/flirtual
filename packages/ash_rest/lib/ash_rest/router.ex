@@ -25,6 +25,14 @@ defmodule AshRest.Router do
   Every answer is JSON. Records go through `AshRest.Serializer`, errors through
   `AshRest.Error`. A successful answer carries a weak `ETag`, and a request whose
   `If-None-Match` matches it gets a bodyless 304.
+
+  ## Telemetry
+
+  Once a request matches a route, `[:ash_rest, :router, :matched]` is executed with the
+  `:conn`, the `:resource`, the `:action` and the `:route`: the route's path template under
+  where the router is mounted (`/api/rest/posts/:id`). Phoenix only knows the `forward`, so this
+  is how tracing names a request for its route, as `OpentelemetryPhoenix` does for Phoenix's
+  own routes.
   """
 
   alias Ash.Resource.Info
@@ -58,6 +66,7 @@ defmodule AshRest.Router do
 
       match = match(options[:domains], conn.method, conn.path_info) ->
         {route, path_params} = match
+        matched(conn, route)
 
         case run(route, Route.fields(route, path_params), conn, options) do
           {:written, result, answer} ->
@@ -82,6 +91,15 @@ defmodule AshRest.Router do
   defp respond(conn, {:ok, status, data}), do: send_json(conn, status, data)
   defp respond(conn, :no_content), do: conn |> Plug.Conn.send_resp(204, "") |> Plug.Conn.halt()
   defp respond(conn, {:error, error}), do: send_error(conn, error)
+
+  defp matched(conn, %Route{} = route) do
+    :telemetry.execute([:ash_rest, :router, :matched], %{}, %{
+      conn: conn,
+      resource: route.resource,
+      action: route.action,
+      route: mount_path(conn) <> route.path
+    })
+  end
 
   defp on_success(conn, %Route{on_success: nil}, _result), do: conn
 

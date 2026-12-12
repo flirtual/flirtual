@@ -463,4 +463,37 @@ defmodule AshRest.RouterTest do
                 }}
     end
   end
+
+  describe "telemetry" do
+    test "names the matched route by its template under the mount path", %{ada: ada, draft: draft} do
+      test_pid = self()
+      handler = "router-matched-#{inspect(test_pid)}"
+
+      :telemetry.attach(
+        handler,
+        [:ash_rest, :router, :matched],
+        fn _event, _measurements, metadata, _ -> send(test_pid, {:matched, metadata}) end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      conn = %{
+        conn(:get, "/api/rest/posts/by-slug/draft")
+        | script_name: ["api", "rest"],
+          path_info: ["posts", "by-slug", "draft"]
+      }
+
+      conn |> Ash.PlugHelpers.set_actor(ada) |> Router.call([])
+
+      assert_received {:matched,
+                       %{route: "/api/rest/posts/by-slug/:slug", resource: Post, action: :by_slug}}
+
+      get("/posts/#{draft.id}", ada)
+      assert_received {:matched, %{route: "/posts/:id", action: :read}}
+
+      get("/nowhere", ada)
+      refute_received {:matched, _}
+    end
+  end
 end
