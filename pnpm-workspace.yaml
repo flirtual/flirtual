@@ -5,13 +5,13 @@ packages:
 
 catalog:
   "@ariesclark/eslint-config": 3.2.1-canary.1
-  "@cloudflare/build-output-utils": 1.0.0-rc.7
-  "@cloudflare/config": 1.0.0-rc.6
+  "@cloudflare/build-output-utils": 1.0.2
+  "@cloudflare/config": 1.1.1
   "@cloudflare/vitest-plugin": ^1.8.2
   "@total-typescript/ts-reset": 0.6.1
   "@types/node": 26.6.11
   "@typescript/native": npm:typescript@^7.0.2
-  cf: 1.0.0-rc.7
+  cf: 1.1.0
   eslint: ^9.39.1
   execa: ^10.0.1
   jose: ^6.2.12
