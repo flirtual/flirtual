@@ -106,7 +106,7 @@
 		"lucide-react": "^1.24.0",
 		"motion": "14.14.0",
 		"obug": "^3.0.0",
-		"phoenix": "1.8.17",
+		"phoenix": "1.8.18",
 		"posthog-js": "^1.413.3",
 		"react": "19.3.1",
 		"react-colorful": "^5.8.0",
