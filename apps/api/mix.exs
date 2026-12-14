@@ -58,7 +58,7 @@ defmodule Flirtual.MixProject do
       {:sourceror, "== 1.13.0", only: [:dev, :test]},
       {:open_api_spex, "~> 3.0"},
       # 5.0 for its WebAuthn and OTP strategies; an exact pin, as release candidates break.
-      {:ash_authentication, "== 5.0.0-rc.21"},
+      {:ash_authentication, "== 5.0.0-rc.22"},
       {:ash_cloak, "~> 0.5.0"},
       {:ash_oban, "~> 0.10.3"},
       {:ash_state_machine, "~> 0.3.1"},
