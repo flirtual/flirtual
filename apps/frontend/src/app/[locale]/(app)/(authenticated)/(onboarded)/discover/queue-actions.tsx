@@ -14,7 +14,7 @@ import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { homieMode } from "~/features";
 import { useGlobalEventListener } from "~/hooks/use-event-listener";
-import { useTimeout } from "~/hooks/use-interval";
+import { useMinimumDuration } from "~/hooks/use-minimum-duration";
 import { useNativeActions } from "~/hooks/use-native-actions";
 import { useQueue } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
@@ -99,12 +99,7 @@ export const QueueActions: FC<{
 	const genderMismatch = homieMode && mode === "love" && !!explicitUserId && relationship?.prefers_my_gender === false;
 	const [homieInstead, setHomieInstead] = useState(false);
 
-	const [didAction, setDidAction] = useState(false);
-
-	if (mutating && !didAction) setDidAction(true);
-	useTimeout(() => setDidAction(false), ms("1s"), didAction);
-
-	const tooFast = mutating || didAction;
+	const tooFast = useMinimumDuration(mutating, ms("1s"));
 
 	const [actionsElement, setActionsElement] = useState<HTMLDivElement | null>(null);
 	const nativeActions = useNativeActions(actionsElement, [

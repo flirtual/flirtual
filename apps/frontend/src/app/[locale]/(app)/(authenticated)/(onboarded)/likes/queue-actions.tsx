@@ -1,7 +1,7 @@
 import { Undo2, X } from "lucide-react";
 import { m } from "motion/react";
 import ms from "ms" with { type: "macro" };
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
@@ -12,8 +12,8 @@ import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { homieMode } from "~/features";
 import { useGlobalEventListener } from "~/hooks/use-event-listener";
-import { useTimeout } from "~/hooks/use-interval";
 import { useLikesQueue } from "~/hooks/use-likes-queue";
+import { useMinimumDuration } from "~/hooks/use-minimum-duration";
 import type { LikesYouFilters, ProspectKind } from "~/matchmaking";
 import { relationshipKey, useQueryState } from "~/query";
 
@@ -37,12 +37,7 @@ export const LikesQueueActions: FC<{
 	const { data: relationship } = useQueryState<Relationship>(relationshipKey(current!));
 	const blocked = relationship?.blocked ?? false;
 
-	const [didAction, setDidAction] = useState(false);
-
-	if (mutating && !didAction) setDidAction(true);
-	useTimeout(() => setDidAction(false), ms("1s"), didAction);
-
-	const tooFast = mutating || didAction;
+	const tooFast = useMinimumDuration(mutating, ms("1s"));
 
 	useGlobalEventListener(
 		"document",
