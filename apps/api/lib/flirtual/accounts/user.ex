@@ -1080,6 +1080,11 @@ defmodule Flirtual.Accounts.User do
       emit Flirtual.Accounts.Signals, :user_returned, fields: [user_id: :id]
     end
 
+    update :clear_regions do
+      description "Empties `regions`, so a password sign-in from one of them needs a code again."
+      change set_attribute(:regions, [])
+    end
+
     update :update_platforms do
       description "Sets the platforms they signed in on, most recent first, as a sign-in does."
       accept [:platforms]
@@ -1224,6 +1229,7 @@ defmodule Flirtual.Accounts.User do
              :user_changed,
              :return,
              :update_platforms,
+             :clear_regions,
              :record_region
            ]) do
       description "the system only: background jobs, or code that skips authorization"

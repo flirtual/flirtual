@@ -1,15 +1,18 @@
 defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   @moduledoc """
   Signs in with a username or email and a password, for someone who passed Turnstile. Five
-  tries every fifteen minutes from each network; past that, the account's devices are forgotten
-  (`Flirtual.Accounts.Login`), so its next sign-in from anywhere new needs a code.
+  tries every fifteen minutes from each network; past that, the account's addresses and regions
+  stop being trusted, so its next sign-in needs a code.
 
-  From somewhere the account hasn't signed in from, it doesn't sign in yet: it emails a code and
-  answers with the `verification` to finish with (`verify_sign_in`). Otherwise it answers with
-  the `user` as `StrategyAction.signed_in/2` gives them, with the `device_id` they signed in from
-  in metadata. A password Have I Been Pwned lists still signs in, and its session says so.
+  Unless the account was seen in the region, or signed in from the address in the last 30 days,
+  it doesn't sign in yet: it emails a code and answers with the `verification` to finish with
+  (`verify_sign_in`). Otherwise it answers with the `user` as `StrategyAction.signed_in/2` gives
+  them, with the `device_id` they signed in from in metadata. A password Have I Been Pwned lists
+  still signs in, and its session says so.
   """
   use Ash.Resource.Actions.Implementation
+
+  require Ash.Query
 
   alias Flirtual.Accounts
   alias Flirtual.Accounts.{Actions.StrategyAction, Login, PasswordHash, Sessions, User}
@@ -94,7 +97,7 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   end
 
   @doc """
-  Stops trusting where the account signed in from, so each asks for a code again: after too
+  Stops trusting the account's addresses and regions, so each asks for a code again: after too
   many wrong guesses, or a password reset, either of which may be shutting someone else out.
   """
   def untrust(user_id) do
@@ -102,20 +105,23 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
     |> Ash.Query.for_read(:trusted, %{user_id: user_id})
     |> Accounts.untrust_logins!()
 
+    User
+    |> Ash.Query.filter(id == ^user_id)
+    |> Ash.bulk_update!(:clear_regions, %{}, strategy: :atomic, authorize?: false)
+
     :ok
   end
 
   # Review accounts sign in without codes.
   defp needs_verification?(user, origin) do
-    :review not in user.tags and
+    :review not in user.tags and not trusted_region?(user, origin[:region]) and
       not (Login
-           |> Ash.Query.for_read(:trusted, %{
-             user_id: user.id,
-             ip_address: origin[:ip],
-             ip_region: origin[:region]
-           })
+           |> Ash.Query.for_read(:trusted, %{user_id: user.id, ip_address: origin[:ip]})
            |> Ash.exists?())
   end
+
+  defp trusted_region?(_user, region) when region in [nil, "Unknown", "Tor"], do: false
+  defp trusted_region?(user, region), do: region in user.regions
 
   defp verification(origin, user, device_id, leaked_password) do
     with {:ok, login} <-

@@ -85,29 +85,25 @@ defmodule Flirtual.Accounts.Login do
 
     read :trusted do
       description """
-      The account's successful sign-ins: from `ip_address`, or the `ip_region` if it names one,
-      when either is given.
+      The account's successful sign-ins. With `ip_address`, only those from that address in the
+      last 30 days.
       """
 
       argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :ip_address, Flirtual.Types.Inet
-      argument :ip_region, :string
 
       filter expr(user_id == ^arg(:user_id) and status == :successful)
 
       prepare fn query, _context ->
-        ip_address = Ash.Query.get_argument(query, :ip_address)
-        ip_region = Ash.Query.get_argument(query, :ip_region)
-
-        cond do
-          is_nil(ip_address) and is_nil(ip_region) ->
+        case Ash.Query.get_argument(query, :ip_address) do
+          nil ->
             query
 
-          ip_region in [nil, "Unknown", "Tor"] ->
-            Ash.Query.filter(query, ip_address == ^ip_address)
-
-          true ->
-            Ash.Query.filter(query, ip_address == ^ip_address or ip_region == ^ip_region)
+          ip_address ->
+            Ash.Query.filter(
+              query,
+              ip_address == ^ip_address and created_at > ago(30, :day)
+            )
         end
       end
     end
