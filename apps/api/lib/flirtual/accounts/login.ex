@@ -107,19 +107,6 @@ defmodule Flirtual.Accounts.Login do
         end
       end
     end
-
-    read :platforms do
-      description "One successful sign-in for each platform the account used, most recent first."
-      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
-
-      filter expr(user_id == ^arg(:user_id) and status == :successful and not is_nil(platform))
-
-      prepare build(
-                distinct: [:platform],
-                distinct_sort: [created_at: :desc],
-                sort: [created_at: :desc, platform: :asc]
-              )
-    end
   end
 
   policies do

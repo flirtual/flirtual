@@ -5,6 +5,7 @@ defmodule Flirtual.Accounts.SignInPlacesTest do
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.{Accounts, Repo}
+  alias Flirtual.Accounts.Login
 
   setup do
     :ok = Sandbox.checkout(Repo)
@@ -46,5 +47,30 @@ defmodule Flirtual.Accounts.SignInPlacesTest do
              moderator: [day, active_at, ["Ontario, CA"]],
              admin: [day, active_at, ["Ontario, CA"]]
            }
+  end
+
+  # Catches: platforms rebuilt from logins, so they disappear when logins are pruned, or a
+  # failed sign-in counted.
+  test "a successful sign-in's platform goes first and outlasts the login" do
+    user = user!()
+
+    for {platform, status} <- [
+          {"web", :successful},
+          {"ios", :successful},
+          {"android", :failed},
+          {"web", :successful}
+        ] do
+      {:ok, _} =
+        Accounts.record_login(%{user_id: user.id, status: status},
+          context: %{platform: platform}
+        )
+    end
+
+    Login |> Ash.read!(authorize?: false) |> Enum.each(&Ash.destroy!(&1, authorize?: false))
+
+    assert Ash.get!(Flirtual.Accounts.User, user.id, authorize?: false).platforms == [
+             "web",
+             "ios"
+           ]
   end
 end

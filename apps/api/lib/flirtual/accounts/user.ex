@@ -1085,9 +1085,26 @@ defmodule Flirtual.Accounts.User do
       change set_attribute(:regions, [])
     end
 
-    update :update_platforms do
-      description "Sets the platforms they signed in on, most recent first, as a sign-in does."
-      accept [:platforms]
+    update :record_platform do
+      description """
+      Puts `platform` first in `platforms`, removing any earlier entry. Called after a successful
+      sign-in, without authorization.
+      """
+
+      argument :platform, :string, allow_nil?: false
+
+      change atomic_update(
+               :platforms,
+               expr(
+                 fragment(
+                   "array_prepend(?::text, array_remove(?, ?::text))",
+                   ^arg(:platform),
+                   platforms,
+                   ^arg(:platform)
+                 )
+               ),
+               cast_atomic?: false
+             )
     end
 
     update :record_region do
@@ -1228,7 +1245,7 @@ defmodule Flirtual.Accounts.User do
              :sign_up_with_connection,
              :user_changed,
              :return,
-             :update_platforms,
+             :record_platform,
              :clear_regions,
              :record_region
            ]) do
