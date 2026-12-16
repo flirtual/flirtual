@@ -79,11 +79,6 @@ function loginMethodLabel(method: string): string {
 		?? method;
 }
 
-// Admins are sent the regions someone signs in from, other moderators only the countries.
-function loginLocations(user: User): Array<string> {
-	return user.login_regions ?? user.login_countries ?? [];
-}
-
 type UserAgeVerification = NonNullable<User["age_verifications"]>[number];
 
 function adult({ age_lower, age_upper }: UserAgeVerification): boolean {
@@ -308,11 +303,11 @@ export const ProfileModeratorInfo: FC<{
 							</span>
 						</span>
 						<span>
-							<span className="font-bold">Login locations:</span>
+							<span className="font-bold">Regions:</span>
 							{" "}
 							<span>
-								{loginLocations(user).length > 0
-									? loginLocations(user)
+								{user.regions?.length
+									? user.regions
 											.map((location) => {
 												const parts = location.split(", ");
 												const country = parts.pop()!;

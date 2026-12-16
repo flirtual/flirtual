@@ -418,6 +418,7 @@ config :flirtual, Flirtual.ObanWorkers,
         :prune_sessions,
         :prune_banned,
         :prune_inactive,
+        :reconcile_entitlements,
         :refresh_connections
       ],
       else: [

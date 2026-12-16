@@ -198,4 +198,41 @@ defmodule FlirtualWeb.SessionTest do
       assert current(nil).status == 404
     end
   end
+
+  defp request_from(token, region, country) do
+    build_conn()
+    |> Map.put(:remote_ip, {127, 0, 0, 1})
+    |> init_test_session(user_token: token)
+    |> put_req_header("cf-connecting-ip", "203.0.113.7")
+    |> put_req_header("cf-region", region)
+    |> put_req_header("cf-ipcountry", country)
+    |> get("/v2/session")
+  end
+
+  # Catches: a region listed twice, out of order, or kept forever.
+  test "the regions a user is seen in, most recent first" do
+    saved = Application.get_env(:flirtual, FlirtualWeb.ClientIp)
+    on_exit(fn -> Application.put_env(:flirtual, FlirtualWeb.ClientIp, saved) end)
+
+    Application.put_env(:flirtual, FlirtualWeb.ClientIp,
+      header: "cf-connecting-ip",
+      proxies: ["127.0.0.0/8"]
+    )
+
+    user = user!()
+    session = session!(user)
+    regions = fn -> Flirtual.Accounts.get_actor!(user.id).regions end
+
+    for {region, country} <- [{"Ontario", "CA"}, {"California", "US"}, {"Ontario", "CA"}],
+        do: assert(request_from(session.token, region, country).status == 200)
+
+    assert regions.() == ["Ontario, CA", "California, US"]
+
+    for n <- 1..10, do: request_from(session.token, "Region #{n}", "XX")
+    assert regions.() == ["Ontario, CA", "California, US"]
+
+    for n <- 1..10, do: request_from(session.token, "Region #{n}", "GB")
+    assert length(regions.()) == 10
+    assert hd(regions.()) == "Region 10, GB"
+  end
 end

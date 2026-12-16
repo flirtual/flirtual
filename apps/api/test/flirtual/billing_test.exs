@@ -5,6 +5,7 @@ defmodule Flirtual.BillingTest do
   is stubbed with `Req.Test`.
   """
   use ExUnit.Case, async: false
+  use Oban.Testing, repo: Flirtual.Repo
 
   import Ecto.Query
 
@@ -183,7 +184,12 @@ defmodule Flirtual.BillingTest do
       |> Profiles.get_profile!(authorize?: false)
       |> Ash.Seed.update!(%{color_1: "#ff0000", color_2: "#00ff00"})
 
-      Ash.Seed.seed!(CustomWeights, %{profile_id: target.id, location: 3.0, games: 4.0, likes: 0.0})
+      Ash.Seed.seed!(CustomWeights, %{
+        profile_id: target.id,
+        location: 3.0,
+        games: 4.0,
+        likes: 0.0
+      })
 
       assert :ok = run(:grant_promotional_premium, %{user_id: target.id}, admin)
 
@@ -192,7 +198,11 @@ defmodule Flirtual.BillingTest do
 
       assert :ok = run(:revoke_promotional_premium, %{user_id: target.id}, admin)
 
-      assert %{color_1: nil, color_2: nil, custom_weights: %{location: 3.0, games: 1.0, likes: 1.0}} =
+      assert %{
+               color_1: nil,
+               color_2: nil,
+               custom_weights: %{location: 3.0, games: 1.0, likes: 1.0}
+             } =
                Profiles.get_profile!(target.id, authorize?: false, load: [:custom_weights])
     end
   end
@@ -348,6 +358,100 @@ defmodule Flirtual.BillingTest do
       }
 
       assert Reconciliation.plan([row], [:chargebee], [], @now) == :fresher
+    end
+
+    # Timing a reconcile from when it writes rather than when it asked, so a slow store's stale
+    # answer overwrites what a reconcile that asked after it wrote meanwhile.
+    test "skips writing when a reconcile that asked later wrote while the store answered" do
+      user = Billing.user!(chargebee_id: "cb_slow")
+
+      entitlement!(user, %{
+        store: "chargebee",
+        plan_id: "monthly",
+        entitled_until: @far_future,
+        store_id: "sub_slow"
+      })
+
+      Req.Test.stub(Flirtual.Billing, fn conn ->
+        later = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.add(1, :second)
+        Repo.update_all("entitlements", set: [reconciled_at: later])
+        Process.sleep(max(DateTime.diff(later, DateTime.utc_now(), :millisecond) + 1000, 0))
+        Req.Test.json(conn, %{"list" => []})
+      end)
+
+      user.id
+      |> Flirtual.Billing.get_customer!(authorize?: false)
+      |> Ash.update!(%{}, action: :reconcile, authorize?: false)
+
+      assert [{"chargebee", "monthly", ~N[2100-01-01 00:00:00]}] = entitlements(user)
+    end
+
+    # Catches: a store's 429 spending one of a reconcile's attempts, so a burst can discard
+    # reconciles, or retrying sooner than the store asked.
+    test "a rate-limited reconcile waits as long as the store asks, without spending an attempt" do
+      user = Billing.user!(chargebee_id: "cb_limited")
+      entitlement!(user, %{store: "chargebee", plan_id: "monthly", entitled_until: @far_future})
+
+      Req.Test.stub(Flirtual.Billing, fn conn ->
+        conn
+        |> Plug.Conn.put_resp_header("retry-after", "120")
+        |> Plug.Conn.put_status(429)
+        |> Req.Test.json(%{"message" => "rate limited"})
+      end)
+
+      customer = Flirtual.Billing.get_customer!(user.id, authorize?: false)
+
+      assert {:error, %{errors: [%Errors.ProviderUnavailable{retry_after: 120}]}} =
+               Ash.update(customer, %{}, action: :reconcile, authorize?: false)
+
+      Flirtual.Billing.queue_reconcile(customer)
+
+      assert %{snoozed: 1, failure: 0, discard: 0} =
+               Oban.drain_queue(queue: :billing, with_safety: false, with_recursion: false)
+
+      assert [%{attempt: 0, meta: %{"snoozed" => 1}, scheduled_at: scheduled_at}] =
+               all_enqueued(queue: :billing)
+
+      assert_in_delta DateTime.diff(scheduled_at, DateTime.utc_now()), 120, 5
+    end
+
+    # Catches: the daily reconcile queuing every customer at once, past Chargebee's rate limit
+    # and ahead of webhook reconciles, or folding into a customer's queued webhook reconcile.
+    test "the daily reconcile is spread over the day, apart from webhook reconciles" do
+      [first, second] =
+        for name <- ["cb_daily1", "cb_daily2"] do
+          user = Billing.user!(chargebee_id: name)
+          entitlement!(user, %{store: "chargebee", plan_id: "monthly", entitled_until: nil})
+          user
+        end
+
+      promotional = Billing.user!([])
+      entitlement!(promotional, %{store: "promotional", plan_id: "promotional"})
+
+      first.id
+      |> Flirtual.Billing.get_customer!(authorize?: false)
+      |> Flirtual.Billing.queue_reconcile()
+
+      previous = Application.get_env(:flirtual, Flirtual.ObanWorkers)
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.ObanWorkers, previous) end)
+
+      Application.put_env(:flirtual, Flirtual.ObanWorkers,
+        enabled_cron_tasks: [:reconcile_entitlements]
+      )
+
+      :ok = perform_job(Flirtual.ObanWorkers.Daily, %{})
+
+      daily =
+        all_enqueued(worker: Customer.AshOban.Worker.ReconcileDaily)
+        |> Enum.sort_by(& &1.scheduled_at, DateTime)
+
+      assert Enum.map(daily, & &1.args["primary_key"]["id"]) |> Enum.sort() ==
+               Enum.sort([first.id, second.id])
+
+      assert [early, late] = Enum.map(daily, & &1.scheduled_at)
+      assert DateTime.diff(late, early) >= 10 * 60 * 60
+
+      assert [_webhook] = all_enqueued(worker: Customer.AshOban.Worker.Reconcile)
     end
   end
 end

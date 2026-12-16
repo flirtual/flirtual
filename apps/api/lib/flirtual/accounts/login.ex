@@ -85,72 +85,22 @@ defmodule Flirtual.Accounts.Login do
 
     read :trusted do
       description """
-      The account's successful sign-ins: from `ip_address`, or the `ip_region` if it names one,
-      when either is given.
+      The account's successful sign-ins. With `ip_address`, only those from that address.
       """
 
       argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :ip_address, Flirtual.Types.Inet
-      argument :ip_region, :string
 
       filter expr(user_id == ^arg(:user_id) and status == :successful)
 
       prepare fn query, _context ->
-        ip_address = Ash.Query.get_argument(query, :ip_address)
-        ip_region = Ash.Query.get_argument(query, :ip_region)
-
-        cond do
-          is_nil(ip_address) and is_nil(ip_region) ->
+        case Ash.Query.get_argument(query, :ip_address) do
+          nil ->
             query
 
-          ip_region in [nil, "Unknown", "Tor"] ->
+          ip_address ->
             Ash.Query.filter(query, ip_address == ^ip_address)
-
-          true ->
-            Ash.Query.filter(query, ip_address == ^ip_address or ip_region == ^ip_region)
         end
-      end
-    end
-
-    read :platforms do
-      description "One successful sign-in for each platform the account used, most recent first."
-      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
-
-      filter expr(user_id == ^arg(:user_id) and status == :successful and not is_nil(platform))
-
-      prepare build(
-                distinct: [:platform],
-                distinct_sort: [created_at: :desc],
-                sort: [created_at: :desc, platform: :asc]
-              )
-    end
-
-    read :locations do
-      description """
-      Where the account signed in from, one row for each place at `precision` (`:region` or
-      `:country`), most recent first.
-      """
-
-      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
-      argument :precision, :atom, allow_nil?: false, constraints: [one_of: [:region, :country]]
-
-      filter expr(
-               user_id == ^arg(:user_id) and status == :successful and not is_nil(ip_region) and
-                 ip_region != "Unknown"
-             )
-
-      prepare fn query, _context ->
-        location =
-          case Ash.Query.get_argument(query, :precision) do
-            :region -> :ip_region
-            :country -> :ip_country
-          end
-
-        query
-        |> Ash.Query.load(location)
-        |> Ash.Query.distinct(location)
-        |> Ash.Query.distinct_sort(created_at: :desc)
-        |> Ash.Query.sort(created_at: :desc)
       end
     end
   end

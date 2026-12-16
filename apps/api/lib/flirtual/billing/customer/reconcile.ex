@@ -18,9 +18,9 @@ defmodule Flirtual.Billing.Customer.Reconcile do
   @impl true
   def update(changeset, _options, _context) do
     customer = changeset.data
-    reconciled_at = DateTime.utc_now() |> DateTime.truncate(:second)
+    %{reported: reported, reconciled_at: reconciled_at} = changeset.context
     stores = RevenueCat.stores() ++ Chargebee.stores()
-    premium = write(customer, stores, changeset.context.reported, reconciled_at)
+    premium = write(customer, stores, reported, reconciled_at)
 
     {:ok, Ash.Resource.put_metadata(customer, :premium, premium)}
   end

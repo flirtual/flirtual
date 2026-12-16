@@ -84,7 +84,9 @@ defmodule FlirtualWeb.PasswordLoginTest do
     trusted!(user, ip)
 
     wrong = sign_in(user.email, "not it", ip)
-    assert {wrong.status, error(wrong), current_session(wrong)} == {401, "invalid_credentials", nil}
+
+    assert {wrong.status, error(wrong), current_session(wrong)} ==
+             {401, "invalid_credentials", nil}
 
     right = sign_in(user.email, @password, ip)
 
@@ -189,6 +191,52 @@ defmodule FlirtualWeb.PasswordLoginTest do
     assert {limited.status, error(limited)} == {429, "login_rate_limit"}
 
     assert %{"login_id" => _} = json_response(sign_in(user.email, @password, "203.0.113.9"), 200)
+  end
+
+  defp sign_in_from(user, password, ip, {region, country}) do
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      build_conn()
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("cf-connecting-ip", ip)
+      |> put_req_header("cf-region", region)
+      |> put_req_header("cf-ipcountry", country)
+      |> post(
+        "/v2/auth/password",
+        Jason.encode!(%{login: user.email, password: password, captcha: "human"})
+      )
+    end)
+  end
+
+  # Catches: a code asked for in a known region or address, a Tor exit trusted, or regions still
+  # trusted after a lockout.
+  test "known regions and addresses skip the code, but Tor exits don't",
+       %{ip: ip} do
+    seen = user!(password: @password, regions: ["Ontario, CA"])
+
+    assert json_response(sign_in_from(seen, @password, ip, {"Ontario", "CA"}), 200)["id"] ==
+             seen.id
+
+    assert %{"login_id" => _} =
+             json_response(sign_in_from(seen, @password, "203.0.113.7", {"Quebec", "CA"}), 200)
+
+    returning = user!(password: @password)
+
+    for address <- ["203.0.113.40", "203.0.113.20"] do
+      Ash.Seed.seed!(Login, %{user_id: returning.id, status: :successful, ip_address: address})
+    end
+
+    assert {sign_in_from(returning, @password, "203.0.113.40", {"Texas", "T1"})
+            |> json_response(200)
+            |> Map.has_key?("login_id"),
+            sign_in_from(returning, @password, "203.0.113.20", {"Texas", "US"})
+            |> json_response(200)
+            |> Map.get("id")} == {true, returning.id}
+
+    for _ <- 1..5, do: sign_in_from(seen, "not it", ip, {"Ontario", "CA"})
+
+    assert {%{"login_id" => _}, []} =
+             {json_response(sign_in_from(seen, @password, "203.0.113.8", {"Ontario", "CA"}), 200),
+              Ash.get!(Accounts.User, seen.id, authorize?: false).regions}
   end
 
   # Catches: Turnstile not asked, so a bot can guess at its own pace.

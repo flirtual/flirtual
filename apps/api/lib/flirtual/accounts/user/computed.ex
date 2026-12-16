@@ -5,7 +5,7 @@ defmodule Flirtual.Accounts.User.Computed do
   """
   use Ash.Resource.Calculation
 
-  alias Flirtual.{Accounts, LegacyShortUUID, Moderation, Talkjs}
+  alias Flirtual.{LegacyShortUUID, Moderation, Talkjs}
   alias Flirtual.Moderation.{AgeVerification, Appeal}
 
   @impl true
@@ -44,14 +44,6 @@ defmodule Flirtual.Accounts.User.Computed do
     }
   end
 
-  defp compute(:login_regions, user), do: locations(user.id, :region)
-  defp compute(:login_countries, user), do: locations(user.id, :country)
-
   defp compute(:age_verifications, user),
     do: AgeVerification.completed_by_provider(user.id)
-
-  defp locations(user_id, precision) do
-    location = if precision == :region, do: :ip_region, else: :ip_country
-    user_id |> Accounts.login_locations!(precision) |> Enum.map(&Map.fetch!(&1, location))
-  end
 end

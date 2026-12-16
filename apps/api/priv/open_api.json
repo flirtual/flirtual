@@ -3896,26 +3896,6 @@
               "null"
             ]
           },
-          "login_countries": {
-            "description": "The countries they've signed in from, most recent first. Only sent to authorize_if always true; and moderators.",
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
-          "login_regions": {
-            "description": "The regions they've signed in from, most recent first. Only sent to authorize_if always true; and admins.",
-            "items": {
-              "type": "string"
-            },
-            "type": [
-              "array",
-              "null"
-            ]
-          },
           "match_count": {
             "description": "Only sent to authorize_if always true; and moderators.",
             "type": "integer"
@@ -4031,6 +4011,13 @@
               "integer",
               "null"
             ]
+          },
+          "regions": {
+            "description": "Where they've used the app from, newest first, as \"Region, CC\" or \"CC\". Only sent to authorize_if always true; and moderators.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "retained_until": {
             "description": "Only sent to authorize_if always true; and admins.",

@@ -65,6 +65,29 @@ defmodule Flirtual.ObanWorkers.LegacyTest do
     end)
   end
 
+  # Catches: main's duplicate reconciles for a user, all due at once, each reaching RevenueCat; or
+  # a webhook dropped while a reconcile that has already asked the stores runs.
+  test "main's reconciles join a running reconcile; a webhook's queues another" do
+    import Ecto.Query, only: [from: 2]
+
+    user = insert_user("reconcileburst")
+    worker = Flirtual.Billing.Customer.AshOban.Worker.Reconcile
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      for _ <- 1..3, do: assert(:ok = perform_job(Reconcile, %{"user_id" => user.id}))
+      assert [%Oban.Job{id: running}] = all_enqueued(worker: worker)
+
+      Repo.update_all(from(job in Oban.Job, where: job.id == ^running), set: [state: "executing"])
+
+      assert :ok = perform_job(Reconcile, %{"user_id" => user.id})
+      assert [] = all_enqueued(worker: worker)
+
+      {:ok, customer} = Flirtual.Billing.get_customer(user.id, authorize?: false)
+      for _ <- 1..2, do: assert(:ok = Flirtual.Billing.queue_reconcile(customer))
+      assert [%Oban.Job{}] = all_enqueued(worker: worker)
+    end)
+  end
+
   defp open_participants(a, b) do
     import Ecto.Query, only: [from: 2]
 

@@ -46,6 +46,7 @@ defmodule Flirtual.Accounts.User do
 
   # Sent as an unused account nears deletion; coming back forgets them.
   @reminder_tags [:reminder_670, :reminder_700, :reminder_723]
+  @regions_kept 10
 
   @tags [
           :admin,
@@ -87,8 +88,6 @@ defmodule Flirtual.Accounts.User do
       :talkjs_id,
       :talkjs_token,
       :ban,
-      :login_regions,
-      :login_countries,
       :age_verifications,
       :last_login_method,
       :match_count,
@@ -129,6 +128,7 @@ defmodule Flirtual.Accounts.User do
                        apns_tokens: "[]",
                        fcm_tokens: "[]",
                        platforms: "[]",
+                       regions: "[]",
                        news: "[]",
                        push_count: "0",
                        rating_prompts: "0",
@@ -199,18 +199,9 @@ defmodule Flirtual.Accounts.User do
       :age_verifications,
       :last_login_method,
       :match_count,
-      :blocked_by_count
+      :blocked_by_count,
+      :regions
     ] do
-      description "moderators"
-      authorize_if {Checks.ActorHasTag, tag: :moderator}
-    end
-
-    field_policy :login_regions do
-      description "admins"
-      authorize_if {Checks.ActorHasTag, tag: :admin}
-    end
-
-    field_policy :login_countries do
       description "moderators"
       authorize_if {Checks.ActorHasTag, tag: :moderator}
     end
@@ -1089,9 +1080,54 @@ defmodule Flirtual.Accounts.User do
       emit Flirtual.Accounts.Signals, :user_returned, fields: [user_id: :id]
     end
 
-    update :update_platforms do
-      description "Sets the platforms they signed in on, most recent first, as a sign-in does."
-      accept [:platforms]
+    update :clear_regions do
+      description "Empties `regions`, so a password sign-in from one of them needs a code again."
+      change set_attribute(:regions, [])
+    end
+
+    update :record_platform do
+      description """
+      Puts `platform` first in `platforms`, removing any earlier entry. Called after a successful
+      sign-in, without authorization.
+      """
+
+      argument :platform, :string, allow_nil?: false
+
+      change atomic_update(
+               :platforms,
+               expr(
+                 fragment(
+                   "array_prepend(?::text, array_remove(?, ?::text))",
+                   ^arg(:platform),
+                   platforms,
+                   ^arg(:platform)
+                 )
+               ),
+               cast_atomic?: false
+             )
+    end
+
+    update :record_region do
+      description """
+      Puts `region` first in `regions`, removing any earlier entry and keeping the last
+      #{@regions_kept}. Called by session upkeep, without authorization.
+      """
+
+      argument :region, :string, allow_nil?: false
+
+      change atomic_update(
+               :regions,
+               expr(
+                 fragment(
+                   "(array_prepend(?::text, array_remove(?, ?::text)))[1:?]",
+                   ^arg(:region),
+                   regions,
+                   ^arg(:region),
+                   ^@regions_kept
+                 )
+               ),
+               cast_atomic?: false
+             )
     end
   end
 
@@ -1209,7 +1245,9 @@ defmodule Flirtual.Accounts.User do
              :sign_up_with_connection,
              :user_changed,
              :return,
-             :update_platforms
+             :record_platform,
+             :clear_regions,
+             :record_region
            ]) do
       description "the system only: background jobs, or code that skips authorization"
       authorize_if AshOban.Checks.AshObanInteraction
@@ -1283,6 +1321,13 @@ defmodule Flirtual.Accounts.User do
     attribute :unsubscribe_token, :uuid, sensitive?: true
     attribute :username, :string
     attribute :listmonk_id, :integer
+
+    attribute :regions, {:array, :string},
+      allow_nil?: false,
+      default: [],
+      public?: true,
+      description: "Where they've used the app from, newest first, as \"Region, CC\" or \"CC\"."
+
     attribute :likes_count, :integer
     attribute :passes_count, :integer
   end
@@ -1386,16 +1431,6 @@ defmodule Flirtual.Accounts.User do
                     ],
                     appealed: [type: :boolean, allow_nil?: false]
                   ]
-    end
-
-    calculate :login_regions, {:array, :string}, {Computed, field: :login_regions} do
-      public? true
-      description "The regions they've signed in from, most recent first."
-    end
-
-    calculate :login_countries, {:array, :string}, {Computed, field: :login_countries} do
-      public? true
-      description "The countries they've signed in from, most recent first."
     end
 
     calculate :age_verifications, {:array, :map}, {Computed, field: :age_verifications} do
