@@ -374,7 +374,7 @@ function ReactionButton({ summary, messageId, disabled, common }: {
 	const [reactions, subscribe] = useReactions(conversation.id, messageId, emoji);
 	const names = reactions.map(({ user }) => {
 		const person = people[user.id];
-		return person ? person.profile.displayName || translate("unnamed_user") : user.name;
+		return person ? person.profile.display_name || translate("unnamed_user") : user.name;
 	});
 	if (reactions.length > 0 && reactions.length < count) names.push("...");
 	const nameList = new Intl.ListFormat(intlLocale(locale), { style: "long", type: "conjunction" }).format(names);

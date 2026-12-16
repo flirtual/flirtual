@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import { gamesOptions, interestsOptions, platformsOptions } from "~/api/data";
 import { ModelCard } from "~/components/model-card";
+import { gamesOptions, interestsOptions, platformsOptions } from "~/data";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";

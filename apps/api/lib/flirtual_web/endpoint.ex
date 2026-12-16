@@ -22,6 +22,7 @@ defmodule FlirtualWeb.Endpoint do
   # :code_reloader configuration of your endpoint.
   if code_reloading? do
     plug(Phoenix.CodeReloader)
+    plug AshPhoenix.Plug.CheckCodegenStatus
     plug(Phoenix.Ecto.CheckRepoStatus, otp_app: :flirtual)
   end
 
@@ -40,33 +41,51 @@ defmodule FlirtualWeb.Endpoint do
     |> Enum.map(&String.downcase/1)
   end
 
-  plug(CORSPlug,
-    origin: &__MODULE__.get_origins/0,
-    headers: [
-      "content-type",
-      "idempotency-key",
-      "retry-count",
-      "cache-control",
-      "sentry-trace",
-      "baggage",
-      "authorization",
-      "tus-resumable",
-      "upload-length",
-      "upload-metadata",
-      "upload-offset"
-    ],
-    expose: [
-      "retry-after",
-      "etag",
-      "x-flirtual-machine",
-      "x-flirtual-region",
-      "x-flirtual-version",
-      "location",
-      "tus-resumable",
-      "upload-offset",
-      "upload-length"
-    ]
-  )
+  @cors CORSPlug.init(
+          origin: &__MODULE__.get_origins/0,
+          headers: [
+            "content-type",
+            "idempotency-key",
+            "retry-count",
+            "cache-control",
+            "sentry-trace",
+            "baggage",
+            "authorization",
+            "tus-resumable",
+            "upload-length",
+            "upload-metadata",
+            "upload-offset"
+          ],
+          expose: [
+            "retry-after",
+            "etag",
+            "x-flirtual-machine",
+            "x-flirtual-region",
+            "x-flirtual-version",
+            "location",
+            "tus-resumable",
+            "upload-offset",
+            "upload-length"
+          ]
+        )
+
+  # CORS runs ahead of the pipeline, not as one of its plugs: Phoenix answers an error raised
+  # before the router (`Plug.Parsers` refusing a body, say) from the connection as it entered
+  # the endpoint, which would leave the browser hiding the error behind a CORS failure.
+  @impl Plug
+  def call(conn, opts) do
+    case CORSPlug.call(conn, @cors) do
+      %Plug.Conn{halted: true} = conn ->
+        conn
+
+      conn ->
+        try do
+          super(conn, opts)
+        catch
+          kind, reason -> Plug.Conn.WrapperError.reraise(conn, kind, reason, __STACKTRACE__)
+        end
+    end
+  end
 
   plug(FlirtualWeb.CustomHeaders)
 
@@ -82,9 +101,15 @@ defmodule FlirtualWeb.Endpoint do
   plug(Plug.Head)
 
   plug(Plug.Parsers,
-    parsers: [:urlencoded, {:multipart, length: 20_000_000}, :json],
+    parsers: [
+      :urlencoded,
+      {:multipart, length: 20_000_000, multipart_to_params: {AshRest.Multipart, :to_params, []}},
+      :json
+    ],
     pass: ["*/*"],
-    body_reader: {FlirtualWeb.CacheBodyReader, :read_body, []},
+    body_reader:
+      {AshHooks.BodyReader, :read_body,
+       [only: ["/v1/age-verification/notification", "/v1/chargebee", "/v1/revenuecat"]]},
     json_decoder: Phoenix.json_library()
   )
 

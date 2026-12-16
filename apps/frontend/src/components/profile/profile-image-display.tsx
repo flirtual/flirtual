@@ -5,9 +5,9 @@ import { Trans, useTranslation } from "react-i18next";
 import { useSwipeable } from "react-swipeable";
 import { twMerge } from "tailwind-merge";
 
-import { premium } from "~/api/user";
+import { deleteImage, quarantineImage } from "@flirtual/api-client";
 import type { User } from "~/api/user";
-import { ProfileImage } from "~/api/user/profile/images";
+import type { ProfileImage } from "~/api/user/profile/images";
 import { Button } from "~/components/button";
 import {
 	AlertDialog,
@@ -97,7 +97,7 @@ const SingleImage: React.FC<SingleImageProps> = (props) => {
 	return (
 		<UserImage
 			alt=""
-			blurHash={image.blurHash}
+			blurHash={image.blur_hash ?? undefined}
 			className={twMerge(className, large && "bg-black-90 object-contain")}
 			height={full ? undefined : 512}
 			priority={priority}
@@ -128,8 +128,8 @@ export const ImageToolbar: React.FC<{
 
 	const searchUrl = image ? urls.image(image, "full") : url;
 
-	const formattedUploadTime = image && new Intl.RelativeTimeFormat(intlLocale(locale)).format(
-		Math.round((new Date(image.createdAt).getTime() - now) / (1000 * 60 * 60 * 24)),
+	const formattedUploadTime = image?.created_at && new Intl.RelativeTimeFormat(intlLocale(locale)).format(
+		Math.round((new Date(image.created_at).getTime() - now) / (1000 * 60 * 60 * 24)),
 		"day"
 	);
 
@@ -144,19 +144,19 @@ export const ImageToolbar: React.FC<{
 						i18nKey="uploaded_date"
 					/>
 				)}
-				{vrchat && image?.authorId && image.worldId && (
+				{vrchat && image?.author_id && image.world_id && (
 					<>
 						{" "}
 						<Trans
 							components={{
 								name: (
-									<InlineLink className="text-white-10 underline" href={urls.vrchatProfile(image.authorId)}>
-										{image.authorName || image.authorId}
+									<InlineLink className="text-white-10 underline" href={urls.vrchatProfile(image.author_id)}>
+										{image.author_name || image.author_id}
 									</InlineLink>
 								),
 								world: (
-									<InlineLink className="text-white-10 underline" href={urls.vrchatWorld(image.worldId)}>
-										{image.worldName || "_"}
+									<InlineLink className="text-white-10 underline" href={urls.vrchatWorld(image.world_id)}>
+										{image.world_name || "_"}
 									</InlineLink>
 								)
 							}}
@@ -230,7 +230,7 @@ export const ImageToolbar: React.FC<{
 										<Button
 											size="sm"
 											onClick={async () => {
-												await ProfileImage.deleteIllegal(image.id)
+												await quarantineImage({ path: { image_id: image.id } })
 													.then(() => toasts.add(t("image_deleted")))
 													.catch(toasts.addError);
 
@@ -243,23 +243,25 @@ export const ImageToolbar: React.FC<{
 								</DialogFooter>
 							</AlertDialogContent>
 						</AlertDialog>
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={async () => {
-										await ProfileImage.delete(image.id)
-											.then(() => toasts.add(t("image_deleted")))
-											.catch(toasts.addError);
+						{image.profile_id && (
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<button
+										type="button"
+										onClick={async () => {
+											await deleteImage({ path: { profile_id: image.profile_id!, image_id: image.id } })
+												.then(() => toasts.add(t("image_deleted")))
+												.catch(toasts.addError);
 
-										await deleted();
-									}}
-								>
-									<Trash2 className="size-5" />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent>{t("delete_image")}</TooltipContent>
-						</Tooltip>
+											await deleted();
+										}}
+									>
+										<Trash2 className="size-5" />
+									</button>
+								</TooltipTrigger>
+								<TooltipContent>{t("delete_image")}</TooltipContent>
+							</Tooltip>
+						)}
 					</div>
 				)}
 			</div>
@@ -283,7 +285,7 @@ export const ProfileImageDisplay: React.FC<ProfileImageDisplayProps> = ({
 
 	const canSearchWorld
 		= !!session?.user?.tags?.includes("moderator")
-			|| (!!session && session.user.id === user.id && premium(session.user));
+			|| (!!session && session.user.id === user.id && !!session.user.premium);
 
 	const [shownImages, setShownImages] = useState(images);
 	if (shownImages !== images) {
@@ -416,15 +418,15 @@ export const ProfileImageDisplay: React.FC<ProfileImageDisplayProps> = ({
 										className="relative! aspect-auto size-auto! max-h-[80vh] min-h-0 shrink object-cover touch-callout-default"
 										image={currentImage}
 									/>
-									{vrchat && currentImage.worldId && (
+									{vrchat && currentImage.world_id && (
 										<div className="absolute right-[calc(0.5rem+var(--safe-area-inset-right,0rem))] bottom-2 z-20 flex items-center gap-2 rounded-full bg-black-70/80 px-2 pt-1 pb-[3px] text-xs text-white-20 opacity-80 shadow-brand-1 transition-opacity hover:opacity-100 desktop:right-4 desktop:bottom-4 desktop:gap-4 desktop:pt-2 desktop:pr-3.5 desktop:pb-1.5 desktop:pl-3 desktop:text-sm">
 											<InlineLink
 												className="flex items-center gap-1.5 desktop:gap-2"
 												highlight={false}
-												href={urls.vrchatWorld(currentImage.worldId)}
+												href={urls.vrchatWorld(currentImage.world_id)}
 											>
 												<VRChatIcon className="size-3.5 desktop:size-4" />
-												<span className="max-w-56 truncate desktop:max-w-80 desktop:pb-0">{currentImage.worldName || "_"}</span>
+												<span className="max-w-56 truncate desktop:max-w-80 desktop:pb-0">{currentImage.world_name || "_"}</span>
 											</InlineLink>
 											{canSearchWorld && (
 												<button
@@ -433,8 +435,8 @@ export const ProfileImageDisplay: React.FC<ProfileImageDisplayProps> = ({
 													onClick={() => {
 														const dialog = (
 															<SearchWorldDialog
-																worldId={currentImage.worldId!}
-																worldName={currentImage.worldName ?? null}
+																worldId={currentImage.world_id!}
+																worldName={currentImage.world_name ?? null}
 																onClose={() => dialogs.remove(dialog)}
 															/>
 														);

@@ -1,7 +1,8 @@
+import { useMutation } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import { updateUserPasswordMutation } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel, InputText } from "~/components/inputs";
@@ -10,26 +11,27 @@ import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 
 export const PasswordChangeForm: React.FC = () => {
 	const session = useSession();
 	const toasts = useToast();
 	const { t } = useTranslation();
-	const [, forgetLeakedPassword] = useLeakedPassword(session.user.id);
+	const [, forgetLeakedPassword] = useLeakedPassword(session);
+	const { mutateAsync: updatePassword } = useMutation(updateUserPasswordMutation());
 
 	const [locale] = useLocale();
 	const listFormatter = new Intl.ListFormat(intlLocale(locale), { style: "long", type: "disjunction" });
 
-	const hasPassword = !!session.user.hasPassword;
+	const hasPassword = !!session.user.has_password;
 	const connectionLabels = (session.user.connections ?? [])
 		.filter((c) => c.type !== "vrchat")
 		.map((c) => t(c.type));
 
 	const initialValues = useMemo(() => ({
 		password: "",
-		passwordConfirmation: "",
-		...(hasPassword ? { currentPassword: "" } : {})
+		password_confirmation: "",
+		...(hasPassword ? { current_password: "" } : {})
 	}), [hasPassword]);
 
 	return (
@@ -39,13 +41,13 @@ export const PasswordChangeForm: React.FC = () => {
 			className="flex flex-col gap-8"
 			fields={initialValues}
 			onSubmit={async (body, { reset }) => {
-				const user = await User.updatePassword(session.user.id, body);
+				await updatePassword({ path: { user_id: session.user.id }, body });
 				reset(initialValues);
 
 				await forgetLeakedPassword();
 				toasts.add(hasPassword ? t("password_changed") : t("password_set"));
 
-				await mutate(sessionKey(), { ...session, user });
+				await invalidate({ queryKey: sessionKey() });
 			}}
 		>
 			{({ FormField }) => (
@@ -64,7 +66,7 @@ export const PasswordChangeForm: React.FC = () => {
 						)}
 					</div>
 					{hasPassword && (
-						<FormField name="currentPassword">
+						<FormField name="current_password">
 							{(field) => (
 								<>
 									<InputLabel>{t("confirm_current_password")}</InputLabel>
@@ -89,7 +91,7 @@ export const PasswordChangeForm: React.FC = () => {
 							</>
 						)}
 					</FormField>
-					<FormField name="passwordConfirmation">
+					<FormField name="password_confirmation">
 						{(field) => (
 							<>
 								<InputLabel>{t("confirm_password")}</InputLabel>

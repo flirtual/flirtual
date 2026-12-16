@@ -1,8 +1,7 @@
 defmodule Flirtual.ObanWorkers.Discord do
   use Oban.Worker, queue: :notifications, max_attempts: 5
 
-  alias Flirtual.Discord
-  alias Flirtual.Hash
+  alias Flirtual.{Discord, Moderation}
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"name" => name, "body" => body} = args}) do
@@ -14,7 +13,7 @@ defmodule Flirtual.ObanWorkers.Discord do
       {:ok, url} ->
         case Map.get(args, "suspended_user_id") do
           nil -> :ok
-          user_id -> Hash.add_suspended_url(user_id, url)
+          user_id -> Moderation.suspend_hashes(user_id, url)
         end
 
       :ok ->

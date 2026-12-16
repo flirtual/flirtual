@@ -144,9 +144,6 @@ defmodule Flirtual.Repo.Migrations.MoveDataToPackage do
     drop table(:profile_attributes)
     drop table(:profile_preference_attributes)
     drop table(:attributes)
-
-    # The search index hashes these ids, so every document needs rebuilding with the new ones.
-    repo().insert!(Flirtual.ObanWorkers.SearchIndex.new(%{"reindex" => true}))
   end
 
   # Links of a type without a column (or to an id the data doesn't have) are dropped.

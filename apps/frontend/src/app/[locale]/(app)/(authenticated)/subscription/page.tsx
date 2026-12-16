@@ -2,12 +2,14 @@ import ms from "ms" with { type: "macro" };
 import { useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
+import { listEntitlementsOptions, listEntitlementsQueryKey } from "@flirtual/api-client/react-query";
 import { ModelCard, ModelCardBack } from "~/components/model-card";
+import { plansOptions } from "~/hooks/use-plans";
 import { getSession } from "~/hooks/use-session";
 import { i18n, redirect } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import { invalidate, queryClient, sessionKey, userCountFetcher, userCountKey } from "~/query";
+import { invalidate, queryClient, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
@@ -25,10 +27,10 @@ export const meta: Route.MetaFunction = (options) => {
 
 export const handle = {
 	async preload() {
-		await queryClient.prefetchQuery({
-			queryKey: userCountKey(),
-			queryFn: userCountFetcher
-		});
+		await Promise.all([
+			queryClient.prefetchQuery(listEntitlementsOptions()),
+			queryClient.prefetchQuery(plansOptions(i18n.language))
+		]);
 	}
 };
 
@@ -36,12 +38,16 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 	const session = await getSession();
 	if (!session) return;
 
-	const { user: { emailConfirmedAt } } = session;
-	if (!emailConfirmedAt)
+	const { user: { email_confirmed_at } } = session;
+	if (!email_confirmed_at)
 		return redirect(urls.confirmEmail({ to: urls.subscription.default }));
 
 	if (new URL(request.url).searchParams.get("success") === "true") {
-		invalidate({ queryKey: sessionKey() });
+		const refresh = () => Promise.all([
+			invalidate({ queryKey: sessionKey() }),
+			invalidate({ queryKey: listEntitlementsQueryKey() })
+		]);
+		void refresh();
 
 		// We poll for up to 1 minute to see if the user's subscription status has updated.
 		// This is to handle the case where the webhook from the payment processor
@@ -52,7 +58,7 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
 			ms("30s"),
 			ms("1m"),
 		].map((timeout) =>
-			setTimeout(() => invalidate({ queryKey: sessionKey() }), timeout)
+			setTimeout(refresh, timeout)
 		);
 	}
 

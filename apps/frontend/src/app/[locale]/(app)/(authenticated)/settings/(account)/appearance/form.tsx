@@ -6,11 +6,8 @@ import { HexColorInput, HexColorPicker } from "react-colorful";
 import { Trans, useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import type { Session } from "~/api/auth";
-import { byId, languagesOptions } from "~/api/data";
-import { premium } from "~/api/user";
-import { PreferenceThemes } from "~/api/user/preferences";
-import { Profile } from "~/api/user/profile";
+import { updateProfileColors } from "@flirtual/api-client";
+import type { Session } from "~/api/user";
 import type { ProfileColors } from "~/api/user/profile";
 import * as brand from "~/brand";
 import { gradientTextColor, profileColors } from "~/colors";
@@ -20,10 +17,11 @@ import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
 import { Slider } from "~/components/inputs/slider";
 import { InputLanguageSelect } from "~/components/inputs/specialized/language-select";
 import { useSnowfall } from "~/components/snowfall";
+import { byId, languagesOptions } from "~/data";
 import { fun } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useSession } from "~/hooks/use-session";
-import { useTheme } from "~/hooks/use-theme";
+import { themes, useTheme } from "~/hooks/use-theme";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale, useNavigate } from "~/i18n";
 import { mutate, sessionKey, useMutation } from "~/query";
@@ -77,8 +75,8 @@ const ProfileColorSelect: FC = () => {
 
 	const defaultColors = defaultProfileColors[theme];
 	const colors: ProfileColors = (user.profile as unknown as { previewColors: ProfileColors }).previewColors || {
-		color1: user.profile.color1 || defaultColors.color1,
-		color2: user.profile.color2 || defaultColors.color2
+		color1: user.profile.color_1 || defaultColors.color1,
+		color2: user.profile.color_2 || defaultColors.color2
 	};
 
 	const [selectedColorIndex, setSelectedColorIndex] = useState(0);
@@ -98,7 +96,7 @@ const ProfileColorSelect: FC = () => {
 					...session,
 					user: {
 						...session.user,
-						profile: premium(user)
+						profile: user.premium
 							? {
 									...session.user.profile,
 									color1: colors.color1,
@@ -113,8 +111,11 @@ const ProfileColorSelect: FC = () => {
 			});
 		},
 		mutationFn: async (colors: ProfileColors) => {
-			if (!premium(user)) return;
-			await Profile.updateColors(user.id, colors);
+			if (!user.premium) return;
+			await updateProfileColors({
+				path: { profile_id: user.id },
+				body: { color_1: colors.color1, color_2: colors.color2 }
+			});
 		}
 	});
 
@@ -353,7 +354,7 @@ export const AppearanceForm: FC = () => {
 			<div className="flex flex-col gap-2 vision:hidden">
 				<InputLabel>{t("theme")}</InputLabel>
 				<div className="grid grid-cols-3 gap-4">
-					{PreferenceThemes.map((theme) => (
+					{themes.map((theme) => (
 						<ThemePreview key={theme} theme={theme} />
 					))}
 				</div>

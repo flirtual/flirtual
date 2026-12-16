@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
-import { isWretchError } from "~/api/common";
-import type { ProspectKind, Queue, QueueActionIssue, QueueIssue, ResponseSource } from "~/api/matchmaking";
-import { Matchmaking, prospectKinds } from "~/api/matchmaking";
+import { apiErrorCode, respondToProspect, undoResponse } from "@flirtual/api-client";
+import { getLikesSummaryQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
 import { log } from "~/log";
+import type { ProspectKind, Queue, QueueResponse, ResponseSource } from "~/matchmaking";
+import { prospectKinds } from "~/matchmaking";
 import {
 	conversationsKey,
+	fetchQueue,
 	invalidate,
 	likesYouKey,
-	likesYouPreviewKey,
 	mutate,
 	queryClient,
 	queueFetcher,
@@ -21,15 +22,18 @@ import {
 	useQuery,
 	userKey,
 } from "~/query";
-import { emptyArray, newConversationId } from "~/utilities";
+import { emptyArray } from "~/utilities";
 
 import { useDialog } from "./use-dialog";
-import { useSession } from "./use-session";
 import { useUnreadConversations } from "./use-unread-conversations";
 
 export const invalidateQueue = (mode: ProspectKind = "love") => invalidate({ queryKey: queueKey(mode) });
 
 export const invalidateQueues = () => Promise.all(prospectKinds.map(invalidateQueue));
+
+// After an unmatch, from wherever: the match and its conversation, and the queues, which may
+// offer the person again.
+export const unmatched = (userId: string) => Promise.all([invalidateMatch(userId), invalidateQueues()]);
 
 // Consecutive likes per mode. A module-level store rather than component
 // state, because useQueue() mounts in several components that share one count.
@@ -56,21 +60,20 @@ export function invalidateMatch(userId: string) {
 	return Promise.all([
 		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
-		invalidate({ queryKey: likesYouPreviewKey() }),
+		invalidate({ queryKey: getLikesSummaryQueryKey() }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }
 
 export function useQueue(mode: ProspectKind = "love", source: ResponseSource = mode) {
 	if (!prospectKinds.includes(mode)) mode = "love";
-	const { user: { id: meId } } = useSession();
 	const { setUnreadConversations } = useUnreadConversations();
 	const queryKey = useMemo(() => queueKey(mode), [mode]);
 	const dialogs = useDialog();
 
 	const likeStreak = useLikeStreak(mode);
 
-	const queue = useQuery<Queue | QueueIssue, typeof queryKey>({
+	const queue = useQuery<QueueResponse, typeof queryKey>({
 		queryKey,
 		queryFn: queueFetcher,
 		// The queue recomputes in the background; poll briefly while it's empty
@@ -83,10 +86,10 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 		}
 	});
 
-	const previous = "previous" in queue ? queue.previous : null;
+	const previous = "previous" in queue ? queue.previous ?? null : null;
 	const next = "next" in queue ? queue.next : emptyArray;
-	const canUndo = "canUndo" in queue ? queue.canUndo && !!previous : false;
-	const notice = "notice" in queue ? queue.notice : null;
+	const canUndo = "can_undo" in queue ? queue.can_undo && !!previous : false;
+	const notice = "notice" in queue ? queue.notice ?? null : null;
 	const pending = "pending" in queue ? queue.pending : false;
 
 	const error = "error" in queue ? queue.error : null;
@@ -114,7 +117,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			...queue,
 			previous: current,
 			next,
-			canUndo: true,
+			can_undo: true,
 		};
 	}), [queryKey]);
 
@@ -129,7 +132,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			...queue,
 			previous: null,
 			next: [previous, ...next].filter((id): id is string => !!id),
-			canUndo: false,
+			can_undo: false,
 		};
 	}), [queryKey]);
 
@@ -146,7 +149,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 		await Promise.all(prospectKinds.map((kind) => remove(userId, kind)));
 	}, [remove]);
 
-	const { mutateAsync, isPending: mutating } = useMutation<Queue | QueueIssue | undefined, {
+	const { mutateAsync, isPending: mutating } = useMutation<QueueResponse | undefined, {
 		action: "like" | "pass" | "undo";
 		userId: string;
 	}>({
@@ -170,20 +173,19 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			log(action, { userId, mode, source });
 
 			try {
-				const { queue, match, matchKind, userId: finalUserId } = action === "undo"
-					? await Matchmaking.undo({ mode })
-					: await Matchmaking.queueAction({ type: action, mode, userId, source });
+				const { match, match_kind: matchKind, user_id: finalUserId, conversation_id: conversationId } = action === "undo"
+					? { match: false, match_kind: null, ...(await undoResponse({ path: { kind: mode } })).data }
+					: (await respondToProspect({ path: { kind: mode }, body: { target_id: userId, type: action, source } })).data;
 
 				void invalidateMatch(finalUserId);
-				const conversationId = await newConversationId(meId, finalUserId);
 
-				if (action === "undo")
+				if (conversationId && action === "undo")
 					// HACK: Talk.js doesn't send us an update event when we manually delete a conversation on un-match.
 					setUnreadConversations((unreadConversations) => {
 						return unreadConversations.filter(({ id }) => id !== conversationId);
 					});
 
-				if (match) {
+				if (match && conversationId) {
 					const dialog = (
 						<ItsAMatch
 							conversationId={conversationId}
@@ -200,8 +202,9 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				// key change in AnimatePresence and orphan the previous Profile. Skip the profile we just acted
 				// on, which a stale queue response can leave at the head.
 				await queryClient.cancelQueries({ queryKey });
-				queryClient.setQueryData<Queue>(queryKey, (cache) => {
-					if (action === "undo" || !cache || !("next" in cache)) return queue;
+				const queue = await fetchQueue(mode);
+				queryClient.setQueryData<QueueResponse>(queryKey, (cache) => {
+					if (action === "undo" || !cache || !("next" in cache) || !("next" in queue)) return queue;
 
 					const head = cache.next.find((id) => id !== userId);
 					if (!head) return queue;
@@ -216,22 +219,25 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				else setLikeStreak(mode, 0);
 			}
 			catch (reason) {
-				if (!isWretchError(reason)) throw reason;
+				const code = apiErrorCode(reason);
+				if (code === undefined) throw reason;
 
-				const issue = reason.json as QueueActionIssue;
-
-				if (issue.error === "confirm_email" || issue.error === "finish_profile") return issue;
+				if (code === "confirm_email" || code === "finish_profile") return { error: code };
 
 				await invalidate({ queryKey });
 				if (
-					issue.error === "already_responded"
-					|| issue.error === "already_undone"
-					|| issue.error === "nothing_to_undo"
-					|| issue.error === "blocked"
+					code === "already_responded"
+					|| code === "already_undone"
+					|| code === "nothing_to_undo"
+					|| code === "blocked"
 				) return;
 
-				if (issue.error !== "out_of_likes" && issue.error !== "out_of_browses") throw reason;
-				const { details: { reset_at } } = issue;
+				if (code !== "out_of_likes" && code !== "out_of_browses") throw reason;
+
+				// The daily limits reset when the queue says they do.
+				const queue = queryClient.getQueryData<QueueResponse>(queryKey);
+				const resetAt = queue && "limits" in queue ? queue.limits?.reset_at : null;
+				if (!resetAt) throw reason;
 
 				const dialog = (
 					<OutOfLikesPasses
@@ -240,7 +246,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 							dialogs.remove(dialog);
 						}}
 						mode={mode}
-						resetAt={reset_at}
+						resetAt={resetAt}
 					/>
 				);
 

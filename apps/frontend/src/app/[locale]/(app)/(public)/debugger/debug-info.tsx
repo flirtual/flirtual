@@ -31,9 +31,9 @@ export const DebugInfo: React.FC = () => {
 		sha: commitId,
 		locale,
 		user: session?.user.id || null,
-		sudoerId: session?.sudoerId,
+		sudoerId: session?.sudoer_id,
 		device
-	}), [eventId, device, locale, session?.sudoerId, session?.user.id]);
+	}), [eventId, device, locale, session?.sudoer_id, session?.user.id]);
 
 	const copy = useCallback(() => Clipboard.write({ string: `\`\`\`json\n${data}\n\`\`\`` }), [data]);
 

@@ -8,7 +8,7 @@ defmodule FlirtualWeb.Router do
   import Oban.Web.Router
 
   import FlirtualWeb.ErrorHelpers
-  import FlirtualWeb.SessionController
+  import FlirtualWeb.Authentication, only: [fetch_current_session: 2, put_actor: 1]
 
   pipeline :api do
     plug(:accepts, ["json"])
@@ -16,39 +16,6 @@ defmodule FlirtualWeb.Router do
 
   pipeline :idempotent do
     plug(FlirtualWeb.Idempotency)
-  end
-
-  def require_authenticated_user(conn, _opts) do
-    case conn.assigns[:session] do
-      nil ->
-        conn |> put_error(:unauthorized, :invalid_credentials) |> halt()
-
-      %{user: %Flirtual.User{banned_at: banned_at}} when not is_nil(banned_at) ->
-        conn |> put_error(:forbidden, :account_banned) |> halt()
-
-      _ ->
-        conn
-    end
-  end
-
-  def allow_banned_user(conn, _opts) do
-    if conn.assigns[:session] do
-      conn
-    else
-      conn |> put_error(:unauthorized, :invalid_credentials) |> halt()
-    end
-  end
-
-  def require_verifiable_user(conn, _opts) do
-    case conn.assigns[:session] do
-      nil ->
-        conn |> put_error(:unauthorized, :invalid_credentials) |> halt()
-
-      %{user: %Flirtual.User{} = user} ->
-        if is_nil(user.banned_at) or Flirtual.AgeVerification.required?(user),
-          do: conn,
-          else: conn |> put_error(:forbidden, :account_banned) |> halt()
-    end
   end
 
   def fetch_authorization_token(conn, _) do
@@ -68,30 +35,8 @@ defmodule FlirtualWeb.Router do
     end
   end
 
-  def require_valid_user(conn, _opts) do
-    user = conn.assigns[:session].user
-
-    if user.deactivated_at !== nil do
-      conn
-      |> put_error(:forbidden, :account_deactivated)
-      |> halt()
-    else
-      conn
-    end
-  end
-
-  def require_acknowledged_user(conn, _opts) do
-    if conn.assigns[:session].user.moderator_message do
-      conn
-      |> put_error(:forbidden, :warning_unacknowledged)
-      |> halt()
-    else
-      conn
-    end
-  end
-
   def require_debugger_user(conn, _opts) do
-    user = conn.assigns[:session] && conn.assigns[:session].user
+    user = conn.assigns[:user]
 
     if user && :debugger in user.tags do
       conn
@@ -128,6 +73,60 @@ defmodule FlirtualWeb.Router do
     plug(:require_debugger_user)
   end
 
+  # The actor for the Ash domains' REST routes: a service, by its access token as a bearer token
+  # (the image pipeline's or the feedback bot's), or whoever the session belongs to. Who may do what is up to the
+  # domains' policies: `Flirtual.Checks.ActorNotBanned` keeps banned users out.
+  def put_ash_actor(conn, _opts) do
+    case get_req_header(conn, "authorization") do
+      ["Bearer " <> token] ->
+        case service_actor(token) do
+          {:ok, actor} ->
+            Ash.PlugHelpers.set_actor(conn, actor)
+
+          :error ->
+            put_rest_error(conn, %AshRest.Error{
+              status: 401,
+              code: "invalid_access_token",
+              message: "The access token is invalid"
+            })
+        end
+
+      _ ->
+        conn |> fetch_session() |> fetch_current_session([]) |> put_actor()
+    end
+  end
+
+  defp service_actor(token) do
+    with :error <- Flirtual.Media.Pipeline.authenticate(token),
+         do: Flirtual.FeedbackBot.authenticate(token)
+  end
+
+  defp put_rest_error(conn, error) do
+    {status, body} = AshRest.Error.response(error)
+    conn |> put_status(status) |> Phoenix.Controller.json(body) |> halt()
+  end
+
+  # Where the request comes from, for actions that record or report it.
+  def put_ash_context(conn, _opts) do
+    origin =
+      conn
+      |> FlirtualWeb.Utilities.origin()
+      |> Map.put(:country, FlirtualWeb.Utilities.get_conn_country(conn))
+
+    Ash.PlugHelpers.update_context(conn, &Map.merge(&1 || %{}, origin))
+  end
+
+  scope "/v2" do
+    pipe_through([:api, :put_ash_actor, :idempotent, :put_ash_context])
+
+    forward("/swaggerui", OpenApiSpex.Plug.SwaggerUI,
+      path: "/v2/open_api",
+      default_model_expand_depth: 4
+    )
+
+    forward("/", FlirtualWeb.RestRouter)
+  end
+
   scope "/" do
     pipe_through(:debugger_dashboard)
 
@@ -143,39 +142,41 @@ defmodule FlirtualWeb.Router do
     )
   end
 
+  # Yoti's notifications that an age check changed, to the URL each session was opened with.
+  scope "/v1/age-verification" do
+    forward("/notification", AshHooks.Plug,
+      resource: Flirtual.Moderation.AgeVerification.Receipt,
+      source: :yoti
+    )
+  end
+
+  scope "/v1", alias: false do
+    pipe_through(:api)
+
+    for source <- [:chargebee, :revenuecat] do
+      post("/#{source}", AshHooks.Plug,
+        resource: Flirtual.Billing.WebhookReceipt,
+        source: source,
+        signature_header: "authorization"
+      )
+    end
+  end
+
+  # Callers that don't update with a deploy; see `FlirtualWeb.LegacyController`.
+  scope "/v1", FlirtualWeb do
+    pipe_through([:api, :put_ash_actor, :idempotent, :put_ash_context])
+
+    post("/images/variants", LegacyController, :record_variants)
+    get("/feedback/:slug", LegacyController, :feedback)
+    post("/conversations/:conversation_id/messages", LegacyController, :send_message)
+    post("/session/transfer", LegacyController, :transfer_session)
+  end
+
   scope "/", FlirtualWeb do
     pipe_through(:api)
 
     scope "/v1" do
-      get("/config", ConfigController, :get)
-
-      get("/timezones", DataController, :timezones)
-
-      scope "/support/articles" do
-        get("/", SupportController, :list_articles)
-        get("/:article_id", SupportController, :get_article)
-      end
-
-      for module <- Flirtual.Data.modules(),
-          function_exported?(Code.ensure_loaded!(module), :endpoint, 0) do
-        get("/#{module.file()}", DataController, :list, assigns: %{data: module})
-      end
-
-      scope "/users" do
-        get("/count", UsersController, :count)
-
-        scope "/:user_id" do
-          get("/preview", UsersController, :preview)
-        end
-      end
-
       scope "/images" do
-        scope "/variants" do
-          pipe_through(:fetch_authorization_token)
-
-          post("/", ImageController, :update_variants)
-        end
-
         get("/files/*path", ImageController, :local_file)
 
         scope "/uploads" do
@@ -194,14 +195,6 @@ defmodule FlirtualWeb.Router do
         end
       end
 
-      scope "/feedback" do
-        pipe_through(:fetch_authorization_token)
-
-        scope "/:slug" do
-          get("/", FeedbackController, :feedback_profile)
-        end
-      end
-
       scope "/vrchat" do
         pipe_through(:fetch_authorization_token)
 
@@ -210,401 +203,34 @@ defmodule FlirtualWeb.Router do
         end
       end
 
-      scope "/chargebee" do
-        pipe_through(:fetch_authorization_token)
-
-        post("/", ChargebeeController, :webhook)
-      end
-
-      scope "/revenuecat" do
-        pipe_through(:fetch_authorization_token)
-
-        post("/", RevenueCatController, :webhook)
-      end
-
       scope "/unsubscribe" do
         get("/", UnsubscribeController, :get)
         post("/", UnsubscribeController, :post)
-      end
-
-      scope "/age-verification" do
-        post("/notification", AgeVerificationController, :notification)
       end
 
       get("/health", HealthController, :health)
     end
 
     scope "/" do
-      pipe_through([:fetch_session, :fetch_current_session, :idempotent])
+      pipe_through([:fetch_session, :fetch_current_session])
 
       scope "/v1/" do
-        scope "/session" do
-          post("/", SessionController, :login)
-          post("/phone", PhoneLoginController, :send_code)
-          post("/phone/verify", PhoneLoginController, :verify)
-
-          scope "/transfer" do
-            get("/:token", SessionTransferController, :consume)
-
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              post("/", SessionTransferController, :create)
-            end
-          end
-
-          scope "/" do
-            pipe_through(:allow_banned_user)
-
-            get("/", SessionController, :get)
-            delete("/", SessionController, :delete)
-          end
-        end
-
-        scope "/appeals" do
-          pipe_through(:allow_banned_user)
-
-          post("/", AppealController, :create)
-        end
-
-        post("/support/tickets", SupportController, :create_ticket)
-
-        scope "/age-verification" do
-          pipe_through(:require_verifiable_user)
-
-          get("/", AgeVerificationController, :get)
-          post("/", AgeVerificationController, :create)
-        end
-
-        scope "/auth" do
-          post("/magic", SessionController, :magic_login)
-
-          scope "/email/confirm" do
-            post("/", UsersController, :confirm_email)
-
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              delete("/", UsersController, :resend_confirm_email)
-            end
-          end
-
-          scope "/password" do
-            delete("/", UsersController, :reset_password)
-
-            scope "/reset" do
-              post("/", UsersController, :confirm_reset_password)
-            end
-          end
-
-          scope "/passkey" do
-            get("/authentication-challenge", PasskeyController, :get_authentication_challenge)
-            post("/authenticate", PasskeyController, :authenticate)
-
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              get("/registration-challenge", PasskeyController, :get_registration_challenge)
-              post("/", PasskeyController, :create)
-              delete("/", PasskeyController, :delete)
-            end
-          end
-
-          scope "/sudo" do
-            scope "/" do
-              pipe_through(:require_authenticated_user)
-
-              post("/", SessionController, :sudo)
-            end
-
-            scope "/" do
-              pipe_through(:allow_banned_user)
-
-              delete("/", SessionController, :revoke_sudo)
-            end
-          end
-
-          scope "/verification" do
-            post("/", SessionController, :verify)
-            post("/resend", SessionController, :resend_verification)
-          end
-        end
-
-        scope "/translate" do
-          pipe_through([:require_authenticated_user])
-
-          post("/", LLMController, :translate)
-        end
-
-        scope "/vrchat" do
-          pipe_through([:require_authenticated_user])
-
-          get("/worlds/search", VRChatController, :search_worlds)
-          get("/worlds/:category", VRChatController, :get_worlds_by_category)
-
-          # post("/instances", VRChatController, :create_instance)
-        end
+        get("/session/transfer/:token", SessionTransferController, :consume)
 
         scope "/connections" do
           get("/authorize", ConnectionController, :authorize)
           get("/grant", ConnectionController, :grant)
+          # Apple posts its code back here (`form_post`).
           post("/grant", ConnectionController, :grant)
           get("/meta/callback", ConnectionController, :meta_callback)
           get("/meta/callback/app", ConnectionController, :meta_callback_app)
-
-          scope "/" do
-            pipe_through(:require_authenticated_user)
-
-            get("/available", ConnectionController, :list_available)
-            delete("/", ConnectionController, :delete)
-          end
-        end
-
-        scope "/plans" do
-          get("/", SubscriptionController, :list_plans)
-        end
-
-        scope "/images" do
-          pipe_through(:require_authenticated_user)
-
-          post("/", ImageController, :upload)
-          post("/search", ImageController, :search)
-
-          scope "/:image_id" do
-            get("/", ImageController, :get)
-            get("/similar", ImageController, :similar)
-
-            delete("/", ImageController, :delete)
-            delete("/illegal", ImageController, :delete_illegal)
-          end
-        end
-
-        scope "/worlds" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          scope "/:world_id" do
-            get("/profiles", ProfileController, :list_by_world)
-          end
-        end
-
-        scope "/subscriptions" do
-          pipe_through(:require_authenticated_user)
-
-          get("/checkout", SubscriptionController, :checkout)
-          get("/manage", SubscriptionController, :manage)
-          post("/reconcile", SubscriptionController, :reconcile)
-        end
-
-        scope "/reports" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", ReportController, :list)
-          post("/", ReportController, :create)
-          delete("/", ReportController, :delete)
-
-          scope "/:report_id" do
-            get("/", ReportController, :get)
-            delete("/", ReportController, :delete)
-          end
-        end
-
-        scope "/moderation-events" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", ModerationEventController, :list)
-          post("/:event_id/review", ModerationEventController, :review)
-        end
-
-        scope "/stats" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", StatsController, :index)
-
-          scope "/:stat_name" do
-            get("/", StatsController, :get)
-            get("/download", StatsController, :download)
-          end
-        end
-
-        scope "/flags" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", FlagController, :search)
-          post("/", FlagController, :create)
-
-          scope "/:flag_id" do
-            delete("/", FlagController, :delete)
-          end
-        end
-
-        scope "/conversations" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", ConversationController, :list)
-          get("/token", ConversationController, :token)
-          delete("/unread", ConversationController, :mark_read)
-          post("/observe", ConversationController, :observe)
-
-          scope "/:conversation_id" do
-            get("/", ConversationController, :get)
-            delete("/", ConversationController, :leave)
-            delete("/unread", ConversationController, :mark_conversation_read)
-            get("/messages", ConversationController, :list_messages)
-
-            scope "/" do
-              pipe_through(:require_acknowledged_user)
-              post("/messages", ConversationController, :send_message)
-            end
-          end
-        end
-
-        scope "/queue" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-          get("/", MatchmakingController, :queue_information)
-          get("/inspect", MatchmakingController, :inspect_query)
-          delete("/notice", MatchmakingController, :dismiss_notice)
-
-          scope "/" do
-            pipe_through(:require_acknowledged_user)
-
-            post("/", MatchmakingController, :response)
-            delete("/", MatchmakingController, :undo_response)
-            delete("/prospect", MatchmakingController, :skip_prospect)
-          end
-        end
-
-        scope "/matches" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-          delete("/", MatchmakingController, :unmatch)
-        end
-
-        scope "/likes" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-
-          get("/", MatchmakingController, :list_likes)
-          get("/preview", MatchmakingController, :preview_likes)
-          delete("/", MatchmakingController, :reset_likes)
-        end
-
-        scope "/passes" do
-          pipe_through([:require_authenticated_user, :require_valid_user])
-          delete("/", MatchmakingController, :reset_passes)
-        end
-
-        scope "/users" do
-          post("/", UsersController, :create)
-
-          scope "/" do
-            pipe_through(:require_authenticated_user)
-
-            delete("/", UsersController, :delete)
-          end
-
-          scope "/" do
-            pipe_through([:require_authenticated_user, :require_valid_user])
-
-            get("/", UsersController, :search)
-          end
-
-          scope "/:slug/name" do
-            pipe_through([:require_authenticated_user, :require_valid_user])
-
-            get("/", UsersController, :get)
-          end
-
-          scope "/:user_id" do
-            pipe_through(:require_authenticated_user)
-
-            get("/", UsersController, :get)
-            get("/relationship", UsersController, :get_relationship)
-            post("/", UsersController, :update)
-
-            delete("/", UsersController, :admin_delete)
-
-            get("/inspect", UsersController, :inspect)
-            get("/moderation-events", UsersController, :list_moderation_events)
-
-            post("/deactivate", UsersController, :deactivate)
-            delete("/deactivate", UsersController, :reactivate)
-
-            post("/block", UsersController, :block)
-            delete("/block", UsersController, :unblock)
-
-            post("/suspend", UsersController, :suspend)
-            delete("/suspend", UsersController, :unsuspend)
-
-            post("/indef-shadowban", UsersController, :indef_shadowban)
-            delete("/indef-shadowban", UsersController, :unindef_shadowban)
-
-            post("/payments-ban", UsersController, :payments_ban)
-            delete("/payments-ban", UsersController, :payments_unban)
-
-            post("/retain", UsersController, :retain)
-            delete("/retain", UsersController, :release_retention)
-
-            post("/promotional-premium", UsersController, :grant_promotional)
-            delete("/promotional-premium", UsersController, :revoke_promotional)
-
-            scope "/warn" do
-              post("/", UsersController, :warn)
-              delete("/", UsersController, :revoke_warn)
-              put("/", UsersController, :acknowledge_warn)
-            end
-
-            scope "/note" do
-              post("/", UsersController, :add_note)
-              delete("/", UsersController, :remove_note)
-            end
-
-            scope "/tags" do
-              post("/", UsersController, :add_tag)
-              delete("/", UsersController, :remove_tag)
-            end
-
-            scope "/email" do
-              post("/", UsersController, :update_email)
-            end
-
-            post("/password", UsersController, :update_password)
-
-            post("/age-range", UsersController, :age_range)
-            post("/push-token", UsersController, :add_push_token)
-            delete("/push-count", UsersController, :reset_push_count)
-            post("/rating-prompts", UsersController, :update_rating_prompts)
-            delete("/news", UsersController, :remove_news)
-
-            scope "/preferences" do
-              post("/", UsersController, :update_preferences)
-              post("/privacy", UsersController, :update_privacy_preferences)
-              post("/notifications", UsersController, :update_notifications_preferences)
-            end
-
-            scope "/profile" do
-              post("/", ProfileController, :update)
-
-              scope "/personality" do
-                get("/", ProfileController, :get_personality)
-                post("/", ProfileController, :update_personality)
-              end
-
-              post("/colors", ProfileController, :update_colors)
-
-              scope "/images" do
-                post("/", ProfileController, :update_images)
-                put("/", ProfileController, :create_images)
-              end
-
-              post("/prompts", ProfileController, :update_prompts)
-              post("/preferences", ProfileController, :update_preferences)
-              post("/custom-weights", ProfileController, :update_custom_weights)
-              post("/advanced-filters", ProfileController, :update_advanced_filters)
-              post("/geolocation", ProfileController, :update_geolocation)
-              delete("/geolocation", ProfileController, :delete_geolocation)
-            end
-          end
         end
       end
     end
+  end
+
+  scope "/v1" do
+    forward("/", FlirtualWeb.RetiredApi)
   end
 
   if Mix.env() == :dev do
@@ -623,6 +249,7 @@ defmodule FlirtualWeb.Router do
       pipe_through(:browser)
 
       forward("/mailbox", Plug.Swoosh.MailboxPreview)
+      get("/login/:user_id", FlirtualWeb.DevController, :login)
     end
   end
 end

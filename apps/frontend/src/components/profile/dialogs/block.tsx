@@ -1,7 +1,8 @@
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import { blockUser } from "@flirtual/api-client";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import { DialogFooter } from "~/components/dialog/dialog";
 import { invalidateMatch, invalidateQueues } from "~/hooks/use-queue";
@@ -31,7 +32,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 				<AlertDialogHeader>
 					<AlertDialogTitle>
 						{t("block_name", {
-							name: user.profile.displayName || user.slug
+							name: user.profile.display_name || user.profile.slug
 						})}
 					</AlertDialogTitle>
 				</AlertDialogHeader>
@@ -46,8 +47,8 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 						<Button
 							size="sm"
 							onClick={async () => {
-								await User.block(user.id)
-									.then(() => toasts.add(t("blocked_name", { name: user.profile.displayName || t("unnamed_user") })))
+								await blockUser({ path: { user_id: user.id } })
+									.then(() => toasts.add(t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })))
 									.catch(toasts.addError);
 
 								window.scrollTo({ top: 0, behavior: "smooth" });

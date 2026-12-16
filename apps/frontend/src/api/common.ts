@@ -9,8 +9,7 @@ import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { urls } from "~/urls";
 import { newIdempotencyKey, toCamelObject, toSnakeObject } from "~/utilities";
 
-import { noteApiRequest } from "./keep-alive";
-import { delay, retryWrite, timeout } from "./middleware";
+import { delay, timeout } from "./middleware";
 
 export interface UuidModel {
 	id: string;
@@ -25,27 +24,6 @@ export interface UpdatedAtModel {
 }
 
 export type DatedModel = CreatedAtModel & UpdatedAtModel;
-
-export interface Paginate<T> {
-	entries: Array<T>;
-	metadata: {
-		page: number;
-		limit: number;
-	};
-}
-
-export const emptyPaginate: Paginate<unknown> = {
-	entries: [],
-	metadata: {
-		page: 0,
-		limit: 0
-	}
-};
-
-export type PaginateOptions<T> = {
-	limit?: number;
-	page?: number;
-} & T;
 
 export interface CursorPaginateMetadata {
 	next?: string;
@@ -74,9 +52,7 @@ export const api = wretch(urls.api)
 	})
 	.middlewares(
 		[
-			noteApiRequest,
 			timeout(ms("30s")),
-			retryWrite(ms("15s")),
 			development && delay((_, { method }) => slowRequests ? 500 * Math.random() * (method === "GET" ? 1 : 2) : 0)
 		].filter(Boolean)
 	)

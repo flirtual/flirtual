@@ -190,8 +190,25 @@ config :flirtual, FlirtualWeb.Endpoint,
   live_view: [signing_salt: Env.get!("LIVE_VIEW_SIGNING_SALT", default: "local_gwbAO9QRWu")],
   url: [host: origin.host, port: origin.port]
 
+encryption_keys = [
+  "ENCRYPTION_KEY"
+  |> Env.get!(default: "local_cqaKQPUzwgkOM7sQrcRn2upTMnTV4vImZPg702")
+  |> String.trim()
+  | "PREVIOUS_ENCRYPTION_KEYS"
+    |> Env.get(default: "")
+    |> String.split(",")
+    |> Enum.map(&String.trim/1)
+    |> Enum.reject(&(&1 == ""))
+]
+
+if Enum.any?(encryption_keys, &(byte_size(&1) < 32)),
+  do: raise("encryption keys must be at least 32 characters")
+
+config :flirtual, Flirtual.Vault, keys: encryption_keys
+
 config :flirtual, FlirtualWeb.Session,
-  same_site: if(dev?, do: "None", else: "Lax"),
+  # Browsers drop a SameSite=None cookie that isn't Secure.
+  same_site: if(dev? and origin.scheme == "https", do: "None", else: "Lax"),
   secure: origin.scheme == "https"
 
 local_uploads? = is_nil(Env.get("R2_HOSTNAME"))
@@ -374,19 +391,17 @@ if chargebee_namespace do
   config :chargebeex,
     namespace: chargebee_namespace,
     api_key: Env.get!("CHARGEBEE_ACCESS_TOKEN", always?: true),
-    http_client: Flirtual.Chargebee.ReqClient
+    http_client: Flirtual.Billing.Chargebee.ReqClient
 
-  config :flirtual, FlirtualWeb.ChargebeeController,
+  config :flirtual, Flirtual.Billing.Chargebee,
     signing_secret: Env.get!("CHARGEBEE_SIGNING_SECRET", always?: true)
 end
 
 revenuecat_access_token = Env.get("REVENUECAT_ACCESS_TOKEN")
 
 if revenuecat_access_token do
-  config :flirtual, FlirtualWeb.RevenueCatController,
+  config :flirtual, Flirtual.Billing.RevenueCat,
     api_key: revenuecat_access_token,
-    apple_key: Env.get!("REVENUECAT_APPLE_KEY", always?: true),
-    google_key: Env.get!("REVENUECAT_GOOGLE_KEY", always?: true),
     signing_secret: Env.get!("REVENUECAT_SIGNING_SECRET", always?: true),
     project_id: Env.get!("REVENUECAT_PROJECT_ID", always?: true)
 end
@@ -396,15 +411,6 @@ config :flirtual, Flirtual.LLM, model: Env.get("LLM_MODEL", default: "anthropic:
 config :req_llm, anthropic_api_key: Env.get("ANTHROPIC_ACCESS_TOKEN")
 
 config :flirtual, Flirtual.ObanWorkers,
-  enabled_workers:
-    if(prod?,
-      do:
-        [:compute_queue, :search_index, :search_state] ++
-          if(chargebee_namespace, do: [:chargebee], else: []) ++
-          if(listmonk_url, do: [:listmonk], else: []) ++
-          if(talkjs_app_id, do: [:talkjs], else: []),
-      else: [:compute_queue, :search_index, :search_state]
-    ),
   enabled_cron_tasks:
     if(prod?,
       do: [
@@ -412,7 +418,6 @@ config :flirtual, Flirtual.ObanWorkers,
         :prune_sessions,
         :prune_banned,
         :prune_inactive,
-        :reconcile_entitlements,
         :refresh_connections
       ],
       else: [
@@ -428,6 +433,7 @@ config :flirtual, Oban,
     matchmaking: Env.get("OBAN_MATCHMAKING_CONCURRENCY", default: "4") |> String.to_integer(),
     notifications: Env.get("OBAN_NOTIFICATIONS_CONCURRENCY", default: "3") |> String.to_integer(),
     connections: Env.get("OBAN_CONNECTIONS_CONCURRENCY", default: "1") |> String.to_integer(),
+    billing: Env.get("OBAN_BILLING_CONCURRENCY", default: "2") |> String.to_integer(),
     image_classification:
       Env.get("OBAN_IMAGE_CLASSIFICATION_CONCURRENCY", default: "1") |> String.to_integer(),
     image_spatial: Env.get("OBAN_IMAGE_SPATIAL_CONCURRENCY", default: "1") |> String.to_integer()
@@ -542,4 +548,8 @@ if sentry_dsn do
       :baggage,
       Sentry.OpenTelemetry.Propagator
     ]
+end
+
+if config_env() == :prod do
+  config :ash, keyset_signing_secret: Env.get!("ASH_KEYSET_SIGNING_SECRET")
 end

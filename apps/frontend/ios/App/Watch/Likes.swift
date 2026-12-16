@@ -7,7 +7,7 @@ final class Likes {
 
     private(set) var likes: [Like]?
     private(set) var error: String?
-    private var next: String?
+    private var hasMore = false
     private var loadingMore = false
 
     func load() async {
@@ -15,9 +15,9 @@ final class Likes {
 
         do {
             let page = try await api.likes()
-            await preload(page.data)
-            likes = page.data
-            next = page.metadata.next
+            await preload(page.results)
+            likes = page.results
+            hasMore = page.hasMore
             error = nil
         } catch {
             if likes == nil, !API.isCancellation(error) { self.error = Browse.message(for: error) }
@@ -25,15 +25,16 @@ final class Likes {
     }
 
     func loadMore() async {
-        guard let api = Account.shared.api, let cursor = next, !loadingMore else { return }
+        guard let api = Account.shared.api, hasMore, !loadingMore else { return }
         loadingMore = true
         defer { loadingMore = false }
 
-        guard let page = try? await api.likes(cursor: cursor) else { return }
-        await preload(page.data)
+        // Answered likes leave the list on both sides, so the next page starts after those held.
+        guard let page = try? await api.likes(offset: likes?.count ?? 0) else { return }
+        await preload(page.results)
         let known = Set(likes?.map(\.id) ?? [])
-        likes = (likes ?? []) + page.data.filter { !known.contains($0.id) }
-        next = page.metadata.next
+        likes = (likes ?? []) + page.results.filter { !known.contains($0.id) }
+        hasMore = page.hasMore
     }
 
     func remove(_ id: String) {

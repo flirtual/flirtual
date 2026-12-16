@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import { banPayments, deleteUser, shadowbanUser, unbanPayments, unbanUser, unshadowbanUser } from "@flirtual/api-client";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	AlertDialog,
@@ -26,7 +27,7 @@ import {
 import { InlineLink } from "~/components/inline-link";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
 import { urls } from "~/urls";
 
 import { RetainAction } from "./actions/retain";
@@ -50,17 +51,17 @@ export const ProfileDropdownModerateSubmenu: FC<
 					<DropdownMenuSeparator />
 					<SuspendAction user={user} />
 					<WarnAction user={user} />
-					{user.indefShadowbannedAt
+					{user.indef_shadowbanned_at
 						? (
 								<DropdownMenuItem
 									asChild
 									className="text-red-500"
 									onClick={async () => {
-										await User.unindefShadowban(user.id)
+										await unshadowbanUser({ path: { user_id: user.id } })
 											.then(() => toasts.add(t("user_unshadowbanned")))
 											.catch(toasts.addError);
 
-										await invalidate({ queryKey: userKey(user.id) });
+										await standingChanged(user.id);
 									}}
 								>
 									<button className="w-full gap-2" type="button">
@@ -74,11 +75,11 @@ export const ProfileDropdownModerateSubmenu: FC<
 									asChild
 									className="text-red-500"
 									onClick={async () => {
-										await User.indefShadowban(user.id)
+										await shadowbanUser({ path: { user_id: user.id } })
 											.then(() => toasts.add(t("user_indefinitely_shadowbanned")))
 											.catch(toasts.addError);
 
-										await invalidate({ queryKey: userKey(user.id) });
+										await standingChanged(user.id);
 									}}
 								>
 									<button className="w-full gap-2" type="button">
@@ -93,13 +94,13 @@ export const ProfileDropdownModerateSubmenu: FC<
 							<DropdownMenuItem
 								asChild
 								className="text-green-500"
-								disabled={!user.bannedAt}
+								disabled={!user.banned_at}
 								onClick={async () => {
-									await User.unsuspend(user.id)
+									await unbanUser({ path: { user_id: user.id } })
 										.then(() => toasts.add(t("user_unbanned")))
 										.catch(toasts.addError);
 
-									await invalidate({ queryKey: userKey(user.id) });
+									await standingChanged(user.id);
 								}}
 							>
 								<button className="w-full gap-2" type="button">
@@ -108,17 +109,17 @@ export const ProfileDropdownModerateSubmenu: FC<
 								</button>
 							</DropdownMenuItem>
 							<RetainAction user={user} />
-							{user.paymentsBannedAt
+							{user.payments_banned_at
 								? (
 										<DropdownMenuItem
 											asChild
 											className="text-red-500"
 											onClick={async () => {
-												await User.paymentsUnban(user.id)
+												await unbanPayments({ path: { user_id: user.id } })
 													.then(() => toasts.add(t("user_payments_unbanned")))
 													.catch(toasts.addError);
 
-												await invalidate({ queryKey: userKey(user.id) });
+												await standingChanged(user.id);
 											}}
 										>
 											<button className="w-full gap-2" type="button">
@@ -132,11 +133,11 @@ export const ProfileDropdownModerateSubmenu: FC<
 											asChild
 											className="text-red-500"
 											onClick={async () => {
-												await User.paymentsBan(user.id)
+												await banPayments({ path: { user_id: user.id } })
 													.then(() => toasts.add(t("user_payments_banned")))
 													.catch(toasts.addError);
 
-												await invalidate({ queryKey: userKey(user.id) });
+												await standingChanged(user.id);
 											}}
 										>
 											<button className="w-full gap-2" type="button">
@@ -165,7 +166,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 										delete the account
 										{" "}
 										<InlineLink href={urls.profile(user)}>
-											{user.profile.displayName || t("unnamed_user")}
+											{user.profile.display_name || t("unnamed_user")}
 										</InlineLink>
 										{" "}
 										and it will be unrecoverable.
@@ -180,7 +181,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 											<Button
 												size="sm"
 												onClick={async () => {
-													await User.delete(user.id)
+													await deleteUser({ path: { user_id: user.id } })
 														.then(() => toasts.add(t("user_deleted")))
 														.catch(toasts.addError);
 												}}

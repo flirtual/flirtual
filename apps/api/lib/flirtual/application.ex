@@ -33,6 +33,7 @@ defmodule Flirtual.Application do
 
     OpentelemetryBandit.setup()
     OpentelemetryPhoenix.setup(adapter: :bandit)
+    FlirtualWeb.RestTracing.setup()
     OpentelemetryEcto.setup([:flirtual, :repo], db_statement: :enabled)
     OpentelemetryEcto.setup([:flirtual, :search, :repo], db_statement: :enabled)
     OpentelemetryOban.setup()
@@ -86,6 +87,7 @@ defmodule Flirtual.Application do
       ]
       |> Enum.flat_map(fn {start?, specs} -> if start?, do: specs, else: [] end)
 
+    # Deletes expired tokens.
     ([
        {0, {Cluster.Supervisor, [topologies, [name: Flirtual.ClusterSupervisor]]}},
        {1, Flirtual.Repo},
@@ -101,8 +103,14 @@ defmodule Flirtual.Application do
        {2, Flirtual.Disposable},
        {2, Flirtual.Chat.Tlds},
        {2, Flirtual.Popularity},
+       {2, {AshAuthentication.Supervisor, otp_app: :flirtual}},
        {3, FlirtualWeb.Endpoint},
-       {9, {Oban, Application.fetch_env!(:flirtual, Oban)}}
+       {9,
+        {Oban,
+         AshOban.config(
+           Application.fetch_env!(:flirtual, :ash_domains),
+           Application.fetch_env!(:flirtual, Oban)
+         )}}
      ] ++ optional)
     |> Enum.sort_by(&elem(&1, 0))
     |> Enum.map(&elem(&1, 1))

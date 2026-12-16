@@ -6,7 +6,6 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
 import { customEmojis } from "~/components/chat/custom-emojis";
 import { useDevice } from "~/hooks/use-device";
@@ -15,6 +14,7 @@ import { useOptionalSession } from "~/hooks/use-session";
 import { useTalkjs } from "~/hooks/use-talkjs";
 import { useTheme } from "~/hooks/use-theme";
 import { lazy } from "~/lazy";
+import type { ProspectKind } from "~/matchmaking";
 
 import { customEmojiPickerEntries, pickedCustomEmoji } from "../chat/custom-emoji";
 import { reactionEmojiVersion } from "../chat/emoji-favorites";
@@ -121,11 +121,11 @@ export const ConversationChatbox: FC<
 	const me = session?.user;
 	const themeCustom = useMemo(() => ({
 		matchMessage: t("talkjs_match_message"),
-		people: Object.fromEntries([me, participant].filter((user) => !!user).map((user) => [user.talkjsId, user])),
+		people: Object.fromEntries([me, participant].filter((user) => !!user).map((user) => [user.talkjs_id, user])),
 		match: me && participant && kind ? { kind, me, participant } : undefined
 	}), [t, me, participant, kind]);
 
-	const talkjsUserId = session?.user.talkjsId;
+	const talkjsUserId = session?.user.talkjs_id;
 
 	return (
 		<div
@@ -141,7 +141,7 @@ export const ConversationChatbox: FC<
 					conversationId={conversationId}
 					enterSendsMessage={!native}
 					fontSize={fontSize}
-					placeholder={t("talkjs_input_placeholder", { name: participant?.profile.displayName || t("unnamed_user") })}
+					placeholder={t("talkjs_input_placeholder", { name: participant?.profile.display_name || t("unnamed_user") })}
 					themeCustom={themeCustom}
 					userId={talkjsUserId}
 				/>

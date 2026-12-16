@@ -1,8 +1,7 @@
 defmodule FlirtualWeb.UnsubscribeController do
   use FlirtualWeb, :controller
 
-  alias Flirtual.User
-  alias Flirtual.Users
+  alias Flirtual.Accounts
 
   def get(conn, _) do
     conn
@@ -16,21 +15,14 @@ defmodule FlirtualWeb.UnsubscribeController do
   end
 
   def post(conn, %{"token" => token}) do
-    with %User{} = user <- Users.get_by_unsubscribe_token(token),
-         {:ok, _} <-
-           Users.update_notification_preferences(user.preferences.email_notifications, %{
-             matches: false,
-             messages: false,
-             likes: false,
-             reminders: false,
-             newsletter: false
-           }) do
-      conn
-      |> put_status(:ok)
-      |> json(%{success: true})
-      |> halt()
-    else
-      _ ->
+    case Accounts.unsubscribe(token) do
+      :ok ->
+        conn
+        |> put_status(:ok)
+        |> json(%{success: true})
+        |> halt()
+
+      {:error, _} ->
         conn
         |> put_status(:ok)
         |> json(%{success: false})

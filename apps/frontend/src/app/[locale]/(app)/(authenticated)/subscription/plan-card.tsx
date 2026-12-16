@@ -2,10 +2,9 @@ import type { Dispatch, FC, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { activeEntitlements } from "~/api/user";
+import { useEntitlements } from "~/hooks/use-entitlements";
 import { usePlans } from "~/hooks/use-plans";
 import { usePurchase } from "~/hooks/use-purchase";
-import { useOptionalSession } from "~/hooks/use-session";
 
 import { PlanButtonLink } from "./plan-button-link";
 
@@ -34,24 +33,21 @@ export const PlanCard: FC<PlanCardProps> = (props) => {
 		highlight,
 		description
 	} = props;
-	const session = useOptionalSession();
 	const { t } = useTranslation();
 	const lifetime = id === "lifetime";
 
 	const { packages } = usePurchase();
 	const plans = usePlans();
+	const entitlements = useEntitlements();
 
-	const plan = plans?.find((p) => p.id === id);
+	const plan = plans.find((p) => p.id === id);
 	const currentPackage = packages.find(
-		(p) => p.identifier === plan?.revenuecatId
+		(p) => p.identifier === plan?.revenuecat_id
 	);
-	const basePlan = plans?.find((p) => p.id === oneMonthId);
+	const basePlan = plans.find((p) => p.id === oneMonthId);
 	const basePackage = packages.find(
-		(p) => p.identifier === basePlan?.revenuecatId
+		(p) => p.identifier === basePlan?.revenuecat_id
 	);
-
-	const user = session?.user;
-	if (!user) return null;
 
 	const price = currentPackage ? currentPackage.product.price : webPrice;
 	const displayPrice = currentPackage
@@ -68,8 +64,8 @@ export const PlanCard: FC<PlanCardProps> = (props) => {
 		= originalDiscount
 			?? Math.round(((originalPrice - price) / originalPrice) * 100);
 
-	const activePlan = activeEntitlements(user).some(
-		(entitlement) => entitlement.plan.id === id
+	const activePlan = entitlements.some(
+		(entitlement) => entitlement.active && entitlement.plan_id === id
 	);
 
 	const containerClassName = "grow shadow-brand-1";

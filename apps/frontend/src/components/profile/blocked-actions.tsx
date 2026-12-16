@@ -1,7 +1,8 @@
 import { Flag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import { unblockUser } from "@flirtual/api-client";
+import type { User } from "~/api/user";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, relationshipKey } from "~/query";
 
@@ -19,8 +20,8 @@ export const BlockedActions: React.FC<{ user: User }> = ({ user }) => {
 				className="w-fit"
 				size="sm"
 				onClick={async () => {
-					await User.unblock(user.id)
-						.then(() => toasts.add(t("unblocked_name", { name: user.profile.displayName || t("unnamed_user") })))
+					await unblockUser({ path: { user_id: user.id } })
+						.then(() => toasts.add(t("unblocked_name", { name: user.profile.display_name || t("unnamed_user") })))
 						.catch(toasts.addError);
 
 					await invalidate({ queryKey: relationshipKey(user.id) });

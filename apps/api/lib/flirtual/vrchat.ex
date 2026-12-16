@@ -1,13 +1,11 @@
 defmodule Flirtual.VRChat do
-  use Flirtual.Connection.Provider, :vrchat
+  use Flirtual.Connections.Provider, :vrchat
   use Flirtual.Logger, :vrchat
 
-  alias Flirtual.Connection
-
-  def profile_avatar_url(%Connection{avatar: avatar}),
+  def profile_avatar_url(%{avatar: avatar}),
     do: "https://api.vrchat.cloud/api/1/file/#{avatar}/1/"
 
-  def profile_url(%Connection{uid: id}), do: "https://vrchat.com/home/user/#{id}"
+  def profile_url(%{uid: id}), do: "https://vrchat.com/home/user/#{id}"
 
   def with_session(api_call_fn) do
     case Flirtual.VRChatSession.get_connection() do

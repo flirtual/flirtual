@@ -1,201 +1,257 @@
 defmodule Flirtual.RetentionTest do
+  @moduledoc """
+  Accounts an admin keeps until a date: retaining and releasing them, their users deleting
+  them, which only hides them, and pruning, which erases them once retention ends. The stores
+  answer from a `Req.Test` stub.
+  """
   use ExUnit.Case, async: false
   use Oban.Testing, repo: Flirtual.Repo
 
-  import Ecto.Changeset
-  import Ecto.Query
-  import Plug.Test
+  import Flirtual.Test.Accounts, only: [ban!: 1, session!: 1, user!: 1]
+  import Phoenix.ConnTest
+  import Plug.Conn
 
-  alias Flirtual.{Connection, ModerationEvent, Repo, User, Users}
-  alias Flirtual.Data.DeleteReason
-  alias Flirtual.ObanWorkers.{Daily, PruneAccount, RevokeConnection}
-  alias Flirtual.User.{Login, Session}
-  alias FlirtualWeb.{SessionController, UsersController}
+  require Ash.Query
+
+  alias Ecto.Adapters.SQL.Sandbox
+  alias Flirtual.Accounts.{Login, User}
+  alias Flirtual.Connections.Connection
+  alias Flirtual.Moderation.Event
+  alias Flirtual.ObanWorkers.{Daily, PruneAccount}
+  alias Flirtual.Repo
+
+  @endpoint FlirtualWeb.Endpoint
 
   setup do
-    :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
-    Ecto.Adapters.SQL.Sandbox.mode(Repo, {:shared, self()})
+    :ok = Sandbox.checkout(Repo)
+    Sandbox.mode(Repo, {:shared, self()})
 
     workers = Application.get_env(:flirtual, Flirtual.ObanWorkers)
     on_exit(fn -> Application.put_env(:flirtual, Flirtual.ObanWorkers, workers) end)
 
-    {:ok, user} = Users.create_from_connection(nil)
-    {:ok, user} = user |> change(%{revenuecat_id: nil}) |> Repo.update()
-    {:ok, admin} = Users.create_from_connection(nil)
+    test = self()
 
-    %{user: Users.get(user.id), admin: admin, workers: workers}
+    Req.Test.stub(Flirtual.Billing, fn conn ->
+      send(test, {:store, conn.method, conn.request_path})
+      conn |> Plug.Conn.put_status(404) |> Req.Test.json(%{})
+    end)
+
+    %{admin: user!(tags: [:admin, :moderator])}
   end
 
-  defp days_from_now(days), do: DateTime.utc_now() |> DateTime.add(days, :day)
-
-  defp run_daily(workers, tasks) do
-    Application.put_env(
-      :flirtual,
-      Flirtual.ObanWorkers,
-      Keyword.put(workers, :enabled_cron_tasks, tasks)
-    )
-
-    Daily.perform(%Oban.Job{})
+  defp request(user, method, path, body \\ %{}) do
+    build_conn()
+    |> init_test_session(user_token: session!(user).token)
+    |> put_req_header("content-type", "application/json")
+    |> dispatch(@endpoint, method, path, Jason.encode!(body))
   end
 
-  test "retaining sets the date and records it", %{user: user, admin: admin} do
-    {:ok, user} = User.retain(user, days_from_now(90), admin)
+  defp error(conn), do: json_response(conn, conn.status)["errors"] |> hd() |> Map.get("code")
 
-    assert User.retained?(user)
+  defp days_from_now(days),
+    do: DateTime.utc_now() |> DateTime.add(days, :day) |> DateTime.truncate(:second)
 
-    assert [%ModerationEvent{moderator_id: moderator_id}] =
-             ModerationEvent.list(user.id, type: :account_retained, active: true)
+  defp get(id), do: Ash.get!(User, id, authorize?: false, not_found_error?: false)
 
-    assert moderator_id == admin.id
+  defp retain!(user, admin, until) do
+    conn =
+      request(admin, :put, "/v2/moderation/standings/#{user.id}/retention", %{until: until})
 
-    assert PruneAccount.perform(%Oban.Job{args: %{"user_id" => user.id}}) ==
-             {:cancel, :retained}
+    assert conn.status == 200
   end
 
-  test "retaining again replaces the date", %{user: user, admin: admin} do
-    {:ok, user} = User.retain(user, days_from_now(90), admin)
+  defp retained_events(user) do
+    Event
+    |> Ash.Query.filter(user_id == ^user.id and type == :account_retained and is_nil(revoked_at))
+    |> Ash.read!(authorize?: false)
+  end
+
+  defp run_daily(tasks) do
+    Application.put_env(:flirtual, Flirtual.ObanWorkers, enabled_cron_tasks: tasks)
+    Oban.Testing.with_testing_mode(:manual, fn -> :ok = perform_job(Daily, %{}) end)
+  end
+
+  # Bug: retaining again leaves the first event standing, so the history shows two dates, or
+  # releasing leaves the account kept.
+  test "retaining moves the date, and releasing ends it", %{admin: admin} do
+    user = user!([])
+
     until = days_from_now(180)
-    {:ok, user} = User.retain(user, until, admin)
+    retain!(user, admin, days_from_now(90))
+    retain!(user, admin, until)
 
-    assert user.retained_until == DateTime.truncate(until, :second)
-    assert length(ModerationEvent.list(user.id, type: :account_retained, active: true)) == 1
+    assert {get(user.id).retained_until, Enum.map(retained_events(user), & &1.details)} ==
+             {until, [%{"until" => DateTime.to_iso8601(until)}]}
+
+    assert request(admin, :delete, "/v2/moderation/standings/#{user.id}/retention").status == 200
+    assert {get(user.id).retained_until, retained_events(user)} == {nil, []}
   end
 
-  test "an admin can't delete a retained account", %{user: user, admin: admin} do
-    {:ok, user} = User.retain(user, days_from_now(90), admin)
-    conn = conn(:delete, "/") |> Plug.Conn.assign(:session, %Session{user: %{admin | tags: [:admin]}})
+  # Bug: a moderator keeping an account past its deletion, which only admins decide, or a date
+  # already gone accepted.
+  test "only an admin retains, and only until a date to come", %{admin: admin} do
+    [user, moderator] = [user!([]), user!(tags: [:moderator])]
+    path = "/v2/moderation/standings/#{user.id}/retention"
 
-    assert UsersController.admin_delete(conn, %{"user_id" => user.id}) ==
-             {:error, {:conflict, :account_retained}}
+    assert request(moderator, :put, path, %{until: days_from_now(90)}).status == 403
+    assert request(admin, :put, path, %{until: days_from_now(-1)}).status == 400
 
-    assert Users.get(user.id)
+    until = days_from_now(90)
+    ban = %{reason_id: "spam", retained_until: until}
+    ban_path = "/v2/moderation/standings/#{user.id}/ban"
+    assert request(moderator, :put, ban_path, ban).status == 403
+    assert get(user.id).retained_until == nil
+
+    assert request(admin, :put, ban_path, ban).status == 200
+
+    assert {get(user.id).retained_until, length(retained_events(user))} == {until, 1}
   end
 
-  test "releasing clears the date", %{user: user, admin: admin} do
-    {:ok, user} = User.retain(user, days_from_now(90), admin)
-    {:ok, user} = User.release_retention(user, admin)
+  # Bug: an admin erasing an account kept for an investigation.
+  test "an admin can't delete a retained account", %{admin: admin} do
+    user = user!([])
+    retain!(user, admin, days_from_now(90))
 
-    refute User.retained?(user)
-    assert ModerationEvent.list(user.id, type: :account_retained, active: true) == []
+    conn = request(admin, :delete, "/v2/users/#{user.id}")
+
+    assert {conn.status, error(conn), is_nil(get(user.id))} == {409, "account_retained", false}
   end
 
+  # Bug: the account erased, still showing, still signed in, its email or number unusable for a
+  # new account, its connections' grants left live, or its subscriptions left charging.
   test "a retained user deleting their account is hidden and signed out, not erased",
-       %{user: user, admin: admin} do
-    {:ok, user} = User.retain(user, days_from_now(90), admin)
-    Session.create(user)
+       %{admin: admin} do
+    saved = Flirtual.Test.Billing.configure!("chargebee-secret", "revenuecat-secret")
+    on_exit(fn -> Flirtual.Test.Billing.restore!(saved) end)
 
-    {:ok, _} = Users.delete(Users.get(user.id), %{"reason_id" => hd(DeleteReason.ids())})
+    revenuecat_id = Flirtual.LegacyShortUUID.encode!(Ecto.UUID.generate())
 
-    user = Users.get(user.id)
-    assert user.deleted_at
-    assert user.deactivated_at
-    refute User.visible?(user)
-    refute Repo.exists?(from(session in Session, where: session.user_id == ^user.id))
-  end
+    user =
+      user!(
+        email: "kept@retention.test",
+        phone_number: "+15555550123",
+        revenuecat_id: revenuecat_id
+      )
 
-  test "a deleted user's email is set aside so they can sign up again", %{admin: admin} do
-    {:ok, user} = Users.create_from_connection("retained@flirtual.com")
-    {:ok, user} = user |> change(%{revenuecat_id: nil}) |> Repo.update()
-    {:ok, user} = User.retain(Users.get(user.id), days_from_now(90), admin)
+    {:ok, :linked} =
+      Flirtual.Connections.link_connection(
+        :discord,
+        %{uid: "kept", display_name: "kept", access_token: "access", refresh_token: "refresh"},
+        actor: user
+      )
 
-    {:ok, user} = Users.defer_deletion(user)
+    encrypted = Ash.read_one!(Connection, authorize?: false).encrypted_access_token
 
-    assert user.email == "retained_flirtual.com+#{user.id}@retained.test"
-    assert user.previous_email == "retained@flirtual.com"
-    assert {:ok, _} = Users.create_from_connection("retained@flirtual.com")
-  end
-
-  test "a deleted user's phone number is set aside so they can sign up again", %{user: user} do
-    {:ok, user} = user |> change(%{phone_number: "+15555550123"}) |> Repo.update()
-
-    {:ok, user} = Users.defer_deletion(user)
-
-    assert is_nil(user.phone_number)
-    assert user.previous_phone_number == "+15555550123"
-    assert is_nil(user.listmonk_id)
-    assert is_nil(Users.get_by_phone("+15555550123"))
-  end
-
-  test "an admin can't impersonate a deleted account", %{user: user, admin: admin} do
-    {:ok, user} = Users.defer_deletion(user)
-    session = Session.create(%{admin | tags: [:admin]})
+    retain!(user, admin, days_from_now(90))
+    session = session!(user)
 
     conn =
-      conn(:post, "/v1/session/sudo")
-      |> Plug.Conn.assign(:session, %{session | user: %{admin | tags: [:admin]}})
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        build_conn()
+        |> init_test_session(user_token: session.token)
+        |> put_req_header("content-type", "application/json")
+        |> delete("/v2/users/#{user.id}", Jason.encode!(%{reason: "bad_matches"}))
+      end)
 
-    assert SessionController.sudo(conn, %{"user_id" => user.id}) ==
-             {:error, {:conflict, :account_deleted}}
+    assert conn.status == 204
+    kept = get(user.id)
+
+    assert {kept.email, kept.previous_email, kept.phone_number, kept.previous_phone_number} ==
+             {"kept_retention.test+#{user.id}@retained.test", "kept@retention.test", nil,
+              "+15555550123"}
+
+    assert {not is_nil(kept.deleted_at), not is_nil(kept.deactivated_at)} == {true, true}
+
+    assert build_conn()
+           |> init_test_session(user_token: session.token)
+           |> get("/v2/session")
+           |> Map.get(:status) == 404
+
+    assert %Connection{encrypted_access_token: nil, encrypted_refresh_token: nil} =
+             Ash.read_one!(Connection, authorize?: false)
+
+    assert {:ok, nil} =
+             Connection
+             |> Ash.Query.for_read(:by_account, %{type: :discord, uid: "kept"})
+             |> Ash.read_one(authorize?: false)
+
+    assert [%{args: %{"payload" => %{"encrypted_access_token" => ^encrypted}}}] =
+             all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "revoke_grant"})
+
+    assert [%{args: cancellation}] =
+             all_enqueued(
+               worker: AshOban.Signals.Worker,
+               args: %{"listener" => "cancel_subscriptions"}
+             )
+
+    :ok = perform_job(AshOban.Signals.Worker, cancellation)
+
+    assert_received {:store, "GET", "/v1/subscribers/" <> ^revenuecat_id}
+    refute_received {:store, "DELETE", _}
   end
 
-  test "a deleted user's connections are revoked but kept", %{user: user} do
-    connection =
-      Repo.insert!(%Connection{
-        user_id: user.id,
-        type: :discord,
-        uid: "retained",
-        display_name: "retained",
-        access_token: "access",
-        refresh_token: "refresh"
+  # Bug: a deleted account signing back in, or an admin seeing the app as one.
+  test "a deleted account can't be signed in to, or impersonated", %{admin: admin} do
+    user = user!(password: "a long enough password")
+    retain!(user, admin, days_from_now(90))
+
+    deletion =
+      request(user, :delete, "/v2/users/#{user.id}", %{
+        reason: "bad_matches",
+        current_password: "a long enough password"
       })
 
-    Oban.Testing.with_testing_mode(:manual, fn ->
-      {:ok, _} = Users.defer_deletion(Users.get(user.id))
+    assert deletion.status == 204
 
-      assert_enqueued(
-        worker: RevokeConnection,
-        args: %{"access_token" => "access", "refresh_token" => "refresh"}
+    Req.Test.stub(Flirtual.Turnstile, fn conn -> Req.Test.json(conn, %{"success" => true}) end)
+
+    sign_in =
+      build_conn()
+      |> put_req_header("content-type", "application/json")
+      |> post(
+        "/v2/auth/password",
+        Jason.encode!(%{
+          login: get(user.id).previous_email,
+          password: "a long enough password",
+          captcha: "human"
+        })
       )
-    end)
 
-    assert %Connection{uid: "retained", access_token: nil, refresh_token: nil} =
-             Repo.get(Connection, connection.id)
+    impersonation =
+      request(admin, :put, "/v2/session/impersonation", %{user_id: user.id})
 
-    assert is_nil(Connection.get(uid: "retained", type: :discord))
+    assert {sign_in.status, error(sign_in), impersonation.status, error(impersonation)} ==
+             {401, "invalid_credentials", 409, "account_deleted"}
   end
 
-  test "a deleted user can't sign in", %{user: user} do
-    {:ok, user} = Users.defer_deletion(user)
-    conn = conn(:post, "/v1/session") |> init_test_session(%{})
+  # Bug: pruning erasing a retained account, or never erasing it once retention ends.
+  test "a retained ban past 30 days is hidden, then erased once retention ends",
+       %{admin: admin} do
+    user = user!([]) |> ban!()
+    user.id |> get() |> Ash.Seed.update!(%{banned_at: days_from_now(-31)})
+    retain!(user, admin, days_from_now(30))
 
-    assert SessionController.create(conn, user, method: :password) ==
-             {:error, {:unauthorized, :invalid_credentials}}
+    run_daily([:prune_banned])
+    assert {not is_nil(get(user.id).deleted_at), all_enqueued(worker: PruneAccount)} == {true, []}
+    assert perform_job(PruneAccount, %{"user_id" => user.id}) == {:cancel, :retained}
 
-    refute Repo.exists?(from(session in Session, where: session.user_id == ^user.id))
-    assert Repo.exists?(from(login in Login, where: login.user_id == ^user.id))
+    user.id |> get() |> Ash.Seed.update!(%{retained_until: days_from_now(-1)})
+    run_daily([:prune_banned])
+
+    assert [%{args: %{"user_id" => user_id}}] = all_enqueued(worker: PruneAccount)
+    assert user_id == user.id
   end
 
-  test "a retained ban past 30 days is deferred, then deleted when retention ends",
-       %{user: user, admin: admin, workers: workers} do
-    {:ok, user} = user |> change(%{banned_at: days_from_now(-31) |> DateTime.truncate(:second)}) |> Repo.update()
-    {:ok, user} = User.retain(user, days_from_now(30), admin)
+  # Bug: the sign-in history an investigation needs pruned with everyone else's.
+  test "a retained user's old logins are kept", %{admin: admin} do
+    [retained, other] = [user!([]), user!([])]
+    retain!(retained, admin, days_from_now(90))
 
-    Oban.Testing.with_testing_mode(:manual, fn ->
-      run_daily(workers, [:prune_banned])
+    for user <- [retained, other],
+        do: Ash.Seed.seed!(Login, %{user_id: user.id, created_at: days_from_now(-60)})
 
-      assert Users.get(user.id).deleted_at
-      refute_enqueued(worker: PruneAccount, args: %{"user_id" => user.id})
+    run_daily([:prune_sessions])
 
-      user
-      |> change(%{retained_until: days_from_now(-1) |> DateTime.truncate(:second)})
-      |> Repo.update!()
-
-      run_daily(workers, [:prune_banned])
-
-      assert_enqueued(worker: PruneAccount, args: %{"user_id" => user.id})
-    end)
-  end
-
-  test "a retained user's old logins are kept", %{user: user, admin: admin, workers: workers} do
-    {:ok, _} = User.retain(user, days_from_now(90), admin)
-    old = days_from_now(-60) |> DateTime.truncate(:second)
-
-    retained = Repo.insert!(%Login{user_id: user.id, created_at: old})
-    pruned = Repo.insert!(%Login{user_id: admin.id, created_at: old})
-
-    run_daily(workers, [:prune_sessions])
-
-    assert Repo.get(Login, retained.id)
-    refute Repo.get(Login, pruned.id)
+    assert Login |> Ash.read!(authorize?: false) |> Enum.map(& &1.user_id) == [retained.id]
   end
 end

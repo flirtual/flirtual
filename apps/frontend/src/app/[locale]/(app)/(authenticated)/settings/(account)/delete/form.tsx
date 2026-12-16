@@ -3,8 +3,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { deleteReasonsOptions } from "~/api/data";
-import { activeEntitlements, User } from "~/api/user";
+import { deleteUser } from "@flirtual/api-client";
+import { activeEntitlements } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormAlternativeActionLink } from "~/components/forms/alt-action-link";
 import { FormButton } from "~/components/forms/button";
@@ -12,6 +12,7 @@ import { InlineLink } from "~/components/inline-link";
 import { InputLabel, InputSelect, InputText } from "~/components/inputs";
 import { InputTextArea } from "~/components/inputs/textarea";
 import { SupportButton } from "~/components/layout/support-button";
+import { deleteReasonsOptions } from "~/data";
 import { useDevice } from "~/hooks/use-device";
 import { useSession } from "~/hooks/use-session";
 import { useSupport } from "~/hooks/use-support";
@@ -27,7 +28,7 @@ export const DeleteForm: FC = () => {
 	const { data: deleteReasons } = useSuspenseQuery(deleteReasonsOptions({ locale }));
 
 	const { user } = useSession();
-	const hasPassword = user.hasPassword === true;
+	const hasPassword = user.has_password === true;
 
 	const entitlements = activeEntitlements(user);
 	const lifetime = entitlements.find((entitlement) => entitlement.kind === "one_time");
@@ -45,13 +46,16 @@ export const DeleteForm: FC = () => {
 	return (
 		<Form
 			fields={{
-				reasonId: "",
+				reason: "",
 				comment: "",
 				...(hasPassword ? { currentPassword: "" } : {})
 			}}
 			className="flex flex-col gap-8"
-			onSubmit={async (body) => {
-				await User.deleteSelf(body);
+			onSubmit={async ({ currentPassword, ...body }) => {
+				await deleteUser({
+					path: { user_id: user.id },
+					body: { ...body, current_password: currentPassword }
+				});
 				await invalidate({ queryKey: sessionKey() });
 			}}
 		>
@@ -94,7 +98,7 @@ export const DeleteForm: FC = () => {
 						</div>
 					)}
 					<span>{t("delete_account_reason")}</span>
-					<FormField name="reasonId">
+					<FormField name="reason">
 						{(field) => (
 							<>
 								<InputLabel>{t("reason")}</InputLabel>
@@ -140,7 +144,7 @@ export const DeleteForm: FC = () => {
 								<InputTextArea
 									{...field.props}
 									placeholder={
-										fields.reasonId.props.value === "relationship_here"
+										fields.reason.props.value === "relationship_here"
 											? t("delete_account_success_story")
 											: t("delete_account_comment")
 									}

@@ -1,7 +1,50 @@
 import { InAppBrowser } from "@capgo/capacitor-inappbrowser";
 
-import { Connection } from "~/api/connections";
-import type { ConnectionType } from "~/api/connections";
+import { api } from "~/api/common";
+import type { ConnectionType } from "~/connections";
+
+export interface AuthorizeOptions {
+	type: ConnectionType;
+	prompt: string;
+	next: string;
+	json?: boolean;
+	notifications?: boolean;
+	signup?: boolean;
+}
+
+export interface GrantOptions {
+	type: ConnectionType;
+	code: string;
+	state: string;
+	redirect?: string;
+	orgScopedId?: string;
+}
+
+// The OAuth redirects stay outside the generated client: the browser follows
+// them, so they aren't part of the API's REST spec.
+const connections = api.url("connections");
+
+export function authorizeUrl(options: AuthorizeOptions) {
+	return connections.url("/authorize").query({
+		...options,
+		...(options.json ? { json: "1" } : {})
+	})._url;
+}
+
+function authorize(options: Omit<AuthorizeOptions, "json">) {
+	return api
+		.url(authorizeUrl({ ...options, json: true }), true)
+		.get()
+		.json<{
+		authorizeUrl: string;
+		redirectUri: string;
+		state?: string;
+	}>();
+}
+
+function grant(options: GrantOptions) {
+	return connections.url("/grant").query(options).get().res();
+}
 
 // We don't show user-cancellation errors.
 const cancelErrors = ["access_denied", "user_cancelled_authorize"];
@@ -18,7 +61,7 @@ export async function authorizeAndGrant(
 	notifications?: boolean,
 	signup?: boolean
 ): Promise<string | null> {
-	const { authorizeUrl, redirectUri, state: authorizeState } = await Connection.authorize({
+	const { authorizeUrl, redirectUri, state: authorizeState } = await authorize({
 		type,
 		prompt: "consent",
 		next,
@@ -47,7 +90,7 @@ export async function authorizeAndGrant(
 	}
 	if (!query.code) return null;
 
-	const response = await Connection.grant({
+	const response = await grant({
 		type,
 		code: query.code,
 		state: authorizeState ?? query.state,

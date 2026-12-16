@@ -1,17 +1,17 @@
 defmodule Flirtual.ObanWorkers.PruneAccount do
   use Oban.Worker, priority: 1, unique: [period: 60 * 60 * 20]
 
-  alias Flirtual.{User, Users}
+  alias Flirtual.Accounts.User
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: %{"user_id" => user_id}}) do
-    case User.get(user_id) do
-      %User{} = user ->
+    case Ash.get(User, user_id, authorize?: false, not_found_error?: false) do
+      {:ok, %User{} = user} ->
         if User.retained?(user),
           do: {:cancel, :retained},
-          else: Users.admin_delete(user)
+          else: Ash.destroy(user, action: :destroy, authorize?: false)
 
-      nil ->
+      {:ok, nil} ->
         :ok
     end
   end

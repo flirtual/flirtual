@@ -1,5 +1,9 @@
 import Config
 
+config :ash,
+  policies: [show_policy_breakdowns?: true],
+  keyset_signing_secret: "S4idGRQsS/7YCLjs2DHmuvQWQIvbHdaBdVGs2ZMzbwI"
+
 config :flirtual,
   prohibit_leaked_passwords: false
 
@@ -40,6 +44,7 @@ config :flirtual, FlirtualWeb.Endpoint,
   ],
   check_origin: false,
   code_reloader: true,
+  reloadable_compilers: [:ash_signals, :elixir, :app],
   watchers: []
 
 # portless (https://portless.sh) terminates TLS itself and assigns the port.

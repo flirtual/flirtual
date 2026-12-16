@@ -2,7 +2,8 @@ import { Key, Loader2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { Authentication } from "~/api/auth";
+import { removePasskey } from "@flirtual/api-client";
+import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { invalidate, sessionKey, useMutation } from "~/query";
 
@@ -15,13 +16,14 @@ export interface PasskeyButtonProps {
 
 export const PasskeyButton: React.FC<PasskeyButtonProps> = (props) => {
 	const { id, name, icon, date } = props;
+	const { user } = useSession();
 	const toasts = useToast();
 	const { t } = useTranslation();
 
 	const { mutate, isPending } = useMutation({
 		mutationKey: sessionKey(),
 		mutationFn: async () => {
-			await Authentication.passkey.delete(id);
+			await removePasskey({ path: { user_id: user.id, passkey_id: id } });
 			await invalidate({ queryKey: sessionKey() });
 		},
 		onSuccess: () => toasts.add(name ? t("removed_item", { item: name }) : t("removed_passkey")),

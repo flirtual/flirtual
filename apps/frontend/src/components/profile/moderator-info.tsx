@@ -5,18 +5,17 @@ import type { FC } from "react";
 import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import type { AgeVerificationProvider } from "~/api/age-verification";
-import { ConnectionMetadata } from "~/api/connections";
-import type { ConnectionType } from "~/api/connections";
-import { byId, gendersOptions, languagesOptions } from "~/api/data";
-import type { EntitlementStore } from "~/api/subscription";
-import type { UserAgeVerification } from "~/api/user";
-import { activeEntitlements, premium } from "~/api/user";
+import type { AgeVerification, Entitlement } from "@flirtual/api-client";
+import type { User } from "~/api/user";
+import { ConnectionMetadata } from "~/connections";
+import type { ConnectionType } from "~/connections";
+import { byId, gendersOptions, languagesOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
 import { useMountTime } from "~/hooks/use-mount-time";
+import { usePlans } from "~/hooks/use-plans";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useOptionalSession } from "~/hooks/use-session";
-import { useUser } from "~/hooks/use-user";
+import { useActiveEntitlements, useUser } from "~/hooks/use-user";
 import { useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
 import { urls } from "~/urls";
@@ -29,7 +28,7 @@ import { ModeratorNoteDialog } from "./dialogs/moderator-note";
 import { ProfileModerationHistory } from "./moderation-history";
 import { getCountryName } from "./pill/country";
 
-function stripTimestamps(note: string | undefined): string {
+function stripTimestamps(note?: string | null): string {
 	if (!note) return "None";
 
 	const lines = note.split("\n");
@@ -40,9 +39,9 @@ function stripTimestamps(note: string | undefined): string {
 	return filteredLines.join("\n").trim() || "None";
 }
 
-const ageVerificationProviders: Array<AgeVerificationProvider> = ["yoti", "android", "apple"];
+const ageVerificationProviders: Array<AgeVerification["provider"]> = ["yoti", "android", "apple"];
 
-const ageVerificationLabels: Record<AgeVerificationProvider, string> = {
+const ageVerificationLabels: Record<AgeVerification["provider"], string> = {
 	yoti: "Yoti age verification",
 	android: "Google age range",
 	apple: "Apple age range"
@@ -55,7 +54,7 @@ const platformLabels: Record<string, string> = {
 	vision: "visionOS"
 };
 
-const storeLabels: Record<EntitlementStore, string> = {
+const storeLabels: Record<Entitlement["store"], string> = {
 	app_store: "App Store",
 	chargebee: "Chargebee",
 	play_store: "Play Store",
@@ -69,6 +68,8 @@ const loginMethodLabels: Record<string, string> = {
 	password: "Password",
 	passkey: "Passkey",
 	magic: "Magic link",
+	password_reset: "Password reset",
+	email_confirmation: "Email confirmation",
 	transfer: "Session transfer"
 };
 
@@ -78,16 +79,23 @@ function loginMethodLabel(method: string): string {
 		?? method;
 }
 
-function adult({ ageLower, ageUpper }: UserAgeVerification): boolean {
-	if (ageUpper != null && ageUpper < 18) return false;
-	return (ageLower ?? 18) >= 18;
+// Admins are sent the regions someone signs in from, other moderators only the countries.
+function loginLocations(user: User): Array<string> {
+	return user.login_regions ?? user.login_countries ?? [];
 }
 
-function formatAgeRange({ ageLower, ageUpper }: UserAgeVerification): string {
-	if (ageLower != null && ageUpper != null)
-		return ageLower === ageUpper ? String(ageLower) : `${ageLower}-${ageUpper}`;
-	if (ageLower != null) return `${ageLower}+`;
-	if (ageUpper != null) return `under ${ageUpper + 1}`;
+type UserAgeVerification = NonNullable<User["age_verifications"]>[number];
+
+function adult({ age_lower, age_upper }: UserAgeVerification): boolean {
+	if (age_upper != null && age_upper < 18) return false;
+	return (age_lower ?? 18) >= 18;
+}
+
+function formatAgeRange({ age_lower, age_upper }: UserAgeVerification): string {
+	if (age_lower != null && age_upper != null)
+		return age_lower === age_upper ? String(age_lower) : `${age_lower}-${age_upper}`;
+	if (age_lower != null) return `${age_lower}+`;
+	if (age_upper != null) return `under ${age_upper + 1}`;
 	return "18+";
 }
 
@@ -95,6 +103,19 @@ function formatAgeVerificationMethod({ method, declaration }: UserAgeVerificatio
 	const value = method ?? declaration;
 	return value ? `${value} ` : null;
 }
+
+// The plans someone's active entitlements are for, and the stores they came from.
+const PremiumPlans: FC<{ userId: string }> = ({ userId }) => {
+	const plans = usePlans();
+	const entitlements = useActiveEntitlements(userId);
+
+	return entitlements
+		?.map((entitlement) => {
+			const plan = plans.find(({ id }) => id === entitlement.plan_id);
+			return `${plan?.name ?? entitlement.plan_id} (${storeLabels[entitlement.store]})`;
+		})
+		.join(", ") ?? "Yes";
+};
 
 const HelpdeskLink: FC<{ email: string }> = ({ email }) => urls.moderation.helpdeskContact(email) && (
 	<Link
@@ -158,14 +179,14 @@ export const ProfileModeratorInfo: FC<{
 							<span
 								className={twMerge(
 									"cursor-pointer hover:underline",
-									user.moderatorNote && "text-yellow-600"
+									user.moderator_note && "text-yellow-600"
 								)}
 								onClick={() => {
 									const dialog = <ModeratorNoteDialog user={user} onClose={() => dialogs.remove(dialog)} />;
 									dialogs.add(dialog);
 								}}
 							>
-								{stripTimestamps(user.moderatorNote)}
+								{stripTimestamps(user.moderator_note)}
 							</span>
 						</span>
 					</div>
@@ -180,15 +201,15 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Legacy ID:</span>
 							{" "}
-							<CopyClick value={user.talkjsId}>
-								<span className="hover:underline">{user.talkjsId}</span>
+							<CopyClick value={user.talkjs_id}>
+								<span className="hover:underline">{user.talkjs_id}</span>
 							</CopyClick>
 						</span>
 						<span>
 							<span className="font-bold">Profile link:</span>
 							{" "}
-							<CopyClick value={user.slug}>
-								<span className="hover:underline">{user.slug}</span>
+							<CopyClick value={user.profile?.slug}>
+								<span className="hover:underline">{user.profile?.slug}</span>
 							</CopyClick>
 						</span>
 						<span>
@@ -198,7 +219,7 @@ export const ProfileModeratorInfo: FC<{
 								<span
 									className={twMerge(
 										"cursor-pointer hover:underline",
-										!user.emailConfirmedAt && "text-red-600"
+										!user.email_confirmed_at && "text-red-600"
 									)}
 								>
 									{user.email}
@@ -206,25 +227,25 @@ export const ProfileModeratorInfo: FC<{
 							</CopyClick>
 							{isAdmin && user.email && <HelpdeskLink email={user.email} />}
 						</span>
-						{user.previousEmail && (
+						{user.previous_email && (
 							<span>
 								<span className="font-bold">Previous email:</span>
 								{" "}
-								<CopyClick value={user.previousEmail}>
+								<CopyClick value={user.previous_email}>
 									<span className="cursor-pointer hover:underline">
-										{user.previousEmail}
+										{user.previous_email}
 									</span>
 								</CopyClick>
-								{isAdmin && <HelpdeskLink email={user.previousEmail} />}
+								{isAdmin && <HelpdeskLink email={user.previous_email} />}
 							</span>
 						)}
-						{user.previousPhoneNumber && (
+						{user.previous_phone_number && (
 							<span>
 								<span className="font-bold">Previous phone:</span>
 								{" "}
-								<CopyClick value={user.previousPhoneNumber}>
+								<CopyClick value={user.previous_phone_number}>
 									<span className="cursor-pointer hover:underline">
-										{user.previousPhoneNumber}
+										{user.previous_phone_number}
 									</span>
 								</CopyClick>
 							</span>
@@ -240,9 +261,9 @@ export const ProfileModeratorInfo: FC<{
 										:
 									</span>
 									{" "}
-									<CopyClick value={connection.displayName}>
+									<CopyClick value={connection.display_name}>
 										<span className="cursor-pointer hover:underline">
-											{connection.displayName}
+											{connection.display_name}
 										</span>
 									</CopyClick>
 								</span>
@@ -250,29 +271,29 @@ export const ProfileModeratorInfo: FC<{
 						})}
 					</div>
 					<div className="flex flex-col">
-						{user.createdAt && (
+						{user.created_at && (
 							<span>
 								<span className="font-bold">Registered:</span>
 								{" "}
-								<CopyClick value={user.createdAt}>
+								<CopyClick value={user.created_at}>
 									<DateTimeRelative
 										className="hover:underline"
-										value={user.createdAt}
+										value={user.created_at}
 									/>
 								</CopyClick>
 							</span>
 						)}
-						{user.activeAt && (
+						{user.exact_active_at && (
 							<span>
 								<span className="font-bold">Last login:</span>
 								{" "}
-								<CopyClick value={user.activeAt}>
+								<CopyClick value={user.exact_active_at}>
 									<DateTimeRelative
 										className="hover:underline"
-										value={user.activeAt}
+										value={user.exact_active_at}
 									/>
 								</CopyClick>
-								{user.lastLoginMethod && ` (${loginMethodLabel(user.lastLoginMethod)})`}
+								{user.last_login_method && ` (${loginMethodLabel(user.last_login_method)})`}
 							</span>
 						)}
 						<span>
@@ -290,8 +311,8 @@ export const ProfileModeratorInfo: FC<{
 							<span className="font-bold">Login locations:</span>
 							{" "}
 							<span>
-								{user.loginLocations && user.loginLocations.length > 0
-									? user.loginLocations
+								{loginLocations(user).length > 0
+									? loginLocations(user)
 											.map((location) => {
 												const parts = location.split(", ");
 												const country = parts.pop()!;
@@ -310,9 +331,9 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Date of birth:</span>
 							{" "}
-							<span>{user.bornAt}</span>
+							<span>{user.born_at}</span>
 						</span>
-						{user.ageVerifications
+						{user.age_verifications
 							?.toSorted((a, b) => ageVerificationProviders.indexOf(a.provider) - ageVerificationProviders.indexOf(b.provider))
 							.map((verification) => (
 								<span key={verification.provider}>
@@ -325,10 +346,10 @@ export const ProfileModeratorInfo: FC<{
 										{formatAgeRange(verification)}
 										{" "}
 										{formatAgeVerificationMethod(verification)}
-										<CopyClick value={verification.completedAt}>
+										<CopyClick value={verification.completed_at}>
 											<DateTimeRelative
 												className="hover:underline"
-												value={verification.completedAt}
+												value={verification.completed_at}
 											/>
 										</CopyClick>
 									</span>
@@ -356,7 +377,7 @@ export const ProfileModeratorInfo: FC<{
 									? (
 											<>
 												<Eye />
-												{user.tnsDiscordInBiography && (
+												{user.tns_discord_in_biography && (
 													<span className="text-red-600">
 														(hidden from non-visible users)
 													</span>
@@ -371,12 +392,12 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Banned:</span>
 							{" "}
-							{user.bannedAt
+							{user.banned_at
 								? (
-										<CopyClick value={user.bannedAt}>
+										<CopyClick value={user.banned_at}>
 											<DateTimeRelative
 												className="text-red-600 hover:underline"
-												value={user.bannedAt}
+												value={user.banned_at}
 											/>
 										</CopyClick>
 									)
@@ -387,12 +408,12 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Auto shadowbanned:</span>
 							{" "}
-							{user.autoShadowbannedAt
+							{user.auto_shadowbanned_at
 								? (
-										<CopyClick value={user.autoShadowbannedAt}>
+										<CopyClick value={user.auto_shadowbanned_at}>
 											<DateTimeRelative
 												className="text-red-600 hover:underline"
-												value={user.autoShadowbannedAt}
+												value={user.auto_shadowbanned_at}
 											/>
 										</CopyClick>
 									)
@@ -403,12 +424,12 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Warn shadowbanned:</span>
 							{" "}
-							{user.warnShadowbannedAt
+							{user.warn_shadowbanned_at
 								? (
-										<CopyClick value={user.warnShadowbannedAt}>
+										<CopyClick value={user.warn_shadowbanned_at}>
 											<DateTimeRelative
 												className="text-red-600 hover:underline"
-												value={user.warnShadowbannedAt}
+												value={user.warn_shadowbanned_at}
 											/>
 										</CopyClick>
 									)
@@ -419,12 +440,12 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Indef. shadowbanned:</span>
 							{" "}
-							{user.indefShadowbannedAt
+							{user.indef_shadowbanned_at
 								? (
-										<CopyClick value={user.indefShadowbannedAt}>
+										<CopyClick value={user.indef_shadowbanned_at}>
 											<DateTimeRelative
 												className="text-red-600 hover:underline"
-												value={user.indefShadowbannedAt}
+												value={user.indef_shadowbanned_at}
 											/>
 										</CopyClick>
 									)
@@ -435,12 +456,12 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Deactivated:</span>
 							{" "}
-							{user.deactivatedAt
+							{user.deactivated_at
 								? (
-										<CopyClick value={user.deactivatedAt}>
+										<CopyClick value={user.deactivated_at}>
 											<DateTimeRelative
 												className="text-red-600 hover:underline"
-												value={user.deactivatedAt}
+												value={user.deactivated_at}
 											/>
 										</CopyClick>
 									)
@@ -451,12 +472,10 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Premium:</span>
 							{" "}
-							{premium(user)
+							{user.premium
 								? (
 										<span className="text-green-600">
-											{activeEntitlements(user)
-												.map((entitlement) => `${entitlement.plan.name} (${storeLabels[entitlement.store]})`)
-												.join(", ")}
+											<PremiumPlans userId={user.id} />
 										</span>
 									)
 								: (
@@ -466,12 +485,12 @@ export const ProfileModeratorInfo: FC<{
 						<span>
 							<span className="font-bold">Payments banned:</span>
 							{" "}
-							{user.paymentsBannedAt
+							{user.payments_banned_at
 								? (
-										<CopyClick value={user.paymentsBannedAt}>
+										<CopyClick value={user.payments_banned_at}>
 											<DateTimeRelative
 												className="text-red-600"
-												value={user.paymentsBannedAt}
+												value={user.payments_banned_at}
 											/>
 										</CopyClick>
 									)
@@ -479,37 +498,37 @@ export const ProfileModeratorInfo: FC<{
 										<span>No</span>
 									)}
 						</span>
-						{user.retainedUntil && (
+						{user.retained_until && (
 							<span>
 								<span className="font-bold">Retained until:</span>
 								{" "}
-								<CopyClick value={user.retainedUntil}>
-									<DateTimeRelative className="text-orange-600" value={user.retainedUntil} />
+								<CopyClick value={user.retained_until}>
+									<DateTimeRelative className="text-orange-600" value={user.retained_until} />
 								</CopyClick>
 							</span>
 						)}
-						{user.deletedAt && (
+						{user.deleted_at && (
 							<span>
 								<span className="font-bold">Deleted:</span>
 								{" "}
-								<CopyClick value={user.deletedAt}>
-									<DateTimeRelative className="text-red-600" value={user.deletedAt} />
+								<CopyClick value={user.deleted_at}>
+									<DateTimeRelative className="text-red-600" value={user.deleted_at} />
 								</CopyClick>
 							</span>
 						)}
 						<span>
 							<span className="font-bold">Discord in bio:</span>
 							{" "}
-							{user.tnsDiscordInBiography
+							{user.tns_discord_in_biography
 								? (
-										<CopyClick value={user.tnsDiscordInBiography}>
+										<CopyClick value={user.tns_discord_in_biography}>
 											<DateTimeRelative
 												className={
-													new Date(user.tnsDiscordInBiography).getTime() > now
+													new Date(user.tns_discord_in_biography).getTime() > now
 														? "text-orange-600"
 														: "text-red-600"
 												}
-												value={user.tnsDiscordInBiography}
+												value={user.tns_discord_in_biography}
 											/>
 										</CopyClick>
 									)
@@ -521,28 +540,28 @@ export const ProfileModeratorInfo: FC<{
 					<span>
 						<span className="font-bold">Warning (visible to user):</span>
 						{" "}
-						<span className={user.moderatorMessage && "text-yellow-600"}>
-							{user.moderatorMessage ?? "None"}
+						<span className={user.moderator_message ? "text-yellow-600" : undefined}>
+							{user.moderator_message ?? "None"}
 						</span>
 					</span>
-					{user.matchCount != null && user.blockedByCount != null && (
+					{user.match_count != null && user.blocked_by_count != null && (
 						<div className="flex flex-col">
 							<span>
 								<span className="font-bold">Matches:</span>
 								{" "}
-								<span>{user.matchCount}</span>
+								<span>{user.match_count}</span>
 							</span>
 							<span>
 								<span className="font-bold">Blocked by:</span>
 								{" "}
-								<span>{user.blockedByCount}</span>
+								<span>{user.blocked_by_count}</span>
 							</span>
 							<span>
 								<span className="font-bold">Ratio:</span>
 								{" "}
 								<span>
-									{user.matchCount > 0
-										? (user.blockedByCount / user.matchCount).toFixed(3)
+									{user.match_count > 0
+										? (user.blocked_by_count / user.match_count).toFixed(3)
 										: "N/A"}
 								</span>
 							</span>
@@ -591,9 +610,9 @@ export const ProfileModeratorInfo: FC<{
 								<InlineLink
 									className="underline"
 									highlight={false}
-									href={urls.moderation.revenuecatCustomer(user.revenuecatId)}
+									href={urls.moderation.revenuecatCustomer(user.revenuecat_id)}
 								>
-									{user.revenuecatId}
+									{user.revenuecat_id}
 								</InlineLink>
 							</span>
 							<span>
@@ -602,9 +621,9 @@ export const ProfileModeratorInfo: FC<{
 								<InlineLink
 									className="underline"
 									highlight={false}
-									href={urls.moderation.chargebeeCustomer(user.chargebeeId)}
+									href={urls.moderation.chargebeeCustomer(user.chargebee_id)}
 								>
-									{user.chargebeeId}
+									{user.chargebee_id}
 								</InlineLink>
 							</span>
 							<span>
@@ -613,9 +632,9 @@ export const ProfileModeratorInfo: FC<{
 								<InlineLink
 									className="underline"
 									highlight={false}
-									href={`https://dashboard.stripe.com/customers/${user.stripeId}`}
+									href={`https://dashboard.stripe.com/customers/${user.stripe_id}`}
 								>
-									{user.stripeId}
+									{user.stripe_id}
 								</InlineLink>
 							</span>
 						</div>

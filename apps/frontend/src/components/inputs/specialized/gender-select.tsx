@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { gendersOptions } from "~/api/data";
+import { gendersOptions } from "~/data";
 import type { InputProps } from "~/hooks/use-input-form";
 import { useLocale } from "~/i18n";
 
@@ -55,7 +55,7 @@ export function InputGenderSelect({ value, onChange, ...props }: InputGenderSele
 					{...props}
 					options={genders.map((gender) => ({
 						definition: gender.definition,
-						definitionLink: gender.definitionLink,
+						definitionLink: gender.definition_link,
 						hidden:
 							simpleIds.has(gender.id)
 							|| (!others.includes(gender.id)

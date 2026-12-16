@@ -33,10 +33,10 @@ export function toLocalDateString(date: Date): string {
 
 // Returns a Date whose UTC fields hold the wall-clock time in `timezone`, so it can be
 // formatted or shifted without relying on the device's own timezone.
-export function wallClockInTimezone(date: Date, timezone?: string): Date {
+export function wallClockInTimezone(date: Date, timezone?: string | null): Date {
 	const parts = Object.fromEntries(
 		new Intl.DateTimeFormat("en-US", {
-			timeZone: timezone,
+			timeZone: timezone ?? undefined,
 			hourCycle: "h23",
 			year: "numeric",
 			month: "2-digit",

@@ -1,13 +1,24 @@
 defmodule Flirtual.Listmonk do
   use Flirtual.Logger, :listmonk
 
-  alias Flirtual.Repo
-  alias Flirtual.User
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.User
 
-  import Ecto.Changeset
+  require Ash.Query
 
   defp config(key) do
     Application.get_env(:flirtual, Flirtual.Listmonk)[key]
+  end
+
+  def configured?, do: Enum.all?([:url, :username, :password], &(config(&1) not in [nil, ""]))
+
+  @doc "Brings each user's Listmonk subscriber in line with their account: `:ok`, or the first error."
+  def sync_users(user_ids) do
+    User
+    |> Ash.Query.filter(id in ^user_ids)
+    |> Ash.read!(load: [:profile, preferences: :email_notifications], authorize?: false)
+    |> Enum.map(&update_subscriber/1)
+    |> Enum.find(:ok, &match?({:error, _}, &1))
   end
 
   def new_url(pathname, query) do
@@ -96,7 +107,7 @@ defmodule Flirtual.Listmonk do
   def create_subscriber(%User{} = user) do
     body = %{
       "email" => user.email,
-      "name" => user.profile[:display_name] || "_",
+      "name" => display_name(user),
       "status" => "enabled",
       "preconfirm_subscriptions" => true,
       "lists" => get_subscriber_lists(user)
@@ -106,20 +117,13 @@ defmodule Flirtual.Listmonk do
       {:ok, %Req.Response{status: 200, body: body}} ->
         data = Jason.decode!(body)["data"]
 
-        with {:ok, _} <-
-               change(user, %{listmonk_id: data["id"]})
-               |> Repo.update() do
-          {:ok, data}
-        end
+        with {:ok, _} <- Accounts.record_listmonk_subscriber(user, data["id"]), do: {:ok, data}
 
       {:ok, %Req.Response{status: 409, body: "{\"message\":\"E-mail already exists.\"}\n"}} ->
         case get_subscriber_by_email(user.email) do
           {:ok, %{"id" => listmonk_id} = subscriber} ->
-            with {:ok, _} <-
-                   change(user, %{listmonk_id: listmonk_id})
-                   |> Repo.update() do
-              {:ok, subscriber}
-            end
+            with {:ok, _} <- Accounts.record_listmonk_subscriber(user, listmonk_id),
+                 do: {:ok, subscriber}
 
           _ ->
             :error
@@ -134,15 +138,23 @@ defmodule Flirtual.Listmonk do
     end
   end
 
+  def update_subscriber(%User{deleted_at: deleted_at, listmonk_id: nil})
+      when not is_nil(deleted_at) do
+    {:ok, nil}
+  end
+
+  def update_subscriber(%User{deleted_at: deleted_at} = user) when not is_nil(deleted_at) do
+    with {:ok, _} <- delete_subscriber(user),
+         do: Accounts.record_listmonk_subscriber(user, nil)
+  end
+
   def update_subscriber(%User{email_confirmed_at: nil, listmonk_id: nil}) do
     {:ok, nil}
   end
 
   def update_subscriber(%User{email_confirmed_at: nil} = user) do
-    with {:ok, _} <- delete_subscriber(user) do
-      change(user, %{listmonk_id: nil})
-      |> Repo.update()
-    end
+    with {:ok, _} <- delete_subscriber(user),
+         do: Accounts.record_listmonk_subscriber(user, nil)
   end
 
   # User isn't an existing Listmonk subscriber, create one.
@@ -163,11 +175,8 @@ defmodule Flirtual.Listmonk do
 
         case get_subscriber_by_email(user.email) do
           {:ok, %{"id" => listmonk_id} = subscriber} ->
-            with {:ok, user} <-
-                   change(user, %{listmonk_id: listmonk_id})
-                   |> Repo.update() do
-              put_subscriber(user, listmonk_id, subscriber)
-            end
+            with {:ok, user} <- Accounts.record_listmonk_subscriber(user, listmonk_id),
+                 do: put_subscriber(user, listmonk_id, subscriber)
 
           {:ok, nil} ->
             create_subscriber(user)
@@ -183,7 +192,7 @@ defmodule Flirtual.Listmonk do
 
     body = %{
       "email" => user.email,
-      "name" => user.profile[:display_name] || "_",
+      "name" => display_name(user),
       "status" => status,
       "preconfirm_subscriptions" => true,
       "lists" => get_subscriber_lists(user)
@@ -199,20 +208,26 @@ defmodule Flirtual.Listmonk do
     end
   end
 
-  def delete_subscriber(%User{listmonk_id: nil}) do
+  defp display_name(%{profile: %{display_name: name}}) when is_binary(name), do: name
+  defp display_name(_), do: "_"
+
+  @doc "Deletes the subscriber of a user, or of one who was deleted: anything with `listmonk_id` and `email`."
+  def delete_subscriber(%{listmonk_id: nil}) do
     {:ok, nil}
   end
 
-  def delete_subscriber(%User{listmonk_id: listmonk_id} = user) when is_integer(listmonk_id) do
+  def delete_subscriber(%{listmonk_id: listmonk_id, email: email}) when is_integer(listmonk_id) do
     with :error <- delete_subscriber_by_id(listmonk_id) do
-      delete_subscriber_by_email(user)
+      delete_subscriber_by_email(email)
     end
   end
 
   # Listmonk returns 400 when a subscriber isn't found. If the id is stale, the
   # address may still resolve to a different one. Delete it if so, otherwise the
   # subscriber has already been deleted.
-  defp delete_subscriber_by_email(%User{email: email}) do
+  defp delete_subscriber_by_email(nil), do: {:ok, nil}
+
+  defp delete_subscriber_by_email(email) do
     case get_subscriber_by_email(email) do
       {:ok, nil} -> {:ok, nil}
       {:ok, %{"id" => listmonk_id}} -> delete_subscriber_by_id(listmonk_id)

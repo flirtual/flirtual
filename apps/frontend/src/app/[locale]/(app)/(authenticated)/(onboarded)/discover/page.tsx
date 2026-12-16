@@ -1,9 +1,9 @@
 import invariant from "tiny-invariant";
 
-import { prospectKinds } from "~/api/matchmaking";
 import { preloadProfileData } from "~/components/profile";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
+import { prospectKinds } from "~/matchmaking";
 import { metaMerge, rootMeta } from "~/meta";
 import { preload, queueFetcher, queueKey } from "~/query";
 

@@ -38,7 +38,7 @@ export const FinishProgress: React.FC<{ page: FinishPage }> = ({ page }) => {
 
 	const profile = session?.user.profile;
 	const locked
-		= !profile?.displayName
+		= !profile?.display_name
 			|| !profile.biography
 			|| profile.images.length === 0;
 

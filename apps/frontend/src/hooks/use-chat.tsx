@@ -4,10 +4,11 @@ import type { Channel } from "phoenix";
 import { useEffect, useMemo, useState } from "react";
 import type { FC, PropsWithChildren } from "react";
 
-import { Conversation } from "~/api/conversations";
+import { createChatToken } from "@flirtual/api-client";
 import { apiOrigin } from "~/const";
-import { conversationKey, conversationsKey, invalidate } from "~/query";
+import { conversationsKey, invalidate } from "~/query";
 
+import { conversationKey } from "./use-conversations";
 import { useOptionalSession } from "./use-session";
 import { UnreadConversationContext } from "./use-unread-conversations";
 import type { UnreadConversation } from "./use-unread-conversations";
@@ -19,11 +20,11 @@ let tokenRequest: Promise<void> | null = null;
 let tokenTimer: ReturnType<typeof setTimeout> | undefined;
 
 function refreshToken() {
-	tokenRequest ??= Conversation.token()
-		.then((response) => {
-			token = response.token;
+	tokenRequest ??= createChatToken()
+		.then(({ data }) => {
+			token = data.token;
 			clearTimeout(tokenTimer);
-			tokenTimer = setTimeout(() => void refreshToken(), response.expiresIn * 750);
+			tokenTimer = setTimeout(() => void refreshToken(), data.expires_in * 750);
 		})
 		.catch(() => {})
 		.finally(() => (tokenRequest = null));

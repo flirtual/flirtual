@@ -6,9 +6,6 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import type {
-	ProspectKind,
-} from "~/api/matchmaking";
 import type { Relationship } from "~/api/user/relationship";
 import { cssVariableHex } from "~/colors";
 import { Button } from "~/components/button";
@@ -21,6 +18,9 @@ import { useMinimumDuration } from "~/hooks/use-minimum-duration";
 import { useNativeActions } from "~/hooks/use-native-actions";
 import { useQueue } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
+import type {
+	ProspectKind,
+} from "~/matchmaking";
 import { relationshipKey, useQueryState } from "~/query";
 
 import { HomieInstead } from "./homie-instead";
@@ -96,7 +96,7 @@ export const QueueActions: FC<{
 	// They're not looking for our gender, so we disable Like and offer to Homie
 	// instead. Only for profiles carried over from Homie Mode or direct profile
 	// links.
-	const genderMismatch = homieMode && mode === "love" && !!explicitUserId && relationship?.prefersMyGender === false;
+	const genderMismatch = homieMode && mode === "love" && !!explicitUserId && relationship?.prefers_my_gender === false;
 	const [homieInstead, setHomieInstead] = useState(false);
 
 	const tooFast = useMinimumDuration(mutating, ms("1s"));

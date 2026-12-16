@@ -6,17 +6,14 @@ import { useInView } from "react-intersection-observer";
 import { useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { banReasonsOptions, deleteReasonsOptions, reportReasonsOptions, warnReasonsOptions } from "~/api/data";
-import {
-	ModerationEvent
-} from "~/api/moderation-event";
-import type { ModerationEventType } from "~/api/moderation-event";
-import { Report } from "~/api/report";
+import { listModerationEvents, listReports, reviewModerationEvent, reviewReport } from "@flirtual/api-client";
+import type { ModerationEvent } from "@flirtual/api-client";
 import { InputCheckbox, InputLabel, InputSwitch, InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
 import { ModerationEntryCard, toModerationEntries } from "~/components/moderation-entry";
 import type { ModerationEntry } from "~/components/moderation-entry";
 import { Tabs } from "~/components/tabs";
+import { banReasonsOptions, deleteReasonsOptions, reportReasonsOptions, warnReasonsOptions } from "~/data";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
@@ -24,6 +21,8 @@ import { invalidate } from "~/query";
 import type { ModerationQueueTab } from "~/urls";
 
 import { ReportsTab, UserDisplayName } from "./reports";
+
+type ModerationEventType = ModerationEvent["type"];
 
 type Category = Exclude<ModerationQueueTab, "all" | "reports">;
 
@@ -110,7 +109,7 @@ const typeLabels: Record<ModerationEventType, string> = {
 	account_retained: "Account Retained"
 };
 
-// ModerationEvent's @duplicate_types.
+// Moderation.Event's @duplicate_types.
 const duplicateKinds = [
 	{ type: "display name", label: "Display Name" },
 	{ type: "username", label: "Username" },
@@ -190,10 +189,32 @@ async function fetchQueuePage(
 ) {
 	const [events, reports] = await Promise.all([
 		types.length > 0
-			? ModerationEvent.search({ types, eventId, search, reasonIds: reasonIds.events, excludedDuplicateTypes, reviewed, order, limit: pageSize, cursor })
+			? listModerationEvents({
+					query: {
+						types,
+						event_id: eventId,
+						search,
+						reason_ids: reasonIds.events,
+						excluded_duplicate_types: excludedDuplicateTypes,
+						reviewed,
+						order,
+						limit: pageSize,
+						cursor
+					}
+				}).then(({ data }) => data.results)
 			: [],
 		includeReports
-			? Report.list({ search, reasonIds: reasonIds.reports, reviewed, indefShadowbanned, order, limit: pageSize, cursor })
+			? listReports({
+					query: {
+						search,
+						reason_ids: reasonIds.reports,
+						reviewed,
+						indef_shadowbanned: indefShadowbanned,
+						order,
+						limit: pageSize,
+						cursor
+					}
+				}).then(({ data }) => data.results)
 			: []
 	]);
 
@@ -231,8 +252,8 @@ const QueueList: FC<{ options: QueueOptions }> = ({ options }) => {
 
 	const review = async (entry: ModerationEntry) => {
 		try {
-			if (entry.kind === "event") await ModerationEvent.review(entry.id);
-			else await Report.clear(entry.id);
+			if (entry.kind === "event") await reviewModerationEvent({ path: { event_id: entry.id } });
+			else await reviewReport({ path: { report_id: entry.id } });
 		}
 		catch (reason) {
 			toasts.addError(reason);
@@ -426,12 +447,12 @@ export const ModerationQueue: FC = () => {
 							<ReportsTab
 								options={{
 									reviewed,
-									indefShadowbanned,
+									indef_shadowbanned: indefShadowbanned,
 									search: deferredSearch,
-									reasonIds: reasonIds.reports,
+									reason_ids: reasonIds.reports,
 									order,
-									...(targetId && { targetId }),
-									...(userId && { userId })
+									...(targetId && { target_id: targetId }),
+									...(userId && { user_id: userId })
 								}}
 								filtered={filtered}
 							/>

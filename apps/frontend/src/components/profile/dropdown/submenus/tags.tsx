@@ -1,6 +1,8 @@
 import type { FC, PropsWithChildren } from "react";
 
-import { User, userTagNames, userTags } from "~/api/user";
+import { addUserTag, removeUserTag } from "@flirtual/api-client";
+import type { User } from "~/api/user";
+import { userTagNames, userTags } from "~/api/user";
 import {
 	DropdownMenuCheckboxItem,
 	DropdownMenuLabel,
@@ -10,7 +12,8 @@ import {
 } from "~/components/dropdown";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, sessionKey, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
+import { invalidate, sessionKey } from "~/query";
 
 export const ProfileDropdownTagsSubmenu: FC<
 	PropsWithChildren<{ user: User }>
@@ -32,11 +35,11 @@ export const ProfileDropdownTagsSubmenu: FC<
 							checked={active}
 							onCheckedChange={async () => {
 								await (active
-									? User.removeTag(user.id, tag)
-									: User.addTag(user.id, tag)
+									? removeUserTag({ path: { user_id: user.id, tag } })
+									: addUserTag({ path: { user_id: user.id, tag } })
 								).catch(toasts.addError);
 
-								await invalidate({ queryKey: userKey(user.id) });
+								await standingChanged(user.id);
 								if (user.id === session.user.id)
 									await invalidate({ queryKey: sessionKey() });
 								toasts.add(`${active ? "Removed" : "Added"} ${userTagNames[tag]} tag`);

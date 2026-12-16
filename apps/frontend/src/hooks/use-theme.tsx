@@ -1,6 +1,6 @@
-import type { Session } from "~/api/auth";
-import { Preferences } from "~/api/user/preferences";
-import type { PreferenceTheme } from "~/api/user/preferences";
+import { updatePreferences } from "@flirtual/api-client";
+import type { Preferences } from "@flirtual/api-client";
+import type { Session } from "~/api/user";
 import { getPreferences } from "~/preferences";
 import { mutate, sessionKey, useMutation } from "~/query";
 
@@ -11,6 +11,9 @@ import { getSession } from "./use-session";
 export type Theme = "dark" | "light";
 export type LocalTheme = "system" | Theme;
 export type ThemeStyle = "default" | "friend";
+
+export type PreferenceTheme = Preferences["theme"];
+export const themes = ["light", "dark", "system"] as const satisfies ReadonlyArray<PreferenceTheme>;
 
 declare global {
 	// eslint-disable-next-line vars-on-top
@@ -34,9 +37,6 @@ export async function getTheme(): Promise<Theme> {
 
 export function useTheme() {
 	const [localTheme, setLocalTheme] = usePreferences<PreferenceTheme>("theme", globalThis.localTheme ?? "system");
-
-	// const session = useOptionalSession();
-	// const sessionTheme = session?.user.preferences?.theme;
 
 	const prefersDark = useMediaQuery("(prefers-color-scheme: dark)", false);
 
@@ -70,7 +70,7 @@ export function useTheme() {
 			const session = await getSession();
 			if (!session) return;
 
-			await Preferences.update(session.user.id, { theme });
+			await updatePreferences({ path: { user_id: session.user.id }, body: { theme } });
 		},
 	});
 
@@ -79,7 +79,6 @@ export function useTheme() {
 		mutateAsync,
 		{
 			prefersDark,
-			// sessionTheme,
 			localTheme
 		}
 	] as const;

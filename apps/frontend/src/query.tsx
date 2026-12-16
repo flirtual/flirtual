@@ -1,99 +1,112 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { QueryFunctionContext, QueryKey, QueryState, UseMutationOptions, UseQueryOptions } from "@tanstack/react-query";
-import { useMutation as _useMutation, useQuery as _useQuery, hashKey, MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import i18n from "i18next";
+import { useMutation as _useMutation, useQuery as _useQuery, hashKey, MutationCache, QueryCache, QueryClient, QueryClientProvider, queryOptions } from "@tanstack/react-query";
 import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
+import { apiErrorCode, getConfig, getProfile, getQueue, getRelationship, getSession, getUser, listTimezones } from "@flirtual/api-client";
+import type { GetConfigResponse } from "@flirtual/api-client";
+import { getConfigQueryKey, listTimezonesQueryKey } from "@flirtual/api-client/react-query";
+
 import { getAgeRange } from "./age-range";
-import { AgeVerification } from "./api/age-verification";
-import { Authentication } from "./api/auth";
 import { isWretchError } from "./api/common";
-import type { Issue } from "./api/common";
-import { Config } from "./api/config";
-import { Conversation } from "./api/conversations";
-import type { ProspectKind, QueueIssue } from "./api/matchmaking";
-import { Matchmaking } from "./api/matchmaking";
-import { Plan } from "./api/plan";
-import { listTimezones } from "./api/timezones";
-import { User } from "./api/user";
-import { Personality } from "./api/user/profile/personality";
+import { sessionInclude, userInclude } from "./api/user";
+import type { Session, User } from "./api/user";
 import { reportAppOutdated } from "./capacitor";
 import { development, server } from "./const";
 import { log as _log } from "./log";
+import type { ProspectKind, QueueIssue, QueueResponse } from "./matchmaking";
 import { getPreferences } from "./preferences";
 import { isUid } from "./utilities";
 
-export const configKey = () => ["config"] as const;
-export async function configFetcher({ signal }: QueryFunctionContext<ReturnType<typeof configKey>>) {
-	const previous = queryClient.getQueryData<Config>(configKey());
-	const config = await Config.get({ ...signal });
+// A new data version means every list of `packages/data` entries changed with it.
+export function configOptions() {
+	return queryOptions({
+		queryKey: getConfigQueryKey(),
+		queryFn: async ({ queryKey, signal }) => {
+			const previous = queryClient.getQueryData<GetConfigResponse>(queryKey);
+			const { data: config } = await getConfig({ signal });
 
-	if (previous && previous.dataVersion !== config.dataVersion)
-		void queryClient.invalidateQueries({ queryKey: ["data"] });
+			if (previous && previous.data_version !== config.data_version)
+				void queryClient.invalidateQueries({ queryKey: ["data"] });
 
-	return config;
+			return config;
+		}
+	});
 }
 
 export const sessionKey = () => ["session"] as const;
-export function sessionFetcher({ signal }: QueryFunctionContext<ReturnType<typeof sessionKey>>) {
-	return Authentication.getOptionalSession({ ...signal });
+
+// Signed out is no session: the API answers 404.
+export async function sessionFetcher({ signal }: QueryFunctionContext<ReturnType<typeof sessionKey>>) {
+	const { data, error, response } = await getSession({ query: { include: sessionInclude }, signal, throwOnError: false });
+	if (response?.status === 404) return null;
+	if (!data) throw error;
+	return data as Session;
 }
 
 export const ageRangeKey = () => ["age-range"] as const;
 export const ageRangeFetcher = () => getAgeRange();
 
-export const ageVerificationKey = () => ["age-verification"] as const;
-export const ageVerificationFetcher = () => AgeVerification.get();
-
-export const timezonesKey = () => ["timezones"] as const;
-export function timezonesFetcher({ signal }: QueryFunctionContext<ReturnType<typeof timezonesKey>>) {
-	return listTimezones({ signal });
+// Timezones change with tzdb releases, so a day is fresh enough.
+export function timezonesOptions() {
+	return queryOptions({
+		queryKey: listTimezonesQueryKey(),
+		queryFn: async ({ signal }) => (await listTimezones({ signal })).data,
+		staleTime: ms("1d")
+	});
 }
 
 export const userKey = (userId?: string | null) => ["user", userId || null] as const;
-export function userFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof userKey>>) {
+
+// The user a key names, by id or by their profile's slug. Someone nobody may see, or who
+// doesn't exist, is null.
+export async function userFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof userKey>>) {
 	if (!userId) return null;
 
-	return isUid(userId)
-		? User.get(userId, { signal })
-		: User.getBySlug(userId, { signal });
+	const id = isUid(userId) ? userId : await profileUserId(userId, signal);
+	if (!id) return null;
+
+	const { data, error, response } = await getUser({ path: { user_id: id }, query: { include: userInclude }, signal, throwOnError: false });
+	if (response?.status === 404 || response?.status === 400) return null;
+	if (!data) throw error;
+	return data as User;
+}
+
+async function profileUserId(slug: string, signal: AbortSignal) {
+	const { data, error, response } = await getProfile({ path: { profile_id: slug }, signal, throwOnError: false });
+	if (response?.status === 404 || response?.status === 400) return null;
+	if (!data) throw error;
+	return data.user_id;
 }
 
 export const relationshipKey = (userId: string) => ["relationship", userId] as const;
-export function relationshipFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof relationshipKey>>) {
-	return User.getRelationship(userId, { signal });
+export async function relationshipFetcher({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof relationshipKey>>) {
+	if (!isUid(userId)) return null;
+	const { data } = await getRelationship({ path: { user_id: userId }, signal });
+	return data;
 }
-
-export const userCountKey = () => ["user-count"] as const;
-export const userCountFetcher = ({ signal }: QueryFunctionContext<ReturnType<typeof userCountKey>>) => User.getApproximateCount({ signal });
 
 export const queueKey = (kind: ProspectKind) => ["queue", kind] as const;
 export function queueFetcher({ queryKey: [, kind], signal }: QueryFunctionContext<ReturnType<typeof queueKey>>) {
-	return Matchmaking.queue(kind, { signal })
-		.catch((reason) => {
-			if (!isWretchError(reason)) throw reason;
-			const issue = reason.json as Issue;
+	return fetchQueue(kind, signal);
+}
 
-			if (!["confirm_email", "finish_profile"].includes(issue.error)) throw reason;
-			return issue as QueueIssue;
+// A queue, or what someone in trial must do before they see one.
+export function fetchQueue(kind: ProspectKind, signal?: AbortSignal): Promise<QueueResponse> {
+	return getQueue({ path: { kind }, signal })
+		.then(({ data }) => data)
+		.catch((reason: unknown) => {
+			const code = apiErrorCode(reason);
+			if (code !== "confirm_email" && code !== "finish_profile") throw reason;
+			return { error: code } satisfies QueueIssue;
 		});
 }
 
 export const likesYouKey = (filters?: { kind?: string; gender?: string }) => ["likes-you", filters ?? {}] as const;
-export const likesYouPreviewKey = () => ["likes-you-preview"] as const;
 
 export const conversationsKey = () => ["conversations"] as const;
-
-export const conversationKey = (conversationId: string) => ["conversation", conversationId] as const;
-export const conversationFetcher = async ({ queryKey: [, conversationId], signal }: QueryFunctionContext<ReturnType<typeof conversationKey>>) => Conversation.get(conversationId, { signal });
-
-export const plansKey = (locale: string = i18n.language) => ["plans", locale] as const;
-export const plansFetcher = ({ queryKey: [, locale], signal }: QueryFunctionContext<ReturnType<typeof plansKey>>) => Plan.list(locale, { signal });
-
-export const personalityKey = (userId: string) => ["personality", userId] as const;
-export const personalityFetcher = ({ queryKey: [, userId], signal }: QueryFunctionContext<ReturnType<typeof personalityKey>>) => Personality.get(userId, { signal });
 
 export const preferencesKey = (key: string) => ["preferences", key] as const;
 export function preferencesFetcher<T>({ queryKey: [, key] }: QueryFunctionContext<ReturnType<typeof preferencesKey>>) {
@@ -105,10 +118,8 @@ export async function preloadAll() {
 
 	await Promise.all([
 		// `staleTime: 0` to force a refetch on every hard-reload.
-		preload({ queryKey: configKey(), queryFn: configFetcher, staleTime: 0 }),
+		preload({ ...configOptions(), staleTime: 0 }),
 		preload({ queryKey: sessionKey(), queryFn: sessionFetcher, staleTime: 0 }),
-
-		preload({ queryKey: plansKey(), queryFn: plansFetcher }),
 
 		preload({ queryKey: ageRangeKey(), queryFn: ageRangeFetcher, staleTime: Number.POSITIVE_INFINITY })
 	]).catch((reason) => {
@@ -130,6 +141,9 @@ export const queryClient = new QueryClient({
 				: (attempt, error) => {
 						if (error.name === "TimeoutError") return true;
 						if (isWretchError(error) && [400, 401, 403, 429].includes(error.status)) return false;
+						// The generated client throws the API's error body, which carries no status.
+						const code = apiErrorCode(error);
+						if (code !== undefined && code !== "internal_error") return false;
 						return true;
 					},
 			retryDelay: (attempt) => Math.min(100 * 2 ** attempt, 60000),
@@ -163,25 +177,30 @@ export async function evictQueries() {
 	await queryClient.resetQueries();
 }
 
-export function useQuery<
-	T = unknown,
-	Key extends QueryKey = ReadonlyArray<unknown>
->(options: Omit<UseQueryOptions<T, Error, T, Key>, "placeholderData">): T;
+// Errors are typed as their query function throws them: the API's `Errors` for the generated
+// client's options.
 export function useQuery<
 	T = unknown,
 	Key extends QueryKey = ReadonlyArray<unknown>,
-	P = unknown
->(options: { placeholderData: P } & Omit<UseQueryOptions<T, Error, T, Key>, "placeholderData">): P | T;
+	E = Error
+>(options: Omit<UseQueryOptions<T, E, T, Key>, "placeholderData">): T;
 export function useQuery<
 	T = unknown,
-	Key extends QueryKey = ReadonlyArray<unknown>
+	Key extends QueryKey = ReadonlyArray<unknown>,
+	P = unknown,
+	E = Error
+>(options: { placeholderData: P } & Omit<UseQueryOptions<T, E, T, Key>, "placeholderData">): P | T;
+export function useQuery<
+	T = unknown,
+	Key extends QueryKey = ReadonlyArray<unknown>,
+	E = Error
 >({
 	queryKey,
 	queryFn,
 	placeholderData,
 	enabled = true,
 	...options
-}: UseQueryOptions<T, Error, T, Key>): unknown {
+}: UseQueryOptions<T, E, T, Key>): unknown {
 	useDebugValue(queryKey);
 
 	if (!enabled && placeholderData === undefined)
@@ -223,11 +242,11 @@ export function useQueryState<T>(queryKey: QueryKey): Partial<QueryState<T>> {
 	) || emptyQueryState;
 }
 
-export function useMutation<T = unknown, Variables = void, Context = unknown>({
+export function useMutation<T = unknown, Variables = void, Context = unknown, TError = Error>({
 	mutationKey,
 	onSuccess,
 	...options
-}: UseMutationOptions<T, Error, Variables, Context>) {
+}: UseMutationOptions<T, TError, Variables, Context>) {
 	useDebugValue(mutationKey);
 
 	return _useMutation({

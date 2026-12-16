@@ -1,7 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { premium, User } from "~/api/user";
+import { reactivateUserMutation } from "@flirtual/api-client/react-query";
 import { Button } from "~/components/button";
 import {
 	Form,
@@ -12,7 +12,7 @@ import { ModelCard } from "~/components/model-card";
 import { usePurchase } from "~/hooks/use-purchase";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { throwRedirect } from "~/redirect";
 import { urls } from "~/urls";
 
@@ -23,8 +23,9 @@ export const ReactivationForm: React.FC = () => {
 	const { t } = useTranslation();
 
 	const toasts = useToast();
+	const { mutateAsync: reactivateUser } = useMutation(reactivateUserMutation());
 
-	if (!user.deactivatedAt)
+	if (!user.deactivated_at)
 		throwRedirect(urls.settings.deactivateAccount);
 
 	return (
@@ -38,20 +39,15 @@ export const ReactivationForm: React.FC = () => {
 				fields={{}}
 				requireChange={false}
 				onSubmit={async () => {
-					const newUser = await User.reactivate(user.id);
-					await mutate<Session>(
-						sessionKey(),
-						(session) => session
-							? { ...session, user: newUser }
-							: session
-					);
+					await reactivateUser({ path: { user_id: user.id } });
+					await invalidate({ queryKey: sessionKey() });
 
 					toasts.add(t("reactivated_account"));
 				}}
 			>
 				{() => (
 					<>
-						{premium(user) && (
+						{!!user.premium && (
 							<div className="mb-8 flex flex-col items-start gap-2">
 								<p>
 									⚠️

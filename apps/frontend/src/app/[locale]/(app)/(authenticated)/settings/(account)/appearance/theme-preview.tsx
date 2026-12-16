@@ -7,8 +7,6 @@ import { twMerge } from "tailwind-merge";
 import DarkThemeImage from "@flirtual/assets/themes/dark.png";
 import LightThemeImage from "@flirtual/assets/themes/light.png";
 import SystemThemeImage from "@flirtual/assets/themes/system.png";
-import { PreferenceThemes } from "~/api/user/preferences";
-import type { PreferenceTheme } from "~/api/user/preferences";
 import { Image } from "~/components/image";
 import {
 	Select,
@@ -16,7 +14,8 @@ import {
 	SelectItem
 } from "~/components/inputs/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
-import { useTheme } from "~/hooks/use-theme";
+import { themes, useTheme } from "~/hooks/use-theme";
+import type { PreferenceTheme } from "~/hooks/use-theme";
 
 const themeImages: Record<PreferenceTheme, string> = {
 	light: LightThemeImage,
@@ -86,7 +85,7 @@ export const InlineThemeSelect: React.FC<{ className?: string }> = ({ className 
 				<ChevronDown className="inline-block size-em" />
 			</RadixSelectTrigger>
 			<SelectContent label={t(theme)}>
-				{PreferenceThemes.map((value) => (
+				{themes.map((value) => (
 					<SelectItem
 						key={value}
 						className="flex w-full items-center gap-2"

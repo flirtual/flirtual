@@ -3,12 +3,12 @@ import type { QueryKey, UseSuspenseQueryOptions } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { byId } from "~/api/data";
 import type { User } from "~/api/user";
 import type { GameStoreLink } from "~/components/game-stores";
 import { GameStoreLinks } from "~/components/game-stores";
 import { InlineLink } from "~/components/inline-link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
+import { byId } from "~/data";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useLocale } from "~/i18n";
 
@@ -24,10 +24,10 @@ interface EntryText {
 
 interface PillEntryListProps<T extends EntryText, Key extends QueryKey> {
 	options: (parameters: { locale: string }) => UseSuspenseQueryOptions<Array<T>, Error, Array<T>, Key>;
-	ids?: Array<string>;
+	ids?: Array<string> | null;
 	user: User;
 	href?: string;
-	activeIds?: Array<string>;
+	activeIds?: Array<string> | null;
 	getName?: (id: string) => string;
 	getLinks?: (id: string) => Array<GameStoreLink>;
 }

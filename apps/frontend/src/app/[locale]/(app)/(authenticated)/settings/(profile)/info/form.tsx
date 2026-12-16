@@ -1,12 +1,9 @@
 import { useSuspenseQueries } from "@tanstack/react-query";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { fromEntries } from "remeda";
 
-import { isWretchError } from "~/api/common";
-import { platformsOptions, sexualitiesOptions } from "~/api/data";
-import { User } from "~/api/user";
-import { Profile } from "~/api/user/profile";
+import { apiErrorCode, updateUser } from "@flirtual/api-client";
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { FormGameAutocomplete } from "~/components/forms/game-autocomplete";
@@ -24,20 +21,19 @@ import {
 	InputLanguageAutocomplete,
 	InputTimezoneSelect
 } from "~/components/inputs/specialized";
+import { platformsOptions, sexualitiesOptions } from "~/data";
 import { endOfYear, toLocalDateString } from "~/date";
 import { timezones, vrTags } from "~/features";
-import { useOptionalSession } from "~/hooks/use-session";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
+import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
-import { mutate, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
-const FormTypes = [
-	...(["gender", "sexuality", "platform", "game"] as const)
-];
-
 export const InfoForm: FC = () => {
-	const session = useOptionalSession();
+	const { user } = useSession();
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 	const toasts = useToast();
 
 	const [locale] = useLocale();
@@ -47,49 +43,40 @@ export const InfoForm: FC = () => {
 
 	const { t } = useTranslation();
 
-	if (!session) return null;
-	const { user } = session;
-	const { profile } = user;
-
 	return (
 		<Form
 			withGlobalId
 			fields={{
-				bornAt: user.bornAt
-					? new Date(user.bornAt.replaceAll("-", "/"))
+				bornAt: user.born_at
+					? new Date(user.born_at.replaceAll("-", "/"))
 					: new Date(),
 				new: profile.new ?? false,
 				country: profile.country ?? null,
 				timezone: profile.timezone ?? null,
-				languages: profile.languages ?? [],
-				gender: profile.genders || [],
-				sexuality: profile.sexualities || [],
-				platform: profile.platforms || [],
-				game: profile.games || []
+				languages: profile.languages,
+				genders: profile.genders,
+				sexualities: profile.sexualities ?? [],
+				platforms: profile.platforms,
+				games: profile.games
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async ({ bornAt, country, timezone, ...values }) => {
 				const result = await Promise.all([
-					User.update(user.id, {
-						bornAt: toLocalDateString(bornAt)
+					updateUser({
+						path: { user_id: user.id },
+						body: { born_at: toLocalDateString(bornAt) }
 					}),
-					Profile.update(user.id, {
-						required: ["new"],
-						country: country ?? null,
-						timezone: timezone ?? null,
-						languages: values.languages,
-						new: values.new,
-						...fromEntries(
-							FormTypes.map((type) => {
-								return [
-									`${type}Id`,
-									values[type]
-								] as const;
-							})
-						)
+					updateProfile.mutateAsync({
+						path: { profile_id: user.id },
+						body: {
+							required: ["new"],
+							country: country ?? null,
+							timezone: timezone ?? null,
+							...values
+						}
 					})
 				]).catch((reason) => {
-					if (isWretchError(reason) && reason.json?.error === "banned_underage") {
+					if (apiErrorCode(reason) === "banned_underage") {
 						window.location.href = urls.verifyAge;
 						return;
 					}
@@ -97,19 +84,8 @@ export const InfoForm: FC = () => {
 				});
 
 				if (!result) return;
-				const [newUser, newProfile] = result;
 
 				toasts.add(t("saved_info"));
-
-				await mutate(sessionKey(), {
-					...session,
-					user: {
-						...newUser,
-						profile: {
-							...newProfile
-						}
-					}
-				});
 			}}
 		>
 			{({ FormField }) => (
@@ -125,7 +101,7 @@ export const InfoForm: FC = () => {
 								</InputLabel>
 								<InputDateSelect
 									{...field.props}
-									disabled={!!user.bornAt && !!user.tags?.includes("dob_locked")}
+									disabled={!!user.born_at && !!user.tags?.includes("dob_locked")}
 									max={endOfYear()}
 									min={new Date("1900/01/01")}
 									onDisabledClick={() => toasts.add({ type: "warning", value: t("dob_contact_to_correct") })}
@@ -133,7 +109,7 @@ export const InfoForm: FC = () => {
 							</>
 						)}
 					</FormField>
-					<FormField name="gender">
+					<FormField name="genders">
 						{(field) => (
 							<>
 								<InputLabel {...field.labelProps}>{t("gender")}</InputLabel>
@@ -141,14 +117,14 @@ export const InfoForm: FC = () => {
 							</>
 						)}
 					</FormField>
-					<FormField name="sexuality">
+					<FormField name="sexualities">
 						{(field) => (
 							<>
 								<InputLabel>{t("sexuality")}</InputLabel>
 								<InputAutocomplete
 									{...field.props}
 									options={sexualities.map((sexuality) => {
-										const { id, name, definition, definitionLink } = sexuality;
+										const { id, name, definition, definition_link: definitionLink } = sexuality;
 
 										return {
 											key: id,
@@ -209,7 +185,7 @@ export const InfoForm: FC = () => {
 					</FormField>
 					{vrTags && (
 						<>
-							<FormField name="platform">
+							<FormField name="platforms">
 								{(field) => (
 									<>
 										<InputLabel>{t("vr_setup")}</InputLabel>
@@ -230,7 +206,7 @@ export const InfoForm: FC = () => {
 									</>
 								)}
 							</FormField>
-							<FormField name="game">
+							<FormField name="games">
 								{() => (
 									<>
 										<InputLabel hint={t("up_to_number", { number: 5 })}>{t("vr_apps_games")}</InputLabel>

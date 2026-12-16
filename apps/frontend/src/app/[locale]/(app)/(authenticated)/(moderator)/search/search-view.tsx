@@ -12,15 +12,13 @@ import { useSearchParams } from "react-router";
 import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import type { Paginate } from "~/api/common";
-import { emptyPaginate } from "~/api/common";
+import { searchUsers } from "@flirtual/api-client";
+import type { SearchUsersData } from "@flirtual/api-client";
 import {
 	searchSortKeys,
 	searchTags,
-	User,
 	UserStatuses
 } from "~/api/user";
-import type { SearchOptions, SearchTag } from "~/api/user";
 import { Button } from "~/components/button";
 import { DateTimeRelative } from "~/components/datetime-relative";
 import { InputSelect, InputSwitch, InputText } from "~/components/inputs";
@@ -61,8 +59,8 @@ const ColumnDisplayName: FC<{ userId: string }> = ({ userId }) => {
 		>
 			<UserThumbnail user={user} />
 			<div className="flex flex-col">
-				{user.profile.displayName ? <span className="truncate">{user.profile.displayName }</span> : "-"}
-				<span className="truncate text-xs brightness-75">{user.slug}</span>
+				{user.profile.display_name ? <span className="truncate">{user.profile.display_name }</span> : "-"}
+				<span className="truncate text-xs brightness-75">{user.profile?.slug}</span>
 			</div>
 		</Link>
 	);
@@ -77,7 +75,7 @@ const ColumnEmail: FC<{ userId: string }> = ({ userId }) => {
 			<div
 				className={twMerge(
 					"w-[12em] truncate",
-					!user.emailConfirmedAt && "text-red-500"
+					!user.email_confirmed_at && "text-red-500"
 				)}
 			>
 				{user.email}
@@ -88,19 +86,19 @@ const ColumnEmail: FC<{ userId: string }> = ({ userId }) => {
 
 const ColumnActiveAt: FC<{ userId: string }> = ({ userId }) => {
 	const user = useUser(userId);
-	if (!user || !user.activeAt || !user.createdAt) return null;
+	if (!user || !user.exact_active_at || !user.created_at) return null;
 
-	const createdAt = new Date(user.createdAt);
-	const activeAt = new Date(user.activeAt);
+	const createdAt = new Date(user.created_at);
+	const activeAt = new Date(user.exact_active_at);
 
 	// If the user was created and last active at the same time, then
 	// they have never been active, so we don't show a last active time.
 	if (createdAt.getTime() === activeAt.getTime()) return <span>-</span>;
 
 	return (
-		<MinimalTooltip content={<DateTimeRelative value={user.activeAt} />}>
+		<MinimalTooltip content={<DateTimeRelative value={user.exact_active_at} />}>
 			<span className="whitespace-nowrap">
-				<TimeRelative value={user.activeAt} />
+				<TimeRelative value={user.exact_active_at} />
 			</span>
 		</MinimalTooltip>
 	);
@@ -108,12 +106,12 @@ const ColumnActiveAt: FC<{ userId: string }> = ({ userId }) => {
 
 const ColumnCreatedAt: FC<{ userId: string }> = ({ userId }) => {
 	const user = useUser(userId);
-	if (!user || !user.createdAt) return null;
+	if (!user || !user.created_at) return null;
 
 	return (
-		<MinimalTooltip content={<DateTimeRelative value={user.createdAt} />}>
+		<MinimalTooltip content={<DateTimeRelative value={user.created_at} />}>
 			<span className="whitespace-nowrap">
-				<TimeRelative value={user.createdAt} />
+				<TimeRelative value={user.created_at} />
 			</span>
 		</MinimalTooltip>
 	);
@@ -164,52 +162,52 @@ const ColumnStatus: FC<{ userId: string }> = ({ userId }) => {
 					<Gavel
 						className={twMerge(
 							"size-5",
-							user?.bannedAt
+							user?.banned_at
 								? "text-red-500"
-								: user?.indefShadowbannedAt
+								: user?.indef_shadowbanned_at
 									? "text-orange-500"
-									: user?.paymentsBannedAt
+									: user?.payments_banned_at
 										? "text-violet-500"
-										: user?.warnShadowbannedAt || user?.autoShadowbannedAt
+										: user?.warn_shadowbanned_at || user?.auto_shadowbanned_at
 											? "text-yellow-500"
 											: "opacity-50"
 						)}
 					/>
 				</TooltipTrigger>
 				<TooltipContent className="flex flex-col gap-1">
-					{user?.bannedAt
+					{user?.banned_at
 						? (
 								<>
 									<span>Banned</span>
-									<DateTimeRelative value={user?.bannedAt} />
+									<DateTimeRelative value={user?.banned_at} />
 								</>
 							)
-						: user?.indefShadowbannedAt
+						: user?.indef_shadowbanned_at
 							? (
 									<>
 										<span>Indefinite Shadowban</span>
-										<DateTimeRelative value={user?.indefShadowbannedAt} />
+										<DateTimeRelative value={user?.indef_shadowbanned_at} />
 									</>
 								)
-							: user?.paymentsBannedAt
+							: user?.payments_banned_at
 								? (
 										<>
 											<span>Payments Banned</span>
-											<DateTimeRelative value={user?.paymentsBannedAt} />
+											<DateTimeRelative value={user?.payments_banned_at} />
 										</>
 									)
-								: user?.warnShadowbannedAt
+								: user?.warn_shadowbanned_at
 									? (
 											<>
 												<span>Shadowbanned until acknowledged</span>
-												<DateTimeRelative value={user.warnShadowbannedAt} />
+												<DateTimeRelative value={user.warn_shadowbanned_at} />
 											</>
 										)
-									: user?.autoShadowbannedAt
+									: user?.auto_shadowbanned_at
 										? (
 												<>
 													<span>Shadowbanned</span>
-													<DateTimeRelative value={user.autoShadowbannedAt} />
+													<DateTimeRelative value={user.auto_shadowbanned_at} />
 												</>
 											)
 										: (
@@ -334,18 +332,21 @@ const DataTable: FC<{ data: Array<string>; admin: boolean; limit: number; pendin
 	);
 };
 
+type SearchOptions = NonNullable<SearchUsersData["body"]>;
+
+const pageSize = 10;
+
 export const SearchView: React.FC = () => {
 	const { user } = useSession();
 	const [searchParameters] = useSearchParams();
 	const q = searchParameters.get("q") || "";
 
-	const [searchOptions, setSearchOptions] = useState({
+	const [searchOptions, setSearchOptions] = useState<SearchOptions>({
 		search: q,
-		status: "" as const,
 		tags: [],
 		sort: q ? "similarity" : "created_at",
 		order: "desc"
-	} as unknown as SearchOptions);
+	});
 
 	const deferredOptions = useDeferredValue(searchOptions);
 
@@ -374,24 +375,25 @@ export const SearchView: React.FC = () => {
 
 	const data = useQuery({
 		queryKey: ["users", deferredOptions, { page: deferredPage }],
-		queryFn: () => {
-			return User.search(
-				Object.fromEntries(
-					Object.entries({
-						...deferredOptions,
-						tags: deferredOptions.tags?.join(","),
-						page
-					}).filter(([, value]) => !!value)
-				)
-			);
+		queryFn: async () => {
+			const { data } = await searchUsers({
+				body: {
+					...deferredOptions,
+					status: deferredOptions.status || null,
+					limit: pageSize,
+					offset: (deferredPage - 1) * pageSize
+				}
+			});
+
+			return data;
 		},
-		placeholderData: emptyPaginate as Paginate<string>,
+		placeholderData: null,
 		staleTime: 0,
 		meta: {
 			cacheTime: 0
 		}
 	});
-	const pending = data.metadata.limit === 0;
+	const pending = !data;
 
 	return (
 		<ModelCard
@@ -424,7 +426,7 @@ export const SearchView: React.FC = () => {
 									autoFocus
 									Icon={Search}
 									placeholder="Search (*: any text   ?: any char   ,: multiple terms)"
-									value={searchOptions.search}
+									value={searchOptions.search ?? ""}
 									onChange={(value) =>
 										setSearchOptions((searchOptions) => {
 											return {
@@ -466,7 +468,7 @@ export const SearchView: React.FC = () => {
 								onChange={(value) =>
 									setSearchOptions({
 										...searchOptions,
-										tags: [value as SearchTag]
+										tags: value ? [value] : []
 									})}
 							/>
 							<input
@@ -521,8 +523,8 @@ export const SearchView: React.FC = () => {
 				</div>
 				<DataTable
 					admin={user?.tags?.includes("admin") ?? false}
-					data={data.entries}
-					limit={data.metadata.limit}
+					data={data?.ids ?? []}
+					limit={pageSize}
 					pending={pending}
 				/>
 				<div className="flex items-center justify-end gap-2">
@@ -536,14 +538,14 @@ export const SearchView: React.FC = () => {
 					<Button
 						disabled={page <= 1}
 						size="sm"
-						onClick={() => setPage(data.metadata.page - 1)}
+						onClick={() => setPage(page - 1)}
 					>
 						Previous
 					</Button>
 					<Button
-						disabled={data.entries.length < data.metadata.limit}
+						disabled={!data?.has_more}
 						size="sm"
-						onClick={() => setPage(data.metadata.page + 1)}
+						onClick={() => setPage(page + 1)}
 					>
 						Next
 					</Button>

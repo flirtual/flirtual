@@ -17,9 +17,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip";
 export interface InputSelectOption<K> {
 	key: K;
 	label: string;
-	example?: string;
-	definition?: string;
-	definitionLink?: string;
+	example?: string | null;
+	definition?: string | null;
+	definitionLink?: string | null;
 	active?: boolean;
 	suffix?: ReactNode;
 }

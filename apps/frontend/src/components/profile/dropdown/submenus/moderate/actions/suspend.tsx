@@ -6,10 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { withSuspense } from "with-suspense";
 
-import { banReasonsOptions, byId, languagesOptions } from "~/api/data";
-import type { ProspectKind } from "~/api/matchmaking";
-import { OpenAI } from "~/api/openai";
-import { User } from "~/api/user";
+import { banUser, translateText } from "@flirtual/api-client";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -23,13 +21,16 @@ import { DropdownMenuItem } from "~/components/dropdown";
 import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputCheckbox, InputDateSelect, InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { banReasonsOptions, byId, languagesOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
 import { useQueue } from "~/hooks/use-queue";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
-import { mutate, queryClient, userKey } from "~/query";
+import type { ProspectKind } from "~/matchmaking";
+import { standingChanged } from "~/moderation";
+import { queryClient } from "~/query";
 
 import { defaultRetention, minimumRetention, retainedUntil } from "./retention";
 import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
@@ -95,13 +96,16 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							const newTarget = await User.suspend(targetId, {
-								reasonId,
-								message,
-								retainedUntil: retain ? retainedUntil(retainUntil) : undefined
+							await banUser({
+								path: { user_id: targetId },
+								body: {
+									reason_id: reasonId,
+									message,
+									retained_until: retain ? retainedUntil(retainUntil) : undefined
+								}
 							});
 
-							await mutate(userKey(user.id), newTarget);
+							await standingChanged(user.id);
 							await forwardQueue();
 
 							toasts.add(t("account_banned"));
@@ -118,7 +122,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">
-														{user.profile.displayName || t("unnamed_user")}
+														{user.profile.display_name || t("unnamed_user")}
 													</span>
 													<span className="font-mono text-sm brightness-75">
 														{user.id}
@@ -178,9 +182,11 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 											Icon={Languages}
 											size="sm"
 											onClick={async () => {
-												const { text } = await OpenAI.translate({
-													language: user.preferences?.language ?? defaultLocale,
-													text: message.props.value
+												const { data: text } = await translateText({
+													body: {
+														language: user.preferences?.language ?? defaultLocale,
+														text: message.props.value
+													}
 												});
 
 												message.props.onChange(text);
@@ -232,7 +238,7 @@ const SuspendDialog: FC<{ user: User; onClose: () => void }> = withSuspense(({ u
 });
 
 function canSuspend(user: User): boolean {
-	return !user.bannedAt && !user.tags?.includes("review");
+	return !user.banned_at && !user.tags?.includes("review");
 }
 
 function useOpenSuspendDialog(user: User) {

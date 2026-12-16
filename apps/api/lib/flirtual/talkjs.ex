@@ -4,9 +4,11 @@ defmodule Flirtual.Talkjs do
   require Flirtual.Utilities
   import Flirtual.Utilities
 
+  alias Flirtual.Accounts.User
   alias Flirtual.LegacyShortUUID
   alias Flirtual.ObanWorkers
-  alias Flirtual.User
+
+  require Ash.Query
 
   defp config(key) do
     Application.get_env(:flirtual, Flirtual.Talkjs)[key]
@@ -16,14 +18,23 @@ defmodule Flirtual.Talkjs do
     config(:access_token) not in [nil, ""] and config(:app_id) not in [nil, ""]
   end
 
+  @doc "Brings each user's TalkJS user in line with their account: `:ok`, or the first error."
+  def sync_users(user_ids) do
+    User
+    |> Ash.Query.filter(id in ^user_ids)
+    |> Ash.read!(authorize?: false)
+    |> Enum.map(&update_user/1)
+    |> Enum.find(:ok, &match?({:error, _}, &1))
+  end
+
   def new_url(pathname, query) do
     URI.parse("https://api.talkjs.com/v1/" <> config(:app_id) <> "/" <> pathname)
     |> then(&if(is_nil(query), do: &1, else: Map.put(&1, :query, URI.encode_query(query))))
     |> URI.to_string()
   end
 
-  def new_conversation_id(%User{} = user_a, %User{} = user_b),
-    do: new_conversation_id(user_a.id, user_b.id)
+  def new_conversation_id(%{id: user_id}, %{id: target_user_id}),
+    do: new_conversation_id(user_id, target_user_id)
 
   def new_conversation_id(user_id, target_user_id)
       when is_binary(user_id) and is_binary(target_user_id) do
@@ -100,7 +111,7 @@ defmodule Flirtual.Talkjs do
         url = new_url(pathname, Keyword.get(options, :query))
         log(:debug, [method, url], body)
 
-        Req.request(
+        [
           method: method,
           url: url,
           body: raw_body,
@@ -113,7 +124,9 @@ defmodule Flirtual.Talkjs do
           max_retries: 1,
           retry_delay: 0,
           finch: [name: Flirtual.Finch]
-        )
+        ]
+        |> Keyword.merge(config(:req_options) || [])
+        |> Req.request()
     end
   end
 
@@ -162,35 +175,39 @@ defmodule Flirtual.Talkjs do
   end
 
   def update_user(%User{} = user) do
+    user =
+      Ash.load!(
+        user,
+        [
+          :display_name,
+          :locale,
+          avatar_url: %{variant: "icon"},
+          preferences: :email_notifications
+        ],
+        authorize?: false
+      )
+
+    # A deleted account is only kept while it's retained; it hears from no one.
+    deleted? = not is_nil(user.deleted_at)
+
     update_user(
       user.id,
       %{
-        name: User.display_name(user),
+        name: user.display_name,
         email:
-          if(
-            user.email && is_nil(user.deleted_at) && user.preferences.email_notifications.messages,
+          if(user.email && not deleted? && user.preferences.email_notifications.messages,
             do: [user.email],
             else: []
           ),
-        photoUrl: User.avatar_url(user, "icon"),
-        locale: User.locale(user),
+        photoUrl: user.avatar_url,
+        locale: user.locale,
         role: "user"
       }
-      |> Map.merge(if(user.deleted_at, do: %{pushTokens: nil}, else: %{}))
+      |> Map.merge(if(deleted?, do: %{pushTokens: nil}, else: %{}))
     )
   end
 
-  def add_push_token(%User{} = user, type, token) do
-    push_key = "#{type}:#{token}"
-
-    update_user(user.id, %{
-      pushTokens: %{
-        push_key => true
-      }
-    })
-  end
-
-  def remove_push_token(%User{} = user, type, token) do
+  def remove_push_token(%{id: _} = user, type, token) do
     push_key = "#{type}:#{token}"
 
     update_user(user.id, %{
@@ -200,7 +217,7 @@ defmodule Flirtual.Talkjs do
     })
   end
 
-  def remove_push_tokens(%User{} = user) do
+  def remove_push_tokens(%{id: _} = user) do
     update_user(user.id, %{
       pushTokens: nil
     })
@@ -237,20 +254,27 @@ defmodule Flirtual.Talkjs do
     end
   end
 
-  def delete_user(%User{} = user) do
+  # What a deleted user is called in conversations they were in: stable, and not their name.
+  defp deleted_name(user_id),
+    do:
+      "Deleted " <>
+        (:crypto.hash(:sha, user_id) |> Base.encode16(case: :lower) |> String.slice(0..8))
+
+  @doc "Anonymises a deleted user's TalkJS user and deletes their conversations."
+  def delete_user(user_id) when is_uid(user_id) do
     with {:ok, talkjs_user} <-
-           update_user(user.id, %{
-             name: User.display_name(user, deleted: true),
+           update_user(user_id, %{
+             name: deleted_name(user_id),
              email: nil,
              photoUrl: nil,
              role: nil,
              pushTokens: nil
            }),
-         {:ok, _} <- delete_user_conversations(user.id) do
+         {:ok, _} <- delete_user_conversations(user_id) do
       {:ok, talkjs_user}
     else
       reason ->
-        log(:error, [:delete_user, user.id], reason)
+        log(:error, [:delete_user, user_id], reason)
         reason
     end
   end

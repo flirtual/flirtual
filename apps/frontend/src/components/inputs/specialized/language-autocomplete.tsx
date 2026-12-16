@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 
-import { languagesOptions } from "~/api/data";
+import { languagesOptions } from "~/data";
 import { useLocale } from "~/i18n";
 
 import {

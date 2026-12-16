@@ -5,9 +5,8 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import { byId, languagesOptions, warnReasonsOptions } from "~/api/data";
-import { OpenAI } from "~/api/openai";
-import { User } from "~/api/user";
+import { revokeWarning, translateText, warnUser } from "@flirtual/api-client";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -21,11 +20,13 @@ import { DropdownMenuItem } from "~/components/dropdown";
 import { Form, FormButton, FormMessage } from "~/components/forms";
 import { InputCheckbox, InputLabel, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
+import { byId, languagesOptions, warnReasonsOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
 import { useToast } from "~/hooks/use-toast";
 import { defaultLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
-import { invalidate, queryClient, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
+import { queryClient } from "~/query";
 
 import { DialogShortcut, ReasonShortcuts } from "./shortcuts";
 
@@ -74,15 +75,15 @@ export const WarnDialog: FC<{
 						fields={{
 							targetId: user.id,
 							reasonId: initial?.reasonId ?? defaultReason,
-							message: initial?.message ?? (user.moderatorMessage || (defaultReason && reasonsById[defaultReason]?.details) || ""),
+							message: initial?.message ?? (user.moderator_message || (defaultReason && reasonsById[defaultReason]?.details) || ""),
 							shadowban: initial?.shadowban ?? defaultShadowban
 						}}
 						className="flex flex-col gap-8"
 						requireChange={false}
 						onSubmit={async ({ targetId, message, reasonId, shadowban }) => {
 							if (!message) {
-								await User.deleteWarn(targetId);
-								await invalidate({ queryKey: userKey(user.id) });
+								await revokeWarning({ path: { user_id: targetId } });
+								await standingChanged(user.id);
 
 								toasts.add(t("account_warning_removed"));
 								onClose();
@@ -99,8 +100,8 @@ export const WarnDialog: FC<{
 								message = reasons.find(({ id }) => id === reasonId)?.details || message;
 							}
 
-							await User.warn(targetId, { reasonId, message, shadowban });
-							await invalidate({ queryKey: userKey(user.id) });
+							await warnUser({ path: { user_id: targetId }, body: { reason_id: reasonId, message, shadowban } });
+							await standingChanged(user.id);
 							await onWarn?.();
 
 							toasts.add(t("account_warned"));
@@ -117,7 +118,7 @@ export const WarnDialog: FC<{
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">
-														{user.profile.displayName || t("unnamed_user")}
+														{user.profile.display_name || t("unnamed_user")}
 													</span>
 													<span className="font-mono text-sm brightness-75">
 														{user.id}
@@ -194,9 +195,11 @@ export const WarnDialog: FC<{
 											Icon={Languages}
 											size="sm"
 											onClick={async () => {
-												const { text } = await OpenAI.translate({
-													language: user.preferences?.language ?? defaultLocale,
-													text: message.props.value
+												const { data: text } = await translateText({
+													body: {
+														language: user.preferences?.language ?? defaultLocale,
+														text: message.props.value
+													}
 												});
 
 												message.props.onChange(text);
@@ -218,12 +221,12 @@ export const WarnDialog: FC<{
 										</div>
 									)}
 								</FormField>
-								{!!user.moderatorMessage && message.changed && (
+								{!!user.moderator_message && message.changed && (
 									<FormMessage
 										size="sm"
 										type={message.props.value ? "informative" : "warning"}
 									>
-										{user.profile.displayName || t("unnamed_user")}
+										{user.profile.display_name || t("unnamed_user")}
 										{" "}
 										still has an
 										{" "}

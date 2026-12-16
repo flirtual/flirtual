@@ -2,7 +2,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { withSuspense } from "with-suspense";
 
-import type { LikeAndPassItem, LikesYouFilters } from "~/api/matchmaking";
+import type { LikesAndPasses } from "@flirtual/api-client";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Link } from "~/components/link";
@@ -12,13 +12,14 @@ import { Pill } from "~/components/profile/pill/pill";
 import { UserAvatar } from "~/components/user-avatar";
 import { useUser } from "~/hooks/use-user";
 import { useLocale } from "~/i18n";
+import type { LikesYouFilters } from "~/matchmaking";
 import { hrefWithQuery } from "~/urls";
 
-export interface LikeListItemProps extends LikeAndPassItem {
+export interface LikeListItemProps extends LikesAndPasses {
 	filters?: LikesYouFilters;
 }
 
-export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profileId: userId, filters }) => {
+export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profile_id: userId, filters }) => {
 	const user = useUser(userId);
 	const { t } = useTranslation();
 	const [locale] = useLocale();
@@ -53,7 +54,7 @@ export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profile
 				/>
 				<div className="flex w-1 grow flex-col justify-center gap-1 px-4">
 					<span data-mask className="truncate font-montserrat text-lg leading-tight font-semibold">
-						{user.profile.displayName || t("unnamed_user")}
+						{user.profile.display_name || t("unnamed_user")}
 					</span>
 					<div className="flex items-center justify-between gap-4">
 						<div className="flex flex-wrap gap-2">

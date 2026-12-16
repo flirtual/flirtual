@@ -4,35 +4,41 @@ import { useCallback } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isWretchError } from "~/api/common";
-import { Profile } from "~/api/user/profile";
+import { updateProfileGeolocation } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import { useDevice } from "~/hooks/use-device";
+import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, sessionKey, useMutation } from "~/query";
+import { useMutation } from "~/query";
+
+async function setGeolocation(userId: string, coordinates: { longitude: number; latitude: number } | null) {
+	await updateProfileGeolocation({
+		path: { profile_id: userId },
+		body: coordinates ?? { longitude: null, latitude: null }
+	});
+	await profileChanged(userId);
+}
 
 async function captureGeolocation(userId: string, native: boolean) {
 	if (native)
 		await Geolocation.requestPermissions({ permissions: ["coarseLocation"] });
 
-	const position = await Geolocation.getCurrentPosition();
-	await Profile.updateGeolocation(userId, {
-		longitude: position.coords.longitude,
-		latitude: position.coords.latitude
-	});
+	const { coords: { longitude, latitude } } = await Geolocation.getCurrentPosition();
+	await setGeolocation(userId, { longitude, latitude });
 }
 
 export function useApplyGeolocation() {
 	const { user } = useSession();
 	const { native } = useDevice();
+	const { longitude, latitude } = useOwnProfile(user.id);
 
-	const hasLocation = Boolean(user.profile.longitude && user.profile.latitude);
+	const hasLocation = longitude !== null && latitude !== null;
 
 	return useCallback(
 		async (enabled: boolean) => {
 			if (enabled) return captureGeolocation(user.id, native);
-			if (hasLocation) await Profile.deleteGeolocation(user.id);
+			if (hasLocation) await setGeolocation(user.id, null);
 		},
 		[native, user.id, hasLocation]
 	);
@@ -43,15 +49,14 @@ export const InputGeolocation: FC = () => {
 	const toasts = useToast();
 	const { user } = useSession();
 	const { native } = useDevice();
+	const { longitude, latitude } = useOwnProfile(user.id);
+
+	const hasLocation = longitude !== null && latitude !== null;
 
 	const { isPending, mutate } = useMutation({
 		mutationFn: () => captureGeolocation(user.id, native),
 		onSuccess: () => toasts.add(t("geolocation_updated")),
-		onError: (reason) => {
-			if (isWretchError(reason)) return toasts.addError(t(`errors.${reason.json.error}` as any));
-			toasts.addError(reason);
-		},
-		onSettled: () => invalidate({ queryKey: sessionKey() })
+		onError: toasts.addError
 	});
 
 	return (
@@ -63,20 +68,19 @@ export const InputGeolocation: FC = () => {
 			>
 				{isPending
 					? t("updating")
-					: user.profile.longitude && user.profile.latitude
+					: hasLocation
 						? t("update_location")
 						: t("enable")}
 			</Button>
 
-			{user.profile.longitude && user.profile.latitude && (
+			{hasLocation && (
 				<Button
 					kind="tertiary"
 					size="sm"
 					onClick={() => {
-						Profile.deleteGeolocation(user.id)
+						setGeolocation(user.id, null)
 							.then(() => toasts.add(t("geolocation_removed")))
-							.catch(toasts.addError)
-							.finally(() => void invalidate({ queryKey: sessionKey() }));
+							.catch(toasts.addError);
 					}}
 				>
 					{t("remove")}

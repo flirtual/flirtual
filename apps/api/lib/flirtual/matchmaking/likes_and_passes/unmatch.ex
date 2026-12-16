@@ -1,0 +1,24 @@
+defmodule Flirtual.Matchmaking.LikesAndPasses.Unmatch do
+  @moduledoc "Takes back the actor's answers to someone they can see, ending any match."
+  use Ash.Resource.Actions.Implementation
+
+  alias Flirtual.Matchmaking
+  alias Flirtual.Matchmaking.Refused
+
+  @impl true
+  def run(input, _opts, %{actor: user}) do
+    target_id = input.arguments.user_id
+
+    case Ash.get(Flirtual.Accounts.User, target_id, actor: user, error?: false) do
+      {:ok, %{}} ->
+        Matchmaking.forget_answers(user.id, target_id)
+
+      _ ->
+        {:error, Refused.exception(code: :user_not_found)}
+    end
+  end
+
+  @doc "The `users_unmatched` signal, always: its listener checks whether they still match."
+  def users_unmatched(input, _result, actor),
+    do: %{user_id: actor.id, target_id: input.arguments.user_id}
+end

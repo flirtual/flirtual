@@ -22,7 +22,7 @@ defmodule FlirtualWeb.IdempotencyTest do
   end
 
   defp json_conn(method, params) do
-    conn(method, "/v1/users/abc/profile", Jason.encode!(params))
+    conn(method, "/v2/profiles/abc/personality", Jason.encode!(params))
     |> put_req_header("content-type", "application/json")
     |> Map.put(:body_params, params)
   end
@@ -100,5 +100,33 @@ defmodule FlirtualWeb.IdempotencyTest do
       |> Idempotency.call([])
 
     refute other.halted
+  end
+
+  # Catches: `/v2` left out of the idempotent pipeline, so a retried write runs twice.
+  test "a retried /v2 write is replayed rather than run again" do
+    user = Flirtual.Test.Profiles.insert_user("idempotent")
+    token = Flirtual.Test.Accounts.session!(user).token
+
+    # The cookie a browser holds, since a test session counts as written, which isn't replayed.
+    %{"session" => %{value: cookie}} =
+      conn(:get, "/v2/session")
+      |> init_test_session(user_token: token)
+      |> FlirtualWeb.Endpoint.call([])
+      |> Map.fetch!(:resp_cookies)
+
+    write = fn ->
+      conn(:patch, "/v2/profiles/#{user.id}/personality", ~s({"question1":true}))
+      |> put_req_header("content-type", "application/json")
+      |> put_req_header("idempotency-key", @key)
+      |> put_req_cookie("session", cookie)
+      |> FlirtualWeb.Endpoint.call([])
+    end
+
+    first = write.()
+    second = write.()
+
+    assert {first.status, get_resp_header(first, "idempotent-replayed"), second.status,
+            get_resp_header(second, "idempotent-replayed"), second.resp_body == first.resp_body} ==
+             {200, [], 200, ["true"], true}
   end
 end

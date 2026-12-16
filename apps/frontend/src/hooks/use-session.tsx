@@ -3,9 +3,8 @@ import ms from "ms" with { type: "macro" };
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
-import type { Session } from "~/api/auth";
-import { Authentication } from "~/api/auth";
-import type { UserBan } from "~/api/user";
+import { impersonateUser, signOut, stopImpersonating } from "@flirtual/api-client";
+import type { Session, UserBan } from "~/api/user";
 import type {
 	MinimalQueryOptions
 } from "~/query";
@@ -30,7 +29,7 @@ export async function logout() {
 
 	await Promise.all([
 		native && PushNotifications.unregister(),
-		Authentication.logout().catch(() => null)
+		signOut().catch(() => null)
 	]);
 
 	await evictQueries();
@@ -40,12 +39,12 @@ export async function logout() {
 }
 
 export async function impersonate(userId: string) {
-	await Authentication.impersonate(userId);
+	await impersonateUser({ body: { user_id: userId } });
 	window.location.reload();
 }
 
 export async function revokeImpersonate() {
-	await Authentication.revokeImpersonate();
+	await stopImpersonating();
 	window.location.reload();
 }
 
@@ -71,7 +70,7 @@ export function useOptionalSession(queryOptions: MinimalQueryOptions<Session | n
 }
 
 export function verifyAgeDirect(ban: UserBan) {
-	return !!ban.automatic && !!ban.verificationRequired;
+	return !!ban.automatic && !!ban.verification_required;
 }
 
 export function useGuest() {

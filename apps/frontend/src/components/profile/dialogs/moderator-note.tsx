@@ -2,7 +2,8 @@ import { useRef } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { User } from "~/api/user";
+import { updateNote } from "@flirtual/api-client";
+import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import {
 	Dialog,
@@ -17,12 +18,12 @@ import { InputLabel, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, userKey } from "~/query";
+import { standingChanged } from "~/moderation";
 
 export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ user, onClose }) => {
 	const toasts = useToast();
 	const { t } = useTranslation();
-	const { user: { profile: { displayName: moderatorDisplayName } } } = useSession();
+	const { user: { profile: { display_name: moderatorDisplayName } } } = useSession();
 	const timestampAppended = useRef(false);
 	const caretReference = useRef(0);
 
@@ -43,26 +44,26 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 					<Form
 						fields={{
 							targetId: user.id,
-							message: user.moderatorNote || ""
+							message: user.moderator_note || ""
 						}}
 						className="flex flex-col gap-8"
 						requireChange={false}
 						onSubmit={async ({ targetId, message }) => {
-							if (!message && !!user.moderatorNote) {
-								await User.deleteNote(targetId)
+							if (!message && !!user.moderator_note) {
+								await updateNote({ path: { user_id: targetId }, body: { moderator_note: null } })
 									.then(() => toasts.add(t("note_deleted")))
 									.catch(toasts.addError);
 
-								await invalidate({ queryKey: userKey(user.id) });
+								await standingChanged(user.id);
 								onClose();
 								return;
 							}
 
-							await User.note(targetId, { message: message.trim() })
+							await updateNote({ path: { user_id: targetId }, body: { moderator_note: message.trim() } })
 								.then(() => toasts.add(t("note_updated")))
 								.catch(toasts.addError);
 
-							await invalidate({ queryKey: userKey(user.id) });
+							await standingChanged(user.id);
 							onClose();
 						}}
 					>
@@ -76,7 +77,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">
-														{user.profile.displayName || t("unnamed_user")}
+														{user.profile.display_name || t("unnamed_user")}
 													</span>
 													<span className="font-mono text-sm brightness-75">
 														{user.id}
@@ -97,7 +98,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 												placeholder="Write a private moderator note about this user."
 												rows={6}
 												onChange={(value) => {
-													if (!timestampAppended.current && value !== (user.moderatorNote || "")) {
+													if (!timestampAppended.current && value !== (user.moderator_note || "")) {
 														timestampAppended.current = true;
 														const timestamp = `\n${new Date().toISOString().replace("T", " ").split(".")[0]} ${moderatorDisplayName}`;
 														field.props.onChange(value + timestamp);

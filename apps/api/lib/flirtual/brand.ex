@@ -18,7 +18,8 @@ defmodule Flirtual.Brand do
 
   def app_url(path), do: Application.fetch_env!(:flirtual, :app_scheme) <> "://" <> path
 
-  defp frontend_url(path),
+  @doc "A path on the app's web origin, as a URL."
+  def frontend_url(path),
     do: Application.fetch_env!(:flirtual, :frontend_origin) |> URI.merge(path) |> URI.to_string()
 
   def date_color(index) when index in [0, 1], do: get(:date_colors) |> elem(index)

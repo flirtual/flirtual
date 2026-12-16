@@ -4,20 +4,18 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { Authentication } from "~/api/auth";
+import { linkConnectionWithToken, unlinkConnection } from "@flirtual/api-client";
+import { apiErrorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
-import {
-	Connection,
-	ConnectionMetadata
-} from "~/api/connections";
-import type { ConnectionType } from "~/api/connections";
+import { ConnectionMetadata } from "~/connections";
+import type { ConnectionType } from "~/connections";
 import { connectionProvider } from "~/features";
 import { device, useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useTheme } from "~/hooks/use-theme";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
-import { authorizeAndGrant } from "~/oauth";
+import { authorizeAndGrant, authorizeUrl } from "~/oauth";
 import { invalidate, sessionKey } from "~/query";
 import { nativeSocialLogin } from "~/social-login";
 import { toRelativeUrl } from "~/urls";
@@ -43,7 +41,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 	const session = useOptionalSession();
 	const navigate = useNavigate();
 	const toasts = useToast();
-	const { native, id: deviceId } = useDevice();
+	const { native } = useDevice();
 	const { t } = useTranslation();
 	const [isLoading, setIsLoading] = useState(false);
 
@@ -54,7 +52,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 	}, [session, type]);
 
 	const handleNativeSocialLink = async () => {
-		if (!isNativeSocialProvider(type)) return;
+		if (!session || !isNativeSocialProvider(type)) return;
 
 		try {
 			const result = type === "apple"
@@ -81,21 +79,12 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 				return;
 			}
 
-			const response = await Authentication.socialLogin({
-				provider: type,
-				idToken,
-				authorizationCode,
-				deviceId
+			const { data: status } = await linkConnectionWithToken({
+				path: { user_id: session.user.id, type },
+				body: { id_token: idToken, authorization_code: authorizationCode }
 			});
 
-			if ("error" in response) {
-				toasts.add({ type: "error", value: t(`errors.${response.error}` as any) });
-				return;
-			}
-
-			if ("status" in response && response.status === "linked") {
-				toasts.add(t("linked_connection"));
-			}
+			if (status === "linked") toasts.add(t("linked_connection"));
 
 			await invalidate({ queryKey: sessionKey() });
 		}
@@ -104,8 +93,9 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 
 			if ((reason as { code?: unknown })?.code === "USER_CANCELLED") return;
 
-			if (isWretchError(reason)) {
-				toasts.add({ type: "error", value: t(`errors.${reason.json?.error}` as any) });
+			const text = apiErrorText(t, reason);
+			if (text) {
+				toasts.add({ type: "error", value: text });
 				return;
 			}
 
@@ -118,7 +108,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 
 		if (!native) {
 			return navigate(
-				Connection.authorizeUrl({
+				authorizeUrl({
 					type,
 					prompt: "consent",
 					next: url.href
@@ -196,9 +186,9 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 						"overflow-x-clip text-ellipsis",
 						connection && "pointer-events-auto z-10"
 					)}
-					title={connection?.displayName}
+					title={connection?.display_name}
 				>
-					{connection?.displayName ?? t("connect_account")}
+					{connection?.display_name ?? t("connect_account")}
 				</span>
 			</div>
 			{connection && (
@@ -206,16 +196,9 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 					className="z-10 mr-3 ml-auto shrink-0 cursor-pointer self-center opacity-50 hover:text-red-400 hover:opacity-100 vision:text-black-80"
 					type="button"
 					onClick={async () => {
-						await Connection.delete(type)
+						await unlinkConnection({ path: { user_id: session.user.id, type: connection.type } })
 							.then(() => toasts.add(t("removed_connection")))
-							.catch((reason) => {
-								if (isWretchError(reason)) {
-									toasts.add({ type: "error", value: t(`errors.${reason.json?.error}` as any) });
-									return;
-								}
-
-								toasts.addError(reason);
-							});
+							.catch(toasts.addError);
 
 						await invalidate({ queryKey: sessionKey() });
 					}}

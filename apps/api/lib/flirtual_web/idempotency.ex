@@ -2,7 +2,6 @@ defmodule FlirtualWeb.Idempotency do
   @behaviour Plug
 
   import Plug.Conn
-  import FlirtualWeb.ErrorHelpers
 
   alias Flirtual.IdempotentRequest
 
@@ -26,20 +25,27 @@ defmodule FlirtualWeb.Idempotency do
           replay(conn, stored)
 
         {:error, :in_progress} ->
-          conn |> put_resp_header("retry-after", "1") |> refuse(:conflict, :request_in_progress)
+          conn
+          |> put_resp_header("retry-after", "1")
+          |> refuse(409, "request_in_progress", "The first attempt is still running")
 
         {:error, :completed} ->
-          refuse(conn, :conflict, :request_completed)
+          refuse(conn, 409, "request_completed", "The first attempt changed the session")
 
         {:error, :reused} ->
-          refuse(conn, :unprocessable_entity, :idempotency_key_reused)
+          refuse(conn, 422, "idempotency_key_reused", "The key was used for another request")
       end
     else
       _ -> conn
     end
   end
 
-  defp refuse(conn, status, error), do: conn |> put_error(status, error) |> halt()
+  defp refuse(conn, status, code, message) do
+    {status, body} =
+      AshRest.Error.response(%AshRest.Error{status: status, code: code, message: message})
+
+    conn |> put_status(status) |> Phoenix.Controller.json(body) |> halt()
+  end
 
   defp replay(conn, %{status: status, content_type: content_type, body: body}) do
     conn

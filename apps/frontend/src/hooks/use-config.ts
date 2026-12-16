@@ -1,27 +1,22 @@
 import ms from "ms" with { type: "macro" };
 
-import type { Config } from "~/api/config";
-import { configFetcher, configKey, useQuery } from "~/query";
+import type { GetConfigResponse } from "@flirtual/api-client";
+import { configOptions, useQuery } from "~/query";
+
+export type Config = GetConfigResponse;
+
+const refreshed = {
+	staleTime: ms("15m"),
+	refetchInterval: ms("15m"),
+	refetchOnWindowFocus: "always"
+} as const;
 
 export function useConfig(): Config {
-	return useQuery({
-		queryKey: configKey(),
-		queryFn: configFetcher,
-		staleTime: ms("15m"),
-		refetchInterval: ms("15m"),
-		refetchOnWindowFocus: "always"
-	});
+	return useQuery({ ...configOptions(), ...refreshed });
 }
 
 export function useOptionalConfig(): Config | null {
-	return useQuery({
-		queryKey: configKey(),
-		queryFn: configFetcher,
-		placeholderData: null,
-		staleTime: ms("15m"),
-		refetchInterval: ms("15m"),
-		refetchOnWindowFocus: "always"
-	});
+	return useQuery({ ...configOptions(), ...refreshed, placeholderData: null });
 }
 
 export function ConfigSubscriber() {

@@ -8,15 +8,20 @@ enum Mode: String, Codable, CaseIterable, Sendable {
 
 struct Issue: Error, Decodable, Sendable {
     struct Details: Decodable, Sendable {
-        let resetAt: Date?
+        var resetAt: Date?
+    }
+
+    // Wrapped in `{"errors": [...]}` by the REST API.
+    private struct Rest: Decodable {
+        let code: String
     }
 
     let error: String
-    let details: Details?
+    var details: Details?
     var status = 0
 
     private enum CodingKeys: String, CodingKey {
-        case error, details
+        case error, details, errors
     }
 
     init(error: String, status: Int) {
@@ -27,8 +32,13 @@ struct Issue: Error, Decodable, Sendable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        error = try container.decode(String.self, forKey: .error)
-        details = try? container.decodeIfPresent(Details.self, forKey: .details)
+        if let rest = try container.decodeIfPresent([Rest].self, forKey: .errors), let first = rest.first {
+            error = first.code
+            details = nil
+        } else {
+            error = try container.decode(String.self, forKey: .error)
+            details = try? container.decodeIfPresent(Details.self, forKey: .details)
+        }
     }
 }
 
@@ -187,7 +197,6 @@ struct Queue: Decodable, Sendable {
 struct Response: Decodable, Sendable {
     let match: Bool
     let matchKind: Mode?
-    let queue: Queue
 }
 
 struct Message: Decodable, Identifiable, Sendable {
@@ -216,12 +225,8 @@ struct Like: Decodable, Identifiable, Sendable {
 }
 
 struct LikeList: Decodable, Sendable {
-    struct Metadata: Decodable, Sendable {
-        let next: String?
-    }
-
-    let data: [Like]
-    let metadata: Metadata
+    let results: [Like]
+    let hasMore: Bool
 }
 
 struct ConversationList: Decodable, Sendable {
@@ -242,25 +247,33 @@ struct API: Sendable {
         try await request("session")
     }
 
+    // Matchmaking and reference data are served by the REST API, beside `/v1`.
+    private var restURL: URL { URL(string: "/v2/", relativeTo: baseURL)!.absoluteURL }
+
     func queue(_ mode: Mode) async throws -> Queue {
-        try await request("queue", query: ["mode": mode.rawValue])
+        try await request("matchmaking/queues/\(mode.rawValue)", base: restURL)
     }
 
     func respond(_ type: String, to userId: String, mode: Mode, source: String? = nil) async throws -> Response {
-        try await request("queue", method: "POST", body: [
-            "type": type,
-            "mode": mode.rawValue,
-            "user_id": userId,
-            "source": source ?? mode.rawValue
-        ])
+        do {
+            return try await request("matchmaking/queues/\(mode.rawValue)/responses", method: "POST", body: [
+                "type": type,
+                "target_id": userId,
+                "source": source ?? mode.rawValue
+            ], base: restURL)
+        } catch var issue as Issue where issue.error == "out_of_likes" || issue.error == "out_of_browses" {
+            // The refusal doesn't say when the limits reset; the queue does.
+            issue.details = Issue.Details(resetAt: try? await queue(mode).limits?.resetAt)
+            throw issue
+        }
     }
 
     func unmatch(_ userId: String) async throws {
-        let _: Empty = try await request("matches", method: "DELETE", query: ["user_id": userId])
+        let _: Empty = try await request("relationships/\(userId)/match", method: "DELETE", base: restURL)
     }
 
-    func likes(cursor: String? = nil) async throws -> LikeList {
-        try await request("likes", query: cursor.map { ["cursor": $0] } ?? [:])
+    func likes(offset: Int = 0) async throws -> LikeList {
+        try await request("relationships/likes", query: ["offset": String(offset)], base: restURL)
     }
 
     func user(_ id: String) async throws -> User {
@@ -268,11 +281,11 @@ struct API: Sendable {
     }
 
     func relationship(_ userId: String) async throws -> Relationship {
-        try await request("users/\(userId)/relationship")
+        try await request("relationships/\(userId)", base: restURL)
     }
 
     func entries(_ file: String, locale: String? = nil) async throws -> [DataEntry] {
-        try await request(file, query: locale.map { ["locale": $0] } ?? [:])
+        try await request("catalog/\(file)", query: locale.map { ["locale": $0] } ?? [:], base: restURL)
     }
 
     func conversations(cursor: String? = nil) async throws -> ConversationList {
@@ -288,15 +301,15 @@ struct API: Sendable {
     }
 
     func markRead(_ conversationId: String) async throws {
-        let _: Empty = try await request("conversations/\(conversationId)/unread", method: "DELETE")
+        let _: Empty = try await request("conversations/\(conversationId)/read", method: "PUT", base: restURL)
     }
 
     func report(_ userId: String, reason: String, message: String) async throws {
-        let _: Empty = try await request("reports", method: "POST", body: ["target_id": userId, "reason_id": reason, "message": message])
+        let _: Empty = try await request("moderation/reports", method: "POST", body: ["target_id": userId, "reason_id": reason, "message": message], base: restURL)
     }
 
     func block(_ userId: String) async throws {
-        let _: Empty = try await request("users/\(userId)/block", method: "POST")
+        let _: Empty = try await request("relationships/\(userId)/block", method: "POST", base: restURL)
     }
 
     func imageURL(_ image: ProfileImage, variant: String = "profile") -> URL {
@@ -344,9 +357,10 @@ struct API: Sendable {
         _ path: String,
         method: String = "GET",
         query: [String: String] = [:],
-        body: [String: String]? = nil
+        body: [String: String]? = nil,
+        base: URL? = nil
     ) async throws -> T {
-        var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        var components = URLComponents(url: (base ?? baseURL).appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty {
             components.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
         }

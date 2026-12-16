@@ -2,10 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import { banReasonsOptions, byId } from "~/api/data";
 import { ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
+import { banReasonsOptions, byId } from "~/data";
 import { useOptionalSession, verifyAgeDirect } from "~/hooks/use-session";
 import { i18n, useLocale } from "~/i18n";
 import { intlLocale, isLocale } from "~/i18n/languages";
@@ -43,9 +43,9 @@ export default function BannedPage() {
 
 	if (verifyAgeDirect(ban)) throwRedirect(urls.verifyAge);
 
-	const reason = ban.verificationRequired
+	const reason = ban.verification_required
 		? t("banned_underage")
-		: ban.message || (ban.reasonId && banReasons[ban.reasonId]?.details);
+		: ban.message || (ban.reason_id && banReasons[ban.reason_id]?.details);
 
 	return (
 		<ModelCard branded miniFooter title={t("banned_title")}>
@@ -72,7 +72,7 @@ export default function BannedPage() {
 						i18nKey="banned_retention"
 					/>
 				</p>
-				{ban.verificationRequired
+				{ban.verification_required
 					? (
 							<div className="flex flex-col gap-4">
 								<p>{t("banned_verify_hint")}</p>

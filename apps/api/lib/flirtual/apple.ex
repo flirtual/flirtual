@@ -1,6 +1,6 @@
 defmodule Flirtual.Apple do
   use Flirtual.Logger, :apple
-  use Flirtual.Connection.Provider, :apple
+  use Flirtual.Connections.Provider, :apple
 
   alias Flirtual.Jwks
 
@@ -75,7 +75,7 @@ defmodule Flirtual.Apple do
          id_token: id_token,
          access_token: response["access_token"],
          refresh_token: response["refresh_token"],
-         scope: Flirtual.Connection.Provider.granted_scope(response["scope"], @scope)
+         scope: Flirtual.Connections.Provider.granted_scope(response["scope"], @scope)
        }}
     else
       {:ok, %Req.Response{body: body}} ->

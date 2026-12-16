@@ -1,5 +1,4 @@
 import ms from "ms" with { type: "macro" };
-import type { ConfiguredMiddleware } from "wretch";
 
 import { urls } from "~/urls";
 
@@ -9,10 +8,9 @@ const idleLimit = ms("20s");
 
 let lastRequestAt = Date.now();
 
-export const noteApiRequest: ConfiguredMiddleware = (next) => (url, options) => {
+export function noteApiRequest() {
 	lastRequestAt = Date.now();
-	return next(url, options);
-};
+}
 
 function ping() {
 	if (document.visibilityState !== "visible" || Date.now() - lastRequestAt < idleLimit) return;

@@ -8,12 +8,15 @@ defmodule Flirtual.VRChatSession do
     GenServer.start_link(__MODULE__, [], name: @name)
   end
 
+  # The application starts the session only with credentials.
   def get_connection do
-    GenServer.call(@name, :get_connection)
+    if GenServer.whereis(@name),
+      do: GenServer.call(@name, :get_connection),
+      else: {:error, :not_configured}
   end
 
   def invalidate_session do
-    GenServer.call(@name, :invalidate_session)
+    GenServer.cast(@name, :invalidate_session)
   end
 
   @impl true

@@ -107,6 +107,10 @@ defmodule FlirtualWeb.Utilities do
       do: conn |> get_req_header(name) |> List.first()
   end
 
+  @doc "Where a request comes from, as `Flirtual.Accounts.Login` records it."
+  def origin(conn),
+    do: %{ip: get_conn_ip(conn), region: get_conn_region(conn), platform: get_conn_platform(conn)}
+
   def get_conn_region(conn) do
     region = get_cloudflare_header(conn, "cf-region")
     country = get_cloudflare_header(conn, "cf-ipcountry")
@@ -118,6 +122,14 @@ defmodule FlirtualWeb.Utilities do
       {nil, country} -> country
       {region, nil} -> region
       {region, country} -> "#{region}, #{country}"
+    end
+  end
+
+  @doc "The request's country as a lowercase ISO 3166 code, or nil when Cloudflare can't tell."
+  def get_conn_country(conn) do
+    case get_cloudflare_header(conn, "cf-ipcountry") do
+      country when country not in [nil, "XX", "T1"] -> String.downcase(country)
+      _ -> nil
     end
   end
 

@@ -2,12 +2,13 @@ import type { FC } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
+import { conversationKey } from "~/hooks/use-conversations";
 import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useToast } from "~/hooks/use-toast";
-import { conversationKey, invalidate } from "~/query";
+import type { ProspectKind } from "~/matchmaking";
+import { invalidate } from "~/query";
 import { scrollBehavior } from "~/utilities";
 
 import { Composer } from "./composer";
@@ -137,7 +138,7 @@ const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind })
 					<MessageList />
 					{state.status === "ready" && !state.readOnly && (
 						<Composer
-							placeholder={t("talkjs_input_placeholder", { name: participant?.profile.displayName || t("unnamed_user") })}
+							placeholder={t("talkjs_input_placeholder", { name: participant?.profile.display_name || t("unnamed_user") })}
 							ref={field}
 						/>
 					)}

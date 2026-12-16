@@ -6,7 +6,7 @@ import {
 	posthogUiHost
 } from "~/const";
 
-import type { Session } from "./api/auth";
+import type { Session } from "./api/user";
 import { log as _log } from "./log";
 import {
 	queryClient,

@@ -87,14 +87,14 @@ export const Conversation = withSuspense<{ id: string }>(({ id: conversationId }
 						width={40}
 					/>
 					<span data-mask className="font-montserrat text-2xl font-semibold text-white-20 desktop:font-extrabold">
-						{user.profile.displayName || t("unnamed_user")}
+						{user.profile.display_name || t("unnamed_user")}
 					</span>
 				</InlineLink>
 				<div className="ml-auto flex items-center gap-4 text-white-20">
 					{(me.tags?.includes("moderator") || me.tags?.includes("admin")) && <ProfileDropdown userId={user.id} />}
 					{user.tags?.includes("official")
 						? (
-								<LeaveButton conversationId={conversationId} userId={user.id} />
+								<LeaveButton userId={user.id} />
 							)
 						: vrchat && me.tags?.includes("debugger") && (
 							<VRChatButton conversationId={conversationId} user={user} />

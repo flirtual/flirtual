@@ -10,7 +10,7 @@ defmodule Flirtual.Turnstile do
 
   def validate(token) do
     with {:ok, response} <-
-           Req.request(
+           [
              method: :post,
              url: "https://challenges.cloudflare.com/turnstile/v0/siteverify",
              body:
@@ -24,7 +24,9 @@ defmodule Flirtual.Turnstile do
              decode_body: false,
              retry: false,
              finch: [name: Flirtual.Finch]
-           ),
+           ]
+           |> Keyword.merge(Application.get_env(:flirtual, :turnstile_req_options, []))
+           |> Req.request(),
          {:ok, body} <- Jason.decode(response.body) do
       body
     else
@@ -46,6 +48,17 @@ defmodule Flirtual.Turnstile do
   defp format_error_code("timeout-or-duplicate"), do: "turnstile_expired"
   defp format_error_code("internal-error"), do: "internal_server_error"
   defp format_error_code(value), do: value
+
+  @doc "`:ok` when `token` passes, or why it doesn't, as the code the frontend translates."
+  def check(token) when token in [nil, ""], do: {:error, "turnstile_required"}
+
+  def check(token) do
+    case validate(token) do
+      %{"success" => true} -> :ok
+      %{"error-codes" => [code | _]} -> {:error, format_error_code(code)}
+      _ -> {:error, "turnstile_invalid"}
+    end
+  end
 
   def validate_captcha(changeset, field \\ :captcha) do
     changeset

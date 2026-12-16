@@ -2,7 +2,8 @@ import { Search, ShieldCheck } from "lucide-react";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Report } from "~/api/report";
+import { reviewReportsAgainst } from "@flirtual/api-client";
+import { listReportsQueryKey } from "@flirtual/api-client/react-query";
 import type { User } from "~/api/user";
 import {
 	DropdownMenuItem,
@@ -59,11 +60,11 @@ export const ProfileDropdownReportsSubmenu: FC<
 						className="inline-flex w-full gap-2"
 						type="button"
 						onClick={async () => {
-							await Report.clearAll(user.id)
-								.then(({ count }) => toasts.add(t("cleared_count_reports", { count })))
+							await reviewReportsAgainst({ body: { target_id: user.id } })
+								.then(({ data: count }) => toasts.add(t("cleared_count_reports", { count })))
 								.catch(toasts.addError);
 
-							await invalidate({ queryKey: ["reports"] });
+							await invalidate({ queryKey: listReportsQueryKey() });
 						}}
 					>
 						<ShieldCheck className="size-5" />

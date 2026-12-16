@@ -1,0 +1,9 @@
+{
+	"extends": "@flirtual/config/tsconfig",
+	"compilerOptions": {
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"lib": ["es2022", "dom", "dom.iterable"]
+	},
+	"include": ["src/**/*.ts", "*.config.ts"]
+}

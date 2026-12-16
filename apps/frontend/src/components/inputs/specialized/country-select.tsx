@@ -5,11 +5,11 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useInView } from "react-intersection-observer";
 
-import { countriesOptions } from "~/api/data";
 import {
 	getCountryImage,
 	getCountryName
 } from "~/components/profile/pill/country";
+import { countriesOptions } from "~/data";
 import { useDisplayLocale, useLocale } from "~/i18n";
 import { intlLocale } from "~/i18n/languages";
 

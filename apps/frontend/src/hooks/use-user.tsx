@@ -1,11 +1,12 @@
+import { useQuery as useTanstackQuery } from "@tanstack/react-query";
+
+import { getUserOptions } from "@flirtual/api-client/react-query";
 import type { User } from "~/api/user";
 import type { Relationship } from "~/api/user/relationship";
 import {
 	relationshipFetcher,
 	relationshipKey,
 	useQuery,
-	// 	userCountFetcher,
-	// 	userCountKey,
 	userFetcher,
 	userKey,
 } from "~/query";
@@ -19,7 +20,7 @@ export function useUser(userId?: string | null): User | null {
 	const user = useQuery({
 		queryKey: userKey(userId),
 		queryFn: (context) => {
-			if (userId && (isUid(userId) ? me.id === userId : me.slug === userId))
+			if (userId && (isUid(userId) ? me.id === userId : me.profile.slug === userId))
 				return me;
 
 			return userFetcher(context);
@@ -28,6 +29,18 @@ export function useUser(userId?: string | null): User | null {
 
 	if (user?.id === me.id) return me;
 	return user;
+}
+
+// Someone's active entitlements, which only they and moderators may read; undefined until loaded.
+export function userEntitlementsOptions(userId: string) {
+	return getUserOptions({ path: { user_id: userId }, query: { include: "entitlements" } });
+}
+
+export function useActiveEntitlements(userId: string) {
+	return useTanstackQuery({
+		...userEntitlementsOptions(userId),
+		select: ({ entitlements }) => (entitlements ?? []).filter((entitlement) => entitlement.active)
+	}).data;
 }
 
 export function useRelationship(userId: string): Relationship | null {
@@ -40,9 +53,4 @@ export function useRelationship(userId: string): Relationship | null {
 // eslint-disable-next-line react-hooks-extra/no-unnecessary-use-prefix
 export function useUserCount() {
 	return 100_000;
-
-	// return useQuery({
-	// 	queryKey: userCountKey(),
-	// 	queryFn: userCountFetcher
-	// });
 }

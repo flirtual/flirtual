@@ -17,7 +17,7 @@ const DiscordEmbed_: React.FC<{ server: string; channel: string }> = ({ server, 
 			channel={channel}
 			height="600"
 			server={server}
-			username={session?.user.profile.displayName}
+			username={session?.user.profile.display_name ?? undefined}
 			width="100%"
 		/>
 	);

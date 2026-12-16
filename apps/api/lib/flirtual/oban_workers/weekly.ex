@@ -1,10 +1,10 @@
 defmodule Flirtual.ObanWorkers.Weekly do
   use Oban.Worker, unique: [period: 60 * 60 * 24 * 6]
 
-  import Ecto.Query
+  require Ash.Query
 
-  alias Flirtual.{Repo, User}
-  alias Flirtual.User.Profile.{Block, LikesAndPasses}
+  alias Flirtual.Accounts.User
+  alias Flirtual.Matchmaking.LikesAndPasses.Received
 
   @impl Oban.Worker
   def perform(%Oban.Job{}) do
@@ -18,51 +18,18 @@ defmodule Flirtual.ObanWorkers.Weekly do
   defp like_digest do
     cutoff = DateTime.utc_now() |> DateTime.add(-7, :day)
 
-    subquery =
-      from(lap in LikesAndPasses,
-        where:
-          lap.type == :like and
-            lap.created_at >= ^cutoff,
-        join: user in User,
-        on: user.id == lap.target_id,
-        left_join: opposite in LikesAndPasses,
-        on:
-          lap.profile_id == opposite.target_id and
-            lap.target_id == opposite.profile_id and
-            (opposite.type == :like or opposite.source == :likes),
-        left_join: block in Block,
-        on:
-          lap.profile_id == block.target_id and
-            lap.target_id == block.profile_id,
-        where:
-          is_nil(opposite) and
-            is_nil(block) and
-            user.status == :visible,
-        distinct: true,
-        select: lap.target_id
-      )
-
-    query =
-      from(user in User,
-        join: prefs in assoc(user, :preferences),
-        join: email_notif in assoc(prefs, :email_notifications),
-        join: push_notif in assoc(prefs, :push_notifications),
-        join: unrequited in subquery(subquery),
-        on: unrequited.target_id == user.id,
-        where:
-          not is_nil(user.email_confirmed_at) and
-            is_nil(user.banned_at) and
-            is_nil(user.deactivated_at) and
-            (email_notif.likes == true or
-               (push_notif.likes == true and
-                  (user.apns_tokens != [] or user.fcm_tokens != []))),
-        select: user.id
-      )
-
-    query
-    |> Repo.all(timeout: :timer.minutes(2))
+    User
+    |> Ash.Query.filter(
+      status == :visible and not is_nil(email_confirmed_at) and is_nil(exact_banned_at) and
+        is_nil(deactivated_at) and
+        (preferences.email_notifications.likes or
+           (preferences.push_notifications.likes and (apns_tokens != [] or fcm_tokens != []))) and
+        exists(likes_received, created_at >= ^cutoff and ^Received.waiting())
+    )
+    |> Ash.Query.select([:id])
+    |> Ash.read!(authorize?: false, timeout: :timer.minutes(2))
     |> Enum.with_index()
-    |> Enum.each(fn {user_id, index} ->
+    |> Enum.each(fn {%User{id: user_id}, index} ->
       %{
         "user_id" => user_id,
         "cutoff" => cutoff

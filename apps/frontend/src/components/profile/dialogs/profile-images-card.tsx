@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import type { ProfileImage } from "~/api/user/profile/images";
+import type { Image } from "@flirtual/api-client";
 import { Link } from "~/components/link";
 import { UserImage } from "~/components/user-avatar";
 import { useUser } from "~/hooks/use-user";
@@ -13,11 +13,24 @@ import { urls } from "~/urls";
 import { CountryPill } from "../pill/country";
 import { GenderPills } from "../pill/genders";
 
+// Images grouped by the profile they're on, in the order each profile first appears.
+
+export function byProfile(images: Array<Image>): Array<{ userId: string; images: Array<Image> }> {
+	const groups = new Map<string, Array<Image>>();
+
+	for (const image of images) {
+		if (!image.profile_id) continue;
+		groups.set(image.profile_id, [...(groups.get(image.profile_id) ?? []), image]);
+	}
+
+	return [...groups].map(([userId, images]) => ({ userId, images }));
+}
+
 // Profile card with the given images, used by the world and image search
 // dialogs.
 export const ProfileImagesCard = withSuspense<{
 	userId: string;
-	images: Array<ProfileImage>;
+	images: Array<Image>;
 	onNavigate: () => void;
 }>(({ userId, images, onNavigate }) => {
 	const user = useUser(userId);
@@ -46,7 +59,7 @@ export const ProfileImagesCard = withSuspense<{
 						imageIndex === index ? "opacity-100" : "opacity-0"
 					)}
 					alt=""
-					blurHash={image.blurHash}
+					blurHash={image.blur_hash ?? undefined}
 					height={512}
 					src={urls.image(image, "profile")}
 					width={512}
@@ -76,7 +89,7 @@ export const ProfileImagesCard = withSuspense<{
 			<div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-3 text-white-10">
 				<div className="flex items-baseline gap-2 font-montserrat">
 					<span data-mask className="line-clamp-1 text-lg leading-tight font-bold break-all text-shadow-brand">
-						{user.profile.displayName || t("unnamed_user")}
+						{user.profile.display_name || t("unnamed_user")}
 					</span>
 					{user.age && (
 						<span className="shrink-0 text-base leading-none text-shadow-brand">

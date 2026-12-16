@@ -3,13 +3,15 @@ defmodule Flirtual.LeakedPasswords do
     <<prefix::binary-size(5), suffix::binary-size(35)>> =
       :crypto.hash(:sha, password) |> Base.encode16()
 
-    case Req.request(
+    case [
            method: :get,
            url: "https://api.pwnedpasswords.com/range/" <> prefix,
            decode_body: false,
            retry: false,
            finch: [name: Flirtual.Finch]
-         ) do
+         ]
+         |> Keyword.merge(Application.get_env(:flirtual, :leaked_passwords_req_options, []))
+         |> Req.request() do
       {:ok, %Req.Response{status: 200, body: body}} ->
         listed?(body, suffix)
 

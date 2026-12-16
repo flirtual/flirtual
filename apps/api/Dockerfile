@@ -8,7 +8,7 @@
 #   - https://hub.docker.com/_/debian?tab=tags - for the release image
 #   - https://pkgs.org/ - resource for finding needed packages
 
-FROM elixir:1.20.5-otp-29-slim@sha256:85b39770dd49e943ce86f2a8dcf7fc64c909c8df902d7dc8e69f405ecaab3769 AS builder
+FROM elixir:1.20.5-otp-29-slim@sha256:88ed0635dc7159f4429349e4b941f06df01deb3e998d75f30386594f2ec19d3b AS builder
 
 # install build dependencies
 RUN apt-get update -y && apt-get install -y build-essential cmake git \
@@ -27,6 +27,9 @@ ENV MIX_ENV="prod"
 # install mix dependencies
 COPY apps/api/mix.exs apps/api/mix.lock ./
 COPY packages/data/mix.exs /build/packages/data/
+COPY packages/ash_rest/mix.exs /build/packages/ash_rest/
+COPY packages/ash_manticore/mix.exs /build/packages/ash_manticore/
+COPY packages/ash_shortuuid/mix.exs /build/packages/ash_shortuuid/
 RUN mix deps.get --only $MIX_ENV
 RUN mkdir config
 
@@ -40,6 +43,9 @@ COPY apps/api/priv priv
 
 COPY packages/data/lib /build/packages/data/lib
 COPY packages/data/content /build/packages/data/content
+COPY packages/ash_rest/lib /build/packages/ash_rest/lib
+COPY packages/ash_manticore/lib /build/packages/ash_manticore/lib
+COPY packages/ash_shortuuid/lib /build/packages/ash_shortuuid/lib
 COPY apps/api/lib lib
 
 # Compile the release

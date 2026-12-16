@@ -16,7 +16,6 @@ import { talkjsAppId } from "~/const";
 import { conversationsKey, invalidate, queryClient, sessionFetcher, sessionKey } from "~/query";
 import { emptyArray } from "~/utilities";
 
-import { warnOnce } from "./use-log";
 import { useOptionalSession } from "./use-session";
 import { UnreadConversationContext } from "./use-unread-conversations";
 import type { UnreadConversation } from "./use-unread-conversations";
@@ -32,7 +31,7 @@ async function fetchTalkjsToken() {
 				staleTime: 0
 			});
 
-			const token = session?.user.talkjsToken;
+			const token = session?.user.talkjs_token;
 			if (token) return token;
 		}
 		catch {
@@ -60,7 +59,7 @@ function talkSession(userId: string) {
 
 const TalkjsProvider_: FC<PropsWithChildren> = ({ children }) => {
 	const authSession = useOptionalSession();
-	const talkjsUserId = authSession?.user.talkjsId;
+	const talkjsUserId = authSession?.user.talkjs_id;
 
 	const [unreadConversations, setUnreadConversations] = useState<Array<UnreadConversation>>([]);
 	const [loadedAllUnreadConversations, setLoadedAllUnreadConversations] = useState(true);
@@ -103,9 +102,6 @@ const TalkjsProvider_: FC<PropsWithChildren> = ({ children }) => {
 		</TalkjsContext>
 	);
 };
-
-if (!talkjsAppId)
-	warnOnce("Talk.js is not configured properly, conversations & related features are disabled. To enable them, set \"VITE_TALKJS_APP_ID\" in your environment.");
 
 const FallbackProvider: FC<PropsWithChildren> = ({ children }) => {
 	const value = useMemo(() => ({ unreadConversations: emptyArray, loadedAllUnreadConversations: true, setUnreadConversations: doNothing }), []);

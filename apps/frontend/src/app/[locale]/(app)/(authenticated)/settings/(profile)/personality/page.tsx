@@ -3,11 +3,12 @@ import type { MetaFunction } from "react-router";
 import invariant from "tiny-invariant";
 
 import { ModelCard } from "~/components/model-card";
+import { ownProfileOptions } from "~/hooks/use-profile";
 import { getSession } from "~/hooks/use-session";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
-import { personalityFetcher, personalityKey, queryClient } from "~/query";
+import { queryClient } from "~/query";
 
 import { PersonalityForm } from "./form";
 
@@ -28,7 +29,7 @@ export const handle = {
 		const session = await getSession();
 		if (!session) return;
 
-		await queryClient.prefetchQuery({ queryKey: personalityKey(session.user.id), queryFn: personalityFetcher });
+		await queryClient.prefetchQuery(ownProfileOptions(session.user.id));
 	}
 };
 

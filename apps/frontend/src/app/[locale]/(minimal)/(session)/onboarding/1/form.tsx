@@ -1,9 +1,8 @@
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-import { isWretchError } from "~/api/common";
-import { User } from "~/api/user";
-import { Profile } from "~/api/user/profile";
+import { apiErrorCode, updateUser } from "@flirtual/api-client";
+import { updateProfileMutation } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -18,6 +17,7 @@ import { InputTimezoneSelect } from "~/components/inputs/specialized/timezone-se
 import { endOfYear, toLocalDateString } from "~/date";
 import { timezones } from "~/features";
 import { useConfig } from "~/hooks/use-config";
+import { useOwnProfile, useProfileMutation } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useBrowserTimezone } from "~/hooks/use-timezone";
 import { useToast } from "~/hooks/use-toast";
@@ -28,7 +28,8 @@ import { urls } from "~/urls";
 
 export const Onboarding1Form: FC = () => {
 	const { user } = useSession();
-	const { profile } = user;
+	const profile = useOwnProfile(user.id);
+	const updateProfile = useProfileMutation(user.id, updateProfileMutation());
 
 	const { t } = useTranslation();
 	const navigate = useNavigate();
@@ -45,38 +46,38 @@ export const Onboarding1Form: FC = () => {
 	return (
 		<Form
 			fields={{
-				bornAt: user.bornAt
-					? new Date(user.bornAt.replaceAll("-", "/"))
+				bornAt: user.born_at
+					? new Date(user.born_at.replaceAll("-", "/"))
 					: new Date(),
-				country: user.profile.country ?? country ?? null,
+				country: profile.country ?? country ?? null,
 				timezone: profile.timezone ?? browserTimezone,
-				gender: profile.genders || [],
+				genders: profile.genders,
 				geolocation: true
 			}}
 			className="flex flex-col gap-8"
 			requireChange={false}
 			onSubmit={async ({ bornAt, geolocation, ...values }) => {
 				await Promise.all([
-					User.update(user.id, {
-						bornAt: toLocalDateString(bornAt),
-						required: ["bornAt"]
+					updateUser({
+						path: { user_id: user.id },
+						body: { born_at: toLocalDateString(bornAt), required: ["born_at"] }
 					}),
-					Profile.update(user.id, {
-						country: values.country ?? null,
-						timezone: values.timezone ?? null,
-						genderId: values.gender
+					updateProfile.mutateAsync({
+						path: { profile_id: user.id },
+						body: {
+							country: values.country ?? null,
+							timezone: values.timezone ?? null,
+							genders: values.genders
+						}
 					}),
-					applyGeolocation(geolocation).catch((reason) => {
-						if (isWretchError(reason)) return toasts.addError(t(`errors.${reason.json.error}` as any));
-						toasts.addError(reason);
-					})
+					applyGeolocation(geolocation).catch(toasts.addError)
 				])
 					.then(async () => {
 						await invalidate({ queryKey: sessionKey() });
 						navigate(urls.onboarding(2));
 					})
 					.catch((reason) => {
-						if (isWretchError(reason) && reason.json?.error === "banned_underage") {
+						if (apiErrorCode(reason) === "banned_underage") {
 							window.location.href = urls.verifyAge;
 							return;
 						}
@@ -97,7 +98,7 @@ export const Onboarding1Form: FC = () => {
 								</InputLabel>
 								<InputDateSelect
 									{...field.props}
-									disabled={!!user.bornAt && !!user.tags?.includes("dob_locked")}
+									disabled={!!user.born_at && !!user.tags?.includes("dob_locked")}
 									max={endOfYear()}
 									min={new Date("1900/01/01")}
 									onDisabledClick={() => toasts.add({ type: "warning", value: t("dob_contact_to_correct") })}
@@ -105,7 +106,7 @@ export const Onboarding1Form: FC = () => {
 							</>
 						)}
 					</FormField>
-					<FormField name="gender">
+					<FormField name="genders">
 						{(field) => (
 							<>
 								<InputLabel {...field.labelProps}>{t("my_gender")}</InputLabel>

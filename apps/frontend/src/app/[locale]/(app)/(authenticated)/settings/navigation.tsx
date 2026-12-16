@@ -41,7 +41,7 @@ import { NavigationHeader } from "./navigation-header";
 import { NavigationLink } from "./navigation-link";
 
 export const SettingsNavigation: FC = () => {
-	const { user, sudoerId } = useSession();
+	const { user, sudoer_id } = useSession();
 	const { vision, nativeNavigation } = useDevice();
 
 	const matches = useMatches();
@@ -62,7 +62,7 @@ export const SettingsNavigation: FC = () => {
 						!listOnly ? "hidden split:flex desktop:flex" : "flex"
 					)}
 				>
-					{(vision || nativeNavigation) && (user.tags?.includes("moderator") || user.tags?.includes("admin") || sudoerId) && (
+					{(vision || nativeNavigation) && (user.tags?.includes("moderator") || user.tags?.includes("admin") || sudoer_id) && (
 						<NavigationCategory name="Staff">
 							{user.tags?.includes("moderator") && (
 								<>
@@ -82,7 +82,7 @@ export const SettingsNavigation: FC = () => {
 									{t("stats")}
 								</NavigationLink>
 							)}
-							{sudoerId && (
+							{sudoer_id && (
 								<NavigationLink
 									Icon={VenetianMask}
 									onClick={revokeImpersonate}
@@ -142,7 +142,7 @@ export const SettingsNavigation: FC = () => {
 							{t("notifications")}
 						</NavigationLink>
 						<NavigationLink
-							href={user.emailConfirmedAt
+							href={user.email_confirmed_at
 								? urls.settings.email
 								: urls.confirmEmail({ to: urls.settings.email })}
 							Icon={AtSign}

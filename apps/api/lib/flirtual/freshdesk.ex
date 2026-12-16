@@ -72,7 +72,7 @@ defmodule Flirtual.Freshdesk do
              receive_timeout: 15_000,
              retry: false,
              finch: [name: Flirtual.Finch]
-           ] ++ options
+           ] ++ options ++ Application.get_env(:flirtual, :freshdesk_req_options, [])
          ) do
       {:ok, %Req.Response{status: status, body: body}} when status in 200..299 ->
         {:ok, body}

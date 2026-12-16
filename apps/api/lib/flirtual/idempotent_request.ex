@@ -1,19 +1,38 @@
 defmodule Flirtual.IdempotentRequest do
-  use Flirtual.Schema, primary_key: false
+  @moduledoc """
+  A write's response, kept for an hour under its `idempotency-key` so `FlirtualWeb.Idempotency`
+  can replay it to a retry instead of running the write twice. Its table is `UNLOGGED`, which
+  AshPostgres can't declare, so its migration is written by hand.
+  """
+  use Ash.Resource,
+    domain: Flirtual.Accounts,
+    data_layer: AshPostgres.DataLayer,
+    authorizers: [Ash.Policy.Authorizer]
 
   import Ecto.Query
 
   alias Flirtual.{IdempotentRequest, Repo}
 
-  @primary_key {:key, :binary, autogenerate: false}
+  postgres do
+    table "idempotent_requests"
+    repo Flirtual.Repo
+    migrate? false
+  end
 
-  schema "idempotent_requests" do
-    field(:fingerprint, :binary)
-    field(:status, :integer)
-    field(:content_type, :string)
-    field(:body, :binary)
+  policies do
+    policy always() do
+      description "nobody: only `FlirtualWeb.Idempotency`, past policies"
+      forbid_if always()
+    end
+  end
 
-    timestamps(updated_at: false)
+  attributes do
+    attribute :key, :binary, primary_key?: true, allow_nil?: false
+    attribute :fingerprint, :binary, allow_nil?: false
+    attribute :status, :integer
+    attribute :content_type, :string
+    attribute :body, :binary
+    create_timestamp :created_at, type: :utc_datetime
   end
 
   @ttl_seconds 60 * 60

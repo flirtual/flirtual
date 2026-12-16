@@ -20,14 +20,3 @@ export function logOnce(...messages: Array<string>) {
 	console.log(...messages);
 	history.add(key);
 }
-
-export function warnOnce(...messages: Array<string>) {
-	if (messages.length === 0) return;
-
-	const history = getHistory();
-	const key = messages.join(" ");
-	if (history.has(key)) return;
-
-	console.warn(...messages);
-	history.add(key);
-}

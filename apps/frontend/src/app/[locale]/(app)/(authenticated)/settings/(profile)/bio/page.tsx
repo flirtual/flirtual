@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import { promptsOptions } from "~/api/data";
 import { ModelCard } from "~/components/model-card";
+import { promptsOptions } from "~/data";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";

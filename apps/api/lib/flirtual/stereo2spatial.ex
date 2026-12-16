@@ -1,19 +1,19 @@
 defmodule Flirtual.Stereo2Spatial do
   use Flirtual.Logger, :spatial_processing
 
-  alias Flirtual.User.Profile.Image
+  alias Flirtual.Media.Storage
 
   @receive_timeout 180_000
 
-  def convert(%Image{original_file: original_file} = image, spatial_id)
+  def convert(%{original_file: original_file} = image, spatial_id)
       when is_binary(original_file) and is_binary(spatial_id) do
     origin = Application.fetch_env!(:flirtual, :stereo2spatial_origin)
-    request(image, spatial_id, origin, Image.url(:uploads, original_file))
+    request(image, spatial_id, origin, Storage.object_url(:uploads, original_file))
   end
 
   def convert(_, _), do: {:error, :missing_original}
 
-  defp request(%Image{} = image, spatial_id, origin, source_url) do
+  defp request(image, spatial_id, origin, source_url) do
     token = Application.get_env(:flirtual, :stereo2spatial_access_token)
 
     result =
@@ -31,7 +31,7 @@ defmodule Flirtual.Stereo2Spatial do
     case result do
       {:ok, %Req.Response{status: 200, body: body}}
       when is_binary(body) and byte_size(body) > 0 ->
-        case Image.put_spatial(spatial_id, body) do
+        case Storage.put_spatial(spatial_id, body) do
           :ok -> :ok
           :error -> {:error, :store_failed}
         end

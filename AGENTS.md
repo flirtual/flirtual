@@ -54,20 +54,24 @@ TalkJS-free helpers.
 
 - **Storage**: `conversations` (id is `Talkjs.new_conversation_id/2`, so links and a later history
   import line up), `conversation_participants` (unread count, read position, `left_at`), `messages`,
-  `message_reactions`. A conversation only ever closes for both people (`Chat.disband/1`), so removing one
-  (`DELETE /v1/conversations/:id`) unmatches too. A match
-  lists once it has a conversation row: new matches and the faker create one, nothing backfills
-  older ones.
+  `message_reactions`, as Ash resources in the `Flirtual.Chat` domain, served under
+  `/v2/conversations`. A conversation only ever closes for both people
+  (`Chat.close_conversation/1`): leaving one is unmatching
+  (`DELETE /v2/relationships/:user_id/match`). A match lists once it has a conversation row:
+  new matches and the faker create one, nothing backfills older ones. The API hands out every
+  conversation id clients need (on a match, an undone match and a report), so clients never
+  derive one.
 - **Ordering**: every change takes the next `conversations.seq` under its row lock: a message's `seq`
   orders it, its `version` is the seq of its last change, and a deleted message stays as an empty
   tombstone so clients can catch up by version.
 - **Realtime**: socket `/chat` (`FlirtualWeb.ChatSocket`), signed in with a token from
-  `GET /v1/conversations/token`, which is bound to the session and refused once that session is gone. `user:<id>` carries unread state; `conversation:<id>` is joined only
+  `POST /v2/conversations/token`, which is bound to the session and refused once that session is gone. `user:<id>` carries unread state; `conversation:<id>` is joined only
   while that chat is on screen. Who is viewing is tracked on a `viewing:<id>` topic no client can
   join, so a push is skipped for someone already reading without their match seeing it.
-- **Access**: `Flirtual.Chat` is the only write path and `Chat.authorize/3` the only access rule, for
-  channels and REST alike (`Conversation.Policy` delegates to it). Only participants, and admins
-  while a report between them is unreviewed (read-only), can read a conversation.
+- **Access**: `Flirtual.Chat`'s actions are the only write path and `Chat.Checks.Reachable` the only
+  access rule, for channels and REST alike; channels call the same actions with the socket's user as
+  actor. Only participants, and admins while a report between them is unreviewed (read-only), can
+  read a conversation.
 - **Links**: text is stored as sent and masked when rendered (`Flirtual.Chat.Links`); observers read
   it unmasked. The API alone decides what a link is: each message carries the UTF-16 positions of its
   allowed links in the masked text, and the app links only those. `Flirtual.Chat.Tlds` fetches the
@@ -85,28 +89,43 @@ TalkJS-free helpers.
 
 The support widget (`components/support`, opened with `useSupport({ title, knowledgeBase, group })`)
 talks to Freshdesk only through the API, which needs `FRESHDESK_DOMAIN` and `FRESHDESK_API_KEY`;
-without them `/v1/config`'s `support` is false and every support link hides.
+without them `getConfig`'s `support` is false and every support link hides.
 
 - **Knowledge base**: `Flirtual.Support.Articles` holds every published article in a folder visible
-  to all users in ETS, reloaded daily, and answers `GET /v1/support/articles?q=` from it.
+  to all users in ETS, reloaded daily, and answers `searchSupportArticles` from it.
   Article links to the app navigate in place, and links to the portal's ticket form or another
-  article stay in the widget. Until articles load, or with none published, `/v1/config`'s
+  article stay in the widget. Until articles load, or with none published, `getConfig`'s
   `knowledge_base` is false; it and `VITE_BRAND_KNOWLEDGE_BASE=0` both open every widget on the
   contact form.
-- **Tickets**: `POST /v1/support/tickets` (multipart, up to 5 attachments) files one directly, with
-  a Turnstile check for visitors who aren't signed in. `group` names a configured group
-  (`moderation`: `FRESHDESK_MODERATION_GROUP_ID`).
+- **Tickets**: `createSupportTicket` (multipart, up to 5 attachments) files one directly, with
+  a Turnstile check for visitors who aren't signed in, ten an hour per address and per user.
+  `group` names a configured group (`moderation`: `FRESHDESK_MODERATION_GROUP_ID`). The
+  `Flirtual.Support` domain is public, like `Flirtual.Catalog`: banned users and visitors reach
+  it too.
+
+## API client
+
+`packages/api-client` (`@flirtual/api-client`) is the generated client for the REST API: Hey API
+SDK functions and types, with TanStack Query options under `@flirtual/api-client/react-query`.
+It is generated from `apps/api/priv/open_api.json` on install and not committed. The package holds
+no configuration: an app sets its own with `client.setConfig()` at startup (the frontend's
+`src/api-client.ts`), and code that calls as someone else passes its own `client`, as the upload
+worker does with the media pipeline's token. `apiError`, `apiErrorCode` and `apiErrorMessage`
+read the errors AshRest answers with.
 
 ## Data flow
 
-Frontend → `/v1/*` (wretch) → Phoenix router (`lib/flirtual_web/router.ex`, auth pipelines) →
-controllers → context modules → Ecto. Oban runs async/scheduled work (email/push, TalkJS/Listmonk
-sync, session/account pruning).
+Frontend → `/v2/*` (`@flirtual/api-client`) → Phoenix router (`lib/flirtual_web/router.ex`, auth
+pipelines) → `FlirtualWeb.RestRouter` (AshRest) → the Ash domains' actions → AshPostgres. Oban
+runs async and scheduled work (AshOban triggers, signal listeners, email and push, TalkJS and
+Listmonk sync, pruning). What remains under `/v1` is webhooks, OAuth callbacks, email links,
+uploads, and `FlirtualWeb.LegacyController`, which serves callers that don't update with a
+deploy from the `/v2` routes that replaced theirs; everything else there answers 410.
 
 Apple's `URLSession` loses writes on an idle HTTP/3 connection the network dropped, so the app
-keeps it alive on Apple devices (`api/keep-alive.ts`) and retries a lost write once
-(`api/middleware/retry-write.ts`), which `FlirtualWeb.Idempotency` replays by `idempotency-key`
-rather than running twice.
+keeps it alive on Apple devices (`api/keep-alive.ts`) and retries a lost `/v2` write once
+(`api/retry-write.ts`, from `src/api-client.ts`), which `FlirtualWeb.Idempotency` replays by
+`idempotency-key` rather than running twice.
 
 ## pnpm workspace
 
@@ -134,14 +153,15 @@ only in the root `package.json`.
 ## Data catalog
 
 `packages/data` (`@flirtual/data`) holds Flirtual's reference data as JSON in the repo, not in the
-database. The API compiles it in and serves it (`GET /v1/<name>?locale=`, as `/v1/genders`);
-the frontend and the watch read it from there rather than bundling it, so a change is live
-everywhere once the API deploys. The frontend bundles only `locales.json`, which its routes need
-at build time, and takes the others' types from the package without their data. Each file sits
+database. The API compiles it in and serves each file as a `Flirtual.Catalog` resource
+(`GET /v2/catalog/<name>?locale=`, as `listGenders`); the frontend and the watch read it from there
+rather than bundling it, so a change is live everywhere once the API deploys. The frontend
+bundles only `locales.json`, which its routes need at build time, and takes the others' types
+from the generated client. Each file sits
 flat under `content/`, named in the plural for what it holds. `meta.json` has a row for every
 file: its `type`, the singular for one of its entries (`genders.json` holds genders, each of type
 `gender`), the JSON Schema each entry follows, besides its id, and, for a file served at
-`GET /v1/<name>`, its `endpoint`: the default `order`, whose keys are the ones it accepts. Text
+`GET /v2/catalog/<name>`, its `endpoint`: the default `order`, whose keys are the ones it accepts. Text
 fields aren't in it; the English overlays define those:
 
 - `genders.json`, `sexualities.json`, `interests.json`, `interest-categories.json`, `games.json`,
@@ -150,8 +170,8 @@ fields aren't in it; the English overlays define those:
   `report-reasons.json`, `delete-reasons.json`): what profiles are tagged with and moderation
   picks from.
 - `plans.json`: the plans (`monthly`, `lifetime`, `promotional`, …), with each store's product
-  id. `Flirtual.Plans` looks them up by id or store id, entitlements hold the plan's id, and
-  `GET /v1/plans?locale=` lists them, named.
+  id. `Flirtual.Billing.Plan` looks them up by store product, entitlements hold the plan's id,
+  and `GET /v2/catalog/plans?locale=` lists them, named, to signed-in users.
 - `locales.json`: every locale the app ships, its native name, and whether it is enabled.
 
 Every file is keyed by id. Ids are readable snake_case names (`woman`,
@@ -207,16 +227,19 @@ A new file gets its struct and getters on the next compile.
 - **Storage**: every reference is text holding the entry's id. A profile keeps one `text[]` column
   per file it draws from, named for it (`genders`, `sexualities`, `interests`, `games`,
   `platforms`, `kinks`; preferences `genders` and `kinks`), declared as
-  `field :genders, Flirtual.Entries, of: Gender`, which loads that file's structs in display
+  `attribute :genders, Flirtual.Types.Entries, constraints: [of: Gender]`, which loads that file's structs in display
   order and refuses ids it doesn't have. Nothing stores a list that mixes files, and profile JSON
-  sends each field as its ids. `GET /v1/<name>` lists a file (`/v1/genders`), with its text
-  given `?locale=`, in the order `?order=` asks for (`Flirtual.Order`): a list of keys, each
-  breaking ties in the one before, `-` reversing one: `curated`, `name` (collated for the locale,
-  with `ex_cldr_collation`) and, for games, `popularity`. It defaults to the file's `endpoint`
-  order in `meta.json`.
+  sends each field as its ids. `Flirtual.Catalog.Entry` makes each served file a resource
+  (`Flirtual.Catalog.Gender`) with the fields of its schema and text, listed at
+  `GET /v2/catalog/<name>` with its text given `?locale=`, in the order `?order=` asks for
+  (`Flirtual.Order`): keys, each breaking ties in the one before, `-` reversing one: `curated`,
+  `name` (collated for the locale, with `ex_cldr_collation`) and, for games, `popularity`. It
+  defaults to the file's `endpoint` order in `meta.json`. Given the current `data_version` as
+  `?version=`, a list is cached for a year, unless it's ordered by popularity.
 - **Game order** is the one runtime part: each API node scores games by popularity at boot and
   then daily (`Flirtual.Popularity`, held in ETS, not the database), served as
-  `GET /v1/games?order=curated,-popularity`. Timezones are computed by the API, at `GET /v1/timezones`.
+  `GET /v2/catalog/games?order=curated&order=-popularity`. Timezones are computed by the API, at
+  `GET /v2/catalog/timezones`.
 - **Search index**: Manticore holds tags as the `tags`/`tags_lf` columns and `tag:`/`lf:` tokens.
   Changing a column means a new table name (`config :flirtual, Flirtual.Search, table:`): each node
   creates the table at boot and reindexes it while it's empty.
@@ -244,7 +267,7 @@ Other brands have none, so anything a brand needs from it must be optional.
 Cross-app pipeline (frontend Worker + API + image-classification):
 
 1. **Upload** (`InputFile`/Uppy): direct to R2 (`uploads.flirtual.com`, S3 API); returns object key, which the frontend sends to the API.
-2. **API** (`Flirtual.User.Profile.Image`): creates a `profile_images` row (`scanned: false`); an R2 notification queues processing.
+2. **API** (`Flirtual.Media.Image`): creates a `profile_images` row (`scanned: false`); an R2 notification queues processing.
 3. **Processing** (`apps/frontend/src/worker/queue/user-uploads/`): generates variants (Cloudflare Images/sharp) back into R2, then queues classification.
 4. **Classification** (`apps/image-classification/`): returns moderation results; API sets `scanned: true`; flagged images ping moderators via Discord webhook.
 
@@ -266,7 +289,7 @@ vars, read separately by each app:
   which `/` is a welcome screen with sign-up and login, the Share button on your own profile,
   custom emoji in chat, and the list of fun features
   (`VITE_FEATURE_FUN`: snowfall, assistant, ranked; empty removes the fun settings page). Login methods are API-only
-  (`FEATURE_LOGIN`): the frontend renders what `/v1/config`'s `login_providers` lists, minus any
+  (`FEATURE_LOGIN`): the frontend renders what `getConfig`'s `login_providers` lists, minus any
   method not configured.
 - **The rule**: a flag gates what the UI offers and what new writes may use. It never shrinks a
   wire type or `Ecto.Enum` (queue kinds, connection types, advanced filter categories), because
@@ -292,5 +315,9 @@ vars, read separately by each app:
 - **portless**: `pnpm dev:portless` in `apps/frontend` and `./dev.sh --portless` in `apps/api`
   serve both on `.localhost` names from `shims/portless`: one pair per checkout and
   worktree, so forks never collide. See `apps/frontend/README.md`.
-- **Database**: `mix ecto.gen.migration` → edit → `mix ecto.migrate` (no rollbacks).
-- **API contract**: update the controller and frontend client together, plus `Watch/API.swift` if watchOS uses the endpoint.
+- **Database**: change an Ash resource and run `mix ash.codegen <name>` for its table, or
+  `mix ecto.gen.migration` → edit for a table no resource models yet; then `mix ecto.migrate`
+  (no rollbacks).
+- **API contract**: update the API and its callers together.
+  `mix open_api` in `apps/api` rewrites `priv/open_api.json`, and `pnpm generate:api` in
+  `packages/api-client` regenerates the client from it (`pnpm install` does too).

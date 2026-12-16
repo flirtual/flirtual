@@ -1,4 +1,5 @@
 import type { CustomerInfo, PurchasesPackage } from "@revenuecat/purchases-capacitor";
+import { useMutation } from "@tanstack/react-query";
 import {
 	createContext,
 
@@ -11,17 +12,17 @@ import {
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
+import { reconcileEntitlements } from "@flirtual/api-client";
+import { createCheckoutMutation, createPortalSessionMutation, listEntitlementsQueryKey, reconcileEntitlementsMutation } from "@flirtual/api-client/react-query";
+import { apiErrorText } from "~/api-client";
 import { getChargebee } from "~/api/chargebee";
-import { isWretchError } from "~/api/common";
-import { Subscription } from "~/api/subscription";
-import { premium } from "~/api/user";
 import { rcAppleKey, rcGoogleKey } from "~/const";
-import { useNavigate } from "~/i18n";
-import { invalidate, sessionKey } from "~/query";
+import { useLocale, useNavigate } from "~/i18n";
+import { invalidate, queryClient, sessionKey } from "~/query";
 import { urls } from "~/urls";
 
 import { useDevice } from "./use-device";
-import { usePlans } from "./use-plans";
+import { plansOptions } from "./use-plans";
 import { useSession } from "./use-session";
 import { useToast } from "./use-toast";
 
@@ -68,6 +69,14 @@ async function ensureIdentified(appUserID: string) {
 	await Purchases.logIn({ appUserID });
 }
 
+// What a purchase changes: the session's Premium, and the subscription page's entitlements.
+async function invalidatePurchases() {
+	await Promise.all([
+		invalidate({ queryKey: sessionKey() }),
+		invalidate({ queryKey: listEntitlementsQueryKey() })
+	]);
+}
+
 const reconciled = new Set<string>();
 
 // Out-of-app purchases don't reach the user's customer until the SDK syncs them.
@@ -80,13 +89,13 @@ async function reconcileUnseen(customerInfo: CustomerInfo) {
 	reconciled.add(key);
 
 	try {
-		await Subscription.reconcile();
+		await reconcileEntitlements();
 	}
 	catch (reason) {
 		reconciled.delete(key);
 		throw reason;
 	}
-	await invalidate({ queryKey: sessionKey() });
+	await invalidatePurchases();
 }
 
 async function getPackage(revenuecatId: string) {
@@ -102,13 +111,16 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 	const toasts = useToast();
 	const navigate = useNavigate();
 	const { t } = useTranslation();
+	const [locale] = useLocale();
 
 	const [packages, setPackages] = useState<Array<PurchasesPackage>>([]);
 
 	const { user } = useSession();
-	const plans = usePlans();
+	const { mutateAsync: checkout } = useMutation(createCheckoutMutation());
+	const { mutateAsync: portalSession } = useMutation(createPortalSessionMutation());
+	const { mutateAsync: reconcile } = useMutation(reconcileEntitlementsMutation());
 
-	const revenuecatId = user?.revenuecatId;
+	const revenuecatId = user?.revenuecat_id;
 
 	useEffect(() => {
 		if (!revenuecatId || !native) return;
@@ -132,7 +144,7 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 		};
 	}, [platform, native, revenuecatId]);
 
-	const hasPremium = user ? premium(user) : false;
+	const hasPremium = user ? !!user.premium : false;
 
 	useEffect(() => {
 		if (!revenuecatId || !native || hasPremium) return;
@@ -189,14 +201,14 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 					await new Promise<void>((resolve, reject) => {
 						chargebee.openCheckout({
 							hostedPage: () =>
-								Subscription.checkout(planId).catch((reason) => {
-									if (isWretchError(reason) && reason.json?.error)
-										throw new Error(t(`errors.${reason.json.error}` as any));
+								checkout({ body: { plan_id: planId } }).catch((reason) => {
+									const text = apiErrorText(t, reason);
+									if (text) throw new Error(text, { cause: reason });
 									throw reason;
 								}),
 							success: () => {
 								void (async () => {
-									await invalidate({ queryKey: sessionKey() });
+									await invalidatePurchases();
 									await navigate(urls.subscription.success);
 									resolve();
 								})();
@@ -208,12 +220,12 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 					return;
 				}
 
-				chargebee.setPortalSession(() => Subscription.manage());
+				chargebee.setPortalSession(() => portalSession({}));
 				const portal = chargebee.createChargebeePortal();
 				await new Promise<void>((resolve) => {
 					portal.open({
 						close: () => {
-							void invalidate({ queryKey: sessionKey() });
+							void invalidatePurchases();
 							resolve();
 						}
 					});
@@ -239,12 +251,13 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 				return;
 			}
 
-			const plan = plans?.find((plan) => plan.id === planId);
+			const plans = await queryClient.fetchQuery(plansOptions(locale));
+			const plan = plans.find((plan) => plan.id === planId);
 
-			if (!plan || !plan.googleId || !plan.appleId || !plan.revenuecatId)
+			if (!plan || !plan.google_id || !plan.apple_id || !plan.revenuecat_id)
 				throw fail("plan_not_available", new Error("Plan not available"));
 
-			const productId = apple ? plan.appleId : plan.googleId;
+			const productId = apple ? plan.apple_id : plan.google_id;
 
 			if (
 				customerInfo.activeSubscriptions.includes(productId)
@@ -254,20 +267,20 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 				return;
 			}
 
-			const aPackage = await getPackage(plan.revenuecatId);
+			const aPackage = await getPackage(plan.revenuecat_id);
 
 			if (!aPackage) throw fail("plan_not_available", new Error("Package not available"));
 
 			await Purchases.purchasePackage({ aPackage })
 				.then(async () => {
-					await invalidate({ queryKey: sessionKey() });
+					await invalidatePurchases();
 					await navigate(urls.subscription.success);
 				})
 				.catch((reason) => {
 					toasts.addError(reason);
 				});
 		},
-		[native, plans, apple, platform, toasts, navigate, revenuecatId, t]
+		[native, locale, apple, platform, toasts, navigate, revenuecatId, t, checkout, portalSession]
 	);
 
 	const restore = useCallback(async (): Promise<boolean> => {
@@ -283,11 +296,11 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 		if (appUserID !== revenuecatId) throw new Error(t("errors.plan_not_available"));
 
 		const { customerInfo } = await Purchases.restorePurchases();
-		await Subscription.reconcile();
-		await invalidate({ queryKey: sessionKey() });
+		await reconcile({});
+		await invalidatePurchases();
 
 		return !!customerInfo.entitlements.active.premium;
-	}, [native, platform, revenuecatId, t]);
+	}, [native, platform, revenuecatId, t, reconcile]);
 
 	return (
 		<PurchaseContext

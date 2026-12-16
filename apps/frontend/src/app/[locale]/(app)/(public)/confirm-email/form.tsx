@@ -20,7 +20,7 @@ export const ConfirmEmailForm: FC = () => {
 
 	const session = useOptionalSession({ placeholderData: undefined });
 
-	if (session?.user.emailConfirmedAt && !token) throwRedirect(to ?? urls.discover("dates"));
+	if (session?.user.email_confirmed_at && !token) throwRedirect(to ?? urls.discover("dates"));
 	if (!session?.user && !token) throwRedirect(urls.login(urls.confirmEmail({ to })));
 
 	if (token) return <ConfirmTokenForm token={token} />;

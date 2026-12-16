@@ -8,7 +8,7 @@ import {
 } from "@sentry/react-router";
 import { hashKey } from "@tanstack/react-query";
 
-import type { Session } from "~/api/auth";
+import type { Session } from "~/api/user";
 import {
 	apiOrigin,
 	development,
@@ -95,7 +95,7 @@ export function setupMonitoring() {
 		if (session?.user.id === userId) return;
 
 		userId = session?.user.id;
-		const sudo = !!session?.sudoerId;
+		const sudo = !!session?.sudoer_id;
 
 		getGlobalScope().setUser(userId ? { id: userId } : null);
 		getGlobalScope().setAttributes({ sudo });

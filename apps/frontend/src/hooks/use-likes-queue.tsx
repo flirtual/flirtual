@@ -1,37 +1,36 @@
 import type { InfiniteData } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { isWretchError } from "~/api/common";
-import type { LikeAndPassItem, LikesYouFilters, LikesYouList, ProspectKind, QueueActionIssue } from "~/api/matchmaking";
-import { Matchmaking } from "~/api/matchmaking";
+import { apiErrorCode, respondToProspect, unmatchUser } from "@flirtual/api-client";
+import type { LikesAndPasses } from "@flirtual/api-client";
+import { getLikesSummaryQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { preloadProfile } from "~/components/profile";
 import { useNavigate } from "~/i18n";
 import { log } from "~/log";
+import type { LikesYouFilters, ProspectKind } from "~/matchmaking";
 import {
 	conversationsKey,
 	invalidate,
 	likesYouKey,
-	likesYouPreviewKey,
 	mutate,
 	relationshipKey,
 	useMutation,
 	userKey,
 } from "~/query";
 import { urls } from "~/urls";
-import { newConversationId } from "~/utilities";
 
 import { useDialog } from "./use-dialog";
 import { useLikesYou } from "./use-likes-you";
+import type { LikesYouPage } from "./use-likes-you";
 import { invalidateQueues } from "./use-queue";
-import { useSession } from "./use-session";
 
 function invalidateMatch(userId: string) {
 	return Promise.all([
 		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
 		invalidate({ queryKey: likesYouKey() }),
-		invalidate({ queryKey: likesYouPreviewKey() }),
+		invalidate({ queryKey: getLikesSummaryQueryKey() }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }
@@ -44,18 +43,17 @@ export interface UseLikesQueueOptions {
 export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueueOptions = {}) {
 	const { filters, initialUserId } = options;
 
-	const { user: { id: meId } } = useSession();
 	const dialogs = useDialog();
 	const navigate = useNavigate();
 
 	const queryKey = useMemo(() => likesYouKey(filters), [filters]);
 	const { data, loadMore, hasMore } = useLikesYou(filters);
 	const profileIds = useMemo(
-		() => data.flatMap((page) => page.data.map((item) => item.profileId)),
+		() => data.flatMap((page) => page.results.map((item) => item.profile_id)),
 		[data]
 	);
 
-	const [previous, setPrevious] = useState<LikeAndPassItem | null>(null);
+	const [previous, setPrevious] = useState<LikesAndPasses | null>(null);
 
 	const current = useMemo(() => {
 		if (initialUserId && profileIds.includes(initialUserId))
@@ -65,20 +63,20 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 
 	const forward = useCallback((userId: string, action: "like" | "pass") => {
 		if (action === "pass") {
-			const item = data.flatMap((page) => page.data).find((entry) => entry.profileId === userId);
+			const item = data.flatMap((page) => page.results).find((entry) => entry.profile_id === userId);
 			if (item) setPrevious(item);
 		}
 		else {
 			setPrevious(null);
 		}
 
-		return mutate<InfiniteData<LikesYouList>>(queryKey, (old) => {
+		return mutate<InfiniteData<LikesYouPage>>(queryKey, (old) => {
 			if (!old) return old;
 			return {
 				...old,
 				pages: old.pages.map((page) => ({
 					...page,
-					data: page.data.filter((entry) => entry.profileId !== userId)
+					results: page.results.filter((entry) => entry.profile_id !== userId)
 				}))
 			};
 		});
@@ -89,13 +87,13 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 		const item = previous;
 		setPrevious(null);
 
-		return mutate<InfiniteData<LikesYouList>>(queryKey, (old) => {
+		return mutate<InfiniteData<LikesYouPage>>(queryKey, (old) => {
 			if (!old || old.pages.length === 0) return old;
 			const [firstPage, ...restPages] = old.pages;
 			return {
 				...old,
 				pages: [
-					{ ...firstPage, data: [item, ...firstPage.data] },
+					{ ...firstPage, results: [item, ...firstPage.results] },
 					...restPages
 				]
 			};
@@ -135,22 +133,19 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 
 			try {
 				if (action === "undo") {
-					await Matchmaking.unmatch(userId);
+					await unmatchUser({ path: { user_id: userId } });
 					void invalidateMatch(userId);
 					return;
 				}
 
-				const { match, matchKind } = await Matchmaking.queueAction({
-					type: action,
-					mode: kind,
-					userId,
-					source: "likes"
+				const { data: { match, match_kind: matchKind, conversation_id: conversationId } } = await respondToProspect({
+					path: { kind },
+					body: { target_id: userId, type: action, source: "likes" }
 				});
 
 				void invalidateMatch(userId);
-				const conversationId = await newConversationId(meId, userId);
 
-				if (match) {
+				if (match && conversationId) {
 					const dialog = (
 						<ItsAMatch
 							conversationId={conversationId}
@@ -164,11 +159,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 				}
 			}
 			catch (reason) {
-				if (!isWretchError(reason)) throw reason;
-
-				const issue = reason.json as QueueActionIssue;
-				if (issue.error === "already_responded") return;
-
+				if (apiErrorCode(reason) === "already_responded") return;
 				throw reason;
 			}
 		},
@@ -182,7 +173,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 		current,
 		like: (kind: ProspectKind = mode, userId: string = current!) => mutateAsync({ action: "like", userId, kind }),
 		pass: (kind: ProspectKind = mode, userId: string = current!) => mutateAsync({ action: "pass", userId, kind }),
-		undo: (kind: ProspectKind = mode) => mutateAsync({ action: "undo", userId: previous!.profileId, kind }),
+		undo: (kind: ProspectKind = mode) => mutateAsync({ action: "undo", userId: previous!.profile_id, kind }),
 		mutating
 	};
 }

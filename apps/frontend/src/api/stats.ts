@@ -1,6 +1,5 @@
-import type { WretchOptions } from "wretch";
-
-import { api } from "./common";
+import { getStat, listStats } from "@flirtual/api-client";
+import type { GetStatResponse } from "@flirtual/api-client";
 
 export type StatFormat = "count" | "percent";
 
@@ -38,18 +37,14 @@ export interface StatDefinition {
 	dimensions?: Array<StatDimension>;
 }
 
+// `index.json` as the analytics job writes it; the API serves it untyped.
 export interface StatIndex {
-	updatedAt: string;
+	updated_at: string;
 	stats: Array<StatDefinition>;
 }
 
-export type StatRow = Array<number | string | null>;
-
-export interface StatData {
-	name: string;
-	columns: Array<string>;
-	rows: Array<StatRow>;
-}
+export type StatData = GetStatResponse;
+export type StatRow = StatData["rows"][number];
 
 export function statName(
 	{ name, dimensions }: StatDefinition,
@@ -64,21 +59,22 @@ export function statName(
 }
 
 export const Stats = {
-	api: api.url("stats"),
-
-	index(options: WretchOptions = {}) {
-		return this.api.options(options).get().json<StatIndex>();
+	async index(signal?: AbortSignal) {
+		const { data } = await listStats({ signal });
+		return data as unknown as StatIndex;
 	},
 
-	get(name: string, options: WretchOptions = {}) {
-		return this.api.url(`/${name}`).options(options).get().json<StatData>();
+	async get(name: string, signal?: AbortSignal) {
+		const { data } = await getStat({ path: { name }, signal });
+		return data;
 	},
 
-	// The bucket has no public url, so the file is fetched through the session
-	// and handed to the browser as an object url rather than linked directly.
+	// The bucket has no public url, so the file is rebuilt from the series and handed to the
+	// browser as an object url rather than linked directly.
 	async download(name: string) {
-		const blob = await this.api.url(`/${name}/download`).get().blob();
-		const url = URL.createObjectURL(blob);
+		const { columns, rows } = await this.get(name);
+		const csv = [columns, ...rows].map((row) => row.map((value) => value ?? "").join(",")).join("\n");
+		const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
 
 		const anchor = document.createElement("a");
 		anchor.href = url;

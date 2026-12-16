@@ -4,12 +4,11 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { premium } from "~/api/user";
 import { ButtonLink } from "~/components/button";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Image } from "~/components/image";
-import { useLikesYouPreview } from "~/hooks/use-likes-you";
+import { useLikesYouSummary } from "~/hooks/use-likes-you";
 import { useSession } from "~/hooks/use-session";
 import { urls } from "~/urls";
 
@@ -17,12 +16,12 @@ export const LikesYouButton: FC = withSuspense(() => {
 	const { t } = useTranslation();
 
 	const { user } = useSession();
-	const preview = useLikesYouPreview();
+	const preview = useLikesYouSummary();
 
 	return (
 		<ButtonLink
 			className="h-fit min-h-11 w-full py-1"
-			href={premium(user) ? urls.likes : urls.subscription.default}
+			href={user.premium ? urls.likes : urls.subscription.default}
 			size="sm"
 		>
 			<div className="flex gap-8">
@@ -51,19 +50,19 @@ export const LikesYouButton: FC = withSuspense(() => {
 					{t("see_who_likes_you")}
 					{" "}
 					<span data-mask className="-mt-1 whitespace-nowrap">
-						{preview.count.love && (
+						{preview.love > 0 && (
 							<>
 								(
-								{preview.count.love > 99 ? "99+" : preview.count.love}
+								{preview.love > 99 ? "99+" : preview.love}
 								<HeartIcon className="inline h-4" gradient={false} />
 								)
 							</>
 						)}
 						{" "}
-						{preview.count.friend && (
+						{preview.friend > 0 && (
 							<>
 								(
-								{preview.count.friend > 99 ? "99+" : preview.count.friend}
+								{preview.friend > 99 ? "99+" : preview.friend}
 								<PeaceIcon className="inline h-4" gradient={false} />
 								)
 							</>
@@ -81,7 +80,7 @@ export const LikesYouButton: FC = withSuspense(() => {
 		return (
 			<ButtonLink
 				className="w-full"
-				href={premium(user) ? urls.likes : urls.subscription.default}
+				href={user.premium ? urls.likes : urls.subscription.default}
 				size="sm"
 			>
 				{t("see_who_likes_you")}

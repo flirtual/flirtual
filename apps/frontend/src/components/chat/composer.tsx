@@ -333,7 +333,7 @@ export const Composer: FC<{ ref?: Ref<TextFieldHandle>; placeholder: string }> =
 
 			{gifsShown && showGifButton && (
 				<div className={picker}>
-					<GifPicker country={me.profile.country} queries={gifQueries} userId={me.id} onPick={sendGif} />
+					<GifPicker country={me.profile.country ?? undefined} queries={gifQueries} userId={me.id} onPick={sendGif} />
 				</div>
 			)}
 

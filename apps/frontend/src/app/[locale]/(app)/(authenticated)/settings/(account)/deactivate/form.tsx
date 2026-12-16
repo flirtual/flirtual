@@ -1,7 +1,7 @@
+import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
-import type { Session } from "~/api/auth";
-import { User } from "~/api/user";
+import { deactivateUserMutation } from "@flirtual/api-client/react-query";
 import {
 	Form,
 	FormAlternativeActionLink,
@@ -10,7 +10,7 @@ import {
 import { ModelCard } from "~/components/model-card";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { mutate, sessionKey } from "~/query";
+import { invalidate, sessionKey } from "~/query";
 import { throwRedirect } from "~/redirect";
 import { urls } from "~/urls";
 
@@ -20,8 +20,9 @@ export const DeactivationForm: React.FC = () => {
 	const { t } = useTranslation();
 
 	const toasts = useToast();
+	const { mutateAsync: deactivateUser } = useMutation(deactivateUserMutation());
 
-	if (user.deactivatedAt)
+	if (user.deactivated_at)
 		throwRedirect(urls.settings.reactivateAccount);
 
 	return (
@@ -35,13 +36,8 @@ export const DeactivationForm: React.FC = () => {
 				fields={{}}
 				requireChange={false}
 				onSubmit={async () => {
-					const newUser = await User.deactivate(user.id);
-					await mutate<Session>(
-						sessionKey(),
-						(session) => session
-							? { ...session, user: newUser }
-							: session
-					);
+					await deactivateUser({ path: { user_id: user.id } });
+					await invalidate({ queryKey: sessionKey() });
 
 					toasts.add(t("deactivated_account"));
 				}}

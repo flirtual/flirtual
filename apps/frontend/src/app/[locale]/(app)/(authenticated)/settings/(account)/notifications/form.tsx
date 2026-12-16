@@ -1,9 +1,14 @@
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { AndroidSettings, IOSSettings, NativeSettings } from "capacitor-native-settings";
 import { Mail, Smartphone } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { fromEntries, keys } from "remeda";
+import { fromEntries } from "remeda";
 
-import { Preferences } from "~/api/user/preferences";
+import {
+	getPreferencesOptions,
+	getPreferencesQueryKey,
+	updatePreferencesMutation
+} from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import { InlineButton } from "~/components/inline-button";
@@ -14,7 +19,9 @@ import { useDevice } from "~/hooks/use-device";
 import { requestNotificationPermission, useNotifications } from "~/hooks/use-notifications";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, sessionKey } from "~/query";
+import { invalidate, mutate, sessionKey } from "~/query";
+
+const notifications = ["matches", "messages", "likes", "reminders", "newsletter"] as const;
 
 function openNotificationSettings() {
 	return NativeSettings.open({
@@ -30,30 +37,35 @@ export const NotificationsForm: React.FC = () => {
 	const { status } = useNotifications();
 	const { t } = useTranslation();
 
-	if (!user || !user.preferences) return null;
-	const { preferences } = user;
+	const path = { user_id: user.id };
+	const { data: preferences } = useSuspenseQuery(getPreferencesOptions({ path }));
+	const { mutateAsync: updatePreferences } = useMutation(updatePreferencesMutation());
+	const email = preferences.email_notifications!;
+	const push = preferences.push_notifications!;
 
 	return (
 		<Form
 			fields={{
-				email: keys(preferences.emailNotifications).filter(
-					(key) => preferences.emailNotifications[key]
-				),
-				push: keys(preferences.pushNotifications).filter(
-					(key) => preferences.pushNotifications[key]
-				)
+				email: notifications.filter((key) => email[key]),
+				push: notifications.filter((key) => push[key])
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async (values) => {
-				await Preferences.updateNotifications(user.id, {
-					email: fromEntries(keys(preferences.emailNotifications).map((key) => [key, values.email.includes(key)])),
-					push: fromEntries(keys(preferences.pushNotifications).map((key) => [key, values.push.includes(key)]))
+				const newPreferences = await updatePreferences({
+					path,
+					body: {
+						email_notifications: fromEntries(notifications.map((key) => [key, values.email.includes(key)])),
+						push_notifications: fromEntries(notifications.map((key) => [key, values.push.includes(key)]))
+					}
 				});
 
 				if (values.push.length > 0 && native)
 					await requestNotificationPermission();
 
-				await invalidate({ queryKey: sessionKey() });
+				await Promise.all([
+					mutate(getPreferencesQueryKey({ path }), newPreferences),
+					invalidate({ queryKey: sessionKey() })
+				]);
 				await toasts.add(t("saved_notifications"));
 			}}
 		>

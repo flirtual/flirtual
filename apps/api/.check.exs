@@ -16,6 +16,7 @@
     {:formatter, "mix format --check-formatted"},
     {:credo, "mix credo --mute-exit-status"},
     {:compiler, "mix compile"},
+    {:ash_codegen, "mix ash.codegen --check"},
     {:sobelow, "mix sobelow --skip"},
     {:hex_audit, "mix hex.audit"}
 

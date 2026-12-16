@@ -20,6 +20,6 @@ export function minimumRetention(): Date {
 	return date;
 }
 
-export function isRetained(user: { retainedUntil?: string }): boolean {
-	return !!user.retainedUntil && new Date(user.retainedUntil) > new Date();
+export function isRetained(user: { retained_until?: string | null }): boolean {
+	return !!user.retained_until && new Date(user.retained_until) > new Date();
 }

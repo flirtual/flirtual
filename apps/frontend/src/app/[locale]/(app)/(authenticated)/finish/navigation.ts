@@ -16,7 +16,7 @@ export function nextFinishStepUrl(step: FinishStep, user: User) {
 	const next = adjacentFinishStep(step, 1);
 	if (next) return urls.finish(finishStepNumber(next));
 
-	return user.emailConfirmedAt ? urls.discover("dates") : urls.confirmEmail();
+	return user.email_confirmed_at ? urls.discover("dates") : urls.confirmEmail();
 }
 
 export function previousFinishStepUrl(step: FinishStep) {

@@ -4,40 +4,21 @@ defmodule FlirtualWeb.SessionTransferController do
   import Plug.Conn
   import Phoenix.Controller
 
-  alias Flirtual.User
-  alias Flirtual.User.{Session, SessionTransfer}
-  alias FlirtualWeb.SessionController
-
-  action_fallback(FlirtualWeb.FallbackController)
-
-  @fifteen_minutes 900_000
-
-  def create(conn, _) do
-    %Session{user_id: user_id} = session = conn.assigns[:session]
-
-    case ExRated.check_rate("session_transfer:#{user_id}", @fifteen_minutes, 10) do
-      {:ok, _} ->
-        with {:ok, transfer} <- SessionTransfer.create(session) do
-          conn |> put_status(:created) |> json(%{token: transfer.token})
-        end
-
-      {:error, _} ->
-        {:error, {:too_many_requests, :session_transfer_rate_limit}}
-    end
-  end
+  alias Flirtual.Accounts
+  alias Flirtual.Accounts.{Sessions, SessionTransfer}
+  alias FlirtualWeb.Authentication
 
   def consume(conn, %{"token" => token} = params) do
     next = next_url(params["next"])
 
-    case SessionTransfer.consume(token) do
-      %Session{user: %User{banned_at: nil, deleted_at: nil} = user} = session ->
-        Session.delete(id: session.id)
-
-        {_, conn} = SessionController.create(conn, user, method: :transfer)
-        conn |> redirect(external: next)
-
-      _ ->
-        conn |> redirect(external: next)
+    with {:ok, session_id} <- SessionTransfer.redeem(token),
+         {:ok, user_id} <- Sessions.take(session_id),
+         {:ok, %{banned_at: nil, deleted_at: nil}} <-
+           Accounts.get_user(user_id, authorize?: false, not_found_error?: false) do
+      conn = Authentication.sign_in(conn, user_id, method: :transfer)
+      redirect(conn, external: next)
+    else
+      _ -> redirect(conn, external: next)
     end
   end
 

@@ -1,12 +1,12 @@
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import type { ProspectKind } from "~/api/matchmaking";
 import type { User } from "~/api/user";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { TimeRelative } from "~/components/time-relative";
 import { UserAvatar } from "~/components/user-avatar";
+import type { ProspectKind } from "~/matchmaking";
 
 export interface Match {
 	kind: ProspectKind;
@@ -29,7 +29,7 @@ export const MatchCard: FC<{ match: Match; message: { createdAt: number | string
 			<span className="font-montserrat text-xl! font-semibold!">{t("its_a_match")}</span>
 			<span className="opacity-75">
 				<Trans
-					components={{ name: <span data-mask>{participant.profile.displayName || t("unnamed_user")}</span> }}
+					components={{ name: <span data-mask>{participant.profile.display_name || t("unnamed_user")}</span> }}
 					i18nKey="match_description"
 				/>
 			</span>
