@@ -50,11 +50,7 @@ defmodule Flirtual.Moderation.UserSearchTest do
       order: 0
     })
 
-    Ash.Seed.seed!(Flirtual.Accounts.Login, %{
-      user_id: carol.id,
-      status: :successful,
-      ip_region: "Bavaria, DE"
-    })
+    Ash.Seed.update!(carol, %{regions: ["Bavaria, DE"]})
 
     moderator = Fixtures.user!(slug: "moderator", tags: [:moderator])
 

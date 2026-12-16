@@ -225,8 +225,8 @@ defmodule Flirtual.Moderation.UserSearch do
   defp sort(query, field, order, _value),
     do: Ash.Query.sort(query, [{Map.get(@sort_attributes, field, field), order}, id: :desc])
 
-  # A two-letter search filters by country instead of searching: the profile's
-  # country or any login region containing the country code.
+  # A two-letter search filters by country instead of searching: the profile's country, or a
+  # region in `regions` from that country.
   defp parse_country(value) do
     if value =~ ~r/^[A-Za-z]{2}$/, do: String.downcase(value)
   end
@@ -236,7 +236,12 @@ defmodule Flirtual.Moderation.UserSearch do
 
     expr(
       profile.country == ^code or
-        exists(logins, ip_region == ^region or ilike(ip_region, ^"%, #{region}"))
+        fragment(
+          "EXISTS (SELECT 1 FROM unnest(?) AS region WHERE region = ? OR region ILIKE ?)",
+          regions,
+          ^region,
+          ^"%, #{region}"
+        )
     )
   end
 
