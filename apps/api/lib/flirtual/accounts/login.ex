@@ -124,35 +124,6 @@ defmodule Flirtual.Accounts.Login do
                 sort: [created_at: :desc, platform: :asc]
               )
     end
-
-    read :locations do
-      description """
-      Where the account signed in from, one row for each place at `precision` (`:region` or
-      `:country`), most recent first.
-      """
-
-      argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
-      argument :precision, :atom, allow_nil?: false, constraints: [one_of: [:region, :country]]
-
-      filter expr(
-               user_id == ^arg(:user_id) and status == :successful and not is_nil(ip_region) and
-                 ip_region != "Unknown"
-             )
-
-      prepare fn query, _context ->
-        location =
-          case Ash.Query.get_argument(query, :precision) do
-            :region -> :ip_region
-            :country -> :ip_country
-          end
-
-        query
-        |> Ash.Query.load(location)
-        |> Ash.Query.distinct(location)
-        |> Ash.Query.distinct_sort(created_at: :desc)
-        |> Ash.Query.sort(created_at: :desc)
-      end
-    end
   end
 
   policies do

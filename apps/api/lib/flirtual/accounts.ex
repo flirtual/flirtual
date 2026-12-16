@@ -201,6 +201,7 @@ defmodule Flirtual.Accounts do
       define :reactivate_user, action: :reactivate
       define :user_changed, args: [:user_id]
       define :return_user, action: :return
+      define :record_region, args: [:region], default_options: [authorize?: false]
     end
 
     resource Preferences do
@@ -229,7 +230,6 @@ defmodule Flirtual.Accounts do
       define :verify_login, action: :verify, args: [:session_id]
       define :untrust_logins, action: :untrust
       define :get_login, action: :read, get_by: [:id], not_found_error?: false
-      define :login_locations, action: :locations, args: [:user_id, :precision]
     end
 
     resource Flirtual.Accounts.Verification do

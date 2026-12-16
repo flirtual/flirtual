@@ -25,7 +25,8 @@ defmodule FlirtualWeb.Authentication do
          {:ok, user_id, claims} <- Sessions.authenticate(token),
          :ok <- Sessions.slide(claims),
          {:ok, %Accounts.User{deleted_at: nil} = user} <- Accounts.get_actor(user_id),
-         {:ok, user} <- keep_active(user, claims["sudoer"]) do
+         {:ok, user} <- keep_active(user, claims["sudoer"]),
+         {:ok, user} <- record_region(user, conn, claims["sudoer"]) do
       Sentry.Context.set_user_context(%{id: user.id})
 
       conn
@@ -47,6 +48,16 @@ defmodule FlirtualWeb.Authentication do
 
   defp keep_active(user, nil),
     do: Accounts.return_user(user, load: @actor_load, authorize?: false)
+
+  defp record_region(user, _conn, sudoer_id) when is_binary(sudoer_id), do: {:ok, user}
+
+  defp record_region(user, conn, nil) do
+    case {FlirtualWeb.Utilities.get_conn_region(conn), user.regions} do
+      {region, _} when region in [nil, "Unknown", "Tor"] -> {:ok, user}
+      {region, [region | _]} -> {:ok, user}
+      {region, _} -> Accounts.record_region(user, region, load: @actor_load)
+    end
+  end
 
   @doc """
   Signs the user in on this connection, in a session of its own, recording the login by
