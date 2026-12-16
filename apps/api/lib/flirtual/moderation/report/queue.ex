@@ -18,6 +18,7 @@ defmodule Flirtual.Moderation.Report.Queue do
     case Cursor.parse(argument.(:cursor)) do
       {:ok, cursor} ->
         query
+        |> Ash.Query.filter(not is_nil(target_id))
         |> then(&if argument.(:reviewed), do: &1, else: Ash.Query.filter(&1, status == :open))
         |> then(
           &if argument.(:indef_shadowbanned),

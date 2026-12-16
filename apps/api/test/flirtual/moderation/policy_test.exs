@@ -222,6 +222,19 @@ defmodule Flirtual.Moderation.PolicyTest do
       assert {queue.(:user), queue.(:moderator) |> Enum.member?(against_other.id)} == {[], true}
     end
 
+    # Catches: open reports against since-deleted accounts filling the queue under no one.
+    test "the queue leaves out reports against deleted accounts",
+         %{actors: actors, against_other: against_other} do
+      Ash.Seed.update!(against_other, %{target_id: nil})
+
+      queue =
+        Report
+        |> Ash.Query.for_read(:queue, %{}, actor: actors.moderator)
+        |> Ash.read!(page: [limit: 100])
+
+      refute Enum.any?(queue.results, &(&1.id == against_other.id))
+    end
+
     test "a user can't report themselves", %{actors: actors, users: users} do
       assert {:error, %Ash.Error.Invalid{}} =
                Ash.create(Report, %{target_id: users.user.id, reason_id: "spam"},
