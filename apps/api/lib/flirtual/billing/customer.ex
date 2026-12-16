@@ -64,12 +64,14 @@ defmodule Flirtual.Billing.Customer do
       end
 
       # What webhooks and term ends can miss: lifetime refunds, terms ending soon, pending
-      # payments, and rows never reconciled. The queue's concurrency keeps it under Chargebee's
-      # rate limit.
+      # payments, and rows never reconciled. `Flirtual.ObanWorkers.Daily` spreads these over the
+      # day, under Chargebee's rate limit and out of the way of webhook reconciles.
       trigger :reconcile_daily do
         action :reconcile
         queue :billing
-        scheduler_cron "0 4 * * *"
+        scheduler_cron false
+        max_attempts 8
+        backoff &Customer.Reconcile.backoff/1
         lock_for_update? false
 
         where expr(

@@ -35,8 +35,22 @@ defmodule Flirtual.Billing.Errors do
 
   defmodule ProviderUnavailable do
     @moduledoc "Chargebee or RevenueCat didn't answer as expected."
-    use Splode.Error, fields: [:provider, :reason], class: :unknown
+    use Splode.Error, fields: [:provider, :reason, :retry_after], class: :unknown
+
+    @default_retry_after 60
+    @max_retry_after 3600
 
     def message(error), do: "#{error.provider} is unavailable: #{inspect(error.reason)}"
+
+    @doc "A store's 429, waiting as long as its `Retry-After` value asks, within an hour."
+    def rate_limited(provider, retry_after) do
+      seconds =
+        case retry_after && Integer.parse(retry_after) do
+          {seconds, _} when seconds > 0 -> min(seconds, @max_retry_after)
+          _ -> @default_retry_after
+        end
+
+      exception(provider: provider, reason: :rate_limited, retry_after: seconds)
+    end
   end
 end

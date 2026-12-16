@@ -8,15 +8,24 @@ defmodule Flirtual.Billing.Customer.FetchStoreHoldings do
   require Ash.Query
 
   alias Flirtual.Billing.{Chargebee, Entitlement, RevenueCat}
+  alias Flirtual.Billing.Errors.ProviderUnavailable
 
   @impl true
   def change(changeset, _options, _context) do
     Ash.Changeset.before_transaction(changeset, fn changeset ->
       reconciled_at = DateTime.utc_now() |> DateTime.truncate(:second)
+      job? = get_in(changeset.context, [:private, :ash_oban?]) == true
 
       case reported(changeset.data) do
         {:ok, reported} ->
           Ash.Changeset.set_context(changeset, %{reported: reported, reconciled_at: reconciled_at})
+
+        {:error, %ProviderUnavailable{retry_after: seconds}}
+        when is_integer(seconds) and job? ->
+          Ash.Changeset.add_error(
+            changeset,
+            AshOban.Errors.SnoozeJob.exception(snooze_for: seconds)
+          )
 
         {:error, error} ->
           Ash.Changeset.add_error(changeset, error)

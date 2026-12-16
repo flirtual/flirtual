@@ -70,6 +70,13 @@ defmodule Flirtual.Billing.RevenueCat do
       {:ok, %Req.Response{status: 404}} ->
         {:ok, nil}
 
+      {:ok, %Req.Response{status: 429} = response} ->
+        {:error,
+         Errors.ProviderUnavailable.rate_limited(
+           :revenuecat,
+           response |> Req.Response.get_header("retry-after") |> List.first()
+         )}
+
       {:ok, %Req.Response{status: status}} ->
         unavailable(status)
 

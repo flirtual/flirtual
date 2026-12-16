@@ -315,9 +315,14 @@ defmodule Flirtual.Billing.Chargebee do
   end
 
   defp failure(source, id, {:error, 429, headers, _}) do
-    seconds = retry_after(headers)
-    log(:warning, [source, id], "rate limited, waiting #{seconds}s")
-    {:error, Errors.ProviderUnavailable.exception(provider: :chargebee, reason: :rate_limited)}
+    error =
+      Errors.ProviderUnavailable.rate_limited(
+        :chargebee,
+        with({_, value} <- List.keyfind(headers, "retry-after", 0), do: value)
+      )
+
+    log(:warning, [source, id], "rate limited, waiting #{error.retry_after}s")
+    {:error, error}
   end
 
   defp failure(source, id, {:error, status, _, body}) do
@@ -328,17 +333,5 @@ defmodule Flirtual.Billing.Chargebee do
   defp failure(source, id, other) do
     log(:error, [source, id], other)
     {:error, Errors.ProviderUnavailable.exception(provider: :chargebee, reason: :unexpected)}
-  end
-
-  @default_retry_after 60
-  @max_retry_after 3600
-
-  defp retry_after(headers) do
-    with {_, value} <- List.keyfind(headers, "retry-after", 0),
-         {seconds, _} when seconds > 0 <- Integer.parse(value) do
-      min(seconds, @max_retry_after)
-    else
-      _ -> @default_retry_after
-    end
   end
 end

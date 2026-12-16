@@ -4,6 +4,7 @@ defmodule Flirtual.ObanWorkers.Daily do
   require Ash.Query
 
   alias Flirtual.Accounts.{Email, LegacySession, Login, Push, User}
+  alias Flirtual.Billing.Customer
   alias Flirtual.Connections.Connection
   alias Flirtual.Discord
   alias Flirtual.ObanWorkers.RefreshConnection
@@ -26,8 +27,27 @@ defmodule Flirtual.ObanWorkers.Daily do
     if :prune_banned in enabled or :prune_inactive in enabled, do: prune_deleted()
     if :prune_sessions in enabled, do: prune_sessions()
     if :refresh_connections in enabled, do: refresh_connections()
+    if :reconcile_entitlements in enabled, do: reconcile_entitlements()
 
     :ok
+  end
+
+  @reconcile_window 20 * 60 * 60
+
+  defp reconcile_entitlements do
+    customers =
+      Customer
+      |> Ash.Query.do_filter(AshOban.Info.oban_trigger(Customer, :reconcile_daily).where)
+      |> Ash.Query.select([:id])
+      |> Ash.read!(authorize?: false)
+
+    spacing = max(div(@reconcile_window, max(length(customers), 1)), 1)
+
+    customers
+    |> Enum.with_index()
+    |> Enum.each(fn {customer, index} ->
+      AshOban.run_trigger(customer, :reconcile_daily, schedule_in: index * spacing)
+    end)
   end
 
   # Update Discord usernames.
