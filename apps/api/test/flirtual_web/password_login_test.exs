@@ -207,9 +207,9 @@ defmodule FlirtualWeb.PasswordLoginTest do
     end)
   end
 
-  # Catches: a code asked for in a known region, an address over 30 days old trusted, or
-  # regions still trusted after a lockout.
-  test "known regions and addresses from the last 30 days skip the code",
+  # Catches: a code asked for in a known region or address, a Tor exit trusted, or regions still
+  # trusted after a lockout.
+  test "known regions and addresses skip the code, but Tor exits don't",
        %{ip: ip} do
     seen = user!(password: @password, regions: ["Ontario, CA"])
 
@@ -219,23 +219,18 @@ defmodule FlirtualWeb.PasswordLoginTest do
     assert %{"login_id" => _} =
              json_response(sign_in_from(seen, @password, "203.0.113.7", {"Quebec", "CA"}), 200)
 
-    stale = user!(password: @password)
+    returning = user!(password: @password)
 
-    for {address, days} <- [{"203.0.113.40", 40}, {"203.0.113.20", 20}] do
-      Ash.Seed.seed!(Login, %{
-        user_id: stale.id,
-        status: :successful,
-        ip_address: address,
-        created_at: DateTime.add(DateTime.utc_now(:second), -days, :day)
-      })
+    for address <- ["203.0.113.40", "203.0.113.20"] do
+      Ash.Seed.seed!(Login, %{user_id: returning.id, status: :successful, ip_address: address})
     end
 
-    assert {sign_in_from(stale, @password, "203.0.113.40", {"Texas", "US"})
+    assert {sign_in_from(returning, @password, "203.0.113.40", {"Texas", "T1"})
             |> json_response(200)
             |> Map.has_key?("login_id"),
-            sign_in_from(stale, @password, "203.0.113.20", {"Texas", "US"})
+            sign_in_from(returning, @password, "203.0.113.20", {"Texas", "US"})
             |> json_response(200)
-            |> Map.get("id")} == {true, stale.id}
+            |> Map.get("id")} == {true, returning.id}
 
     for _ <- 1..5, do: sign_in_from(seen, "not it", ip, {"Ontario", "CA"})
 

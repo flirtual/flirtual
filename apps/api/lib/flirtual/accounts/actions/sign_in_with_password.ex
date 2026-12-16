@@ -4,7 +4,7 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   tries every fifteen minutes from each network; past that, the account's addresses and regions
   stop being trusted, so its next sign-in needs a code.
 
-  Unless the account was seen in the region, or signed in from the address in the last 30 days,
+  Unless the account was seen in the region, or signed in from the address (never a Tor exit),
   it doesn't sign in yet: it emails a code and answers with the `verification` to finish with
   (`verify_sign_in`). Otherwise it answers with the `user` as `StrategyAction.signed_in/2` gives
   them, with the `device_id` they signed in from in metadata. A password Have I Been Pwned lists
@@ -115,13 +115,19 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   # Review accounts sign in without codes.
   defp needs_verification?(user, origin) do
     :review not in user.tags and not trusted_region?(user, origin[:region]) and
-      not (Login
-           |> Ash.Query.for_read(:trusted, %{user_id: user.id, ip_address: origin[:ip]})
-           |> Ash.exists?())
+      not trusted_address?(user, origin)
   end
 
   defp trusted_region?(_user, region) when region in [nil, "Unknown", "Tor"], do: false
   defp trusted_region?(user, region), do: region in user.regions
+
+  defp trusted_address?(_user, %{region: "Tor"}), do: false
+
+  defp trusted_address?(user, origin) do
+    Login
+    |> Ash.Query.for_read(:trusted, %{user_id: user.id, ip_address: origin[:ip]})
+    |> Ash.exists?()
+  end
 
   defp verification(origin, user, device_id, leaked_password) do
     with {:ok, login} <-

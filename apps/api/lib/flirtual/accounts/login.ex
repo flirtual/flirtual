@@ -85,8 +85,7 @@ defmodule Flirtual.Accounts.Login do
 
     read :trusted do
       description """
-      The account's successful sign-ins. With `ip_address`, only those from that address in the
-      last 30 days.
+      The account's successful sign-ins. With `ip_address`, only those from that address.
       """
 
       argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
@@ -100,10 +99,7 @@ defmodule Flirtual.Accounts.Login do
             query
 
           ip_address ->
-            Ash.Query.filter(
-              query,
-              ip_address == ^ip_address and created_at > ago(30, :day)
-            )
+            Ash.Query.filter(query, ip_address == ^ip_address)
         end
       end
     end
