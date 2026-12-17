@@ -8,5 +8,9 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Response do
 
     field :match_kind, Flirtual.Matchmaking.Kind, description: "Null without a match."
     field :conversation_id, :string, description: "The match's conversation; null without one."
+
+    field :queue, Flirtual.Matchmaking.Queue.State,
+      allow_nil?: false,
+      description: "The queue after answering, as `getQueue` gives it."
   end
 end

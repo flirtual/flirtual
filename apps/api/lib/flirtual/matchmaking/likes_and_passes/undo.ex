@@ -9,7 +9,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Undo do
   require Ash.Query
 
   alias Flirtual.{Matchmaking, Repo}
-  alias Flirtual.Matchmaking.{LikesAndPasses, Refused}
+  alias Flirtual.Matchmaking.{LikesAndPasses, Queue, Refused}
   alias Flirtual.Matchmaking.LikesAndPasses.Undone
 
   @impl true
@@ -17,10 +17,17 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Undo do
     kind = input.arguments.kind
 
     cond do
-      not Matchmaking.kind?(kind) -> refuse(:invalid_mode)
-      Matchmaking.queue(user.id, kind).undone -> refuse(:already_undone)
-      prospect = Matchmaking.last_completed(user.id, kind) -> undo(user, kind, prospect)
-      true -> refuse(:nothing_to_undo)
+      not Matchmaking.kind?(kind) ->
+        refuse(:invalid_mode)
+
+      Matchmaking.queue(user.id, kind).undone ->
+        refuse(:already_undone)
+
+      prospect = Matchmaking.last_completed(user.id, kind) ->
+        with_queue(undo(user, kind, prospect), user, kind)
+
+      true ->
+        refuse(:nothing_to_undo)
     end
   end
 
@@ -67,10 +74,16 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Undo do
         user_id: prospect.target_id,
         unmatched: unmatched,
         conversation_id:
-          if(unmatched, do: Flirtual.Chat.conversation_id(user.id, prospect.target_id))
+          if(unmatched, do: Flirtual.Chat.conversation_id(user.id, prospect.target_id)),
+        queue: nil
       }
     end)
   end
+
+  defp with_queue({:ok, undone}, user, kind),
+    do: {:ok, %{undone | queue: Queue.Current.state(user, kind)}}
+
+  defp with_queue(error, _user, _kind), do: error
 
   defp refuse(code), do: {:error, Refused.exception(code: code)}
 end

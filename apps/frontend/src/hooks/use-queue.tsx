@@ -10,7 +10,6 @@ import type { ProspectKind, Queue, QueueResponse, ResponseSource } from "~/match
 import { prospectKinds } from "~/matchmaking";
 import {
 	conversationsKey,
-	fetchQueue,
 	invalidate,
 	likesYouKey,
 	mutate,
@@ -173,7 +172,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 			log(action, { userId, mode, source });
 
 			try {
-				const { match, match_kind: matchKind, user_id: finalUserId, conversation_id: conversationId } = action === "undo"
+				const { match, match_kind: matchKind, user_id: finalUserId, conversation_id: conversationId, queue } = action === "undo"
 					? { match: false, match_kind: null, ...(await undoResponse({ path: { kind: mode } })).data }
 					: (await respondToProspect({ path: { kind: mode }, body: { target_id: userId, type: action, source } })).data;
 
@@ -202,7 +201,6 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				// key change in AnimatePresence and orphan the previous Profile. Skip the profile we just acted
 				// on, which a stale queue response can leave at the head.
 				await queryClient.cancelQueries({ queryKey });
-				const queue = await fetchQueue(mode);
 				queryClient.setQueryData<QueueResponse>(queryKey, (cache) => {
 					if (action === "undo" || !cache || !("next" in cache) || !("next" in queue)) return queue;
 

@@ -8,5 +8,9 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Undone do
 
     field :conversation_id, :string,
       description: "The conversation the unmatch closes; null when it ended no match."
+
+    field :queue, Flirtual.Matchmaking.Queue.State,
+      allow_nil?: false,
+      description: "The queue after undoing, as `getQueue` gives it."
   end
 end

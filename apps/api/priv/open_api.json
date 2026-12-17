@@ -7752,6 +7752,101 @@
                         "null"
                       ]
                     },
+                    "queue": {
+                      "properties": {
+                        "can_undo": {
+                          "type": "boolean"
+                        },
+                        "fallback": {
+                          "type": "boolean"
+                        },
+                        "limits": {
+                          "properties": {
+                            "browses": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "likes": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "reset_at": {
+                              "format": "date-time",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "likes",
+                            "browses",
+                            "reset_at"
+                          ],
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "next": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "notice": {
+                          "enum": [
+                            "fallback",
+                            null
+                          ],
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "pending": {
+                          "type": "boolean"
+                        },
+                        "previous": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "previous",
+                        "next",
+                        "fallback",
+                        "notice",
+                        "limits",
+                        "can_undo",
+                        "pending"
+                      ],
+                      "type": "object"
+                    },
                     "user_id": {
                       "type": "string"
                     }
@@ -7760,7 +7855,8 @@
                     "user_id",
                     "match",
                     "match_kind",
-                    "conversation_id"
+                    "conversation_id",
+                    "queue"
                   ],
                   "type": "object"
                 }
@@ -7824,6 +7920,101 @@
                         "null"
                       ]
                     },
+                    "queue": {
+                      "properties": {
+                        "can_undo": {
+                          "type": "boolean"
+                        },
+                        "fallback": {
+                          "type": "boolean"
+                        },
+                        "limits": {
+                          "properties": {
+                            "browses": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "likes": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "reset_at": {
+                              "format": "date-time",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "likes",
+                            "browses",
+                            "reset_at"
+                          ],
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "next": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "notice": {
+                          "enum": [
+                            "fallback",
+                            null
+                          ],
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "pending": {
+                          "type": "boolean"
+                        },
+                        "previous": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "previous",
+                        "next",
+                        "fallback",
+                        "notice",
+                        "limits",
+                        "can_undo",
+                        "pending"
+                      ],
+                      "type": "object"
+                    },
                     "unmatched": {
                       "type": "boolean"
                     },
@@ -7834,7 +8025,8 @@
                   "required": [
                     "user_id",
                     "unmatched",
-                    "conversation_id"
+                    "conversation_id",
+                    "queue"
                   ],
                   "type": "object"
                 }

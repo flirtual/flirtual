@@ -28,8 +28,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
                {:error, error} -> Repo.rollback(error)
              end
            end) do
-      Queue.Current.refill_if_due(user.id, kind)
-      {:ok, response(user, target, type, kind)}
+      {:ok, %{response(user, target, type, kind) | queue: Queue.Current.state(user, kind)}}
     end
   end
 
@@ -170,7 +169,8 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Respond do
       user_id: target.id,
       match: match,
       match_kind: if(match, do: Matchmaking.reduce_kind(kind, opposite.kind)),
-      conversation_id: if(match, do: Flirtual.Chat.conversation_id(user.id, target.id))
+      conversation_id: if(match, do: Flirtual.Chat.conversation_id(user.id, target.id)),
+      queue: nil
     }
   end
 

@@ -429,6 +429,27 @@ defmodule Flirtual.MatchmakingTest do
       end)
     end
 
+    # Catches: answering or undoing without the queue that follows, so every swipe waits on a
+    # second request for it.
+    test "answering and undoing each come back with the queue after them" do
+      viewer = viewer!()
+      other = man!("other", country: "us")
+
+      index_all()
+      compute(viewer, :love)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert {:ok, %{queue: answered}} =
+                 Matchmaking.respond(other.id, :like, :love, actor: load(viewer))
+
+        assert {answered.previous, answered.can_undo, answered.limits.likes.used} ==
+                 {other.id, true, 1}
+
+        assert {:ok, %{queue: undone}} = Matchmaking.undo(:love, actor: load(viewer))
+        assert {undone.next, undone.can_undo, undone.limits.likes.used} == {[other.id], false, 0}
+      end)
+    end
+
     # Catches undo leaving the like counted or the person out of the queue, and undoing twice.
     test "undo takes the last response back, once" do
       viewer = viewer!()

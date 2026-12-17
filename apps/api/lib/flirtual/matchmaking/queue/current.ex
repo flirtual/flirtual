@@ -60,19 +60,6 @@ defmodule Flirtual.Matchmaking.Queue.Current do
     }
   end
 
-  @doc "Refills a queue in a job if it's running low, after the owner answered someone."
-  def refill_if_due(user_id, kind) do
-    remaining =
-      Prospect
-      |> Ash.Query.for_read(:uncompleted, %{profile_id: user_id, kind: kind})
-      |> Ash.count!(authorize?: false)
-
-    if refill_due?(Matchmaking.queue(user_id, kind), remaining),
-      do: Matchmaking.enqueue_compute(user_id, kind)
-
-    :ok
-  end
-
   defp count(user, kind) do
     Prospect
     |> Ash.Query.for_read(:uncompleted, %{profile_id: user.id, kind: kind})
