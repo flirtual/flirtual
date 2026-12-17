@@ -2,8 +2,9 @@ defmodule Flirtual.Moderation.Changes.Record do
   @moduledoc """
   Records the moderation event for an action on a user's standing, in its transaction, and
   settles the events it lifts, acknowledges or makes moot. When the action emits
-  `:standing_changed`, emits it with the event, for the listeners that tell the user, Discord
-  and the services that show them.
+  `:standing_changed`, emits it with the event, for the listeners that tell Discord and the
+  services that show them. The event is left in the standing's `:event` metadata, for
+  `Changes.Deliver`.
 
   Options:
 
@@ -42,7 +43,7 @@ defmodule Flirtual.Moderation.Changes.Record do
            :ok <- settle(standing.id, :acknowledge, options[:acknowledges], %{}),
            :ok <- review(options[:reviews], standing.id, fields[:reason_id], moderator_id),
            :ok <- emit(changeset, standing, event) do
-        {:ok, standing}
+        {:ok, Ash.Resource.put_metadata(standing, :event, event)}
       end
     end)
   end

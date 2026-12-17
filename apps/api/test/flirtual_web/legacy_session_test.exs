@@ -10,7 +10,7 @@ defmodule FlirtualWeb.LegacySessionTest do
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Accounts.{LegacySession, Sessions}
+  alias Flirtual.Accounts.{LegacySession, Sessions, Token}
   alias Flirtual.Repo
 
   @endpoint FlirtualWeb.Endpoint
@@ -96,11 +96,38 @@ defmodule FlirtualWeb.LegacySessionTest do
     assert_in_delta exp, DateTime.to_unix(DateTime.add(started_at, 365, :day)), 5
   end
 
+  # Catches: an old cookie that keeps converting long after signing out, or stops at once and
+  # fails requests already sent with it.
+  test "an old cookie keeps converting for an hour after its first conversion" do
+    legacy = legacy_session!(user!())
+    token = token_from(@fixture["cookie"])
+
+    assert {:ok, _, _} = Sessions.from_legacy(token)
+    assert {:ok, _, _} = Sessions.from_legacy(token)
+
+    expire_at = Ash.get!(Flirtual.Accounts.LegacySession, legacy.id, authorize?: false).expire_at
+    assert_in_delta DateTime.diff(expire_at, DateTime.utc_now()), 3600, 5
+  end
+
   # Catches: an expired old session revived by the conversion.
   test "an expired old session signs nobody in" do
     user = user!()
     legacy_session!(user, expire_at: ~U[2020-01-01 00:00:00Z])
 
     assert read_session(@fixture["cookie"]).status == 404
+  end
+
+  # Catches: a converted session missing its start time or sign-in method.
+  test "a converted session keeps when and how its user signed in" do
+    user = user!()
+    started_at = DateTime.utc_now() |> DateTime.add(-300, :day) |> DateTime.truncate(:second)
+    legacy_session!(user, created_at: started_at, method: "discord")
+
+    assert read_session(@fixture["cookie"]).status == 200
+
+    assert [%Token{signed_in_at: signed_in_at, method: "discord"}] =
+             Ash.read!(Token, authorize?: false)
+
+    assert_in_delta DateTime.diff(signed_in_at, started_at), 0, 5
   end
 end

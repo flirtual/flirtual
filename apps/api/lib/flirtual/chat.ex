@@ -23,6 +23,7 @@ defmodule Flirtual.Chat do
         get :list, route: "/", operation_id: "listConversations"
         put :mark_all_read, route: "/read", operation_id: "markConversationsRead"
         get :get, route: "/:conversation_id", operation_id: "getConversation"
+        get :messages, route: "/:conversation_id/messages", operation_id: "listMessages"
       end
 
       # Observing is allowed by an unreviewed report, which names both people.

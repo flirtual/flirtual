@@ -182,10 +182,12 @@ defmodule Flirtual.Billing.Customer do
     action :forget do
       description """
       Deletes a deleted user's customers in each store, cancelling their Play subscriptions
-      first, which would otherwise keep charging; Apple doesn't let us cancel theirs.
+      first, which would otherwise keep charging; Apple doesn't let us cancel theirs. The
+      deletion calls it before committing, so a store that fails fails the deletion.
       """
 
-      argument :signal, Flirtual.Accounts.Signals.UserDeleted, allow_nil?: false
+      argument :chargebee_id, :string
+      argument :revenuecat_id, LegacyShortUUID
       run Customer.Forget
     end
 
@@ -193,9 +195,11 @@ defmodule Flirtual.Billing.Customer do
       description """
       Cancels the subscriptions of a retained account its user deleted, which would otherwise
       keep charging; Apple doesn't let us cancel theirs. The customers stay until it's erased.
+      The deferred deletion calls it before committing, so a store that fails fails it.
       """
 
-      argument :signal, Flirtual.Accounts.Signals.UserDeletionDeferred, allow_nil?: false
+      argument :chargebee_id, :string
+      argument :revenuecat_id, LegacyShortUUID
       run Customer.CancelSubscriptions
     end
   end
@@ -255,11 +259,6 @@ defmodule Flirtual.Billing.Customer do
       on :user_changed, :sync_chargebee,
         read_action: :with_chargebee_customer,
         get_by: [id: :user_id],
-        delivery: {AshOban.Signals, queue: :billing}
-
-      on :user_deleted, :forget, delivery: {AshOban.Signals, queue: :billing}
-
-      on :user_deletion_deferred, :cancel_subscriptions,
         delivery: {AshOban.Signals, queue: :billing}
     end
   end

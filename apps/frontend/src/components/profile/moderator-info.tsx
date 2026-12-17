@@ -278,9 +278,30 @@ export const ProfileModeratorInfo: FC<{
 								</CopyClick>
 							</span>
 						)}
-						{user.exact_active_at && (
+						{user.last_login_at && (
 							<span>
 								<span className="font-bold">Last login:</span>
+								{" "}
+								<CopyClick value={user.last_login_at}>
+									<DateTimeRelative
+										className="hover:underline"
+										value={user.last_login_at}
+									/>
+								</CopyClick>
+								{user.last_login_ip && (
+									<>
+										{" from "}
+										<CopyClick value={user.last_login_ip}>
+											<span className="hover:underline">{user.last_login_ip}</span>
+										</CopyClick>
+									</>
+								)}
+								{user.last_login_method && ` via ${loginMethodLabel(user.last_login_method)}`}
+							</span>
+						)}
+						{user.exact_active_at && (
+							<span>
+								<span className="font-bold">Last active:</span>
 								{" "}
 								<CopyClick value={user.exact_active_at}>
 									<DateTimeRelative
@@ -288,7 +309,6 @@ export const ProfileModeratorInfo: FC<{
 										value={user.exact_active_at}
 									/>
 								</CopyClick>
-								{user.last_login_method && ` (${loginMethodLabel(user.last_login_method)})`}
 							</span>
 						)}
 						<span>

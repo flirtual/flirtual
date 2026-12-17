@@ -188,6 +188,7 @@ defmodule Flirtual.Moderation.Standing do
       emit Signals, :standing_changed, dynamic?: true
 
       change {Changes.Record, type: :banned, event: &__MODULE__.ban_event/1, reviews: :ban}
+      change Changes.Deliver
     end
 
     update :ban_underage do
@@ -297,6 +298,7 @@ defmodule Flirtual.Moderation.Standing do
       emit Signals, :standing_changed, dynamic?: true
 
       change {Changes.Record, type: :warned, event: &__MODULE__.warn_event/1, reviews: :warn}
+      change Changes.Deliver
     end
 
     update :revoke_warning do

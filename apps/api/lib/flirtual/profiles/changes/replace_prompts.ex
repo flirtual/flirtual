@@ -11,6 +11,7 @@ defmodule Flirtual.Profiles.Changes.ReplacePrompts do
       changeset
       |> Ash.Changeset.get_argument(:prompts)
       |> List.wrap()
+      |> Enum.reject(&is_nil(&1[:response]))
       |> Enum.with_index(fn prompt, order -> Map.put(prompt, :order, order) end)
 
     changeset

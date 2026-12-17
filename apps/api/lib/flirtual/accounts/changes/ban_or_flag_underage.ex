@@ -1,8 +1,8 @@
 defmodule Flirtual.Accounts.Changes.BanOrFlagUnderage do
   @moduledoc """
-  Acts on a new `born_at` once it's saved: someone it makes under 18 is banned until they verify
-  their age, and the action answers `banned_underage`; someone who was under 18 when they signed
-  up is flagged to moderators, once.
+  Acts on a new `born_at`. Someone it makes under 18 is banned in the same transaction, until
+  they verify their age, and the action answers `banned_underage`. Someone who was under 18 when
+  they signed up is flagged to moderators once.
   """
   use Ash.Resource.Change
 
@@ -14,10 +14,16 @@ defmodule Flirtual.Accounts.Changes.BanOrFlagUnderage do
     if Ash.Changeset.changing_attribute?(changeset, :born_at) do
       previous_born_at = changeset.data.born_at
 
-      Ash.Changeset.after_transaction(changeset, fn
+      changeset
+      |> Ash.Changeset.after_action(fn _changeset, user ->
+        if underage?(user.born_at),
+          do: with(:ok <- ban(user, context.actor), do: {:ok, user}),
+          else: {:ok, user}
+      end)
+      |> Ash.Changeset.after_transaction(fn
         _changeset, {:ok, %{born_at: %Date{} = born_at} = user} ->
-          if Flirtual.Accounts.Validations.BornAt.underage?(born_at) == true,
-            do: ban(user, context.actor),
+          if underage?(born_at),
+            do: {:error, BannedUnderage.exception([])},
             else: flag(user, previous_born_at, born_at)
 
         _changeset, result ->
@@ -28,11 +34,25 @@ defmodule Flirtual.Accounts.Changes.BanOrFlagUnderage do
     end
   end
 
+  defp underage?(%Date{} = born_at),
+    do: Flirtual.Accounts.Validations.BornAt.underage?(born_at) == true
+
+  defp underage?(_born_at), do: false
+
   defp ban(user, actor) do
     # Read as the system: the state machine needs `moderation_status`, which the user can't see.
-    with {:ok, standing} <- Moderation.get_standing(user.id, authorize?: false),
-         {:ok, _} <- Moderation.ban_underage(standing, %{source: "date_of_birth"}, actor: actor),
-         do: {:error, BannedUnderage.exception([])}
+    case Moderation.get_standing(user.id, authorize?: false) do
+      {:ok, %{moderation_status: :banned}} ->
+        :ok
+
+      {:ok, standing} ->
+        with {:ok, _} <-
+               Moderation.ban_underage(standing, %{source: "date_of_birth"}, actor: actor),
+             do: :ok
+
+      error ->
+        error
+    end
   end
 
   defp flag(user, previous_born_at, born_at) do

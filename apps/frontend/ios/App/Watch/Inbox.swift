@@ -13,9 +13,9 @@ final class Inbox {
         guard let api = Account.shared.api else { return }
 
         do {
-            let conversations = try await api.conversations().data
+            let conversations = try await api.conversations().results.filter { $0.userId != nil }
             await withTaskGroup(of: Void.self) { group in
-                for id in Set(conversations.map(\.userId)) {
+                for id in Set(conversations.compactMap(\.userId)) {
                     group.addTask { _ = try? await Users.shared.get(id) }
                 }
             }
@@ -27,7 +27,7 @@ final class Inbox {
     }
 
     func didRead(_ conversationId: String) {
-        guard conversations?.contains(where: { $0.id == conversationId && $0.isUnread }) == true else { return }
+        guard conversations?.contains(where: { $0.id == conversationId && $0.unread }) == true else { return }
         Task { await load() }
     }
 }
@@ -40,6 +40,7 @@ final class Chat {
     private(set) var messages: [Message]?
     private(set) var error: String?
     private(set) var sending: [String] = []
+    private var readId: String?
 
     init(conversationId: String) {
         self.conversationId = conversationId
@@ -49,13 +50,13 @@ final class Chat {
         guard let api = Account.shared.api else { return }
 
         do {
-            let messages = try await api.messages(conversationId)
-            let unread = messages.contains { $0.viewed == false }
-            self.messages = messages.reversed()
+            let messages = try await api.messages(conversationId).messages
+            self.messages = messages
             error = nil
 
-            if unread {
-                try? await api.markRead(conversationId)
+            if let latest = messages.last(where: { $0.senderId != Account.shared.user?.id }), latest.id != readId,
+               (try? await api.markRead(conversationId)) != nil {
+                readId = latest.id
                 Inbox.shared.didRead(conversationId)
             }
         } catch {

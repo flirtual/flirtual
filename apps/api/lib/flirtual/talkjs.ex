@@ -224,33 +224,54 @@ defmodule Flirtual.Talkjs do
   end
 
   def update_push_tokens(%User{} = user) do
-    with {:ok, %{"pushTokens" => push_tokens}} <- get_user(user.id) do
-      local_tokens =
-        (for(token <- user.apns_tokens, do: {"apns:#{token}", true}) ++
-           for(token <- user.fcm_tokens, do: {"fcm:#{token}", true}))
-        |> Map.new()
-
-      talkjs_tokens =
-        push_tokens
-        |> Enum.filter(fn {_token, registered} -> registered == true end)
-        |> Map.new()
-
-      additions = Map.drop(local_tokens, Map.keys(talkjs_tokens))
-
-      removals =
-        Map.drop(talkjs_tokens, Map.keys(local_tokens))
-        |> Enum.map(fn {token, _registered} -> {token, nil} end)
-        |> Map.new()
-
-      diff = Map.merge(additions, removals)
-
-      if map_size(diff) > 0 do
-        update_user(user.id, %{
-          pushTokens: diff
-        })
-      else
+    case get_user(user.id) do
+      {:ok, nil} ->
         {:ok, nil}
-      end
+
+      {:ok, %{"id" => _} = talkjs_user} ->
+        put_push_tokens(user, talkjs_user["pushTokens"] || %{})
+
+      {:ok, %{}} ->
+        create_with_push_tokens(user)
+
+      {:error, :not_found} ->
+        create_with_push_tokens(user)
+
+      error ->
+        error
+    end
+  end
+
+  defp create_with_push_tokens(%User{} = user) do
+    with {:ok, _} <- update_user(user), do: put_push_tokens(user, %{})
+  end
+
+  defp put_push_tokens(%User{} = user, push_tokens) do
+    local_tokens =
+      (for(token <- user.apns_tokens, do: {"apns:#{token}", true}) ++
+         for(token <- user.fcm_tokens, do: {"fcm:#{token}", true}))
+      |> Map.new()
+
+    talkjs_tokens =
+      push_tokens
+      |> Enum.filter(fn {_token, registered} -> registered == true end)
+      |> Map.new()
+
+    additions = Map.drop(local_tokens, Map.keys(talkjs_tokens))
+
+    removals =
+      Map.drop(talkjs_tokens, Map.keys(local_tokens))
+      |> Enum.map(fn {token, _registered} -> {token, nil} end)
+      |> Map.new()
+
+    diff = Map.merge(additions, removals)
+
+    if map_size(diff) > 0 do
+      update_user(user.id, %{
+        pushTokens: diff
+      })
+    else
+      {:ok, nil}
     end
   end
 
@@ -396,6 +417,9 @@ defmodule Flirtual.Talkjs do
 
       {:error, :not_configured} ->
         {:ok, nil}
+
+      _ ->
+        {:error, :unknown}
     end
   end
 
@@ -433,6 +457,9 @@ defmodule Flirtual.Talkjs do
 
       {:error, :not_configured} ->
         {:ok, nil}
+
+      _ ->
+        {:error, :unknown}
     end
   end
 end

@@ -66,6 +66,7 @@ defmodule Flirtual.Media.Image do
     field_policy :original_file do
       description "the owner and moderators; everyone locally"
       authorize_if {Flirtual.Checks.SelfOrModerator, owner: :profile_id}
+      authorize_if AshOban.Checks.AshObanInteraction
       if @unprocessed_visible?, do: authorize_if(always())
     end
 

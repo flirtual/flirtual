@@ -19,6 +19,7 @@ defmodule Flirtual.Accounts.Sessions do
   alias Flirtual.Accounts.{LegacySession, Token, User}
 
   @idle 45 * 24 * 60 * 60
+  @legacy_grace 60 * 60
   @lifetime 365 * 24 * 60 * 60
 
   # Sliding at most once an hour: the write is skipped while the expiry is that fresh.
@@ -48,17 +49,22 @@ defmodule Flirtual.Accounts.Sessions do
 
   @doc """
   Starts a session in place of a cookie's pre-token session, while that one hasn't expired.
-  The old row stays: the watch may replay the old cookie, and converts it again.
+  The old session then lasts one more hour, for requests already sent with its cookie and for
+  the watchOS app until the iOS app hands it the new one.
   """
   def from_legacy(encoded_token) do
     with {:ok, raw} <- Base.url_decode64(encoded_token, padding: false),
          {:ok, %LegacySession{} = legacy} <- Accounts.get_legacy_session(raw, authorize?: false) do
       ends_at = DateTime.add(legacy.created_at, @lifetime)
 
-      start(legacy.user_id,
-        sudoer_id: legacy.sudoer_id,
-        lifetime: DateTime.diff(ends_at, DateTime.utc_now())
-      )
+      with {:ok, _token, _claims} = started <-
+             start(legacy.user_id,
+               sudoer_id: legacy.sudoer_id,
+               lifetime: DateTime.diff(ends_at, DateTime.utc_now())
+             ) do
+        Ash.update!(legacy, %{grace: @legacy_grace}, action: :converted, authorize?: false)
+        started
+      end
     else
       _ -> :error
     end
@@ -78,24 +84,71 @@ defmodule Flirtual.Accounts.Sessions do
     end
   end
 
-  @doc "Moves an active session's stored expiry 45 days on, never past the token's own."
+  @doc """
+  Moves an active session's stored expiry 45 days on, never past the token's own, and records
+  the IP address and platform it's used from. Fills in its start time and sign-in method if
+  they're missing.
+  """
   def slide(%{"jti" => jti, "exp" => exp}, options \\ []) do
+    ends_at = DateTime.from_unix!(exp)
+    origin = options[:origin] || %{}
+
     expires_at =
-      [DateTime.add(DateTime.utc_now(), @idle), DateTime.from_unix!(exp)]
+      [DateTime.add(DateTime.utc_now(), @idle), ends_at]
       |> Enum.min(DateTime)
       |> DateTime.truncate(:second)
 
-    stale =
+    due =
       if options[:force?],
         do: expr(true),
-        else: expr(expires_at < ^DateTime.add(expires_at, -@slide_after))
+        else: due(expires_at, origin[:ip], origin[:platform])
 
-    Token
-    |> Ash.Query.filter(jti == ^jti and purpose == "user" and ^stale)
-    |> Ash.bulk_update!(:slide, %{expires_at: expires_at}, authorize?: false, strategy: :atomic)
+    %Ash.BulkResult{records: records} =
+      Token
+      |> Ash.Query.filter(jti == ^jti and purpose == "user" and ^due)
+      |> Ash.bulk_update!(
+        :slide,
+        %{
+          expires_at: expires_at,
+          signed_in_at: DateTime.add(ends_at, -@lifetime),
+          ip_address: origin[:ip],
+          platform: origin[:platform]
+        },
+        authorize?: false,
+        strategy: :atomic,
+        return_records?: true
+      )
 
+    Enum.each(records, &recover_method/1)
     :ok
   end
+
+  defp due(expires_at, ip, platform) do
+    [
+      expr(expires_at < ^DateTime.add(expires_at, -@slide_after)),
+      expr(is_nil(signed_in_at)),
+      if(ip, do: expr(is_nil(ip_address) or ip_address != ^ip)),
+      if(platform, do: expr(is_nil(platform) or platform != ^platform))
+    ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.reduce(&expr(^&2 or ^&1))
+  end
+
+  defp recover_method(%Token{method: nil, user_id: user_id, signed_in_at: %DateTime{}} = token)
+       when is_binary(user_id) do
+    case Accounts.get_legacy_session_began_at(user_id, token.signed_in_at, authorize?: false) do
+      {:ok, %LegacySession{method: method}} when is_binary(method) ->
+        Ash.update!(token, %{method: method},
+          action: :record_method,
+          authorize?: false
+        )
+
+      _ ->
+        :ok
+    end
+  end
+
+  defp recover_method(_token), do: :ok
 
   @doc "Ends the session a token names."
   def finish(token), do: TokenResource.revoke(Token, token, store_all_tokens?: true)

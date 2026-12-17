@@ -60,7 +60,7 @@ struct BrowseView: View {
                 if case .loading = browse.phase { await browse.load() }
             }
             .sheet(item: $browse.match) { match in
-                MatchView(user: match.user, kind: match.kind)
+                MatchView(match: match)
             }
             .alert(
                 browse.notice ?? "",
@@ -388,8 +388,10 @@ struct StatusLabelStyle: LabelStyle {
 }
 
 struct MatchView: View {
-    let user: User
-    let kind: Mode
+    let match: Match
+
+    private var user: User { match.user }
+    private var kind: Mode { match.kind }
 
     @Environment(\.dismiss) private var dismiss
     @State private var sent: Bool?
@@ -408,7 +410,7 @@ struct MatchView: View {
                 if sent == true {
                     Label(t("watch.sent"), systemImage: "checkmark")
                         .foregroundStyle(.secondary)
-                } else if let me = Account.shared.user {
+                } else if let conversationId = match.conversationId {
                     if sent == false {
                         Text(t("watch.match_send_failed"))
                             .font(.footnote)
@@ -419,7 +421,7 @@ struct MatchView: View {
                     TextFieldLink(prompt: Text(t("watch.say_hi"))) {
                         Label(t("message"), systemImage: "message.fill")
                     } onSubmit: { text in
-                        Task { sent = await send(text, from: me) }
+                        Task { sent = await send(text, to: conversationId) }
                     }
                 }
 
@@ -431,13 +433,13 @@ struct MatchView: View {
     }
 
     // The conversation is created just after the match, so the first message can beat it there.
-    private func send(_ text: String, from me: User) async -> Bool {
+    private func send(_ text: String, to conversationId: String) async -> Bool {
         guard let api = Account.shared.api else { return false }
-        let conversationId = API.conversationId(me.id, user.id)
+        let clientId = UUID().uuidString.lowercased()
 
         for attempt in 0..<3 {
             if attempt > 0 { try? await Task.sleep(for: .seconds(2)) }
-            if (try? await api.send(text, to: conversationId)) != nil { return true }
+            if (try? await api.send(text, to: conversationId, clientId: clientId)) != nil { return true }
         }
         return false
     }

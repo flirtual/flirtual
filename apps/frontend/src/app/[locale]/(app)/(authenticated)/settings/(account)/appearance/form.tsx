@@ -13,10 +13,9 @@ import * as brand from "~/brand";
 import { gradientTextColor, profileColors } from "~/colors";
 import { PremiumBadge } from "~/components/badge";
 import { InlineLink } from "~/components/inline-link";
-import { InputLabel, InputLabelHint, InputSwitch } from "~/components/inputs";
+import { InputLabel, InputLabelHint } from "~/components/inputs";
 import { Slider } from "~/components/inputs/slider";
 import { InputLanguageSelect } from "~/components/inputs/specialized/language-select";
-import { useSnowfall } from "~/components/snowfall";
 import { byId, languagesOptions } from "~/data";
 import { fun } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
@@ -99,8 +98,8 @@ const ProfileColorSelect: FC = () => {
 						profile: user.premium
 							? {
 									...session.user.profile,
-									color1: colors.color1,
-									color2: colors.color2
+									color_1: colors.color1,
+									color_2: colors.color2
 								}
 							: {
 									...session.user.profile,
@@ -301,26 +300,6 @@ const InputFontSize: FC = () => {
 	);
 };
 
-function InputSnowfall() {
-	const { t } = useTranslation();
-	const { autoOn, snowfall, setSnowfall } = useSnowfall();
-
-	// Only shown during the cheerful period.
-	if (!autoOn) return;
-
-	return (
-		<div className="flex flex-col gap-2">
-			<InputLabel>
-				{t("snowfall")}
-			</InputLabel>
-			<InputSwitch
-				value={snowfall === "auto"}
-				onChange={(value) => setSnowfall(value ? "auto" : "never")}
-			/>
-		</div>
-	);
-}
-
 export const AppearanceForm: FC = () => {
 	const [locale] = useLocale();
 	const { user: { tags } } = useSession();
@@ -359,7 +338,6 @@ export const AppearanceForm: FC = () => {
 					))}
 				</div>
 			</div>
-			<InputSnowfall />
 			<InputFontSize />
 			<ProfileColorSelect />
 		</div>

@@ -178,16 +178,92 @@ defmodule Flirtual.RetentionTest do
     assert [%{args: %{"payload" => %{"encrypted_access_token" => ^encrypted}}}] =
              all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "revoke_grant"})
 
-    assert [%{args: cancellation}] =
-             all_enqueued(
-               worker: AshOban.Signals.Worker,
-               args: %{"listener" => "cancel_subscriptions"}
-             )
-
-    :ok = perform_job(AshOban.Signals.Worker, cancellation)
-
     assert_received {:store, "GET", "/v1/subscribers/" <> ^revenuecat_id}
     refute_received {:store, "DELETE", _}
+  end
+
+  # Bug: a retained account hidden while its subscriptions keep charging, because the store that
+  # would cancel them didn't answer.
+  test "a retained user's deletion fails, changing nothing, while a store fails",
+       %{admin: admin} do
+    saved = Flirtual.Test.Billing.configure!("chargebee-secret", "revenuecat-secret")
+    on_exit(fn -> Flirtual.Test.Billing.restore!(saved) end)
+
+    user =
+      user!(
+        email: "unanswered@retention.test",
+        revenuecat_id: Flirtual.LegacyShortUUID.encode!(Ecto.UUID.generate())
+      )
+
+    retain!(user, admin, days_from_now(90))
+    Req.Test.stub(Flirtual.Billing, &Plug.Conn.send_resp(&1, 500, "{}"))
+
+    conn = request(user, :delete, "/v2/users/#{user.id}", %{reason: "bad_matches"})
+    kept = get(user.id)
+
+    assert {conn.status, error(conn), kept.deleted_at, kept.email} ==
+             {503, "account_deletion_failed", nil, "unanswered@retention.test"}
+  end
+
+  # Bug: a retained account hidden while TalkJS still emails and pushes it messages, or hidden
+  # though TalkJS never heard.
+  test "a retained user's deletion takes them off TalkJS's emails and pushes, or fails",
+       %{admin: admin} do
+    config = Application.get_env(:flirtual, Flirtual.Talkjs)
+    on_exit(fn -> Application.put_env(:flirtual, Flirtual.Talkjs, config) end)
+
+    Application.put_env(:flirtual, Flirtual.Talkjs,
+      app_id: "app",
+      access_token: "secret",
+      req_options: [plug: {Req.Test, Flirtual.Talkjs}, retry: false]
+    )
+
+    user = user!(email: "talkative@retention.test")
+    retain!(user, admin, days_from_now(90))
+    delete = fn -> request(user, :delete, "/v2/users/#{user.id}", %{reason: "bad_matches"}) end
+
+    Req.Test.stub(Flirtual.Talkjs, &Plug.Conn.send_resp(&1, 500, "{}"))
+    conn = Oban.Testing.with_testing_mode(:manual, delete)
+
+    assert {conn.status, error(conn), get(user.id).deleted_at} ==
+             {503, "account_deletion_failed", nil}
+
+    test = self()
+
+    Req.Test.stub(Flirtual.Talkjs, fn conn ->
+      {:ok, body, conn} = Plug.Conn.read_body(conn)
+      send(test, {:talkjs, conn.method, Jason.decode!(body)})
+      Req.Test.json(conn, %{})
+    end)
+
+    assert Oban.Testing.with_testing_mode(:manual, delete).status == 204
+    assert_received {:talkjs, "PUT", %{"email" => [], "pushTokens" => nil}}
+  end
+
+  # Bug: one account whose store fails stopping pruning for everyone after it, or pruning an
+  # account whose store customer it couldn't delete.
+  test "pruning leaves an account whose store fails for the next run", %{admin: admin} do
+    saved = Flirtual.Test.Billing.configure!("chargebee-secret", "revenuecat-secret")
+    on_exit(fn -> Flirtual.Test.Billing.restore!(saved) end)
+
+    [retained, other] =
+      for _ <- 1..2 do
+        user = user!(revenuecat_id: Flirtual.LegacyShortUUID.encode!(Ecto.UUID.generate()))
+        user = ban!(user)
+        user.id |> get() |> Ash.Seed.update!(%{banned_at: days_from_now(-31)})
+        user
+      end
+
+    retain!(retained, admin, days_from_now(30))
+    Req.Test.stub(Flirtual.Billing, &Plug.Conn.send_resp(&1, 500, "{}"))
+
+    run_daily([:prune_banned])
+
+    assert [%{args: %{"user_id" => user_id}}] = all_enqueued(worker: PruneAccount)
+    assert {user_id, get(retained.id).deleted_at} == {other.id, nil}
+
+    assert {:error, _} = perform_job(PruneAccount, %{"user_id" => other.id})
+    assert get(other.id)
   end
 
   # Bug: a deleted account signing back in, or an admin seeing the app as one.

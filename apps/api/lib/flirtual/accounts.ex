@@ -243,21 +243,24 @@ defmodule Flirtual.Accounts do
 
     resource Flirtual.Accounts.LegacySession do
       define :get_legacy_session, action: :by_token, args: [:token], not_found_error?: false
+
+      define :get_legacy_session_began_at,
+        action: :began_at,
+        args: [:user_id, :began_at],
+        not_found_error?: false
     end
   end
 
   policies do
-    # A banned user still reads their session and themselves, to be shown the ban, and may
-    # delete their account.
+    # A banned user still reads their session and themselves, to be shown the ban, and an admin
+    # acting as one can stop.
     policy always() do
       authorize_if {Flirtual.Checks.ActorNotBanned,
                     allow_banned: [
                       {Flirtual.Accounts.Session, :current},
+                      {Flirtual.Accounts.Session, :stop_impersonating},
                       {User, :read},
-                      {User, :by_reference},
-                      {User, :destroy},
-                      {User, :delete},
-                      {User, :defer_deletion}
+                      {User, :by_reference}
                     ]}
     end
   end

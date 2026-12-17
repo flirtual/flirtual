@@ -2,7 +2,8 @@ defmodule Flirtual.Moderation.Signals do
   @moduledoc """
   What moderation tells the rest of the app. Each signal is emitted after the action's changes,
   in its transaction; listeners that call other services run in jobs
-  (`delivery: {AshOban.Signals, ...}`), so a provider outage never fails a moderation action.
+  (`delivery: {AshOban.Signals, ...}`), so a provider outage never fails a moderation action,
+  except a ban's or warning's own post and email (`Changes.Deliver`).
   """
   use Ash.Signals
 

@@ -2,6 +2,7 @@ defmodule Flirtual.ObanWorkers.Daily do
   use Oban.Worker, unique: [period: 60 * 60 * 20]
 
   require Ash.Query
+  require Logger
 
   alias Flirtual.Accounts.{Email, LegacySession, Login, Push, User}
   alias Flirtual.Billing.Customer
@@ -78,9 +79,16 @@ defmodule Flirtual.ObanWorkers.Daily do
     |> Ash.read!(authorize?: false)
     |> Enum.each(fn user ->
       if User.retained?(user),
-        do: Ash.update!(user, %{}, action: :defer_deletion, authorize?: false),
+        do: defer_deletion(user),
         else: queue_deletion(user.id)
     end)
+  end
+
+  defp defer_deletion(user) do
+    case Ash.update(user, %{}, action: :defer_deletion, authorize?: false) do
+      {:ok, _} -> :ok
+      {:error, error} -> Logger.error("Deferring #{user.id}'s deletion failed: #{inspect(error)}")
+    end
   end
 
   defp prune_deleted do
@@ -144,7 +152,7 @@ defmodule Flirtual.ObanWorkers.Daily do
 
     Login
     |> Ash.Query.filter(
-      is_nil(session_id) and created_at <= ^login_prune_at and
+      created_at <= ^login_prune_at and
         (is_nil(user.retained_until) or user.retained_until <= now())
     )
     |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)

@@ -1,16 +1,22 @@
 defmodule Flirtual.Moderation.Announcements do
   @moduledoc """
   What moderation tells others once an action commits, each in a job of its own: Discord's
-  moderation channels, the banned user's email, the services that show a user (search,
-  Listmonk, TalkJS, the queue), and Freshdesk for an appeal.
+  moderation channels, the services that show a user (search, Listmonk, TalkJS, the queue), and
+  Freshdesk for an appeal. A moderator's ban's Discord post and email, and a warning's post, go
+  out before the action commits instead (`deliver/1`, from `Changes.Deliver`): if one fails, so
+  does it, and a ban's post is deleted again when its email fails. An automatic (underage) ban
+  always commits; its post and email each go out in a job of their own, retried until delivered.
   """
   use Ash.Resource,
     domain: Flirtual.Moderation,
     authorizers: [Ash.Policy.Authorizer]
 
+  require Logger
+
   alias Flirtual.{Accounts, Discord, Freshdesk, ObanWorkers, Profiles}
   alias Flirtual.Accounts.{Email, User}
   alias Flirtual.Data.{BanReason, WarnReason}
+  alias Flirtual.Errors.Failed
   alias Flirtual.Moderation.{Appeal, Event, Report, Signals}
 
   @delivery {AshOban.Signals, queue: :default}
@@ -19,6 +25,23 @@ defmodule Flirtual.Moderation.Announcements do
     action :announce_standing do
       argument :signal, Signals.StandingChanged, allow_nil?: false
       run fn input, _context -> announce_standing(input.arguments.signal) end
+    end
+
+    action :post_automatic_ban do
+      description "Posts an automatic ban to Discord, retried until it's delivered."
+      argument :signal, Signals.StandingChanged, allow_nil?: false
+
+      run fn input, _context ->
+        automatic_ban(input.arguments.signal, fn event ->
+          with {:ok, _} <- post(event), do: :ok
+        end)
+      end
+    end
+
+    action :email_automatic_ban do
+      description "Emails the user an automatic ban, retried until it's delivered."
+      argument :signal, Signals.StandingChanged, allow_nil?: false
+      run fn input, _context -> automatic_ban(input.arguments.signal, &email/1) end
     end
 
     action :announce_report do
@@ -38,7 +61,7 @@ defmodule Flirtual.Moderation.Announcements do
   end
 
   policies do
-    policy action(:announce_standing) do
+    policy action([:announce_standing, :post_automatic_ban, :email_automatic_ban]) do
       authorize_if Ash.Policy.Check.Builtins.signal_in(Signals, :standing_changed)
     end
 
@@ -58,31 +81,99 @@ defmodule Flirtual.Moderation.Announcements do
   signals_in do
     from Signals do
       on :standing_changed, :announce_standing, delivery: @delivery
+      on :standing_changed, :post_automatic_ban, delivery: @delivery
+      on :standing_changed, :email_automatic_ban, delivery: @delivery
       on :report_filed, :announce_report, delivery: @delivery
       on :report_reviewed, :announce_review, delivery: @delivery
       on :appeal_filed, :file_appeal_ticket, delivery: @delivery
     end
   end
 
-  defp announce_standing(%{user_id: user_id, event_id: event_id}) do
+  def deliver(%Event{type: :banned} = event) do
+    with {:ok, post} <- post(event) do
+      case email(event) do
+        :ok ->
+          :ok
+
+        error ->
+          Discord.delete_webhook_message(post)
+          error
+      end
+    end
+  end
+
+  def deliver(%Event{type: :warned} = event) do
+    with {:ok, _} <- post(event), do: :ok
+  end
+
+  defp post(%Event{type: :banned} = event) do
+    {user, moderator} = people(event)
+    reason = BanReason.get(event.reason_id)
+
+    posted(
+      Discord.deliver_webhook(:suspended,
+        user: user,
+        moderator: moderator,
+        reason: reason,
+        message: event.message || Email.ban_reason_details(reason, nil),
+        automatic: if(event.automatic, do: event.details)
+      )
+    )
+  end
+
+  defp post(%Event{type: :warned} = event) do
+    {user, moderator} = people(event)
+
+    posted(
+      Discord.deliver_webhook(:warned,
+        user: user,
+        moderator: moderator,
+        reason: WarnReason.get(event.reason_id),
+        message: event.message,
+        shadowbanned: event.details["shadowbanned"] == true,
+        at: event.created_at
+      )
+    )
+  end
+
+  defp email(%Event{type: :banned} = event) do
+    user = user(event.user_id)
+    emailed(Email.deliver(user, :suspended, BanReason.get(event.reason_id), event.message))
+  end
+
+  defp automatic_ban(%{event_id: event_id}, deliver) do
+    case Ash.get!(Event, event_id, authorize?: false) do
+      %Event{type: :banned, automatic: true} = event -> deliver.(event)
+      _ -> :ok
+    end
+  end
+
+  defp people(event) do
+    user = user(event.user_id)
+    {user, (event.moderator_id && user(event.moderator_id)) || user}
+  end
+
+  defp posted({:ok, _} = posted), do: posted
+
+  defp posted({:error, reason}) do
+    Logger.error("Moderation post failed: #{inspect(reason)}")
+    {:error, Failed.exception(status: 502, code: :moderation_post_failed)}
+  end
+
+  defp emailed({:ok, _}), do: :ok
+
+  defp emailed({:error, reason}) do
+    Logger.error("Ban email failed: #{inspect(reason)}")
+    {:error, Failed.exception(status: 502, code: :ban_email_failed)}
+  end
+
+  defp announce_standing(%{event_id: event_id}) do
     event = Ash.get!(Event, event_id, authorize?: false)
-    user = user(user_id)
-    moderator = (event.moderator_id && user(event.moderator_id)) || user
+    {user, moderator} = people(event)
 
     case event.type do
-      :banned ->
-        reason = BanReason.get(event.reason_id)
-
-        with :ok <- changed(user.id),
-             {:ok, _} <- Email.deliver(user, :suspended, reason, event.message) do
-          Discord.deliver_webhook(:suspended,
-            user: user,
-            moderator: moderator,
-            reason: reason,
-            message: event.message || Email.ban_reason_details(reason, nil),
-            automatic: if(event.automatic, do: event.details)
-          )
-        end
+      type when type in [:banned, :warned] ->
+        changed(user.id)
 
       :unbanned ->
         with :ok <- changed(user.id, matching: true) do
@@ -96,18 +187,6 @@ defmodule Flirtual.Moderation.Announcements do
       type when type in [:indef_shadowbanned, :unindef_shadowbanned] ->
         with :ok <- changed(user.id, matching: true),
              do: Discord.deliver_webhook(type, user: user, moderator: moderator)
-
-      :warned ->
-        with :ok <- changed(user.id) do
-          Discord.deliver_webhook(:warned,
-            user: user,
-            moderator: moderator,
-            reason: WarnReason.get(event.reason_id),
-            message: event.message,
-            shadowbanned: event.details["shadowbanned"] == true,
-            at: event.created_at
-          )
-        end
 
       :warn_revoked ->
         with :ok <- changed(user.id),

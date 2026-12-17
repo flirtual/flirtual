@@ -143,6 +143,27 @@ defmodule FlirtualWeb.UsersRestTest do
               json_response(get_as(paid, "/v2/users/#{paid.id}"), 200)["premium"]} ==
                {false, true}
     end
+
+    # Catches: moderators seeing no matches or blocks, since they can't read other people's.
+    test "moderators see how many matches someone has and how many have blocked them" do
+      [them, match, blocker, moderator] = [
+        insert_user("them"),
+        insert_user("match"),
+        insert_user("blocker"),
+        insert_user("moderator", tags: [:moderator])
+      ]
+
+      match(them, match)
+      Ash.Seed.seed!(Flirtual.Matchmaking.Block, %{profile_id: blocker.id, target_id: them.id})
+
+      assert them.id
+             |> Flirtual.Accounts.get_user!(
+               actor: moderator,
+               load: [:match_count, :blocked_by_count]
+             )
+             |> Map.take([:match_count, :blocked_by_count]) ==
+               %{match_count: 1, blocked_by_count: 1}
+    end
   end
 
   describe "relationship" do
@@ -220,6 +241,47 @@ defmodule FlirtualWeb.UsersRestTest do
 
       assert {conn.status, error(conn)["code"], user.born_at, is_nil(user.banned_at)} ==
                {403, "banned_underage", born_at, false}
+    end
+
+    # Catches: an underage user left unbanned, or kept from /verify-age, because Discord or the
+    # mailer was down; or a birthday saved without its ban, which a second save can't repair.
+    test "bans someone under 18 while Discord and the mailer are down, posting and emailing later" do
+      discord = Application.get_env(:flirtual, Flirtual.Discord)
+      mailer = Application.get_env(:flirtual, Flirtual.Mailer)
+
+      on_exit(fn ->
+        Application.put_env(:flirtual, Flirtual.Discord, discord)
+        Application.put_env(:flirtual, Flirtual.Mailer, mailer)
+      end)
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Discord,
+        Keyword.put(discord || [], :webhook_moderation_actions, "webhook")
+      )
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Mailer,
+        Keyword.put(mailer, :adapter, Flirtual.Moderation.ActionsTest.FailingMailer)
+      )
+
+      Req.Test.stub(Flirtual.Discord, &Plug.Conn.send_resp(&1, 500, "{}"))
+
+      me = insert_user("me")
+      born_at = years_ago(15)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        conn = patch_as(me, "/v2/users/#{me.id}", %{born_at: Date.to_iso8601(born_at)})
+        user = get(me.id)
+
+        assert {conn.status, error(conn)["code"], user.born_at, is_nil(user.banned_at)} ==
+                 {403, "banned_underage", born_at, false}
+
+        for listener <- ["post_automatic_ban", "email_automatic_ban"] do
+          assert_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => listener})
+        end
+      end)
     end
 
     # Catches: someone who signed up under 18 and later turned it going unnoticed.
@@ -443,6 +505,40 @@ defmodule FlirtualWeb.UsersRestTest do
       assert_received {:store, "DELETE", "/v1/subscribers/" <> ^revenuecat_id}
     end
 
+    # Catches: an account deleted while its store customer is left behind, unfindable once the
+    # row is gone; or a failed deletion still deleting its images.
+    test "keeps the account, and its images, while a store fails, and deletes it once it answers" do
+      saved = Flirtual.Test.Billing.configure!("chargebee-secret", "revenuecat-secret")
+      on_exit(fn -> Flirtual.Test.Billing.restore!(saved) end)
+
+      me = user!([])
+      set!(me, %{revenuecat_id: Flirtual.LegacyShortUUID.encode!(Ecto.UUID.generate())})
+      Flirtual.Test.Media.image(profile_id: me.id)
+      Req.Test.stub(Flirtual.Billing, &Plug.Conn.send_resp(&1, 500, "{}"))
+
+      conn =
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          delete_as(me, "/v2/users/#{me.id}", %{reason: "bad_matches"})
+        end)
+
+      assert {conn.status, error(conn)["code"], is_nil(get(me.id))} ==
+               {503, "account_deletion_failed", false}
+
+      refute_enqueued(worker: Flirtual.ObanWorkers.DeleteImageObjects)
+
+      Req.Test.stub(Flirtual.Billing, fn conn ->
+        conn |> Plug.Conn.put_status(404) |> Req.Test.json(%{})
+      end)
+
+      status =
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          delete_as(me, "/v2/users/#{me.id}", %{reason: "bad_matches"}).status
+        end)
+
+      assert {status, get(me.id)} == {204, nil}
+      assert_enqueued(worker: Flirtual.ObanWorkers.DeleteImageObjects)
+    end
+
     # Catches: anyone at an unlocked phone deleting the account without its password.
     test "refuses a wrong current password, keeping the account" do
       me = user!(password: "current password")
@@ -466,18 +562,26 @@ defmodule FlirtualWeb.UsersRestTest do
       assert {conn.status, error(conn)["fields"], is_nil(get(me.id))} == {400, ["reason"], false}
     end
 
-    # Catches: a banned user erasing what would recognise them, by deleting their account to
-    # sign up again.
-    test "a banned account's hashes outlive it, and anyone else's go with it" do
-      [banned, other] = [user!([]), user!([])]
+    # Catches: a banned user deleting their account to free their email and sign up again.
+    test "refuses a banned user deleting their own account, keeping it" do
+      banned = user!([])
       ban!(banned)
 
-      for user <- [banned, other] do
-        Ash.Seed.seed!(Hash, %{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
+      conn = delete_as(banned, "/v2/users/#{banned.id}", %{reason: "bad_matches"})
 
-        conn = delete_as(user, "/v2/users/#{user.id}", %{reason: "bad_matches"})
-        assert conn.status == 204
-      end
+      assert {conn.status, is_nil(get(banned.id))} == {403, false}
+    end
+
+    # Catches: an admin's deletion of a banned account erasing what would recognise them.
+    test "a banned account's hashes outlive it, and anyone else's go with it" do
+      [banned, other, admin] = [user!([]), user!([]), user!(tags: [:admin, :moderator])]
+      ban!(banned)
+
+      for user <- [banned, other],
+          do: Ash.Seed.seed!(Hash, %{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
+
+      assert delete_as(admin, "/v2/users/#{banned.id}", %{}).status == 204
+      assert delete_as(other, "/v2/users/#{other.id}", %{reason: "bad_matches"}).status == 204
 
       assert Hash |> Ash.read!() |> Enum.map(& &1.hash) == ["hash-#{banned.id}"]
     end

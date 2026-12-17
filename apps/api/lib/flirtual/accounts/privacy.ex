@@ -22,7 +22,7 @@ defmodule Flirtual.Accounts.Privacy do
     defaults [:read, :create]
 
     update :update do
-      accept [:analytics, :personality, :connections, :sexuality, :country, :kinks]
+      accept [:analytics, :personality, :sexuality, :country, :kinks]
     end
   end
 
@@ -45,7 +45,7 @@ defmodule Flirtual.Accounts.Privacy do
   attributes do
     attribute :analytics, :boolean, allow_nil?: false, default: true, public?: true
 
-    for field <- [:personality, :connections, :sexuality, :country, :kinks] do
+    for field <- [:personality, :sexuality, :country, :kinks] do
       attribute field, :atom,
         constraints: [one_of: [:everyone, :matches, :me]],
         allow_nil?: false,

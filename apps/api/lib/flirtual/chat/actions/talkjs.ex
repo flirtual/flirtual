@@ -1,15 +1,18 @@
 defmodule Flirtual.Chat.Actions.Talkjs do
   @moduledoc """
-  `Flirtual.Chat.ConversationSummary`'s actions on TalkJS, through `Flirtual.Conversation` and
-  `Flirtual.Talkjs`. A conversation is the actor's when they take part in it and can still
-  read whoever they're with, as a `Flirtual.Accounts.User`; anything else is not found.
+  `Flirtual.Chat.ConversationSummary`'s actions, and sending a message, on TalkJS, through
+  `Flirtual.Conversation` and `Flirtual.Talkjs`. A conversation is the actor's when they take
+  part in it and can still read whoever they're with, as a `Flirtual.Accounts.User`; anything
+  else is not found.
   """
   require Ash.Query
 
   alias Ash.Error.Query.NotFound
-  alias Flirtual.{Accounts, Conversation, Moderation, ObanWorkers, Talkjs}
+  alias Flirtual.{Accounts, Conversation, LegacyShortUUID, Moderation, ObanWorkers, Talkjs}
   alias Flirtual.Chat.{ConversationSummary, Links}
   alias Flirtual.Errors.Failed
+
+  @page_size 30
 
   def list(actor, cursor) do
     with {:ok, {conversations, metadata}} <- upstream(Conversation.list(actor.id, cursor)) do
@@ -32,6 +35,35 @@ defmodule Flirtual.Chat.Actions.Talkjs do
          do: :ok
   end
 
+  def messages(_actor, conversation_id, cursor) do
+    with {:ok, messages} <- upstream(Conversation.list_messages(conversation_id, cursor)) do
+      {:ok,
+       %{
+         messages: messages |> Enum.reverse() |> Enum.map(&render_message/1),
+         next: if(length(messages) == @page_size, do: List.last(messages).id)
+       }}
+    end
+  end
+
+  def mark_read(actor, conversation_id) do
+    with {:ok, _} <- upstream(Talkjs.mark_conversation_read(conversation_id, actor.id)),
+         do: :ok
+  end
+
+  def send_message(actor, conversation_id, text) do
+    with {:ok, _} <-
+           upstream(
+             Talkjs.create_messages(conversation_id, [
+               %{
+                 "text" => text,
+                 "sender" => LegacyShortUUID.decode!(actor.id),
+                 "type" => "UserMessage"
+               }
+             ])
+           ),
+         do: {:ok, nil}
+  end
+
   def observe(actor, user_id, target_id) do
     conversation_id = Talkjs.new_conversation_id(user_id, target_id)
 
@@ -46,6 +78,20 @@ defmodule Flirtual.Chat.Actions.Talkjs do
       false -> {:error, Failed.exception(status: 403, code: :missing_permission)}
       error -> error
     end
+  end
+
+  defp render_message(%Conversation.Message{} = message) do
+    {text, links} = Links.render(message.content || "")
+
+    %{
+      id: message.id,
+      sender_id: message.sender_id,
+      system: message.system,
+      kind: message.kind,
+      masked_text: text,
+      links: links,
+      created_at: usec(message.created_at)
+    }
   end
 
   defp not_found, do: {:error, NotFound.exception(resource: ConversationSummary)}

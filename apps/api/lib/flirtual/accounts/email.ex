@@ -1,5 +1,8 @@
 defmodule Flirtual.Accounts.Email do
-  @moduledoc "The emails a user is sent, each queued as a `Flirtual.ObanWorkers.Email` job."
+  @moduledoc """
+  The emails a user is sent, each queued as a `Flirtual.ObanWorkers.Email` job, except the ban
+  email, sent before the ban commits.
+  """
   use Gettext, backend: Flirtual.Gettext
 
   alias Flirtual.{Accounts, Brand}
@@ -26,8 +29,7 @@ defmodule Flirtual.Accounts.Email do
         "body_text" => dgettext("notifications", "suspended.body_text", message: message),
         "body_html" => dgettext("notifications", "suspended.body_html", message: message)
       }
-      |> Flirtual.ObanWorkers.Email.new()
-      |> Oban.insert()
+      |> Flirtual.ObanWorkers.Email.deliver_now()
     end)
   end
 

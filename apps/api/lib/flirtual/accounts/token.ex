@@ -2,7 +2,9 @@ defmodule Flirtual.Accounts.Token do
   @moduledoc """
   AshAuthentication's tokens, every one stored: a signed-in session is a token of purpose
   `user`, named by its `jti`. Its `expires_at` slides forward while the session is used
-  (`Flirtual.Accounts.Sessions`), up to the expiry signed into the token itself.
+  (`Flirtual.Accounts.Sessions`), up to the expiry signed into the token itself. It also holds
+  when the session began, its sign-in method, and the IP address and platform it was last used
+  from.
   """
   use Ash.Resource,
     domain: Flirtual.Accounts,
@@ -42,9 +44,34 @@ defmodule Flirtual.Accounts.Token do
     end
 
     update :slide do
-      description "Moves a session's idle expiry."
+      description "Moves a session's idle expiry and records its IP address and platform."
+
       argument :expires_at, :utc_datetime, allow_nil?: false
+      argument :signed_in_at, :utc_datetime
+      argument :ip_address, Flirtual.Types.Inet
+      argument :platform, :string
+
       change set_attribute(:expires_at, arg(:expires_at))
+
+      change atomic_update(
+               :signed_in_at,
+               expr(if is_nil(signed_in_at), do: ^arg(:signed_in_at), else: signed_in_at)
+             )
+
+      change atomic_update(
+               :ip_address,
+               expr(if is_nil(^arg(:ip_address)), do: ip_address, else: ^arg(:ip_address))
+             )
+
+      change atomic_update(
+               :platform,
+               expr(if is_nil(^arg(:platform)), do: platform, else: ^arg(:platform))
+             )
+    end
+
+    update :record_method do
+      description "Records how the session's user signed in."
+      accept [:method]
     end
   end
 
@@ -67,7 +94,8 @@ defmodule Flirtual.Accounts.Token do
              :expunge_expired,
              :read,
              :store_token,
-             :slide
+             :slide,
+             :record_method
            ]) do
       description "the system only: background jobs, or code that skips authorization"
       authorize_if AshOban.Checks.AshObanInteraction
@@ -76,6 +104,14 @@ defmodule Flirtual.Accounts.Token do
 
   attributes do
     attribute :user_id, Flirtual.LegacyShortUUID
+    attribute :signed_in_at, :utc_datetime, public?: true, description: "When the session began."
+    attribute :method, :string, public?: true, description: "How the session began."
+
+    attribute :ip_address, Flirtual.Types.Inet,
+      public?: true,
+      description: "The IP address it was last used from."
+
+    attribute :platform, :string, public?: true, description: "The platform it was last used on."
   end
 
   @doc "The id of the user a token's subject names (`user?id=…`)."

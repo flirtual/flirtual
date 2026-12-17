@@ -60,6 +60,19 @@ defmodule FlirtualWeb.ConversationsRestTest do
               Req.Test.json(conn, conversation)
           end
 
+        {"GET", ["v1", "app", "conversations", "with-friend", "messages"]} ->
+          conn = fetch_query_params(conn)
+          send(test, {:talkjs_query, conn.query_params})
+
+          Req.Test.json(conn, %{
+            "data" => talkjs_messages(actor, friend, conn.query_params["startingAfter"])
+          })
+
+        {"POST", ["v1", "app", "conversations", id, "messages"]} ->
+          {:ok, body, conn} = read_body(conn)
+          send(test, {:talkjs_messages, id, Jason.decode!(body)})
+          Req.Test.json(conn, %{})
+
         _ ->
           Req.Test.json(conn, %{})
       end
@@ -89,6 +102,30 @@ defmodule FlirtualWeb.ConversationsRestTest do
   end
 
   defp talkjs_id(user), do: LegacyShortUUID.decode!(user.id)
+
+  # A full page, newest first as TalkJS answers: the match message, then the friend's, then
+  # the actor's latest; nothing before the oldest.
+  defp talkjs_messages(actor, friend, nil) do
+    for n <- 30..1//-1 do
+      {sender, type, text} =
+        case n do
+          1 -> {nil, "SystemMessage", Chat.match_message()}
+          30 -> {talkjs_id(actor), "UserMessage", "see example.com and vrchat.com"}
+          _ -> {talkjs_id(friend), "UserMessage", "message #{n}"}
+        end
+
+      %{
+        "id" => "m#{n}",
+        "text" => text,
+        "senderId" => sender,
+        "readBy" => [],
+        "type" => type,
+        "createdAt" => @created_at + n
+      }
+    end
+  end
+
+  defp talkjs_messages(_actor, _friend, "m1"), do: []
 
   defp request(user, method, path, body \\ nil) do
     build_conn()
@@ -166,6 +203,108 @@ defmodule FlirtualWeb.ConversationsRestTest do
     assert added == ["/v1/app/conversations/#{conversation_id}/participants/#{talkjs_id(admin)}"]
   end
 
+  # Catches: a notification reply refused because the built-in chat holds no conversation, or
+  # posted somewhere other than TalkJS, as someone other than the actor.
+  test "a reply goes to TalkJS from someone in the conversation, by either path", %{
+    actor: actor
+  } do
+    for path <- ["/v2", "/v1"] do
+      assert request(actor, :post, "#{path}/conversations/with-friend/messages", %{
+               "text" => "  hi  "
+             }).status == 204
+
+      assert_received {:talkjs_messages, "with-friend",
+                       [%{"text" => "hi", "sender" => sender, "type" => "UserMessage"}]}
+
+      assert sender == talkjs_id(actor)
+    end
+  end
+
+  # Catches: a reply let through from someone not in the conversation, or to someone the
+  # sender can no longer read.
+  test "a reply needs someone in the conversation who can still read the other", %{
+    actor: actor,
+    stranger: stranger
+  } do
+    send_reply = fn user, id ->
+      request(user, :post, "/v2/conversations/#{id}/messages", %{"text" => "hi"}).status
+    end
+
+    assert {send_reply.(stranger, "with-friend"), send_reply.(actor, "with-hidden"),
+            send_reply.(actor, "missing")} == {403, 403, 403}
+
+    refute_received {:talkjs_messages, _, _}
+  end
+
+  # Catches: no way to read a conversation's messages over HTTP on TalkJS, a page out of order,
+  # a link unmasked, or the next page asked of TalkJS by user rather than by conversation.
+  test "lists a conversation's messages from TalkJS, a page at a time", %{
+    actor: actor,
+    friend: friend
+  } do
+    first = actor |> request(:get, "/v2/conversations/with-friend/messages") |> json_response(200)
+
+    assert %{"messages" => messages, "next" => "m1"} = first
+    assert length(messages) == 30
+
+    assert {List.first(messages), Enum.at(messages, 1), List.last(messages)} ==
+             {%{
+                "id" => "m1",
+                "system" => true,
+                "kind" => "match",
+                "masked_text" => Chat.match_message(),
+                "links" => [],
+                "created_at" => "2025-12-01T00:00:00.001000Z"
+              },
+              %{
+                "id" => "m2",
+                "sender_id" => friend.id,
+                "system" => false,
+                "masked_text" => "message 2",
+                "links" => [],
+                "created_at" => "2025-12-01T00:00:00.002000Z"
+              },
+              %{
+                "id" => "m30",
+                "sender_id" => actor.id,
+                "system" => false,
+                "masked_text" => "see (Unknown link blocked) and vrchat.com",
+                "links" => [%{"start" => 31, "length" => 10}],
+                "created_at" => "2025-12-01T00:00:00.030000Z"
+              }}
+
+    assert actor
+           |> request(:get, "/v2/conversations/with-friend/messages?cursor=m1")
+           |> json_response(200) == %{"messages" => []}
+
+    assert [%{"limit" => "30"}, %{"limit" => "30", "startingAfter" => "m1"}] =
+             for({:talkjs_query, query} <- drain(), do: query)
+  end
+
+  # Catches: messages read by someone who isn't in the conversation, or with someone they
+  # can no longer read.
+  test "only someone in a conversation lists its messages", %{
+    actor: actor,
+    stranger: stranger
+  } do
+    assert {request(stranger, :get, "/v2/conversations/with-friend/messages").status,
+            request(actor, :get, "/v2/conversations/with-hidden/messages").status} == {403, 403}
+  end
+
+  # Catches: marking a conversation read refused, or not passed on, while TalkJS holds it.
+  test "marks a conversation read on TalkJS for someone in it", %{
+    actor: actor,
+    stranger: stranger
+  } do
+    assert {request(actor, :put, "/v2/conversations/with-friend/read", %{}).status,
+            request(stranger, :put, "/v2/conversations/with-friend/read", %{}).status} ==
+             {204, 403}
+
+    assert for({:talkjs, "POST", path} <- drain(), do: path) == [
+             "/v1/app/conversations/with-friend/readBy/#{talkjs_id(actor)}"
+           ]
+  end
+
   describe "on the built-in chat" do
     setup %{actor: actor, friend: friend} do
       Application.put_env(:flirtual, Talkjs, [])
@@ -227,6 +366,56 @@ defmodule FlirtualWeb.ConversationsRestTest do
 
       assert {Enum.sort(Enum.map(first["results"] ++ second["results"], & &1["id"])),
               second["next"]} == {Enum.sort(["with-friend" | ids]), nil}
+    end
+
+    # Catches: a page of messages out of order, a cursor that skips or repeats one, a link
+    # unmasked for someone in it, or masked for an admin observing it.
+    test "lists a conversation's messages a page at a time", %{actor: actor, friend: friend} do
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        for n <- 2..31 do
+          {:ok, _} =
+            Chat.send_message("with-friend", %{text: "message #{n}"},
+              actor: if(rem(n, 2) == 0, do: friend, else: actor)
+            )
+        end
+      end)
+
+      first =
+        actor |> request(:get, "/v2/conversations/with-friend/messages") |> json_response(200)
+
+      assert Enum.map(first["messages"], & &1["masked_text"]) ==
+               Enum.map(2..31, &"message #{&1}")
+
+      second =
+        actor
+        |> request(:get, "/v2/conversations/with-friend/messages?cursor=#{first["next"]}")
+        |> json_response(200)
+
+      assert %{"messages" => [oldest]} = second
+      refute Map.has_key?(second, "next")
+
+      assert Map.drop(oldest, ["id", "created_at"]) == %{
+               "sender_id" => actor.id,
+               "system" => false,
+               "masked_text" => "see (Unknown link blocked)",
+               "links" => []
+             }
+
+      admin = user!(tags: [:admin])
+
+      Ash.Seed.seed!(Flirtual.Moderation.Report, %{
+        user_id: friend.id,
+        target_id: actor.id,
+        reason_id: "spam",
+        status: :open
+      })
+
+      observed =
+        admin
+        |> request(:get, "/v2/conversations/with-friend/messages?cursor=#{first["next"]}")
+        |> json_response(200)
+
+      assert [%{"masked_text" => "see example.com"}] = observed["messages"]
     end
 
     # Catches: a cursor the API never gave read as the first page.

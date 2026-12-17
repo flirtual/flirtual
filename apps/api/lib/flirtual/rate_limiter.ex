@@ -28,10 +28,16 @@ defmodule Flirtual.RateLimiter do
 
   @doc "One bucket per action and phone number, which the action takes as `phone_number`."
   def per_phone_number(subject, context) do
-    phone_number =
+    input =
       case subject do
         %Ash.Changeset{} -> Ash.Changeset.get_argument(subject, :phone_number)
         %Ash.ActionInput{} -> Ash.ActionInput.get_argument(subject, :phone_number)
+      end
+
+    phone_number =
+      case Flirtual.Phone.parse(input) do
+        {:ok, phone_number} -> phone_number
+        {:error, _} -> to_string(input)
       end
 
     AshRateLimiter.key_for_action(subject, context,
@@ -50,6 +56,14 @@ defmodule Flirtual.RateLimiter do
 end
 
 defimpl AshRest.ToRestError, for: AshRateLimiter.LimitExceeded do
+  def to_rest_error(%{action: :update_geolocation}) do
+    %AshRest.Error{
+      status: 429,
+      code: "geolocation_rate_limit",
+      message: "You can only update your location 3 times a week"
+    }
+  end
+
   def to_rest_error(_error) do
     %AshRest.Error{
       status: 429,

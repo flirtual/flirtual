@@ -1,8 +1,8 @@
 defmodule Flirtual.Billing.Customer.Forget do
   @moduledoc """
-  Deletes a deleted user's Chargebee and RevenueCat customers, from what `user_deleted` carries.
-  A store that fails fails the job, which retries; deleting one already gone succeeds, and
-  RevenueCat is skipped where it isn't configured.
+  Deletes a deleted user's Chargebee and RevenueCat customers, from the ids the account held,
+  in the deletion's transaction: a store that fails fails the deletion. Deleting one already
+  gone succeeds, and RevenueCat is skipped where it isn't configured.
   """
   use Ash.Resource.Actions.Implementation
 
@@ -11,7 +11,7 @@ defmodule Flirtual.Billing.Customer.Forget do
 
   @impl true
   def run(input, _options, _context) do
-    %{chargebee_id: chargebee_id, revenuecat_id: revenuecat_id} = input.arguments.signal
+    %{chargebee_id: chargebee_id, revenuecat_id: revenuecat_id} = input.arguments
 
     with :ok <- Chargebee.delete_customer(chargebee_id),
          do: forget_revenuecat(revenuecat_id)

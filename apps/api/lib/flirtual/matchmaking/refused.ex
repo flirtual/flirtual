@@ -5,6 +5,7 @@ defmodule Flirtual.Matchmaking.Refused do
   @statuses %{
     invalid_mode: 400,
     cannot_like_self: 400,
+    cannot_block_self: 400,
     blocked: 403,
     confirm_email: 403,
     finish_profile: 403,
@@ -22,6 +23,7 @@ defmodule Flirtual.Matchmaking.Refused do
   @messages %{
     invalid_mode: "That mode isn't available",
     cannot_like_self: "You can't answer yourself",
+    cannot_block_self: "You can't block yourself",
     blocked: "One of you has blocked the other",
     confirm_email: "Confirm your email to keep browsing",
     finish_profile: "Finish your profile to keep browsing",

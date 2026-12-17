@@ -3,8 +3,8 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
   Clears away what a deleted account leaves behind, in the deletion's transaction: its
   conversations, connections and image files, and, unless it was banned, the hashes and
   moderation events that would recognise it again. A banned account's image hashes outlive it,
-  so a re-upload is caught. Services outside the database hear of it from `user_deleted`, in
-  jobs of their own.
+  so a re-upload is caught. The image files are deleted by a job queued in the transaction, so
+  a deletion that fails keeps them. `DeleteFromServices` removes it from other services.
   """
   use Ash.Resource.Change
 

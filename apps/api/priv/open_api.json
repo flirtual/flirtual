@@ -1704,14 +1704,6 @@
           "analytics": {
             "type": "boolean"
           },
-          "connections": {
-            "enum": [
-              "everyone",
-              "matches",
-              "me"
-            ],
-            "type": "string"
-          },
           "country": {
             "enum": [
               "everyone",
@@ -1751,7 +1743,6 @@
         },
         "required": [
           "analytics",
-          "connections",
           "country",
           "kinks",
           "personality",
@@ -3889,8 +3880,23 @@
               "null"
             ]
           },
+          "last_login_at": {
+            "description": "When their newest session began. Only sent to authorize_if always true; and moderators.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_login_ip": {
+            "description": "The IP address their newest session was last used from. Only sent to authorize_if always true; and moderators.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "last_login_method": {
-            "description": "How they last signed in. Only sent to authorize_if always true; and moderators.",
+            "description": "How they signed in to their newest session. Only sent to authorize_if always true; and moderators.",
             "type": [
               "string",
               "null"
@@ -7066,6 +7072,129 @@
       }
     },
     "/v2/conversations/{conversation_id}/messages": {
+      "get": {
+        "operationId": "listMessages",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "messages": {
+                      "items": {
+                        "properties": {
+                          "created_at": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "match",
+                              null
+                            ],
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "links": {
+                            "items": {
+                              "properties": {
+                                "length": {
+                                  "type": "integer"
+                                },
+                                "start": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "start",
+                                "length"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "array"
+                          },
+                          "masked_text": {
+                            "type": "string"
+                          },
+                          "sender_id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "system": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "system",
+                          "masked_text",
+                          "links",
+                          "created_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "next": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "messages"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "304": {
+            "description": "Not modified since the `ETag` sent in `If-None-Match`."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errors"
+                }
+              }
+            },
+            "description": "The request is invalid."
+          }
+        },
+        "summary": "A page of a conversation's messages, oldest first: the latest, or those before `cursor`;\n`next` is the cursor for the page before it. Text is masked for the people in it, as\nthe chat shows it, with the positions of its allowed links.\n",
+        "tags": [
+          "conversation"
+        ]
+      },
       "post": {
         "operationId": "sendMessage",
         "parameters": [
@@ -7127,7 +7256,7 @@
             "description": "The actor may not do this."
           }
         },
-        "summary": "Sends a message, or returns the one already sent with the same `client_id`. Notifies the\nother person by push and email unless they are viewing the conversation.\n",
+        "summary": "Sends a message, or returns the one already sent with the same `client_id`. Notifies the\nother person by push and email unless they are viewing the conversation. While TalkJS\nserves conversations, posts the text there instead and answers with nothing.\n",
         "tags": [
           "message"
         ]
@@ -7190,7 +7319,7 @@
             "description": "The actor may not do this."
           }
         },
-        "summary": "Marks the actor's messages read up to `seq`, or all of them, counting what is still\nunread after it.\n",
+        "summary": "Marks the actor's messages read up to `seq`, or all of them, counting what is still\nunread after it. While TalkJS serves conversations, marks all of them read there.\n",
         "tags": [
           "participant"
         ]
@@ -7614,6 +7743,101 @@
                         "null"
                       ]
                     },
+                    "queue": {
+                      "properties": {
+                        "can_undo": {
+                          "type": "boolean"
+                        },
+                        "fallback": {
+                          "type": "boolean"
+                        },
+                        "limits": {
+                          "properties": {
+                            "browses": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "likes": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "reset_at": {
+                              "format": "date-time",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "likes",
+                            "browses",
+                            "reset_at"
+                          ],
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "next": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "notice": {
+                          "enum": [
+                            "fallback",
+                            null
+                          ],
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "pending": {
+                          "type": "boolean"
+                        },
+                        "previous": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "previous",
+                        "next",
+                        "fallback",
+                        "notice",
+                        "limits",
+                        "can_undo",
+                        "pending"
+                      ],
+                      "type": "object"
+                    },
                     "user_id": {
                       "type": "string"
                     }
@@ -7622,7 +7846,8 @@
                     "user_id",
                     "match",
                     "match_kind",
-                    "conversation_id"
+                    "conversation_id",
+                    "queue"
                   ],
                   "type": "object"
                 }
@@ -7686,6 +7911,101 @@
                         "null"
                       ]
                     },
+                    "queue": {
+                      "properties": {
+                        "can_undo": {
+                          "type": "boolean"
+                        },
+                        "fallback": {
+                          "type": "boolean"
+                        },
+                        "limits": {
+                          "properties": {
+                            "browses": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "likes": {
+                              "properties": {
+                                "max": {
+                                  "type": "integer"
+                                },
+                                "used": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "used",
+                                "max"
+                              ],
+                              "type": "object"
+                            },
+                            "reset_at": {
+                              "format": "date-time",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "likes",
+                            "browses",
+                            "reset_at"
+                          ],
+                          "type": [
+                            "object",
+                            "null"
+                          ]
+                        },
+                        "next": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        },
+                        "notice": {
+                          "enum": [
+                            "fallback",
+                            null
+                          ],
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "pending": {
+                          "type": "boolean"
+                        },
+                        "previous": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "previous",
+                        "next",
+                        "fallback",
+                        "notice",
+                        "limits",
+                        "can_undo",
+                        "pending"
+                      ],
+                      "type": "object"
+                    },
                     "unmatched": {
                       "type": "boolean"
                     },
@@ -7696,7 +8016,8 @@
                   "required": [
                     "user_id",
                     "unmatched",
-                    "conversation_id"
+                    "conversation_id",
+                    "queue"
                   ],
                   "type": "object"
                 }
@@ -12736,12 +13057,14 @@
                       "type": "string"
                     },
                     "response": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
-                    "prompt",
-                    "response"
+                    "prompt"
                   ],
                   "type": "object"
                 },
@@ -12796,7 +13119,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Replace the profile's prompt answers, in order.",
+        "summary": "Replace the profile's prompt answers, in order, leaving out blank ones.",
         "tags": [
           "profile"
         ]
@@ -15314,14 +15637,6 @@
                     "properties": {
                       "analytics": {
                         "type": "boolean"
-                      },
-                      "connections": {
-                        "enum": [
-                          "everyone",
-                          "matches",
-                          "me"
-                        ],
-                        "type": "string"
                       },
                       "country": {
                         "enum": [

@@ -133,7 +133,6 @@ defmodule Flirtual.Faker do
                    Ash.get!(Accounts.Privacy, user.id, authorize?: false),
                    %{
                      personality: Enum.random(one_of(Accounts.Privacy, :personality)),
-                     connections: Enum.random(one_of(Accounts.Privacy, :connections)),
                      sexuality: Enum.random(one_of(Accounts.Privacy, :sexuality)),
                      country: Enum.random(one_of(Accounts.Privacy, :country)),
                      kinks: Enum.random(one_of(Accounts.Privacy, :kinks)),

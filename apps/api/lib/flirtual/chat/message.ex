@@ -102,10 +102,12 @@ defmodule Flirtual.Chat.Message do
     action :send, :struct do
       description """
       Sends a message, or returns the one already sent with the same `client_id`. Notifies the
-      other person by push and email unless they are viewing the conversation.
+      other person by push and email unless they are viewing the conversation. While TalkJS
+      serves conversations, posts the text there instead and answers with nothing.
       """
 
       constraints instance_of: __MODULE__
+      allow_nil? true
       argument :conversation_id, :string, allow_nil?: false
       argument :text, :term
       argument :client_id, :term
@@ -160,7 +162,13 @@ defmodule Flirtual.Chat.Message do
       authorize_if Checks.ReachesConversation
     end
 
-    policy action([:send, :edit, :delete, :react]) do
+    policy action(:send) do
+      forbid_unless Flirtual.Checks.ActorActive
+      forbid_unless Flirtual.Checks.ActorAcknowledged
+      authorize_if {Checks.ReachesConversation, access: :write, talkjs: true}
+    end
+
+    policy action([:edit, :delete, :react]) do
       forbid_unless Flirtual.Checks.ActorActive
       forbid_unless Flirtual.Checks.ActorAcknowledged
       authorize_if {Checks.ReachesConversation, access: :write}

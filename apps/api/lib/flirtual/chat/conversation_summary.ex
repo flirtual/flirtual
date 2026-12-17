@@ -15,6 +15,27 @@ defmodule Flirtual.Chat.ConversationSummary do
   alias Flirtual.Chat.Actions.Summaries
   alias Flirtual.Checks
 
+  @message_fields [
+    id: [type: :string, allow_nil?: false],
+    sender_id: [type: :string],
+    system: [type: :boolean, allow_nil?: false],
+    kind: [type: :atom, constraints: [one_of: [:match]]],
+    masked_text: [type: :string, allow_nil?: false],
+    links: [
+      type: {:array, :map},
+      allow_nil?: false,
+      constraints: [
+        items: [
+          fields: [
+            start: [type: :integer, allow_nil?: false],
+            length: [type: :integer, allow_nil?: false]
+          ]
+        ]
+      ]
+    ],
+    created_at: [type: :utc_datetime_usec, allow_nil?: false]
+  ]
+
   rest do
     type "conversation"
   end
@@ -47,6 +68,28 @@ defmodule Flirtual.Chat.ConversationSummary do
       run Summaries
     end
 
+    action :messages, :map do
+      description """
+      A page of a conversation's messages, oldest first: the latest, or those before `cursor`;
+      `next` is the cursor for the page before it. Text is masked for the people in it, as
+      the chat shows it, with the positions of its allowed links.
+      """
+
+      constraints fields: [
+                    messages: [
+                      type: {:array, :map},
+                      allow_nil?: false,
+                      constraints: [items: [fields: @message_fields]]
+                    ],
+                    next: [type: :string]
+                  ]
+
+      argument :conversation_id, :string, allow_nil?: false
+      argument :cursor, :string
+
+      run Summaries
+    end
+
     action :mark_all_read do
       description "Marks the actor's conversations read: every one, or up to 100 on TalkJS."
       run Summaries
@@ -68,6 +111,11 @@ defmodule Flirtual.Chat.ConversationSummary do
     policy action([:list, :get, :mark_all_read]) do
       description "a signed-in user whose account is active"
       authorize_if Checks.ActorActive
+    end
+
+    policy action(:messages) do
+      forbid_unless Checks.ActorActive
+      authorize_if {Flirtual.Chat.Checks.ReachesConversation, talkjs: true}
     end
 
     policy action(:observe) do

@@ -17,13 +17,19 @@ defmodule Flirtual.Media.Image.Changes.MakeSpatial do
           Ash.Changeset.force_change_attribute(changeset, :spatial_id, spatial_id)
 
         :unreachable ->
-          Ash.Changeset.add_error(changeset, "stereo2spatial is unreachable")
+          snooze(changeset)
+
+        {:error, {:convert_failed, status}} when status in 502..504 ->
+          snooze(changeset)
 
         {:error, reason} ->
           Ash.Changeset.add_error(changeset, "conversion failed: #{inspect(reason)}")
       end
     end)
   end
+
+  defp snooze(changeset),
+    do: Ash.Changeset.add_error(changeset, AshOban.Errors.SnoozeJob.exception(snooze_for: 3600))
 
   @doc "Seconds before retrying a conversion: doubling from a minute, at most an hour."
   def backoff(%Oban.Job{attempt: attempt}), do: min(60 * 2 ** (attempt - 1), 3600)

@@ -311,7 +311,7 @@ defmodule Flirtual.Billing.RevenueCat do
 
   @doc """
   Cancels the customer's Play subscriptions, which would otherwise keep charging a deleted
-  account. Apple doesn't let us cancel theirs.
+  account: `:ok`, or the first error. Apple doesn't let us cancel theirs.
   """
   def cancel_subscriptions(nil), do: :ok
 
@@ -320,13 +320,13 @@ defmodule Flirtual.Billing.RevenueCat do
       {:ok, subscriber} ->
         subscriber
         |> cancellable_transactions()
-        |> Enum.each(&cancel_subscription(revenuecat_id, &1))
+        |> Enum.map(&cancel_subscription(revenuecat_id, &1))
+        |> Enum.find(:ok, &(&1 != :ok))
 
-      {:error, reason} ->
+      {:error, reason} = error ->
         log(:error, [:cancel_subscriptions, revenuecat_id], reason)
+        error
     end
-
-    :ok
   end
 
   defp cancellable_transactions(%{"subscriptions" => subscriptions})
@@ -349,8 +349,16 @@ defmodule Flirtual.Billing.RevenueCat do
         "#{URI.encode_www_form(store_transaction_id)}/cancel"
 
     case fetch(:post, path) do
-      {:ok, %Req.Response{status: status}} when status in 200..299 -> :ok
-      other -> log(:error, [:cancel_subscription, store_transaction_id], other)
+      {:ok, %Req.Response{status: status}} when status in 200..299 ->
+        :ok
+
+      {:ok, %Req.Response{status: status}} = other ->
+        log(:error, [:cancel_subscription, store_transaction_id], other)
+        unavailable(status)
+
+      {:error, reason} ->
+        log(:error, [:cancel_subscription, store_transaction_id], reason)
+        unavailable(reason)
     end
   end
 

@@ -2,13 +2,13 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { addPasskey, passkeyRegistrationOptions } from "@flirtual/api-client";
+import { addPasskey, apiErrorCode, passkeyRegistrationOptions } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import { useDevice } from "~/hooks/use-device";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { creationOptions, registration } from "~/passkeys";
-import { invalidate, sessionKey, useMutation, useQuery } from "~/query";
+import { invalidate, queryClient, sessionFetcher, sessionKey, useMutation, useQuery } from "~/query";
 
 import { PasskeyButton } from "./passkey-button";
 
@@ -77,7 +77,17 @@ export const PasswordPasskeyForm: React.FC<{ heading: boolean }> = ({ heading })
 
 			if (!credential) return;
 
-			await addPasskey({ path: { user_id: session.user.id }, body: { challenge, ...registration(credential) } });
+			const passkeys = new Set(session.user.passkeys?.map(({ id }) => id));
+
+			await addPasskey({ path: { user_id: session.user.id }, body: { challenge, ...registration(credential) } })
+				.catch(async (reason) => {
+					if (apiErrorCode(reason) !== "request_completed") throw reason;
+
+					// Its response was lost, so check whether it was added.
+					const current = await queryClient.fetchQuery({ queryKey: sessionKey(), queryFn: sessionFetcher });
+					if (!current?.user.passkeys?.some(({ id }) => !passkeys.has(id)))
+						throw new Error(t("errors.passkey_registration_failed"));
+				});
 			await invalidate({ queryKey: sessionKey() });
 		},
 		onError: toasts.addError
