@@ -1704,14 +1704,6 @@
           "analytics": {
             "type": "boolean"
           },
-          "connections": {
-            "enum": [
-              "everyone",
-              "matches",
-              "me"
-            ],
-            "type": "string"
-          },
           "country": {
             "enum": [
               "everyone",
@@ -1751,7 +1743,6 @@
         },
         "required": [
           "analytics",
-          "connections",
           "country",
           "kinks",
           "personality",
@@ -15646,14 +15637,6 @@
                     "properties": {
                       "analytics": {
                         "type": "boolean"
-                      },
-                      "connections": {
-                        "enum": [
-                          "everyone",
-                          "matches",
-                          "me"
-                        ],
-                        "type": "string"
                       },
                       "country": {
                         "enum": [
