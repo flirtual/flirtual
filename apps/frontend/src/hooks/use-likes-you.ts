@@ -15,7 +15,7 @@ import {
 export function preloadLikesYouSummary() {
 	const options = getLikesSummaryOptions();
 
-	if (queryClient.getQueryState(options.queryKey)) return;
+	if (queryClient.getQueryData(options.queryKey)) return;
 	return queryClient.prefetchQuery(options);
 }
 
@@ -42,7 +42,7 @@ function likesYouOptions(filters: LikesYouFilters = {}) {
 export function preloadLikesYou(filters?: LikesYouFilters) {
 	const options = likesYouOptions(filters);
 
-	if (queryClient.getQueryState(options.queryKey)) return;
+	if (queryClient.getQueryData(options.queryKey)) return;
 	return queryClient.prefetchInfiniteQuery(options);
 }
 
