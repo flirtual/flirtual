@@ -34,5 +34,6 @@ defmodule Flirtual.ObanWorkers.LikeDigest do
     |> Ash.Query.filter(created_at >= ^cutoff)
     |> Ash.read!(authorize?: false)
     |> Enum.map(& &1.profile_id)
+    |> Enum.uniq()
   end
 end
