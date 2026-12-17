@@ -62,7 +62,7 @@ struct RootView: View {
                 TabView(selection: $router.tab) {
                     BrowseView().tag(Router.Tab.browse)
                     MessagesView().tag(Router.Tab.messages)
-                    if user.premium {
+                    if user.premium == true {
                         LikesView().tag(Router.Tab.likes)
                     }
                 }

@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 enum Mode: String, Codable, CaseIterable, Sendable {
@@ -7,12 +6,11 @@ enum Mode: String, Codable, CaseIterable, Sendable {
 }
 
 struct Issue: Error, Decodable, Sendable {
-    struct Details: Decodable, Sendable {
+    struct Details: Sendable {
         var resetAt: Date?
     }
 
-    // Wrapped in `{"errors": [...]}` by the REST API.
-    private struct Rest: Decodable {
+    private struct Entry: Decodable {
         let code: String
     }
 
@@ -21,7 +19,7 @@ struct Issue: Error, Decodable, Sendable {
     var status = 0
 
     private enum CodingKeys: String, CodingKey {
-        case error, details, errors
+        case errors
     }
 
     init(error: String, status: Int) {
@@ -32,13 +30,11 @@ struct Issue: Error, Decodable, Sendable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        if let rest = try container.decodeIfPresent([Rest].self, forKey: .errors), let first = rest.first {
-            error = first.code
-            details = nil
-        } else {
-            error = try container.decode(String.self, forKey: .error)
-            details = try? container.decodeIfPresent(Details.self, forKey: .details)
+        guard let first = try container.decode([Entry].self, forKey: .errors).first else {
+            throw DecodingError.dataCorruptedError(forKey: .errors, in: container, debugDescription: "No errors")
         }
+        error = first.code
+        details = nil
     }
 }
 
@@ -52,15 +48,6 @@ struct User: Decodable, Identifiable, Sendable {
         let nsfw: Bool?
     }
 
-    struct Entitlement: Decodable, Sendable {
-        struct Plan: Decodable, Sendable {
-            let product: String?
-        }
-
-        let active: Bool?
-        let plan: Plan?
-    }
-
     struct Connection: Decodable, Sendable {
         let type: String
         let displayName: String?
@@ -69,17 +56,12 @@ struct User: Decodable, Identifiable, Sendable {
     let id: String
     let age: Int?
     let activeAt: Date?
+    let premium: Bool?
     let preferences: Preferences?
-    let entitlements: [Entitlement]?
     let connections: [Connection]?
     let profile: Profile
 
     var name: String { profile.displayName ?? "" }
-
-    // Mirrors premium() in src/api/user/index.ts.
-    var premium: Bool {
-        entitlements?.contains { $0.active == true && $0.plan?.product == "premium" } ?? false
-    }
 
     func connection(_ type: String) -> Connection? {
         connections?.first { $0.type == type }
@@ -116,9 +98,10 @@ struct Profile: Decodable, Sendable {
     let agreeableness: Int?
 
     private enum CodingKeys: String, CodingKey {
-        case displayName, biography, images, customInterests, prompts, relationships, languages
+        case displayName, biography, images, customInterests, prompts, languages
         case genders, sexualities, interests, games, platforms, kinks
         case monopoly, domsub, country, discord, vrchat, vrchatName, openness, conscientiousness, agreeableness
+        case relationships = "relationshipTypes"
     }
 
     init(from decoder: Decoder) throws {
@@ -197,6 +180,7 @@ struct Queue: Decodable, Sendable {
 struct Response: Decodable, Sendable {
     let match: Bool
     let matchKind: Mode?
+    let conversationId: String?
 }
 
 struct Message: Decodable, Identifiable, Sendable {
@@ -204,16 +188,20 @@ struct Message: Decodable, Identifiable, Sendable {
     let content: String?
     let senderId: String?
     let system: Bool
-    let viewed: Bool?
     let createdAt: Date
+
+    private enum CodingKeys: String, CodingKey {
+        case id, senderId, system, createdAt
+        case content = "maskedText"
+    }
 }
 
 struct Conversation: Decodable, Identifiable, Sendable {
     let id: String
     let kind: Mode
     let lastMessage: Message?
-    let isUnread: Bool
-    let userId: String
+    let unread: Bool
+    let userId: String?
     let createdAt: Date
 }
 
@@ -230,12 +218,13 @@ struct LikeList: Decodable, Sendable {
 }
 
 struct ConversationList: Decodable, Sendable {
-    struct Metadata: Decodable, Sendable {
-        let next: String?
-    }
+    let results: [Conversation]
+    let next: String?
+}
 
-    let data: [Conversation]
-    let metadata: Metadata
+struct MessageList: Decodable, Sendable {
+    let messages: [Message]
+    let next: String?
 }
 
 private struct Empty: Decodable {}
@@ -243,15 +232,17 @@ private struct Empty: Decodable {}
 struct API: Sendable {
     let baseURL: URL
 
-    func session() async throws -> SessionResponse {
-        try await request("session")
-    }
+    private static let userInclude = "profile,profile.images,profile.prompts,connections"
+    private static let sessionInclude = "user,user.profile,user.preferences"
 
-    // Matchmaking and reference data are served by the REST API, beside `/v1`.
     private var restURL: URL { URL(string: "/v2/", relativeTo: baseURL)!.absoluteURL }
 
+    func session() async throws -> SessionResponse {
+        try await request("session", query: ["include": Self.sessionInclude])
+    }
+
     func queue(_ mode: Mode) async throws -> Queue {
-        try await request("matchmaking/queues/\(mode.rawValue)", base: restURL)
+        try await request("matchmaking/queues/\(mode.rawValue)")
     }
 
     func respond(_ type: String, to userId: String, mode: Mode, source: String? = nil) async throws -> Response {
@@ -260,7 +251,7 @@ struct API: Sendable {
                 "type": type,
                 "target_id": userId,
                 "source": source ?? mode.rawValue
-            ], base: restURL)
+            ])
         } catch var issue as Issue where issue.error == "out_of_likes" || issue.error == "out_of_browses" {
             // The refusal doesn't say when the limits reset; the queue does.
             issue.details = Issue.Details(resetAt: try? await queue(mode).limits?.resetAt)
@@ -269,60 +260,53 @@ struct API: Sendable {
     }
 
     func unmatch(_ userId: String) async throws {
-        let _: Empty = try await request("relationships/\(userId)/match", method: "DELETE", base: restURL)
+        let _: Empty = try await request("relationships/\(userId)/match", method: "DELETE")
     }
 
     func likes(offset: Int = 0) async throws -> LikeList {
-        try await request("relationships/likes", query: ["offset": String(offset)], base: restURL)
+        try await request("relationships/likes", query: ["offset": String(offset)])
     }
 
     func user(_ id: String) async throws -> User {
-        try await request("users/\(id)")
+        try await request("users/\(id)", query: ["include": Self.userInclude])
     }
 
     func relationship(_ userId: String) async throws -> Relationship {
-        try await request("relationships/\(userId)", base: restURL)
+        try await request("relationships/\(userId)")
     }
 
     func entries(_ file: String, locale: String? = nil) async throws -> [DataEntry] {
-        try await request("catalog/\(file)", query: locale.map { ["locale": $0] } ?? [:], base: restURL)
+        try await request("catalog/\(file)", query: locale.map { ["locale": $0] } ?? [:])
     }
 
     func conversations(cursor: String? = nil) async throws -> ConversationList {
         try await request("conversations", query: cursor.map { ["cursor": $0] } ?? [:])
     }
 
-    func messages(_ conversationId: String) async throws -> [Message] {
+    func messages(_ conversationId: String) async throws -> MessageList {
         try await request("conversations/\(conversationId)/messages")
     }
 
-    func send(_ text: String, to conversationId: String) async throws {
-        let _: Empty = try await request("conversations/\(conversationId)/messages", method: "POST", body: ["text": text])
+    func send(_ text: String, to conversationId: String, clientId: String = UUID().uuidString.lowercased()) async throws {
+        let _: Empty = try await request("conversations/\(conversationId)/messages", method: "POST", body: ["text": text, "client_id": clientId])
     }
 
     func markRead(_ conversationId: String) async throws {
-        let _: Empty = try await request("conversations/\(conversationId)/read", method: "PUT", base: restURL)
+        let _: Empty = try await request("conversations/\(conversationId)/read", method: "PUT")
     }
 
     func report(_ userId: String, reason: String, message: String) async throws {
-        let _: Empty = try await request("moderation/reports", method: "POST", body: ["target_id": userId, "reason_id": reason, "message": message], base: restURL)
+        let _: Empty = try await request("moderation/reports", method: "POST", body: ["target_id": userId, "reason_id": reason, "message": message])
     }
 
     func block(_ userId: String) async throws {
-        let _: Empty = try await request("relationships/\(userId)/block", method: "POST", base: restURL)
+        let _: Empty = try await request("relationships/\(userId)/block", method: "POST")
     }
 
     func imageURL(_ image: ProfileImage, variant: String = "profile") -> URL {
-        var components = URLComponents(url: baseURL.appendingPathComponent("images/\(image.id)/view"), resolvingAgainstBaseURL: false)!
+        var components = URLComponents(url: URL(string: "/v1/images/\(image.id)/view", relativeTo: baseURL)!.absoluteURL, resolvingAgainstBaseURL: false)!
         components.queryItems = [URLQueryItem(name: "type", value: variant)]
         return components.url!
-    }
-
-    // Matches Talkjs.new_conversation_id/2 on the API.
-    static func conversationId(_ userId: String, _ targetId: String) -> String {
-        let ids = [userId, targetId].sorted().map { "\"\($0)\"" }.joined(separator: ",")
-        let digest = Insecure.SHA1.hash(data: Data("[\(ids)]".utf8))
-        return String(digest.map { String(format: "%02x", $0) }.joined().prefix(20))
     }
 
     // The watch's network path takes a moment to come up after launch, and often drops while
@@ -357,10 +341,9 @@ struct API: Sendable {
         _ path: String,
         method: String = "GET",
         query: [String: String] = [:],
-        body: [String: String]? = nil,
-        base: URL? = nil
+        body: [String: String]? = nil
     ) async throws -> T {
-        var components = URLComponents(url: (base ?? baseURL).appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        var components = URLComponents(url: restURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
         if !query.isEmpty {
             components.queryItems = query.map { URLQueryItem(name: $0.key, value: $0.value) }
         }
@@ -368,6 +351,9 @@ struct API: Sendable {
         var request = URLRequest(url: components.url!)
         request.httpMethod = method
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if method != "GET" {
+            request.setValue(UUID().uuidString.lowercased(), forHTTPHeaderField: "Idempotency-Key")
+        }
         if let body {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONEncoder().encode(body)

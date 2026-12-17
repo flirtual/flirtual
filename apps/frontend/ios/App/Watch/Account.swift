@@ -44,7 +44,7 @@ final class Account: NSObject {
 
         do {
             state = .signedIn(try await api.session().user)
-        } catch let issue as Issue where issue.status == 401 {
+        } catch let issue as Issue where issue.status == 401 || issue.status == 404 {
             state = .signedOut
         } catch {
             if case .signedIn = state { return }

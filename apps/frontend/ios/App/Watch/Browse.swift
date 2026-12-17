@@ -54,7 +54,7 @@ final class Browse {
 
         do {
             let response = try await api.respond(type, to: user.id, mode: mode)
-            if response.match { match = Match(user: user, kind: response.matchKind ?? mode) }
+            if response.match { match = Match(user: user, kind: response.matchKind ?? mode, conversationId: response.conversationId) }
             let queue = try await api.queue(mode)
             show(queue)
             await (queue.pending ? load() : resolve())
@@ -138,6 +138,7 @@ final class Browse {
 struct Match: Identifiable {
     let user: User
     let kind: Mode
+    let conversationId: String?
 
     var id: String { user.id }
 }

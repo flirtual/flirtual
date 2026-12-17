@@ -157,7 +157,7 @@ struct RespondingProfileView: View {
         }
         .disabled(busy)
         .sheet(item: $match, onDismiss: { Task { await onResponded() } }) { match in
-            MatchView(user: match.user, kind: match.kind)
+            MatchView(match: match)
         }
         .alert(
             notice ?? "",
@@ -173,7 +173,7 @@ struct RespondingProfileView: View {
         do {
             let response = try await api.respond(type, to: user.id, mode: kind, source: source)
             if response.match {
-                match = Match(user: user, kind: response.matchKind ?? kind)
+                match = Match(user: user, kind: response.matchKind ?? kind, conversationId: response.conversationId)
                 Task { await Inbox.shared.load() }
             } else {
                 await onResponded()

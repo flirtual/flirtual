@@ -34,7 +34,7 @@ struct MessagesView: View {
             } else {
                 List(conversations) { conversation in
                     NavigationLink(value: ConversationRoute(id: conversation.id, userId: conversation.userId)) {
-                        ConversationRow(conversation: conversation, user: Users.shared.users[conversation.userId])
+                        ConversationRow(conversation: conversation, user: conversation.userId.flatMap { Users.shared.users[$0] })
                     }
                 }
                 .refreshable { await inbox.load() }
@@ -63,8 +63,8 @@ struct ConversationRow: View {
                     .lineLimit(1)
                 Text(summary)
                     .font(.footnote)
-                    .fontWeight(conversation.isUnread ? .semibold : .regular)
-                    .foregroundStyle(conversation.isUnread ? .primary : .secondary)
+                    .fontWeight(conversation.unread ? .semibold : .regular)
+                    .foregroundStyle(conversation.unread ? .primary : .secondary)
                     .lineLimit(2)
             }
             // Every row is as tall as one with a two-line preview, with shorter previews centred.
@@ -78,7 +78,7 @@ struct ConversationRow: View {
                 .accessibilityLabel(t(conversation.kind == .love ? "watch.match" : "homie"))
         }
         .padding(.vertical, 6)
-        .accessibilityValue(conversation.isUnread ? t("watch.unread") : "")
+        .accessibilityValue(conversation.unread ? t("watch.unread") : "")
     }
 
     private static var textHeight: CGFloat {
