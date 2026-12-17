@@ -60,6 +60,20 @@ defmodule Flirtual.Accounts.LegacySession do
       filter expr(user_id == ^arg(:user_id))
     end
 
+    update :converted do
+      description "Expires the session `grace` seconds from now, unless it expires sooner."
+      argument :grace, :integer, allow_nil?: false
+
+      change atomic_update(
+               :expire_at,
+               expr(
+                 if expire_at < from_now(^arg(:grace), :second),
+                   do: expire_at,
+                   else: from_now(^arg(:grace), :second)
+               )
+             )
+    end
+
     read :expired do
       description "Sessions that can no longer be converted."
       filter expr(expire_at <= now() or created_at <= ago(@lifetime, :second))

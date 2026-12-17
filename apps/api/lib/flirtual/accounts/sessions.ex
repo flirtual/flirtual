@@ -19,6 +19,7 @@ defmodule Flirtual.Accounts.Sessions do
   alias Flirtual.Accounts.{LegacySession, Token, User}
 
   @idle 45 * 24 * 60 * 60
+  @legacy_grace 60 * 60
   @lifetime 365 * 24 * 60 * 60
 
   # Sliding at most once an hour: the write is skipped while the expiry is that fresh.
@@ -48,17 +49,22 @@ defmodule Flirtual.Accounts.Sessions do
 
   @doc """
   Starts a session in place of a cookie's pre-token session, while that one hasn't expired.
-  The old row stays: the watch may replay the old cookie, and converts it again.
+  The old session then lasts one more hour, for requests already sent with its cookie and for
+  the watchOS app until the iOS app hands it the new one.
   """
   def from_legacy(encoded_token) do
     with {:ok, raw} <- Base.url_decode64(encoded_token, padding: false),
          {:ok, %LegacySession{} = legacy} <- Accounts.get_legacy_session(raw, authorize?: false) do
       ends_at = DateTime.add(legacy.created_at, @lifetime)
 
-      start(legacy.user_id,
-        sudoer_id: legacy.sudoer_id,
-        lifetime: DateTime.diff(ends_at, DateTime.utc_now())
-      )
+      with {:ok, _token, _claims} = started <-
+             start(legacy.user_id,
+               sudoer_id: legacy.sudoer_id,
+               lifetime: DateTime.diff(ends_at, DateTime.utc_now())
+             ) do
+        Ash.update!(legacy, %{grace: @legacy_grace}, action: :converted, authorize?: false)
+        started
+      end
     else
       _ -> :error
     end
