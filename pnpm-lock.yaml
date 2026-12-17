@@ -648,7 +648,7 @@ importers:
         version: 1.0.6(@types/react@19.3.3)(react@19.3.1)
       wretch:
         specifier: ^3.0.9
-        version: 3.0.9
+        version: 3.1.0
     devDependencies:
       '@acusti/vite-plugin-react-compiler':
         specifier: 0.12.0
@@ -9300,8 +9300,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  wretch@3.0.9:
-    resolution: {integrity: sha512-RXJQp5aOBfHQaDCLRyFXQooWDBOHrQxVgCH/6OFaFPBKjeUiXMQ3NV1b8qqI7CR+v4meVBWYs242P8n+rWRjzA==}
+  wretch@3.1.0:
+    resolution: {integrity: sha512-McaIX8R+PP0ADmSbBm2H8N2TP4+WEij/q2v9pRFUKPJjT5kBUsNVFOxZJs+18jTB/B+MEOFj2+tb3Cp+Ab5sdA==}
     engines: {node: '>=22'}
 
   ws@8.23.1:
@@ -17820,7 +17820,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  wretch@3.0.9: {}
+  wretch@3.1.0: {}
 
   ws@8.23.1: {}
 
