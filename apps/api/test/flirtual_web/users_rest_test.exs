@@ -487,18 +487,26 @@ defmodule FlirtualWeb.UsersRestTest do
       assert {conn.status, error(conn)["fields"], is_nil(get(me.id))} == {400, ["reason"], false}
     end
 
-    # Catches: a banned user erasing what would recognise them, by deleting their account to
-    # sign up again.
-    test "a banned account's hashes outlive it, and anyone else's go with it" do
-      [banned, other] = [user!([]), user!([])]
+    # Catches: a banned user deleting their account to free their email and sign up again.
+    test "refuses a banned user deleting their own account, keeping it" do
+      banned = user!([])
       ban!(banned)
 
-      for user <- [banned, other] do
-        Ash.Seed.seed!(Hash, %{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
+      conn = delete_as(banned, "/v2/users/#{banned.id}", %{reason: "bad_matches"})
 
-        conn = delete_as(user, "/v2/users/#{user.id}", %{reason: "bad_matches"})
-        assert conn.status == 204
-      end
+      assert {conn.status, is_nil(get(banned.id))} == {403, false}
+    end
+
+    # Catches: an admin's deletion of a banned account erasing what would recognise them.
+    test "a banned account's hashes outlive it, and anyone else's go with it" do
+      [banned, other, admin] = [user!([]), user!([]), user!(tags: [:admin, :moderator])]
+      ban!(banned)
+
+      for user <- [banned, other],
+          do: Ash.Seed.seed!(Hash, %{user_id: user.id, type: "email", hash: "hash-#{user.id}"})
+
+      assert delete_as(admin, "/v2/users/#{banned.id}", %{}).status == 204
+      assert delete_as(other, "/v2/users/#{other.id}", %{reason: "bad_matches"}).status == 204
 
       assert Hash |> Ash.read!() |> Enum.map(& &1.hash) == ["hash-#{banned.id}"]
     end
