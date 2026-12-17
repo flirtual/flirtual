@@ -99,8 +99,8 @@ const ProfileColorSelect: FC = () => {
 						profile: user.premium
 							? {
 									...session.user.profile,
-									color1: colors.color1,
-									color2: colors.color2
+									color_1: colors.color1,
+									color_2: colors.color2
 								}
 							: {
 									...session.user.profile,
