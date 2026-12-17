@@ -126,6 +126,26 @@ defmodule Flirtual.Profiles.ActionsTest do
 
       assert {reload(user).display_name, reload(user).playlist} == {"Ada", nil}
     end
+
+    # Bug: onboarding saved no games over no games, so the profile never counted as onboarded and
+    # the app sent them back to its first step.
+    test "refuses too few tags when they're sent unchanged", %{user: user, profile: profile} do
+      with_feature(:vr_tags?, true, fn ->
+        result =
+          Profiles.update_profile(profile, %{games: [], platforms: [], interests: []}, actor: user)
+
+        assert invalid_fields(result) == [:games, :interests, :platforms]
+      end)
+
+      with_feature(:vr_tags?, false, fn ->
+        assert {:ok, _profile} =
+                 Profiles.update_profile(
+                   profile,
+                   %{games: [], platforms: [], interests: ["anime"]},
+                   actor: user
+                 )
+      end)
+    end
   end
 
   # Catches a score summed the wrong way round: the third question of each trait counts against it.
