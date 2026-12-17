@@ -10,7 +10,7 @@ defmodule FlirtualWeb.LegacySessionTest do
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Accounts.{LegacySession, Sessions}
+  alias Flirtual.Accounts.{LegacySession, Sessions, Token}
   alias Flirtual.Repo
 
   @endpoint FlirtualWeb.Endpoint
@@ -102,5 +102,19 @@ defmodule FlirtualWeb.LegacySessionTest do
     legacy_session!(user, expire_at: ~U[2020-01-01 00:00:00Z])
 
     assert read_session(@fixture["cookie"]).status == 404
+  end
+
+  # Catches: a converted session missing its start time or sign-in method.
+  test "a converted session keeps when and how its user signed in" do
+    user = user!()
+    started_at = DateTime.utc_now() |> DateTime.add(-300, :day) |> DateTime.truncate(:second)
+    legacy_session!(user, created_at: started_at, method: "discord")
+
+    assert read_session(@fixture["cookie"]).status == 200
+
+    assert [%Token{signed_in_at: signed_in_at, method: "discord"}] =
+             Ash.read!(Token, authorize?: false)
+
+    assert_in_delta DateTime.diff(signed_in_at, started_at), 0, 5
   end
 end

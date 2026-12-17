@@ -4,7 +4,7 @@ defmodule Flirtual.ObanWorkers.DailyTest do
   use Oban.Testing, repo: Flirtual.Repo
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.Accounts.LegacySession
+  alias Flirtual.Accounts.{LegacySession, Login}
   alias Flirtual.ObanWorkers.Daily
   alias Flirtual.Repo
   alias Flirtual.Test.Accounts, as: Fixtures
@@ -67,5 +67,29 @@ defmodule Flirtual.ObanWorkers.DailyTest do
 
     assert LegacySession |> Ash.read!(authorize?: false) |> Enum.map(& &1.hashed_token) ==
              ["live"]
+  end
+
+  # Catches: logins kept past 30 days, or a retained account's logins pruned.
+  test "logins over 30 days old are pruned unless the account is retained" do
+    user = Fixtures.user!()
+    retained = Fixtures.user!(retained_until: DateTime.add(DateTime.utc_now(), 30, :day))
+
+    for {owner, name, created_at} <- [
+          {user, "old", days_ago(40)},
+          {user, "recent", days_ago(10)},
+          {retained, "retained", days_ago(40)}
+        ] do
+      Ash.Seed.seed!(Login, %{
+        user_id: owner.id,
+        status: :successful,
+        method: name,
+        created_at: created_at
+      })
+    end
+
+    run(:prune_sessions)
+
+    assert Login |> Ash.read!(authorize?: false) |> Enum.map(& &1.method) |> Enum.sort() ==
+             ["recent", "retained"]
   end
 end

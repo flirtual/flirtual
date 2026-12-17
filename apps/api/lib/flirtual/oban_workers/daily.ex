@@ -144,7 +144,7 @@ defmodule Flirtual.ObanWorkers.Daily do
 
     Login
     |> Ash.Query.filter(
-      is_nil(session_id) and created_at <= ^login_prune_at and
+      created_at <= ^login_prune_at and
         (is_nil(user.retained_until) or user.retained_until <= now())
     )
     |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)

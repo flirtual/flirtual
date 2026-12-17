@@ -3889,8 +3889,23 @@
               "null"
             ]
           },
+          "last_login_at": {
+            "description": "When their newest session began. Only sent to authorize_if always true; and moderators.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_login_ip": {
+            "description": "The IP address their newest session was last used from. Only sent to authorize_if always true; and moderators.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "last_login_method": {
-            "description": "How they last signed in. Only sent to authorize_if always true; and moderators.",
+            "description": "How they signed in to their newest session. Only sent to authorize_if always true; and moderators.",
             "type": [
               "string",
               "null"

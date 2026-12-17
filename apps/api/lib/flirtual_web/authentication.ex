@@ -23,7 +23,7 @@ defmodule FlirtualWeb.Authentication do
 
     with token when is_binary(token) <- get_session(conn, @token_key),
          {:ok, user_id, claims} <- Sessions.authenticate(token),
-         :ok <- Sessions.slide(claims),
+         :ok <- Sessions.slide(claims, origin: session_origin(conn, claims["sudoer"])),
          {:ok, %Accounts.User{deleted_at: nil} = user} <- Accounts.get_actor(user_id),
          {:ok, user} <- keep_active(user, claims["sudoer"]),
          {:ok, user} <- record_region(user, conn, claims["sudoer"]) do
@@ -36,6 +36,9 @@ defmodule FlirtualWeb.Authentication do
       _ -> conn |> assign(:session, nil) |> assign(:user, nil)
     end
   end
+
+  defp session_origin(_conn, sudoer_id) when is_binary(sudoer_id), do: nil
+  defp session_origin(conn, nil), do: FlirtualWeb.Utilities.origin(conn)
 
   # An admin acting as someone isn't them coming back.
   defp keep_active(user, sudoer_id) when is_binary(sudoer_id), do: {:ok, user}

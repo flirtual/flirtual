@@ -243,6 +243,11 @@ defmodule Flirtual.Accounts do
 
     resource Flirtual.Accounts.LegacySession do
       define :get_legacy_session, action: :by_token, args: [:token], not_found_error?: false
+
+      define :get_legacy_session_began_at,
+        action: :began_at,
+        args: [:user_id, :began_at],
+        not_found_error?: false
     end
   end
 

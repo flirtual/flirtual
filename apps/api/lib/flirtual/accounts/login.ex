@@ -15,7 +15,7 @@ defmodule Flirtual.Accounts.Login do
   require Ash.Query
 
   alias Flirtual.Accounts.{Session, User}
-  alias Flirtual.Accounts.Changes.{CheckLoginOrigin, RecordPlatforms, SetOrigin}
+  alias Flirtual.Accounts.Changes.{CheckLoginOrigin, RecordMethod, RecordPlatforms, SetOrigin}
   alias Flirtual.Accounts.Login.Status
   alias Flirtual.Accounts.Verification
   alias Flirtual.Connections.Providers
@@ -60,6 +60,7 @@ defmodule Flirtual.Accounts.Login do
       change SetOrigin
       change CheckLoginOrigin
       change RecordPlatforms
+      change RecordMethod
     end
 
     update :verify do
@@ -75,6 +76,7 @@ defmodule Flirtual.Accounts.Login do
              end)
 
       change RecordPlatforms
+      change RecordMethod
     end
 
     update :untrust do

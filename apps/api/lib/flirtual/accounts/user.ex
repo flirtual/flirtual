@@ -89,6 +89,8 @@ defmodule Flirtual.Accounts.User do
       :talkjs_token,
       :ban,
       :age_verifications,
+      :last_login_at,
+      :last_login_ip,
       :last_login_method,
       :match_count,
       :blocked_by_count,
@@ -197,6 +199,8 @@ defmodule Flirtual.Accounts.User do
       :payments_banned_at,
       :banned_at,
       :age_verifications,
+      :last_login_at,
+      :last_login_ip,
       :last_login_method,
       :match_count,
       :blocked_by_count,
@@ -1375,6 +1379,12 @@ defmodule Flirtual.Accounts.User do
     end
 
     has_many :logins, Flirtual.Accounts.Login
+
+    has_many :sessions, Flirtual.Accounts.Token do
+      description "Their signed-in sessions."
+      destination_attribute :user_id
+      filter expr(purpose == "user" and expires_at > now())
+    end
   end
 
   calculations do
@@ -1456,11 +1466,25 @@ defmodule Flirtual.Accounts.User do
   end
 
   aggregates do
-    first :last_login_method, :logins, :method do
+    first :last_login_at, :sessions, :signed_in_at do
       public? true
-      description "How they last signed in."
-      filter expr(status in [:successful, :untrusted])
-      sort created_at: :desc
+      description "When their newest session began."
+      authorize? false
+      sort signed_in_at: :desc
+    end
+
+    first :last_login_method, :sessions, :method do
+      public? true
+      description "How they signed in to their newest session."
+      authorize? false
+      sort signed_in_at: :desc
+    end
+
+    first :last_login_ip, :sessions, :ip_address do
+      public? true
+      description "The IP address their newest session was last used from."
+      authorize? false
+      sort signed_in_at: :desc
     end
 
     count :match_count, :likes_sent do

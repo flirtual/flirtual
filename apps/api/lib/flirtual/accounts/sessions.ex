@@ -78,24 +78,71 @@ defmodule Flirtual.Accounts.Sessions do
     end
   end
 
-  @doc "Moves an active session's stored expiry 45 days on, never past the token's own."
+  @doc """
+  Moves an active session's stored expiry 45 days on, never past the token's own, and records
+  the IP address and platform it's used from. Fills in its start time and sign-in method if
+  they're missing.
+  """
   def slide(%{"jti" => jti, "exp" => exp}, options \\ []) do
+    ends_at = DateTime.from_unix!(exp)
+    origin = options[:origin] || %{}
+
     expires_at =
-      [DateTime.add(DateTime.utc_now(), @idle), DateTime.from_unix!(exp)]
+      [DateTime.add(DateTime.utc_now(), @idle), ends_at]
       |> Enum.min(DateTime)
       |> DateTime.truncate(:second)
 
-    stale =
+    due =
       if options[:force?],
         do: expr(true),
-        else: expr(expires_at < ^DateTime.add(expires_at, -@slide_after))
+        else: due(expires_at, origin[:ip], origin[:platform])
 
-    Token
-    |> Ash.Query.filter(jti == ^jti and purpose == "user" and ^stale)
-    |> Ash.bulk_update!(:slide, %{expires_at: expires_at}, authorize?: false, strategy: :atomic)
+    %Ash.BulkResult{records: records} =
+      Token
+      |> Ash.Query.filter(jti == ^jti and purpose == "user" and ^due)
+      |> Ash.bulk_update!(
+        :slide,
+        %{
+          expires_at: expires_at,
+          signed_in_at: DateTime.add(ends_at, -@lifetime),
+          ip_address: origin[:ip],
+          platform: origin[:platform]
+        },
+        authorize?: false,
+        strategy: :atomic,
+        return_records?: true
+      )
 
+    Enum.each(records, &recover_method/1)
     :ok
   end
+
+  defp due(expires_at, ip, platform) do
+    [
+      expr(expires_at < ^DateTime.add(expires_at, -@slide_after)),
+      expr(is_nil(signed_in_at)),
+      if(ip, do: expr(is_nil(ip_address) or ip_address != ^ip)),
+      if(platform, do: expr(is_nil(platform) or platform != ^platform))
+    ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.reduce(&expr(^&2 or ^&1))
+  end
+
+  defp recover_method(%Token{method: nil, user_id: user_id, signed_in_at: %DateTime{}} = token)
+       when is_binary(user_id) do
+    case Accounts.get_legacy_session_began_at(user_id, token.signed_in_at, authorize?: false) do
+      {:ok, %LegacySession{method: method}} when is_binary(method) ->
+        Ash.update!(token, %{method: method},
+          action: :record_method,
+          authorize?: false
+        )
+
+      _ ->
+        :ok
+    end
+  end
+
+  defp recover_method(_token), do: :ok
 
   @doc "Ends the session a token names."
   def finish(token), do: TokenResource.revoke(Token, token, store_all_tokens?: true)

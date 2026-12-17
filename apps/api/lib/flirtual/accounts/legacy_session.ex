@@ -1,7 +1,8 @@
 defmodule Flirtual.Accounts.LegacySession do
   @moduledoc """
   A session from before sessions became AshAuthentication tokens. Its rows are read only to
-  convert an old cookie (`Flirtual.Accounts.Sessions.from_legacy/1`), and go once they expire.
+  convert an old cookie (`Flirtual.Accounts.Sessions.from_legacy/1`) and to give the session
+  converted from one its sign-in method, and go once they expire.
   """
   use Ash.Resource,
     domain: Flirtual.Accounts,
@@ -14,6 +15,8 @@ defmodule Flirtual.Accounts.LegacySession do
 
   # However recently it was used, a session ends a year after it began.
   @lifetime 31_556_952
+
+  @match_seconds 5
 
   postgres do
     table "sessions"
@@ -34,6 +37,21 @@ defmodule Flirtual.Accounts.LegacySession do
         hashed_token = :crypto.hash(:sha256, query.arguments.token)
         Ash.Query.filter(query, hashed_token == ^hashed_token)
       end
+    end
+
+    read :began_at do
+      description "The user's session that began at `began_at`, within a few seconds."
+      get? true
+      argument :user_id, LegacyShortUUID, allow_nil?: false
+      argument :began_at, :utc_datetime, allow_nil?: false
+
+      filter expr(
+               user_id == ^arg(:user_id) and
+                 created_at >= datetime_add(^arg(:began_at), -@match_seconds, :second) and
+                 created_at <= datetime_add(^arg(:began_at), @match_seconds, :second)
+             )
+
+      prepare build(sort: [created_at: :desc], limit: 1)
     end
 
     read :of_user do
@@ -61,6 +79,7 @@ defmodule Flirtual.Accounts.LegacySession do
     attribute :sudoer_id, LegacyShortUUID
     attribute :hashed_token, :binary, allow_nil?: false, sensitive?: true
     attribute :expire_at, :utc_datetime
+    attribute :method, :string
 
     create_timestamp :created_at, type: :utc_datetime
     update_timestamp :updated_at, type: :utc_datetime

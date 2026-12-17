@@ -199,18 +199,17 @@ defmodule FlirtualWeb.SessionTest do
     end
   end
 
-  defp request_from(token, region, country) do
+  defp request_from(token, region, country, ip \\ "203.0.113.7") do
     build_conn()
     |> Map.put(:remote_ip, {127, 0, 0, 1})
     |> init_test_session(user_token: token)
-    |> put_req_header("cf-connecting-ip", "203.0.113.7")
+    |> put_req_header("cf-connecting-ip", ip)
     |> put_req_header("cf-region", region)
     |> put_req_header("cf-ipcountry", country)
     |> get("/v2/session")
   end
 
-  # Catches: a region listed twice, out of order, or kept forever.
-  test "the regions a user is seen in, most recent first" do
+  defp trust_cloudflare_headers do
     saved = Application.get_env(:flirtual, FlirtualWeb.ClientIp)
     on_exit(fn -> Application.put_env(:flirtual, FlirtualWeb.ClientIp, saved) end)
 
@@ -218,7 +217,11 @@ defmodule FlirtualWeb.SessionTest do
       header: "cf-connecting-ip",
       proxies: ["127.0.0.0/8"]
     )
+  end
 
+  # Catches: a region listed twice, out of order, or kept forever.
+  test "the regions a user is seen in, most recent first" do
+    trust_cloudflare_headers()
     user = user!()
     session = session!(user)
     regions = fn -> Flirtual.Accounts.get_actor!(user.id).regions end
@@ -234,5 +237,48 @@ defmodule FlirtualWeb.SessionTest do
     for n <- 1..10, do: request_from(session.token, "Region #{n}", "GB")
     assert length(regions.()) == 10
     assert hd(regions.()) == "Region 10, GB"
+  end
+
+  # Catches: a session missing its start time, sign-in method, IP or platform, or them shown to
+  # non-moderators.
+  test "a session holds when and how it began and where it was last used" do
+    trust_cloudflare_headers()
+    user = user!()
+    session = session!(user)
+
+    {:ok, _} =
+      Flirtual.Accounts.record_login(%{
+        user_id: user.id,
+        session_id: session.id,
+        status: :successful,
+        method: "discord"
+      })
+
+    for ip <- ["203.0.113.7", "203.0.113.8"],
+        do: assert(request_from(session.token, "Ontario", "CA", ip).status == 200)
+
+    token = Token |> Ash.Query.filter(jti == ^session.id) |> Ash.read_one!(authorize?: false)
+
+    assert {token.method, token.ip_address, token.platform} ==
+             {"discord", "203.0.113.8", "web"}
+
+    assert_in_delta DateTime.diff(DateTime.utc_now(), token.signed_in_at), 0, 5
+
+    last_login = fn viewer ->
+      user.id
+      |> Flirtual.Accounts.get_user!(
+        actor: viewer,
+        load: [:last_login_at, :last_login_ip, :last_login_method]
+      )
+      |> Map.take([:last_login_at, :last_login_ip, :last_login_method])
+    end
+
+    assert last_login.(user!(tags: [:moderator])) == %{
+             last_login_at: token.signed_in_at,
+             last_login_ip: "203.0.113.8",
+             last_login_method: "discord"
+           }
+
+    assert last_login.(user) |> Map.values() |> Enum.all?(&match?(%Ash.ForbiddenField{}, &1))
   end
 end
