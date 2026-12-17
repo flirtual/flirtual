@@ -128,6 +128,21 @@ defmodule FlirtualWeb.RestAccessTest do
              {503, "vrchat_unavailable"}
   end
 
+  # Catches: a signed-out request still browsing VRChat as the shared account, its worlds then
+  # filtered out to an empty page.
+  test "VRChat worlds are refused before VRChat is asked, signed out" do
+    features = Application.fetch_env!(:flirtual, :features)
+    Application.put_env(:flirtual, :features, Keyword.put(features, :vrchat?, true))
+    on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
+
+    conn =
+      build_conn()
+      |> put_req_header("accept", "application/json")
+      |> get("/v2/vrchat/worlds?category=spotlight")
+
+    assert conn.status == 401
+  end
+
   # Jobs stay queued: a session's activity reindexes the user for search, which these bare users
   # don't have the rows for. Answers the status, and the first error's code if there is one.
   defp request(session, method, path, body \\ nil) do

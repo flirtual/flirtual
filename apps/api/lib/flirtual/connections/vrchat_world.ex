@@ -39,6 +39,7 @@ defmodule Flirtual.Connections.VRChatWorld do
 
   policies do
     policy action_type(:read) do
+      access_type :strict
       authorize_if Flirtual.Checks.SignedIn
     end
   end
