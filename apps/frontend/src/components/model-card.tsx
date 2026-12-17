@@ -1,4 +1,4 @@
-import { ChevronLeft, Info } from "lucide-react";
+import { ChevronLeft, Info, VenetianMask } from "lucide-react";
 import { createContext, use } from "react";
 import type { FC, PropsWithChildren } from "react";
 import type React from "react";
@@ -8,10 +8,11 @@ import { twMerge } from "tailwind-merge";
 import { InlineThemeSelect } from "~/app/[locale]/(app)/(authenticated)/settings/(account)/appearance/theme-preview";
 import { version } from "~/const";
 import { useBack } from "~/hooks/use-back";
-import { useOptionalSession } from "~/hooks/use-session";
+import { revokeImpersonate, useOptionalSession } from "~/hooks/use-session";
 import { urls } from "~/urls";
 import { emptyObject } from "~/utilities";
 
+import { InlineButton } from "./inline-button";
 import { InlineLink } from "./inline-link";
 import { InlineLanguageSelect } from "./inputs/specialized/language-select";
 import { SupportButton } from "./layout/support-button";
@@ -55,6 +56,7 @@ export const ModelCard: React.FC<ModelCardProps> = ({
 }) => {
 	const { t } = useTranslation();
 	const back = use(ModelCardBackContext);
+	const session = useOptionalSession();
 
 	const BrandedComponent = brandedLink ? Link : "div";
 
@@ -120,6 +122,13 @@ export const ModelCard: React.FC<ModelCardProps> = ({
 							{" "}
 							{t("need_help")}
 						</SupportButton>
+						{session?.sudoer_id && (
+							<InlineButton className="flex items-center gap-0.5em whitespace-nowrap" onClick={revokeImpersonate}>
+								<VenetianMask className="inline-block size-em" />
+								{" "}
+								{t("unsudo")}
+							</InlineButton>
+						)}
 					</div>
 					<InlineLink
 						className="text-sm opacity-75"

@@ -58,8 +58,8 @@ export type UserStatus = (typeof UserStatuses)[number];
 export type UserBan = NonNullable<GeneratedUser["ban"]>;
 
 // Another user, as `getUser` answers with `userInclude`.
-export const userInclude = "profile,profile.images,profile.prompts,profile.preferences";
-export type User = { profile: Profile } & Included<GeneratedUser, "profile">;
+export const userInclude = "profile,profile.images,profile.prompts,profile.preferences,preferences,connections";
+export type User = { profile: Profile } & Included<GeneratedUser, "connections" | "profile">;
 
 // The signed-in user's settings, as the session includes them.
 export type Preferences = Included<
@@ -74,12 +74,10 @@ export type SessionUser = { preferences: Preferences }
 export const sessionInclude = [
 	"user",
 	...userInclude.split(",").map((path) => `user.${path}`),
-	"user.preferences",
 	"user.preferences.email_notifications",
 	"user.preferences.push_notifications",
 	"user.preferences.privacy",
 	"user.entitlements",
-	"user.connections",
 	"user.passkeys"
 ].join(",");
 

@@ -310,8 +310,8 @@ defmodule Flirtual.Billing.RevenueCat do
   end
 
   @doc """
-  Cancels the customer's Play subscriptions, which would otherwise keep charging a deleted
-  account: `:ok`, or the first error. Apple doesn't let us cancel theirs.
+  Cancels the customer's Play subscriptions that are still charging, which would otherwise keep
+  charging a deleted account: `:ok`, or the first error. Apple doesn't let us cancel theirs.
   """
   def cancel_subscriptions(nil), do: :ok
 
@@ -334,8 +334,8 @@ defmodule Flirtual.Billing.RevenueCat do
     subscriptions
     |> Map.values()
     |> Enum.filter(
-      &(&1["store"] == "play_store" and is_nil(&1["unsubscribe_detected_at"]) and
-          is_nil(&1["refunded_at"]))
+      &(&1["store"] == "play_store" and renewing?(&1) and
+          (not lapsed?(&1) or renewal_pending?(&1)))
     )
     |> Enum.map(& &1["store_transaction_id"])
     |> Enum.reject(&is_nil/1)
@@ -359,6 +359,13 @@ defmodule Flirtual.Billing.RevenueCat do
       {:error, reason} ->
         log(:error, [:cancel_subscription, store_transaction_id], reason)
         unavailable(reason)
+    end
+  end
+
+  defp lapsed?(subscription) do
+    case parse_datetime(subscription["expires_date"]) do
+      {:ok, expires_at} -> not DateTime.after?(expires_at, DateTime.utc_now())
+      :error -> false
     end
   end
 

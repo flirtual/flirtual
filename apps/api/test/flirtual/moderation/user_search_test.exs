@@ -18,6 +18,8 @@ defmodule Flirtual.Moderation.UserSearchTest do
         created_at: days_ago.(3),
         born_at: ~D[1990-05-04],
         tags: [:verified],
+        phone_number: "+14155550123",
+        previous_phone_number: "+14155550199",
         profile: %{display_name: "Alice Wonder", biography: "loves tea and cats", country: "ca"}
       )
 
@@ -75,6 +77,8 @@ defmodule Flirtual.Moderation.UserSearchTest do
     {%{search: "search*ob"}, {["searchbob"], false}},
     {%{search: "builder"}, {["searchbob"], false}},
     {%{search: "4815162342"}, {["searchbob"], false}},
+    {%{search: "+14155550123"}, {["searchalice"], false}},
+    {%{search: "*5550199"}, {["searchalice"], false}},
     {%{search: "chess"}, {["searchcarol"], false}},
     {%{search: "cats,tea"}, {["searchalice"], false}},
     {%{search: "1990-05-04"}, {["searchalice"], false}},

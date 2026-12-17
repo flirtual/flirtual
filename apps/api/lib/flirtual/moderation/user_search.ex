@@ -27,6 +27,8 @@ defmodule Flirtual.Moderation.UserSearch do
     {:profile, :facetime},
     :email,
     :previous_email,
+    :phone_number,
+    :previous_phone_number,
     :stripe_id,
     :chargebee_id,
     :revenuecat_id,
