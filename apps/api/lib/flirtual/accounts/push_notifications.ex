@@ -56,6 +56,11 @@ defmodule Flirtual.Accounts.PushNotifications do
   end
 
   policies do
+    # Its own jobs: the `:sync_talkjs` trigger.
+    bypass AshOban.Checks.AshObanInteraction do
+      authorize_if always()
+    end
+
     policy action_type(:read) do
       authorize_if {Flirtual.Checks.SelfOrModerator, owner: :preferences_id}
     end
