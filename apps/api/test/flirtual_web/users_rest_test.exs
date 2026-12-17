@@ -143,6 +143,27 @@ defmodule FlirtualWeb.UsersRestTest do
               json_response(get_as(paid, "/v2/users/#{paid.id}"), 200)["premium"]} ==
                {false, true}
     end
+
+    # Catches: moderators seeing no matches or blocks, since they can't read other people's.
+    test "moderators see how many matches someone has and how many have blocked them" do
+      [them, match, blocker, moderator] = [
+        insert_user("them"),
+        insert_user("match"),
+        insert_user("blocker"),
+        insert_user("moderator", tags: [:moderator])
+      ]
+
+      match(them, match)
+      Ash.Seed.seed!(Flirtual.Matchmaking.Block, %{profile_id: blocker.id, target_id: them.id})
+
+      assert them.id
+             |> Flirtual.Accounts.get_user!(
+               actor: moderator,
+               load: [:match_count, :blocked_by_count]
+             )
+             |> Map.take([:match_count, :blocked_by_count]) ==
+               %{match_count: 1, blocked_by_count: 1}
+    end
   end
 
   describe "relationship" do

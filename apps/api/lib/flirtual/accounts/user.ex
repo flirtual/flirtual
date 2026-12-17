@@ -1501,9 +1501,10 @@ defmodule Flirtual.Accounts.User do
              )
 
       public? true
+      authorize? false
     end
 
-    count :blocked_by_count, :blocked_by, public?: true
+    count :blocked_by_count, :blocked_by, public?: true, authorize?: false
   end
 
   identities do
