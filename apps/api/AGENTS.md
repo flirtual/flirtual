@@ -136,8 +136,13 @@ covered by `test/flirtual/moderation/policy_test.exs`.
   emits `age_verification_passed`, and an underage ban made before it is lifted. Apple and
   Google age ranges are recorded as checks too (`recordAgeRange`); an upper bound under 18 bans.
   Only once: `AgeVerification.required?/1` is false if they have already passed one.
-- **Announcements** (`Moderation.Announcements`): Discord messages, the ban email and the appeal
-  ticket go out from signal listeners run as Oban jobs, after the action commits.
+- **Announcements** (`Moderation.Announcements`): Discord messages and the appeal ticket go out
+  from signal listeners run as Oban jobs, after the action commits. A moderator's ban's Discord
+  post and email, and a warning's post, are delivered before it commits (`Changes.Deliver`), so
+  a ban fails (`moderation_post_failed`, `ban_email_failed`) rather than go unannounced. An
+  automatic underage ban (`ban_underage`, from a birthday or an age range) always commits, in
+  the same transaction as the birthday that caused it; its post and email each go out in a
+  listener job of their own, retried until delivered.
 
 ## Database schema
 
