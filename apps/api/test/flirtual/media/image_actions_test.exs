@@ -310,4 +310,48 @@ defmodule Flirtual.Media.ImageActionsTest do
                {:safe, :nsfw}
     end
   end
+
+  describe "while a service is down" do
+    defmodule Unavailable do
+      def init(options), do: options
+      def call(conn, _options), do: Plug.Conn.send_resp(conn, 503, "")
+    end
+
+    defp put_env!(key, value) do
+      previous = Application.get_env(:flirtual, key)
+      Application.put_env(:flirtual, key, value)
+      on_exit(fn -> Application.put_env(:flirtual, key, previous) end)
+    end
+
+    defp drain(queue),
+      do: Oban.drain_queue(queue: queue, with_safety: false, with_recursion: false)
+
+    # Catches: a classifier outage using up an image's attempts, leaving it unclassified for good.
+    test "classification waits for the classifier without spending an attempt", %{owner: owner} do
+      server =
+        start_supervised!(
+          {Bandit, plug: Unavailable, ip: {0, 0, 0, 0, 0, 0, 0, 1}, port: 0, startup_log: false}
+        )
+
+      {:ok, {_address, port}} = ThousandIsland.listener_info(server)
+      put_env!(:image_classification_origin, "http://[::1]:#{port}")
+      put_env!(:image_access_token, "token")
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        AshOban.run_trigger(image(profile_id: owner.id), :classify)
+        assert %{snoozed: 1, failure: 0, discard: 0} = drain(:image_classification)
+      end)
+    end
+
+    # Catches: stereo2spatial napping long enough that a stereo upload never gets converted.
+    test "a spatial conversion waits for stereo2spatial without spending an attempt",
+         %{owner: owner} do
+      put_env!(:stereo2spatial_origin, "http://127.0.0.1:1")
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        AshOban.run_trigger(image(profile_id: owner.id), :make_spatial)
+        assert %{snoozed: 1, failure: 0, discard: 0} = drain(:image_spatial)
+      end)
+    end
+  end
 end

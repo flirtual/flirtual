@@ -41,10 +41,19 @@ defmodule Flirtual.Media.Image.Changes.Classify do
         retained: retained
       })
     else
+      {:error, %Req.TransportError{}} ->
+        snooze(changeset)
+
+      {:error, {:classify_failed, status}} when status in 502..504 ->
+        snooze(changeset)
+
       {:error, reason} ->
         Ash.Changeset.add_error(changeset, "classification failed: #{inspect(reason)}")
     end
   end
+
+  defp snooze(changeset),
+    do: Ash.Changeset.add_error(changeset, AshOban.Errors.SnoozeJob.exception(snooze_for: 30))
 
   # What the database already says about an image with these hashes.
   defp facts(%Image{} = image, %{hash: hash, flipped: flipped}) do
