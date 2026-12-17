@@ -58,16 +58,43 @@ defmodule Flirtual.ObanWorkers.Email do
   defp to(address) when is_binary(address), do: address
 
   @impl Oban.Worker
-  def perform(%Oban.Job{
-        args:
-          %{
-            "user_id" => user_id,
-            "type" => type,
-            "subject" => subject,
-            "body_text" => body_text,
-            "body_html" => body_html
-          } = args
-      }) do
+  def perform(%Oban.Job{args: args}), do: deliver(args)
+
+  def deliver_now(args, attempts \\ 5) do
+    case deliver(args) do
+      {:snooze, _} when attempts > 1 ->
+        Process.sleep(250)
+        deliver_now(args, attempts - 1)
+
+      {:snooze, _} ->
+        {:error, :rate_limited}
+
+      {:cancel, _} ->
+        {:ok, nil}
+
+      {:ok, _} = result ->
+        result
+
+      :ok ->
+        {:ok, nil}
+
+      {:error, _} = error ->
+        error
+
+      other ->
+        {:error, other}
+    end
+  end
+
+  defp deliver(
+         %{
+           "user_id" => user_id,
+           "type" => type,
+           "subject" => subject,
+           "body_text" => body_text,
+           "body_html" => body_html
+         } = args
+       ) do
     user =
       Accounts.get_user!(user_id,
         load: [:locale, :profile, preferences: :email_notifications],
@@ -99,17 +126,15 @@ defmodule Flirtual.ObanWorkers.Email do
     end
   end
 
-  @impl Oban.Worker
-  def perform(%Oban.Job{
-        args:
-          %{
-            "to" => to,
-            "type" => type,
-            "subject" => subject,
-            "body_text" => body_text,
-            "body_html" => body_html
-          } = args
-      }) do
+  defp deliver(
+         %{
+           "to" => to,
+           "type" => type,
+           "subject" => subject,
+           "body_text" => body_text,
+           "body_html" => body_html
+         } = args
+       ) do
     send_email(
       to,
       reply_to: Map.get(args, "reply_to"),

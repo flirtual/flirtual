@@ -95,25 +95,231 @@ defmodule Flirtual.Moderation.ActionsTest do
              {:banned, users.moderator.id, "spam", "Spamming everyone", :reviewed}
   end
 
-  test "a ban's announcement emails the user, after the ban commits", %{users: users} do
+  # A ban the user never hears of, or hears of twice once its announcement runs.
+  test "a ban emails the user before it commits, and its announcement doesn't again",
+       %{users: users} do
     {:ok, _} =
       Moderation.ban_user(standing(users.other), "spam", %{message: "Spamming everyone"},
         actor: users.moderator
       )
 
-    # An email sent from inside the ban's transaction, before anything announced it.
-    refute_enqueued(worker: Flirtual.ObanWorkers.Email)
+    assert_received {:email, %Swoosh.Email{to: [{_, address}]}}
+    assert to_string(address) == to_string(users.other.email)
 
     [job] =
       all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "announce_standing"})
 
     assert :ok = perform_job(AshOban.Signals.Worker, job.args)
 
-    assert [%{args: %{"kind" => "suspended", "user_id" => user_id}}] =
-             all_enqueued(worker: Flirtual.ObanWorkers.Email)
-
-    assert user_id == users.other.id
+    refute_enqueued(worker: Flirtual.ObanWorkers.Email)
+    refute_received {:email, _}
   end
+
+  describe "with Discord's moderation webhook" do
+    setup do
+      config = Application.get_env(:flirtual, Flirtual.Discord)
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.Discord, config) end)
+
+      token = "webhook-#{System.unique_integer([:positive])}"
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Discord,
+        Keyword.put(config || [], :webhook_moderation_actions, token)
+      )
+
+      :ok
+    end
+
+    defp discord(answer) do
+      test = self()
+
+      Req.Test.stub(Flirtual.Discord, fn
+        %{method: "GET"} = conn ->
+          Req.Test.json(conn, %{"guild_id" => "guild"})
+
+        %{method: "DELETE"} = conn ->
+          send(test, {:deleted, conn.request_path})
+          Plug.Conn.send_resp(conn, 204, "")
+
+        conn ->
+          send(test, :posted)
+          answer.(conn)
+      end)
+    end
+
+    # A ban that commits without its post, so no moderator sees it and its hashes never link to
+    # the reason; or the user emailed about a ban that didn't happen.
+    test "a ban and a warning fail, changing nothing, when the post fails", %{users: users} do
+      discord(&Plug.Conn.send_resp(&1, 500, "{}"))
+
+      assert {:error, ban_error} =
+               Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
+
+      assert {:error, warn_error} =
+               Moderation.warn_user(standing(users.third), "spam", "Stop spamming everyone",
+                 actor: users.moderator
+               )
+
+      assert {code(ban_error), code(warn_error)} ==
+               {"moderation_post_failed", "moderation_post_failed"}
+
+      assert {standing(users.other).moderation_status, standing(users.third).moderator_message,
+              events(users.other), events(users.third)} == {:active, nil, [], []}
+
+      refute_received {:email, _}
+    end
+
+    test "a ban links the user's hashes to its post, waiting out a rate limit",
+         %{users: users} do
+      Ash.Seed.seed!(Flirtual.Moderation.Hash, %{
+        user_id: users.other.id,
+        type: "email",
+        hash: "hash-#{users.other.id}"
+      })
+
+      posts = :counters.new(1, [])
+
+      discord(fn conn ->
+        :counters.add(posts, 1, 1)
+
+        if :counters.get(posts, 1) == 1,
+          do: conn |> Plug.Conn.put_status(429) |> Req.Test.json(%{"retry_after" => 0.01}),
+          else: Req.Test.json(conn, %{"id" => "message", "channel_id" => "channel"})
+      end)
+
+      assert {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
+
+      assert_received :posted
+      assert_received :posted
+
+      assert [%{suspended_url: "https://discord.com/channels/guild/channel/message"}] =
+               Ash.read!(Flirtual.Moderation.Hash, authorize?: false)
+               |> Enum.filter(&(&1.user_id == users.other.id))
+
+      refute_received {:deleted, _}
+    end
+
+    # A post announcing a ban that rolled back when its email failed, which moderators would
+    # take for a ban that stands.
+    test "a ban whose email fails deletes its post", %{users: users} do
+      config = Application.get_env(:flirtual, Flirtual.Mailer)
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.Mailer, config) end)
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Mailer,
+        Keyword.put(config, :adapter, Flirtual.Moderation.ActionsTest.FailingMailer)
+      )
+
+      discord(&Req.Test.json(&1, %{"id" => "message", "channel_id" => "channel"}))
+
+      assert {:error, error} =
+               Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
+
+      token = Application.get_env(:flirtual, Flirtual.Discord)[:webhook_moderation_actions]
+      path = "/api/webhooks/#{token}/messages/message"
+
+      assert {code(error), standing(users.other).moderation_status} ==
+               {"ban_email_failed", :active}
+
+      assert_received :posted
+      assert_received {:deleted, ^path}
+    end
+
+    # An underage user left unbanned because Discord or the mailer was down, or a ban whose post
+    # and email are lost when they are.
+    test "an automatic underage ban commits while its post and email fail, and both retry",
+         %{users: users} do
+      config = Application.get_env(:flirtual, Flirtual.Mailer)
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.Mailer, config) end)
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Mailer,
+        Keyword.put(config, :adapter, Flirtual.Moderation.ActionsTest.FailingMailer)
+      )
+
+      discord(&Plug.Conn.send_resp(&1, 500, "{}"))
+
+      assert {:ok, _} =
+               Moderation.ban_underage(standing(users.user), %{source: "date_of_birth"},
+                 actor: users.user
+               )
+
+      assert standing(users.user).moderation_status == :banned
+
+      [post] =
+        all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "post_automatic_ban"})
+
+      [email] =
+        all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => "email_automatic_ban"})
+
+      assert {:error, _} = perform_job(AshOban.Signals.Worker, post.args)
+      assert {:error, _} = perform_job(AshOban.Signals.Worker, email.args)
+      refute_received {:email, _}
+
+      Application.put_env(:flirtual, Flirtual.Mailer, config)
+      discord(&Req.Test.json(&1, %{"id" => "message", "channel_id" => "channel"}))
+
+      assert {perform_job(AshOban.Signals.Worker, post.args),
+              perform_job(AshOban.Signals.Worker, email.args)} == {:ok, :ok}
+
+      assert_received :posted
+      assert_received {:email, %Swoosh.Email{to: [{_, address}]}}
+      assert to_string(address) == to_string(users.user.email)
+    end
+
+    # A moderator's ban posted or emailed twice, once by the action and again by a job.
+    test "a moderator's ban leaves its post and email to the action", %{users: users} do
+      discord(&Req.Test.json(&1, %{"id" => "message", "channel_id" => "channel"}))
+
+      {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
+      assert_received :posted
+      assert_received {:email, _}
+
+      for listener <- ["post_automatic_ban", "email_automatic_ban"] do
+        [job] = all_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => listener})
+        assert :ok = perform_job(AshOban.Signals.Worker, job.args)
+      end
+
+      refute_received :posted
+      refute_received {:email, _}
+    end
+  end
+
+  describe "when the ban email fails" do
+    defmodule FailingMailer do
+      use Swoosh.Adapter
+
+      @impl true
+      def deliver(_email, _config), do: {:error, :unavailable}
+    end
+
+    setup do
+      config = Application.get_env(:flirtual, Flirtual.Mailer)
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.Mailer, config) end)
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Mailer,
+        Keyword.put(config, :adapter, FailingMailer)
+      )
+
+      :ok
+    end
+
+    # A ban the user is never told of, so they can't appeal it.
+    test "a ban fails, changing nothing", %{users: users} do
+      assert {:error, error} =
+               Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)
+
+      assert {code(error), standing(users.other).moderation_status, events(users.other)} ==
+               {"ban_email_failed", :active, []}
+    end
+  end
+
+  defp code(%{errors: [%Flirtual.Errors.Failed{code: code}]}), do: to_string(code)
 
   test "an unban revokes the ban and grants the appeal against it", %{users: users} do
     {:ok, _} = Moderation.ban_user(standing(users.other), "spam", actor: users.moderator)

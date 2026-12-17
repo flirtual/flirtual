@@ -243,6 +243,47 @@ defmodule FlirtualWeb.UsersRestTest do
                {403, "banned_underage", born_at, false}
     end
 
+    # Catches: an underage user left unbanned, or kept from /verify-age, because Discord or the
+    # mailer was down; or a birthday saved without its ban, which a second save can't repair.
+    test "bans someone under 18 while Discord and the mailer are down, posting and emailing later" do
+      discord = Application.get_env(:flirtual, Flirtual.Discord)
+      mailer = Application.get_env(:flirtual, Flirtual.Mailer)
+
+      on_exit(fn ->
+        Application.put_env(:flirtual, Flirtual.Discord, discord)
+        Application.put_env(:flirtual, Flirtual.Mailer, mailer)
+      end)
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Discord,
+        Keyword.put(discord || [], :webhook_moderation_actions, "webhook")
+      )
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Mailer,
+        Keyword.put(mailer, :adapter, Flirtual.Moderation.ActionsTest.FailingMailer)
+      )
+
+      Req.Test.stub(Flirtual.Discord, &Plug.Conn.send_resp(&1, 500, "{}"))
+
+      me = insert_user("me")
+      born_at = years_ago(15)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        conn = patch_as(me, "/v2/users/#{me.id}", %{born_at: Date.to_iso8601(born_at)})
+        user = get(me.id)
+
+        assert {conn.status, error(conn)["code"], user.born_at, is_nil(user.banned_at)} ==
+                 {403, "banned_underage", born_at, false}
+
+        for listener <- ["post_automatic_ban", "email_automatic_ban"] do
+          assert_enqueued(worker: AshOban.Signals.Worker, args: %{"listener" => listener})
+        end
+      end)
+    end
+
     # Catches: someone who signed up under 18 and later turned it going unnoticed.
     test "flags someone who was under 18 when they signed up" do
       me = insert_user("me")

@@ -65,6 +65,52 @@ defmodule Flirtual.Discord do
     end
   end
 
+  defp deliver_now(name, body, opts \\ []) do
+    case send_webhook(name, body, opts) do
+      {:ok, url} ->
+        message = {name, url |> String.split("/") |> List.last()}
+
+        case suspend_hashes(Keyword.get(opts, :suspended_user_id), url) do
+          :ok ->
+            {:ok, message}
+
+          error ->
+            delete_webhook_message(message)
+            error
+        end
+
+      :ok ->
+        {:ok, nil}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp suspend_hashes(nil, _url), do: :ok
+
+  defp suspend_hashes(user_id, url),
+    do: Flirtual.Moderation.suspend_hashes(user_id, url, authorize?: false)
+
+  def delete_webhook_message(nil), do: :ok
+
+  def delete_webhook_message({name, message_id}) do
+    case webhook_token(name) do
+      token when token in [nil, ""] ->
+        :ok
+
+      token ->
+        case webhook_request(:delete, url("webhooks/#{token}/messages/#{message_id}"), nil) do
+          {:ok, %Req.Response{status: status}} when status in [204, 404] ->
+            :ok
+
+          reason ->
+            log(:error, ["webhook", name, "delete"], reason)
+            {:error, :upstream}
+        end
+    end
+  end
+
   def send_webhook(name, body, opts \\ [])
 
   def send_webhook(name, body, opts) when is_binary(name),
@@ -82,15 +128,7 @@ defmodule Flirtual.Discord do
     query = "?with_components=true" <> if(wait, do: "&wait=true", else: "")
 
     with {:ok, guild_id} <- if(wait, do: webhook_guild_id(name, token), else: {:ok, nil}) do
-      case Req.request(
-             method: :post,
-             url: url("webhooks/" <> token <> query),
-             body: Jason.encode!(body),
-             headers: [{"content-type", "application/json"}],
-             decode_body: false,
-             retry: false,
-             finch: [name: Flirtual.Finch]
-           ) do
+      case webhook_request(:post, url("webhooks/" <> token <> query), Jason.encode!(body)) do
         {:ok, %Req.Response{status: 204}} ->
           :ok
 
@@ -116,12 +154,59 @@ defmodule Flirtual.Discord do
     end
   end
 
+  @webhook_retries 2
+  @webhook_max_retry_after :timer.seconds(5)
+
+  defp webhook_request(method, url, body, retries \\ @webhook_retries) do
+    [
+      method: method,
+      url: url,
+      body: body,
+      headers: [{"content-type", "application/json"}],
+      decode_body: false,
+      retry: false,
+      receive_timeout: :timer.seconds(10),
+      finch: [name: Flirtual.Finch]
+    ]
+    |> Keyword.merge(Application.get_env(:flirtual, :discord_req_options, []))
+    |> Req.request()
+    |> case do
+      {:ok, %Req.Response{status: 429} = response} = result when retries > 0 ->
+        case webhook_retry_after(response) do
+          delay when delay <= @webhook_max_retry_after ->
+            Process.sleep(delay)
+            webhook_request(method, url, body, retries - 1)
+
+          _ ->
+            result
+        end
+
+      result ->
+        result
+    end
+  end
+
+  defp webhook_retry_after(%Req.Response{body: body} = response) do
+    case Jason.decode(body) do
+      {:ok, %{"retry_after" => seconds}} when is_number(seconds) -> ceil(seconds * 1000)
+      _ -> :timer.seconds(retry_after(response))
+    end
+  end
+
   defp webhook_guild_id(name, token) do
     key = {__MODULE__, :webhook_guild_id, token}
 
     case :persistent_term.get(key, nil) do
       nil ->
-        case Req.get(url("webhooks/" <> token), retry: false, finch: [name: Flirtual.Finch]) do
+        [
+          url: url("webhooks/" <> token),
+          retry: false,
+          receive_timeout: :timer.seconds(10),
+          finch: [name: Flirtual.Finch]
+        ]
+        |> Keyword.merge(Application.get_env(:flirtual, :discord_req_options, []))
+        |> Req.get()
+        |> case do
           {:ok, %Req.Response{status: 200, body: %{"guild_id" => guild_id}}} ->
             :persistent_term.put(key, guild_id)
             {:ok, guild_id}
@@ -498,7 +583,7 @@ defmodule Flirtual.Discord do
         message: message,
         automatic: automatic
       ) do
-    webhook(
+    deliver_now(
       :moderation_actions,
       %{
         content:
@@ -671,7 +756,7 @@ defmodule Flirtual.Discord do
         shadowbanned: shadowbanned,
         at: warned_at
       ) do
-    webhook(:moderation_actions, %{
+    deliver_now(:moderation_actions, %{
       embeds: [
         %{
           author: webhook_author(user),
