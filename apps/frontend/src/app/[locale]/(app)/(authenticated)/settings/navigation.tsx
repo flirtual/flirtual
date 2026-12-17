@@ -39,6 +39,7 @@ import { urls } from "~/urls";
 import { NavigationCategory } from "./navigation-category";
 import { NavigationHeader } from "./navigation-header";
 import { NavigationLink } from "./navigation-link";
+import { NavigationSnowfall } from "./navigation-snowfall";
 
 export const SettingsNavigation: FC = () => {
 	const { user, sudoer_id } = useSession();
@@ -62,6 +63,7 @@ export const SettingsNavigation: FC = () => {
 						!listOnly ? "hidden split:flex desktop:flex" : "flex"
 					)}
 				>
+					<NavigationSnowfall />
 					{(vision || nativeNavigation) && (user.tags?.includes("moderator") || user.tags?.includes("admin") || sudoer_id) && (
 						<NavigationCategory name="Staff">
 							{user.tags?.includes("moderator") && (

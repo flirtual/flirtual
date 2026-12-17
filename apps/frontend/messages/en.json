@@ -474,6 +474,8 @@
 	"hide": "Hide",
 	"yes": "Yes",
 	"no": "No",
+	"on": "On",
+	"off": "Off",
 	"select_an_option": "Select an option",
 	"select_a_country": "Select a country",
 	"select_a_language": "Select a language",
