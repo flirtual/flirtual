@@ -294,6 +294,21 @@ defmodule Flirtual.BillingTest do
       assert {body["email"], body["locale"]} == {to_string(known.email), "en"}
       refute_received {:chargebee, _, _, _}
     end
+
+    # Bug: a user whose Chargebee customer is gone retried on every change, without end.
+    test "leave a user whose Chargebee customer is gone" do
+      chargebee_api(%{
+        {"POST", "/api/v2/customers/cb_gone"} =>
+          {404, %{"api_error_code" => "resource_not_found", "message" => "Not found"}}
+      })
+
+      user = Billing.user!(chargebee_id: "cb_gone")
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        :ok = Flirtual.Accounts.user_changed(user.id, authorize?: false)
+        assert %{success: 1, failure: 0} = Oban.drain_queue(queue: :billing)
+      end)
+    end
   end
 
   describe "reconciliation" do

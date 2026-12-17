@@ -276,6 +276,7 @@ defmodule Flirtual.Billing.Chargebee do
            locale: locale(customer)
          }) do
       {:ok, _} -> :ok
+      {:error, 404, _, _} -> :ok
       error -> failure(:update_customer, customer_id, error)
     end
   end
