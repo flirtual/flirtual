@@ -98,6 +98,26 @@ defmodule FlirtualWeb.PhoneLoginTest do
     assert get_by(:phone_number, phone) == nil
   end
 
+  # Catches: anyone learning whether a number has an account by sending it with a made-up code.
+  test "an unknown number with a wrong code is refused for the code", %{phone: phone} do
+    conn = sign_in(%{phone_number: phone, code: "000000"})
+
+    assert {conn.status, error(conn)} ==
+             {400, %{"code" => "verification_invalid_code", "fields" => ["code"]}}
+  end
+
+  # Catches: guessing codes past the limit by writing the number differently each time.
+  test "guesses are limited per number, however it's written", %{phone: phone} do
+    "+447400" <> rest = phone
+
+    for i <- 1..10 do
+      number = if rem(i, 2) == 0, do: phone, else: "+44 7400 " <> rest
+      assert sign_in(%{phone_number: number, code: "000000"}).status == 400
+    end
+
+    assert sign_in(%{phone_number: "+44 (7400) " <> rest, code: "000000"}).status == 429
+  end
+
   # Catches: a sign-up that makes a bare user row, without the preferences, profile and
   # identifiers every account has, or leaves its number unconfirmed.
   test "an unknown number signs up, as a whole account", %{phone: phone} do

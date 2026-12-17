@@ -784,6 +784,9 @@ defmodule Flirtual.Accounts.User do
       argument :signup, :boolean, allow_nil?: false, default: false
       argument :device_id, :string
 
+      prepare {AshRateLimiter.Preparation,
+               limit: 10, per: :timer.hours(12), key: &Flirtual.RateLimiter.per_phone_number/2}
+
       run Flirtual.Accounts.Actions.SignInWithPhoneCode
     end
 
