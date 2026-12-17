@@ -584,8 +584,8 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
       phoenix:
-        specifier: 1.8.18
-        version: 1.8.18
+        specifier: 1.8.19
+        version: 1.8.19
       posthog-js:
         specifier: ^1.413.3
         version: 1.458.9(@types/react@19.3.3)(react@19.3.1)
@@ -7925,8 +7925,8 @@ packages:
   perfect-debounce@2.1.0:
     resolution: {integrity: sha512-LjgdTytVFXeUgtHZr9WYViYSM/g8MkcTPYDlPa3cDqMirHjKiSZPYd6DoL7pK8AJQr+uWkQvCjHNdiMqsrJs+g==}
 
-  phoenix@1.8.18:
-    resolution: {integrity: sha512-/6ytANQFgtKGlJk4xPPNd4f8vk8Er8lCyXi3HGCNARn8gi59oSNY+VjKBX0urmPUxPuImPX2b0ShkAcM+DK90A==}
+  phoenix@1.8.19:
+    resolution: {integrity: sha512-sHm1ecGxB5nLTPWy4/zpuN/HIhr5cgRpclPLhw2FARqaH1elLMpG5zzb897zVaSqik5jMeMfsXy/qxu7OHQf+A==}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -16363,7 +16363,7 @@ snapshots:
 
   perfect-debounce@2.1.0: {}
 
-  phoenix@1.8.18: {}
+  phoenix@1.8.19: {}
 
   picocolors@1.1.1: {}
 
