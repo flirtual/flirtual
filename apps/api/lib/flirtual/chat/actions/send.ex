@@ -8,6 +8,7 @@ defmodule Flirtual.Chat.Actions.Send do
 
   import Ecto.Query
 
+  alias Flirtual.Chat.Actions.Talkjs
   alias Flirtual.Chat.{Broadcast, Draft, Message, Participant, Sequence, Writer}
   alias Flirtual.{LegacyShortUUID, ObanWorkers, Repo}
 
@@ -31,6 +32,18 @@ defmodule Flirtual.Chat.Actions.Send do
   end
 
   def run(input, _options, %{actor: actor}) do
+    if Flirtual.Chat.enabled?(),
+      do: send_builtin(input, actor),
+      else: send_talkjs(input, actor)
+  end
+
+  defp send_talkjs(input, actor) do
+    with :ok <- Writer.spend(actor, :send),
+         {:ok, text} <- Draft.text(input.arguments[:text]),
+         do: Talkjs.send_message(actor, input.arguments.conversation_id, text)
+  end
+
+  defp send_builtin(input, actor) do
     conversation_id = input.arguments.conversation_id
 
     with :ok <- Writer.spend(actor, :send),

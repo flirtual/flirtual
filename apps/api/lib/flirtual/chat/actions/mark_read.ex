@@ -7,6 +7,7 @@ defmodule Flirtual.Chat.Actions.MarkRead do
 
   import Ecto.Query
 
+  alias Flirtual.Chat.Actions.Talkjs
   alias Flirtual.Chat.{Broadcast, Conversation, Participant}
   alias Flirtual.Repo
 
@@ -20,8 +21,11 @@ defmodule Flirtual.Chat.Actions.MarkRead do
     |> Enum.each(&mark_read(actor.id, &1, nil))
   end
 
-  def run(%{arguments: arguments}, _options, %{actor: actor}),
-    do: mark_read(actor.id, arguments.conversation_id, arguments[:seq])
+  def run(%{arguments: arguments}, _options, %{actor: actor}) do
+    if Flirtual.Chat.enabled?(),
+      do: mark_read(actor.id, arguments.conversation_id, arguments[:seq]),
+      else: Talkjs.mark_read(actor, arguments.conversation_id)
+  end
 
   defp mark_read(user_id, conversation_id, seen) do
     {:ok, {count, _}} =

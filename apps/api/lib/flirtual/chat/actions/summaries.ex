@@ -17,6 +17,7 @@ defmodule Flirtual.Chat.Actions.Summaries do
     case name do
       :list -> chat.list(actor, arguments[:cursor])
       :get -> chat.get(actor, arguments.conversation_id)
+      :messages -> chat.messages(actor, arguments.conversation_id, arguments[:cursor])
       :mark_all_read -> chat.mark_all_read(actor)
       :observe -> observe(chat, actor, arguments.report_id)
     end

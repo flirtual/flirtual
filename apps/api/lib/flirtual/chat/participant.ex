@@ -72,7 +72,7 @@ defmodule Flirtual.Chat.Participant do
     action :mark_read do
       description """
       Marks the actor's messages read up to `seq`, or all of them, counting what is still
-      unread after it.
+      unread after it. While TalkJS serves conversations, marks all of them read there.
       """
 
       argument :conversation_id, :string, allow_nil?: false
@@ -118,7 +118,7 @@ defmodule Flirtual.Chat.Participant do
     end
 
     policy action(:mark_read) do
-      authorize_if {Checks.ReachesConversation, access: :write}
+      authorize_if {Checks.ReachesConversation, access: :write, talkjs: true}
     end
 
     policy action(:mark_conversations_read) do

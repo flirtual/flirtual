@@ -396,6 +396,9 @@ defmodule Flirtual.Talkjs do
 
       {:error, :not_configured} ->
         {:ok, nil}
+
+      _ ->
+        {:error, :unknown}
     end
   end
 
@@ -433,6 +436,9 @@ defmodule Flirtual.Talkjs do
 
       {:error, :not_configured} ->
         {:ok, nil}
+
+      _ ->
+        {:error, :unknown}
     end
   end
 end
