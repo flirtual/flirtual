@@ -3,6 +3,7 @@ import invariant from "tiny-invariant";
 
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
+import { vrTags } from "~/features";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
 import { metaMerge, rootMeta } from "~/meta";
@@ -99,15 +100,17 @@ export default function MentalHealthPage() {
 						{t("mental_health_chill_and_advice")}
 					</p>
 				</div>
-				<div className="flex flex-col gap-4">
-					<h1 className="text-2xl font-semibold">{t("vr_mobile")}</h1>
-					<p className="select-children">
-						<InlineLink href="https://www.inner.world/">Innerworld</InlineLink>
-						:
-						{" "}
-						{t("mental_health_innerworld")}
-					</p>
-				</div>
+				{vrTags && (
+					<div className="flex flex-col gap-4">
+						<h1 className="text-2xl font-semibold">{t("vr_mobile")}</h1>
+						<p className="select-children">
+							<InlineLink href="https://www.inner.world/">Innerworld</InlineLink>
+							:
+							{" "}
+							{t("mental_health_innerworld")}
+						</p>
+					</div>
+				)}
 			</div>
 		</ModelCard>
 	);

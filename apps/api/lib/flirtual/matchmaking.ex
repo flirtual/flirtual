@@ -92,8 +92,12 @@ defmodule Flirtual.Matchmaking do
   def kind?(kind) when is_atom(kind), do: kind in kinds()
 
   @doc "A match between a Date Mode like and a Homie Mode like is a Homie Mode match."
-  def reduce_kind(a, b) when a === :friend or b === :friend, do: :friend
+  def reduce_kind(a, b) when a === :friend or b === :friend, do: enabled_kind(:friend)
   def reduce_kind(_, _), do: :love
+
+  @doc "A Homie Mode like counts as a Date Mode like while Homie Mode is off."
+  def enabled_kind(:friend), do: if(Flirtual.Features.homie_mode?(), do: :friend, else: :love)
+  def enabled_kind(kind), do: kind
 
   @doc "When today's likes and browses reset: the next 9:00 UTC."
   def next_reset_at do

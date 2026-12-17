@@ -29,10 +29,13 @@ defmodule Flirtual.Accounts.Actions.Relationship do
        conversation_id: if(matched, do: Talkjs.new_conversation_id(actor.id, target_id)),
        type: mine && mine.type,
        kind:
-         if(matched, do: Matchmaking.reduce_kind(mine.kind, theirs.kind), else: mine && mine.kind),
+         if(matched,
+           do: Matchmaking.reduce_kind(mine.kind, theirs.kind),
+           else: mine && Matchmaking.enabled_kind(mine.kind)
+         ),
        liked_me:
          if(match?(%{type: :like}, theirs) and Entitlement.premium?(actor.entitlements),
-           do: theirs.kind
+           do: Matchmaking.enabled_kind(theirs.kind)
          ),
        prefers_my_gender: Matchmaking.Query.prefers_my_gender?(actor.id, target_id),
        time_diff:

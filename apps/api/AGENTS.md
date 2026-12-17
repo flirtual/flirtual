@@ -48,7 +48,7 @@ mix gettext.extract --merge    # extract translatable strings
 Two modes, each with its own queue:
 - **Date** (`:love`): dates; full filters/factors, Like button.
 - **Homie** (`:friend`): friends; no gender/age filters, mostly random order, Homie button.
-- Switching modes keeps the viewed profile (`?user=`) so you can Like a Homie-found profile or Homie a Date-found one. A `love` like plus a `friend` like still matches (as `:friend`).
+- Switching modes keeps the viewed profile (`?user=`) so you can Like a Homie-found profile or Homie a Date-found one. A `love` like plus a `friend` like still matches (as `:friend`). With Homie Mode off, every `friend` like counts as a `love` like (`Matchmaking.enabled_kind/1`).
 
 ### Search (Manticore)
 

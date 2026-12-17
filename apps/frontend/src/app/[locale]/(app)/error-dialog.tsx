@@ -129,25 +129,29 @@ export const ErrorDialog: FC<ErrorDialogProps> = ({ error, reset }) => {
 							</DialogHeader>
 							<DialogBody className="flex flex-col">
 								<div className="relative flex gap-8">
-									<Image
-										priority
-										alt=""
-										className="mt-5 h-8 w-fit shrink-0 pettable rotate-10 desktop:mt-1 desktop:h-12"
-										draggable={false}
-										height={345}
-										src={FlittyHardhat}
-										width={412}
-										// onClick={() => squeak()}
-									/>
+									{brand.mascot && (
+										<Image
+											priority
+											alt=""
+											className="mt-5 h-8 w-fit shrink-0 pettable rotate-10 desktop:mt-1 desktop:h-12"
+											draggable={false}
+											height={345}
+											src={FlittyHardhat}
+											width={412}
+											// onClick={() => squeak()}
+										/>
+									)}
 									<m.div
 										animate={{ scale: 1, opacity: 1 }}
 										className="relative flex flex-col gap-2 rounded-lg bg-white-10 p-4 text-black-80"
 										initial={{ scale: 0.8, opacity: 0.5 }}
 									>
-										<div
-											className="absolute top-7 -left-5 size-5 bg-white-10"
-											style={{ clipPath: "polygon(100% 0, 0 60%, 100% 100%)" }}
-										/>
+										{brand.mascot && (
+											<div
+												className="absolute top-7 -left-5 size-5 bg-white-10"
+												style={{ clipPath: "polygon(100% 0, 0 60%, 100% 100%)" }}
+											/>
+										)}
 										<p>{t("maintenance_description", { name: brand.name })}</p>
 									</m.div>
 								</div>
@@ -181,25 +185,29 @@ export const ErrorDialog: FC<ErrorDialogProps> = ({ error, reset }) => {
 							<DialogBody className="flex flex-col">
 								<CopyClick value={eventId}>{eventId}</CopyClick>
 								<div className="relative flex gap-8 select-children ">
-									<Image
-										priority
-										alt=""
-										className="mt-5 h-8 w-fit shrink-0 pettable rotate-10 desktop:mt-1 desktop:h-12"
-										draggable={false}
-										height={345}
-										src={FlittyHardhat}
-										width={412}
-										// onClick={() => squeak()}
-									/>
+									{brand.mascot && (
+										<Image
+											priority
+											alt=""
+											className="mt-5 h-8 w-fit shrink-0 pettable rotate-10 desktop:mt-1 desktop:h-12"
+											draggable={false}
+											height={345}
+											src={FlittyHardhat}
+											width={412}
+											// onClick={() => squeak()}
+										/>
+									)}
 									<m.div
 										animate={{ scale: 1, opacity: 1 }}
 										className="relative flex flex-col gap-2 rounded-lg bg-white-10 p-4 text-black-80"
 										initial={{ scale: 0.8, opacity: 0.5 }}
 									>
-										<div
-											className="absolute top-7 -left-5 size-5 bg-white-10"
-											style={{ clipPath: "polygon(100% 0, 0 60%, 100% 100%)" }}
-										/>
+										{brand.mascot && (
+											<div
+												className="absolute top-7 -left-5 size-5 bg-white-10"
+												style={{ clipPath: "polygon(100% 0, 0 60%, 100% 100%)" }}
+											/>
+										)}
 										<p>{t("error_found")}</p>
 										<pre className="text-xs whitespace-pre-wrap">
 											{error.message}

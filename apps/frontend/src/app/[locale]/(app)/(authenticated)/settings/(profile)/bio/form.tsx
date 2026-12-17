@@ -15,6 +15,7 @@ import {
 	InputText
 } from "~/components/inputs";
 import { byId, gamesOptions } from "~/data";
+import { vrTags } from "~/features";
 import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -101,7 +102,9 @@ export const BiographyForm: FC = () => {
 										inline
 										hint={(
 											<InputLabelHint>
-												{t("picture_upload_hint", { game: games[favoriteGameId]?.name ?? favoriteGameId })}
+												{vrTags
+													? t("picture_upload_hint", { game: games[favoriteGameId]?.name ?? favoriteGameId })
+													: t("picture_upload_hint_without_vr")}
 												<details>
 													<summary className="text-pink opacity-75 transition-opacity hover:cursor-pointer hover:opacity-100">
 														{t("guidelines")}

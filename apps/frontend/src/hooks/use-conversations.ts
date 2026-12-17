@@ -43,7 +43,7 @@ async function list({ pageParam, signal }: { pageParam: string; signal: AbortSig
 export function preloadConversations() {
 	const queryKey = conversationsKey();
 
-	if (queryClient.getQueryState(queryKey)) return;
+	if (queryClient.getQueryData(queryKey)) return;
 
 	return queryClient.prefetchInfiniteQuery(conversationsOptions());
 }

@@ -4,11 +4,14 @@ import type { FC, PropsWithChildren } from "react";
 import useSound from "use-sound";
 
 import Squeak from "@flirtual/assets/easter-eggs/squeak.mp3";
+import { mascot } from "~/brand";
 import { Mark } from "~/components/mark";
 import { useToast } from "~/hooks/use-toast";
 import { useMessages } from "~/i18n";
 
-export const SqueakyFlitty: FC<PropsWithChildren> = ({ children }) => {
+export const SqueakyFlitty: FC<PropsWithChildren> = ({ children }) => (mascot ? <Squeaky>{children}</Squeaky> : children);
+
+const Squeaky: FC<PropsWithChildren> = ({ children }) => {
 	const { flitty_reactions: flittyMessages } = useMessages();
 	const toasts = useToast();
 

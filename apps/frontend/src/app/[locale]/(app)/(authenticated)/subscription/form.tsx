@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import type { Entitlement } from "@flirtual/api-client";
 import { InlineLink } from "~/components/inline-link";
-import { advancedFilters } from "~/features";
+import { advancedFilters, personality, vrTags } from "~/features";
 import { useDevice } from "~/hooks/use-device";
 import { useEntitlements } from "~/hooks/use-entitlements";
 import { useMountTime } from "~/hooks/use-mount-time";
@@ -197,7 +197,13 @@ export const SubscriptionForm: FC = () => {
 											{t("advanced_filters")}
 										</span>
 										<span>
-											{t("premium_advanced_filters_description")}
+											{personality
+												? vrTags
+													? t("premium_advanced_filters_description")
+													: t("premium_advanced_filters_description_without_vr")
+												: vrTags
+													? t("premium_advanced_filters_description_without_personality")
+													: t("premium_advanced_filters_description_without_personality_or_vr")}
 											<span className="sentence-space">
 												<InlineLink href={urls.settings.matchmaking()}>
 													{t("check_this_out_for_free")}

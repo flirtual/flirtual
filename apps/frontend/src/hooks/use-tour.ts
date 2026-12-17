@@ -8,7 +8,7 @@ import type { PopperPlacement, Step, StepOptions, Tour } from "shepherd.js";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { ShepherdContext } from "~/components/shepherd/context";
-import { homieMode } from "~/features";
+import { homieMode, vrTags } from "~/features";
 import { localePathnameRegex, useNavigate } from "~/i18n";
 import { NativeNavigationPlugin } from "~/native-navigation";
 import type { NativeNavigationFrame } from "~/native-navigation";
@@ -328,7 +328,7 @@ export function useDefaultTour(enabled: boolean = true) {
 							{
 								id: "conversations",
 								title: t("tour_matches_title"),
-								text: t("tour_matches"),
+								text: vrTags ? t("tour_matches") : t("tour_matches_without_vr"),
 								attachTo: {
 									element: "#conversation-button",
 									on: "top"

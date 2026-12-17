@@ -9,6 +9,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Summarize do
 
   alias Flirtual.Accounts.User
   alias Flirtual.Billing.Entitlement
+  alias Flirtual.Matchmaking
   alias Flirtual.Matchmaking.LikesAndPasses
   alias Flirtual.Matchmaking.LikesAndPasses.{Preview, Received}
 
@@ -23,7 +24,11 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Summarize do
       |> Ash.Query.select([:profile_id, :kind, :created_at])
       |> Ash.read!(authorize?: false)
 
-    counts = Enum.frequencies_by(likes, & &1.kind)
+    counts =
+      likes
+      |> Enum.map(&{&1.profile_id, Matchmaking.enabled_kind(&1.kind)})
+      |> Enum.uniq()
+      |> Enum.frequencies_by(&elem(&1, 1))
 
     {:ok,
      %Preview{

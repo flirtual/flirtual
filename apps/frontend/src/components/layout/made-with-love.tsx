@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Trans } from "react-i18next";
 
+import { vrTags } from "~/features";
+
 const hearts = [
 	"♥︎",
 	"🩷",
@@ -50,7 +52,7 @@ export const MadeWithLove: React.FC = () => {
 						/>
 					)
 				}}
-				i18nKey="footer_made_with_love"
+				i18nKey={vrTags ? "footer_made_with_love" : "footer_made_with_love_without_vr"}
 				values={{ heart }}
 			/>
 		</span>

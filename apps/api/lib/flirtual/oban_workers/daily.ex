@@ -6,7 +6,6 @@ defmodule Flirtual.ObanWorkers.Daily do
 
   alias Flirtual.Accounts.{Email, LegacySession, Login, Push, User}
   alias Flirtual.Billing.Customer
-  alias Flirtual.Connections.Connection
   alias Flirtual.Discord
   alias Flirtual.ObanWorkers.RefreshConnection
 
@@ -53,15 +52,7 @@ defmodule Flirtual.ObanWorkers.Daily do
 
   # Update Discord usernames.
   defp refresh_connections do
-    if Discord.bot_token?() do
-      Connection
-      |> Ash.Query.filter(type == :discord)
-      |> Ash.Query.select([:id])
-      |> Ash.read!(authorize?: false)
-      |> Enum.map(& &1.id)
-      |> Enum.chunk_every(RefreshConnection.batch_size())
-      |> Enum.each(&RefreshConnection.enqueue/1)
-    end
+    if Discord.bot_token?(), do: RefreshConnection.enqueue()
   end
 
   defp prune_banned do

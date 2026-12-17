@@ -1,11 +1,13 @@
 defmodule Flirtual.Profiles.Validations.Count do
   @moduledoc """
-  A list attribute or argument holds between `min` and `max` items, checked only when it changes,
-  so a limit added later never blocks saving an unrelated field.
+  A list attribute or argument holds between `min` and `max` items, checked only when it's sent
+  or changes, so a limit added later never blocks saving an unrelated field. With `feature`, only
+  while that feature is on.
   """
   use Ash.Resource.Validation
 
   alias Ash.Error.Changes.InvalidAttribute
+  alias Flirtual.Features
 
   @impl true
   def init(options) do
@@ -18,7 +20,8 @@ defmodule Flirtual.Profiles.Validations.Count do
   def validate(changeset, options, _context) do
     field = options[:field]
 
-    with {:ok, value} <- fetch(changeset, field) do
+    with true <- enabled?(options[:feature]),
+         {:ok, value} <- fetch(changeset, field) do
       count = length(List.wrap(value))
 
       cond do
@@ -42,17 +45,26 @@ defmodule Flirtual.Profiles.Validations.Count do
           :ok
       end
     else
-      :unchanged -> :ok
+      _ -> :ok
     end
   end
 
+  def sent?(changeset, field),
+    do:
+      Ash.Changeset.changing_attribute?(changeset, field) or
+        Map.has_key?(changeset.params, field) or
+        Map.has_key?(changeset.params, to_string(field))
+
+  defp enabled?(nil), do: true
+  defp enabled?(feature), do: apply(Features, feature, [])
+
   defp fetch(changeset, field) do
     cond do
-      Ash.Changeset.changing_attribute?(changeset, field) ->
-        {:ok, Ash.Changeset.get_attribute(changeset, field)}
-
       Map.has_key?(changeset.arguments, field) ->
         {:ok, Map.fetch!(changeset.arguments, field)}
+
+      sent?(changeset, field) ->
+        {:ok, Ash.Changeset.get_attribute(changeset, field)}
 
       true ->
         :unchanged

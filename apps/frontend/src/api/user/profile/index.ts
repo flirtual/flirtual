@@ -1,4 +1,5 @@
 import type { Profile as GeneratedProfile, Included } from "@flirtual/api-client";
+import { vrTags } from "~/features";
 
 export const ProfileRelationshipList = [
 	"serious",
@@ -7,6 +8,20 @@ export const ProfileRelationshipList = [
 	"friends"
 ] as const satisfies ReadonlyArray<GeneratedProfile["relationship_types"][number]>;
 export type ProfileRelationship = (typeof ProfileRelationshipList)[number];
+
+export const ProfileRelationshipLabels = vrTags
+	? {
+			serious: "serious_dating_hint",
+			vr: "casual_dating_hint",
+			hookups: "hookups_hint",
+			friends: "new_friends"
+		} as const
+	: {
+			serious: "serious_dating",
+			vr: "casual_dating",
+			hookups: "hookups",
+			friends: "new_friends"
+		} as const;
 
 export const ProfileDomsubList = ["dominant", "submissive", "switch"] as const satisfies ReadonlyArray<NonNullable<GeneratedProfile["domsub"]>>;
 export type ProfileDomsub = (typeof ProfileDomsubList)[number];
