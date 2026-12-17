@@ -586,6 +586,73 @@ defmodule Flirtual.MatchmakingTest do
       assert open_participants(conversation_id) == 0
     end
 
+    # Catches: someone blocking themselves, hiding themselves from their own queue and likes.
+    test "blocking yourself is refused" do
+      viewer = viewer!()
+
+      assert refused(Matchmaking.block(viewer.id, actor: load(viewer))) ==
+               {:error, :cannot_block_self}
+    end
+
+    # Catches: a block, or the report that blocks, leaving the conversation open, as only
+    # unmatching closed it.
+    test "blocking, or reporting, closes the pair's conversation" do
+      viewer = viewer!()
+
+      for {name, close} <- [
+            blocked: &block(viewer, &1),
+            reported:
+              &Ash.create!(Flirtual.Moderation.Report, %{target_id: &1.id, reason_id: "spam"},
+                actor: load(viewer)
+              )
+          ] do
+        liker = man!(to_string(name))
+        like!(liker, viewer)
+
+        {:ok, %{conversation_id: conversation_id}} =
+          Matchmaking.respond(liker.id, :like, :love, actor: load(viewer))
+
+        close.(liker)
+        assert open_participants(conversation_id) == 0
+      end
+    end
+
+    # Catches: a block that leaves both people in the TalkJS conversation, so they can still
+    # message each other there.
+    test "blocking takes both people out of the TalkJS conversation" do
+      alias Flirtual.{LegacyShortUUID, Talkjs}
+
+      viewer = viewer!()
+      blocked = man!("blocked")
+      config = Application.get_env(:flirtual, Talkjs)
+      on_exit(fn -> Application.put_env(:flirtual, Talkjs, config) end)
+
+      Application.put_env(:flirtual, Talkjs,
+        app_id: "app",
+        access_token: "secret",
+        req_options: [plug: {Req.Test, Talkjs}, retry: false]
+      )
+
+      test = self()
+
+      Req.Test.stub(Talkjs, fn conn ->
+        send(test, {:talkjs, conn.method, conn.request_path})
+        Req.Test.json(conn, %{})
+      end)
+
+      block(viewer, blocked)
+
+      conversation_id = Talkjs.new_conversation_id(viewer.id, blocked.id)
+
+      expected =
+        for user <- [viewer, blocked],
+            do:
+              "/v1/app/conversations/#{conversation_id}/participants/" <>
+                LegacyShortUUID.decode!(user.id)
+
+      assert Enum.sort(for {:talkjs, "DELETE", path} <- drain(), do: path) == Enum.sort(expected)
+    end
+
     # Catches: an undo that ends a match without naming its conversation, so the app keeps it
     # listed, or one that names a conversation when no match ended.
     test "undoing a match names its conversation" do
@@ -616,5 +683,13 @@ defmodule Flirtual.MatchmakingTest do
       ),
       :count
     )
+  end
+
+  defp drain do
+    receive do
+      message -> [message | drain()]
+    after
+      0 -> []
+    end
   end
 end

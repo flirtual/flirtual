@@ -34,6 +34,9 @@ defmodule Flirtual.Matchmaking.Block.Create do
 
   defp check(changeset, actor, target_id, check_visible?) do
     cond do
+      actor.id == target_id ->
+        Ash.Changeset.add_error(changeset, Refused.exception(code: :cannot_block_self))
+
       check_visible? and not visible?(actor, target_id) ->
         Ash.Changeset.add_error(changeset, Refused.exception(code: :user_not_found))
 

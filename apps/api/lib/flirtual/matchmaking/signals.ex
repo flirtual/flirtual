@@ -14,7 +14,7 @@ defmodule Flirtual.Matchmaking.Signals do
     end
 
     signal :users_unmatched do
-      description "A like between two matched people was taken back."
+      description "A like between two matched people was taken back, or one blocked the other."
       argument :user_id, Flirtual.LegacyShortUUID, allow_nil?: false
       argument :target_id, Flirtual.LegacyShortUUID, allow_nil?: false
     end

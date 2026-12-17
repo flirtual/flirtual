@@ -35,6 +35,7 @@ defmodule Flirtual.Matchmaking.Block do
       argument :user_id, LegacyShortUUID, allow_nil?: false
       change set_attribute(:profile_id, actor(:id))
       change Block.Create
+      emit Flirtual.Matchmaking.Signals, :users_unmatched, fields: [user_id: :profile_id]
     end
 
     create :create_from_report do
@@ -42,6 +43,7 @@ defmodule Flirtual.Matchmaking.Block do
       argument :user_id, LegacyShortUUID, allow_nil?: false
       change set_attribute(:profile_id, actor(:id))
       change {Block.Create, check_visible?: false}
+      emit Flirtual.Matchmaking.Signals, :users_unmatched, fields: [user_id: :profile_id]
     end
 
     action :unblock do
