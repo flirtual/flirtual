@@ -252,11 +252,13 @@ defmodule Flirtual.Accounts do
   end
 
   policies do
-    # A banned user still reads their session and themselves, to be shown the ban.
+    # A banned user still reads their session and themselves, to be shown the ban, and an admin
+    # acting as one can stop.
     policy always() do
       authorize_if {Flirtual.Checks.ActorNotBanned,
                     allow_banned: [
                       {Flirtual.Accounts.Session, :current},
+                      {Flirtual.Accounts.Session, :stop_impersonating},
                       {User, :read},
                       {User, :by_reference}
                     ]}

@@ -136,6 +136,22 @@ defmodule FlirtualWeb.SessionTest do
     assert request(sudo_token, :get, "/v2/session").status == 404
   end
 
+  # Catches: an admin acting as someone they then ban, stuck as them because the ban refuses
+  # everything else, or a banned user using the way back without having acted as anyone.
+  test "an admin acting as a banned user returns to themselves, and only they can" do
+    admin = user!(tags: [:admin])
+    target = user!()
+    ban!(target)
+
+    sudo =
+      request(session!(admin).token, :put, "/v2/session/impersonation", %{user_id: target.id})
+
+    back = request(get_session(sudo, "user_token"), :delete, "/v2/session/impersonation")
+
+    assert {sudo.status, json_response(back, 200)["id"]} == {200, admin.id}
+    assert request(session!(target).token, :delete, "/v2/session/impersonation").status == 403
+  end
+
   # Catches: anyone signed in able to act as someone else, and so read their messages.
   test "only an admin may act as someone else" do
     [user, target] = [user!(), user!()]
