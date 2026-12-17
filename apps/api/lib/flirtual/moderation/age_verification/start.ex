@@ -29,13 +29,12 @@ defmodule Flirtual.Moderation.AgeVerification.Start do
 
     case verification |> body(methods) |> Yoti.create_session() do
       {:ok, %{id: session_id, expires_at: expires_at}} ->
-        verification
-        |> Ash.Changeset.for_update(:update, %{}, authorize?: false)
-        |> Ash.Changeset.force_change_attributes(%{
-          session_id: session_id,
-          expires_at: parse_datetime(expires_at)
-        })
-        |> Ash.update()
+        Ash.update(
+          verification,
+          %{session_id: session_id, expires_at: parse_datetime(expires_at)},
+          action: :open,
+          authorize?: false
+        )
 
       {:error, _} ->
         Ash.update(verification, %{}, action: :fail_to_start, authorize?: false)

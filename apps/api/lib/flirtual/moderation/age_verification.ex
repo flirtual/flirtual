@@ -146,6 +146,11 @@ defmodule Flirtual.Moderation.AgeVerification do
       emit Signals, :age_verification_passed, dynamic?: true
     end
 
+    update :open do
+      description "Record the Yoti session a new check opened."
+      accept [:session_id, :expires_at]
+    end
+
     update :fail_to_start do
       change transition_state(:error)
     end
@@ -167,7 +172,7 @@ defmodule Flirtual.Moderation.AgeVerification do
       authorize_if {Flirtual.Checks.ActorReferenced, argument: :user_id}
     end
 
-    policy action([:refresh, :fail_to_start]) do
+    policy action([:refresh, :open, :fail_to_start]) do
       description "only moderation itself, from Yoti or the user's own request"
       forbid_if always()
     end
