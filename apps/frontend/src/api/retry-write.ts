@@ -5,17 +5,19 @@ const safeMethods = new Set(["GET", "HEAD", "OPTIONS"]);
 
 // Signing in again is right whether or not the first attempt went through.
 const signIns = new Set([
+	"POST /v2/auth/email-confirmation/confirm",
 	"POST /v2/auth/magic-link",
 	"POST /v2/auth/passkey",
 	"POST /v2/auth/password",
+	"POST /v2/auth/password-reset/confirm",
 	"POST /v2/auth/password/verify",
 	"POST /v2/auth/phone/sign-in",
 	"POST /v2/auth/provider",
 	"POST /v2/auth/sign-up"
 ]);
 
-// Their callers don't depend on how it ended.
-const unchecked = new Set(["DELETE /v2/session"]);
+// Their callers don't depend on how it ended, or check what happened.
+const unchecked = [/^DELETE \/v2\/session$/, /^POST \/v2\/users\/[^/]+\/passkeys$/];
 
 const pollInterval = 1000;
 
@@ -68,7 +70,7 @@ async function isError(response: Response, code: string) {
 // The first attempt changed the session, but its response and cookie were lost.
 async function sessionLost(request: Request, response: Response): Promise<Response> {
 	const route = `${request.method} ${new URL(request.url).pathname}`;
-	if (unchecked.has(route)) return response;
+	if (unchecked.some((pattern) => pattern.test(route))) return response;
 
 	if (signIns.has(route)) {
 		const login = new URL(location.pathname.endsWith(urls.login()) ? location.href : urls.login(), location.href);
