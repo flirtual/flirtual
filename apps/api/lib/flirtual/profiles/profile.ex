@@ -315,7 +315,10 @@ defmodule Flirtual.Profiles.Profile do
 
       # Clearing a location is never limited; setting one is, three times a week.
       change {AshRateLimiter.Change,
-              limit: 3, per: :timer.hours(24 * 7), key: &Flirtual.RateLimiter.per_actor/2},
+              action: :update_geolocation,
+              limit: 3,
+              per: :timer.hours(24 * 7),
+              key: &Flirtual.RateLimiter.per_actor/2},
              where: [
                argument_does_not_equal(:longitude, nil),
                argument_does_not_equal(:latitude, nil)

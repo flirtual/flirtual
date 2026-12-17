@@ -184,7 +184,11 @@ defmodule Flirtual.Profiles.ActionsTest do
                {429,
                 %{
                   errors: [
-                    %{code: "rate_limited", message: "Too many tries; try again later", fields: []}
+                    %{
+                      code: "geolocation_rate_limit",
+                      message: "You can only update your location 3 times a week",
+                      fields: []
+                    }
                   ]
                 }}
 
