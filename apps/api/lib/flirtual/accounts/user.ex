@@ -962,6 +962,8 @@ defmodule Flirtual.Accounts.User do
       Deletes an account: the user's own, saying why they're leaving and confirming their
       password, or someone's as an admin, which is recorded. Account pruning deletes without an
       actor. A banned account's image hashes outlive it, and its moderation history stays.
+      Its Listmonk subscriber, TalkJS user and store customers are deleted before it commits:
+      if any of them fails, nothing is deleted, and it answers `account_deletion_failed`.
       """
 
       require_atomic? false
@@ -984,16 +986,7 @@ defmodule Flirtual.Accounts.User do
       change Changes.DeleteAccount
       change Changes.RecordExitSurvey, where: [{ActsOn, whose: :own}]
       change Changes.RecordRemoval, where: [{ActsOn, whose: :others}]
-      # From the data, not the record: field policies hide its store ids from its own user.
-      emit Flirtual.Accounts.Signals, :user_deleted,
-        fields: [user_id: :id],
-        values: [
-          email: previous(:email),
-          listmonk_id: previous(:listmonk_id),
-          chargebee_id: previous(:chargebee_id),
-          revenuecat_id: previous(:revenuecat_id)
-        ]
-
+      change Changes.DeleteFromServices
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 
@@ -1022,7 +1015,9 @@ defmodule Flirtual.Accounts.User do
       description """
       Deletes a retained account as far as anyone can tell, keeping it until its retention ends,
       when pruning erases it: hidden and signed out, its connections' grants revoked, its email
-      and phone number set aside for a new account, and its subscriptions cancelled. Its own
+      and phone number set aside for a new account, its Listmonk subscriber deleted, its
+      subscriptions cancelled, and its TalkJS user no longer emailed or pushed. If Listmonk, a
+      store or TalkJS fails, nothing changes, and it answers `account_deletion_failed`. Its own
       user, saying why they're leaving, or pruning, without an actor.
       """
 
@@ -1045,14 +1040,7 @@ defmodule Flirtual.Accounts.User do
       change Changes.DeferDeletion
       change Changes.RecomputeStatus
       change Changes.RecordExitSurvey, where: [{ActsOn, whose: :own}]
-
-      emit Flirtual.Accounts.Signals, :user_deletion_deferred,
-        fields: [user_id: :id],
-        values: [
-          chargebee_id: previous(:chargebee_id),
-          revenuecat_id: previous(:revenuecat_id)
-        ]
-
+      change {Changes.DeleteFromServices, retained?: true}
       emit Flirtual.Accounts.Signals, :user_changed, fields: [user_id: :id]
     end
 

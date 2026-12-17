@@ -505,6 +505,40 @@ defmodule FlirtualWeb.UsersRestTest do
       assert_received {:store, "DELETE", "/v1/subscribers/" <> ^revenuecat_id}
     end
 
+    # Catches: an account deleted while its store customer is left behind, unfindable once the
+    # row is gone; or a failed deletion still deleting its images.
+    test "keeps the account, and its images, while a store fails, and deletes it once it answers" do
+      saved = Flirtual.Test.Billing.configure!("chargebee-secret", "revenuecat-secret")
+      on_exit(fn -> Flirtual.Test.Billing.restore!(saved) end)
+
+      me = user!([])
+      set!(me, %{revenuecat_id: Flirtual.LegacyShortUUID.encode!(Ecto.UUID.generate())})
+      Flirtual.Test.Media.image(profile_id: me.id)
+      Req.Test.stub(Flirtual.Billing, &Plug.Conn.send_resp(&1, 500, "{}"))
+
+      conn =
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          delete_as(me, "/v2/users/#{me.id}", %{reason: "bad_matches"})
+        end)
+
+      assert {conn.status, error(conn)["code"], is_nil(get(me.id))} ==
+               {503, "account_deletion_failed", false}
+
+      refute_enqueued(worker: Flirtual.ObanWorkers.DeleteImageObjects)
+
+      Req.Test.stub(Flirtual.Billing, fn conn ->
+        conn |> Plug.Conn.put_status(404) |> Req.Test.json(%{})
+      end)
+
+      status =
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          delete_as(me, "/v2/users/#{me.id}", %{reason: "bad_matches"}).status
+        end)
+
+      assert {status, get(me.id)} == {204, nil}
+      assert_enqueued(worker: Flirtual.ObanWorkers.DeleteImageObjects)
+    end
+
     # Catches: anyone at an unlocked phone deleting the account without its password.
     test "refuses a wrong current password, keeping the account" do
       me = user!(password: "current password")

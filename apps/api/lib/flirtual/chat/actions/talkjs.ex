@@ -1,8 +1,9 @@
 defmodule Flirtual.Chat.Actions.Talkjs do
   @moduledoc """
   `Flirtual.Chat.ConversationSummary`'s actions, and sending a message, on TalkJS, through
-  `Flirtual.Conversation` and `Flirtual.Talkjs`. A conversation is the actor's when they take part in it and can still
-  read whoever they're with, as a `Flirtual.Accounts.User`; anything else is not found.
+  `Flirtual.Conversation` and `Flirtual.Talkjs`. A conversation is the actor's when they take
+  part in it and can still read whoever they're with, as a `Flirtual.Accounts.User`; anything
+  else is not found.
   """
   require Ash.Query
 

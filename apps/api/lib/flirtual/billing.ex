@@ -62,6 +62,16 @@ defmodule Flirtual.Billing do
         action: :by_revenuecat_id,
         args: [:revenuecat_id],
         not_found_error?: false
+
+      define :forget_customer,
+        action: :forget,
+        args: [:chargebee_id, :revenuecat_id],
+        default_options: [authorize?: false]
+
+      define :cancel_customer_subscriptions,
+        action: :cancel_subscriptions,
+        args: [:chargebee_id, :revenuecat_id],
+        default_options: [authorize?: false]
     end
 
     resource WebhookReceipt

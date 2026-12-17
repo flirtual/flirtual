@@ -2,9 +2,9 @@ defmodule Flirtual.Accounts.Changes.DeferDeletion do
   @moduledoc """
   Deletes a retained account as far as anyone can tell, in the action's transaction: marks it
   deleted and deactivated, sets its email and phone number aside for a new account to use,
-  ends its sessions, and revokes its connections' grants, keeping the connections. Listmonk,
-  TalkJS and search drop it on `user_changed`, and the stores cancel its subscriptions on
-  `user_deletion_deferred`.
+  ends its sessions, and revokes its connections' grants, keeping the connections. Search drops
+  it on `user_changed`; `DeleteFromServices` deletes its Listmonk subscriber, cancels its
+  subscriptions and takes its email and push tokens off its TalkJS user.
   """
   use Ash.Resource.Change
 
