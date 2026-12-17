@@ -33,13 +33,44 @@ defmodule Flirtual.Connections.ConnectionTest do
         Req.Test.json(conn, %{id: "d7", username: "renamed", discriminator: "0", avatar: "new"})
       end)
 
-      :ok =
-        perform_job(Flirtual.ObanWorkers.RefreshConnection, %{
-          "connection_ids" => [stored(:discord, "d7").id]
-        })
+      :ok = perform_job(Flirtual.ObanWorkers.RefreshConnection, %{"after" => nil})
 
       assert Map.take(stored(:discord, "d7"), [:display_name, :avatar]) ==
                %{display_name: "renamed", avatar: "new"}
+    end
+
+    # Bug: rate-limited batches restarted from their start, so the refresh never finished and
+    # each day's batches piled up behind the last.
+    test "a rate limit resumes after the last connection refreshed", %{user: user, other: other} do
+      {:ok, :linked} = Connections.link_connection(:discord, account("d1"), actor: user)
+      {:ok, :linked} = Connections.link_connection(:discord, account("d2"), actor: other)
+      [first, second] =
+        Enum.sort_by(
+          [stored(:discord, "d1"), stored(:discord, "d2")],
+          &Flirtual.LegacyShortUUID.decode!(&1.id)
+        )
+
+      previous = Application.get_env(:flirtual, Flirtual.Discord)
+      Application.put_env(:flirtual, Flirtual.Discord, Keyword.put(previous || [], :access_token, "bot"))
+      on_exit(fn -> Application.put_env(:flirtual, Flirtual.Discord, previous) end)
+
+      Req.Test.stub(Flirtual.Discord, fn conn ->
+        if String.ends_with?(conn.request_path, "/" <> second.uid) do
+          conn |> Plug.Conn.put_resp_header("retry-after", "30") |> Plug.Conn.send_resp(429, "")
+        else
+          Req.Test.json(conn, %{id: "d1", username: "one", discriminator: "0", avatar: nil})
+        end
+      end)
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        :ok = perform_job(Flirtual.ObanWorkers.RefreshConnection, %{"after" => nil})
+
+        assert_enqueued worker: Flirtual.ObanWorkers.RefreshConnection,
+                        args: %{"after" => first.id},
+                        scheduled_at: {DateTime.add(DateTime.utc_now(), 30), delta: 5}
+
+        assert {:ok, %{conflict?: true}} = Flirtual.ObanWorkers.RefreshConnection.enqueue()
+      end)
     end
   end
 
