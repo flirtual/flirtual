@@ -220,6 +220,24 @@ defmodule Flirtual.Profiles.ActionsTest do
            ]
   end
 
+  # Catches: a blank answer kept from before refusing the whole bio save, silently, since the
+  # form has no field to show it on.
+  test "blank prompt answers are left out", %{user: user, profile: profile} do
+    Profiles.update_prompts!(
+      profile,
+      [
+        %{prompt: "album_on_repeat", response: "  "},
+        %{prompt: "bet_you_cant", response: "two"},
+        %{prompt: "favorite_character", response: nil}
+      ],
+      actor: user
+    )
+
+    assert Enum.map(reload(user).prompts, &{&1.prompt.id, &1.response, &1.order}) == [
+             {"bet_you_cant", "two", 0}
+           ]
+  end
+
   # Catches: a VRChat name crashing the save where no VRChat session runs (a fork, or dev
   # without credentials), rather than being kept as entered.
   test "a VRChat name is kept as entered without a VRChat session", %{

@@ -13066,12 +13066,14 @@
                       "type": "string"
                     },
                     "response": {
-                      "type": "string"
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
-                    "prompt",
-                    "response"
+                    "prompt"
                   ],
                   "type": "object"
                 },
@@ -13126,7 +13128,7 @@
             "description": "There is nothing here the actor may read."
           }
         },
-        "summary": "Replace the profile's prompt answers, in order.",
+        "summary": "Replace the profile's prompt answers, in order, leaving out blank ones.",
         "tags": [
           "profile"
         ]

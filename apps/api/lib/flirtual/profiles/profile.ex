@@ -331,7 +331,7 @@ defmodule Flirtual.Profiles.Profile do
     end
 
     update :update_prompts do
-      description "Replace the profile's prompt answers, in order."
+      description "Replace the profile's prompt answers, in order, leaving out blank ones."
       require_atomic? false
 
       argument :prompts, {:array, :map} do
@@ -340,11 +340,7 @@ defmodule Flirtual.Profiles.Profile do
         constraints items: [
                       fields: [
                         prompt: [type: :string, allow_nil?: false],
-                        response: [
-                          type: :string,
-                          allow_nil?: false,
-                          constraints: [min_length: 1, max_length: 1500]
-                        ]
+                        response: [type: :string, constraints: [max_length: 1500]]
                       ]
                     ]
       end
