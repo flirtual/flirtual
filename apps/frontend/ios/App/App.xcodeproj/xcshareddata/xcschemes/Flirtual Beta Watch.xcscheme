@@ -55,7 +55,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D5F4A4C3BA51D4425E61333D"
             BuildableName = "Flirtual Beta Watch.app"
-            BlueprintName = "Flirtual Beta Watch"
             ReferencedContainer = "container:App.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -72,7 +71,6 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "D5F4A4C3BA51D4425E61333D"
             BuildableName = "Flirtual Beta Watch.app"
-            BlueprintName = "Flirtual Beta Watch"
             ReferencedContainer = "container:App.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
