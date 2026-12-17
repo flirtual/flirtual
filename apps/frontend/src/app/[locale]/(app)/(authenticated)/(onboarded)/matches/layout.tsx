@@ -4,6 +4,7 @@ import { Outlet } from "react-router";
 import { ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";
+import { homieMode, vrTags } from "~/features";
 import { preloadConversations, useConversations } from "~/hooks/use-conversations";
 import { preloadLikesYouSummary } from "~/hooks/use-likes-you";
 import { urls } from "~/urls";
@@ -33,18 +34,26 @@ export default function ConversationsLayout() {
 				title={t("matches")}
 			>
 				<h1 className="text-2xl font-semibold">{t("no_matches_title")}</h1>
-				<p>{t("no_matches_likers")}</p>
-				<p>{t("no_matches_description")}</p>
+				<p>{homieMode ? t("no_matches_likers") : t("no_matches_likers_without_homie_mode")}</p>
+				<p>
+					{homieMode
+						? vrTags ? t("no_matches_description") : t("no_matches_description_without_vr")
+						: vrTags ? t("no_matches_description_without_homie_mode") : t("no_matches_description_without_homie_mode_or_vr")}
+				</p>
 				<details>
 					<summary className="text-pink opacity-75 transition-opacity hover:cursor-pointer hover:opacity-100">
 						{t("tips")}
 					</summary>
-					<Trans
-						components={{
-							discordLink: <InlineLink href={urls.socials.discord} />
-						}}
-						i18nKey="no_matches_boost"
-					/>
+					{urls.socials.discord
+						? (
+								<Trans
+									components={{
+										discordLink: <InlineLink href={urls.socials.discord} />
+									}}
+									i18nKey="no_matches_boost"
+								/>
+							)
+						: t("no_matches_boost_without_discord")}
 				</details>
 				<div className="flex flex-col gap-2">
 					<LikesYouButton />

@@ -5,7 +5,7 @@ defmodule Flirtual.Accounts.Email do
   """
   use Gettext, backend: Flirtual.Gettext
 
-  alias Flirtual.{Accounts, Brand}
+  alias Flirtual.{Accounts, Brand, Features}
   alias Flirtual.Accounts.User
   alias Flirtual.Data.{BanReason, Locale}
 
@@ -179,6 +179,8 @@ defmodule Flirtual.Accounts.Email do
         |> URI.merge("/matches/" <> conversation_id)
         |> URI.to_string()
 
+      date_ideas? = Brand.get(:socials)[:discord] == "https://discord.gg/flirtual"
+
       %{
         "user_id" => user.id,
         "type" => "marketing",
@@ -194,16 +196,14 @@ defmodule Flirtual.Accounts.Email do
         do: dgettext("notifications", "liked_you", name: target_display_name),
         else: dgettext("notifications", "homied_you", name: target_display_name))}
 
-        #{dgettext("notifications", "new_match.looking_for_date_ideas")}
-
-        #{action_url}
+        #{if(date_ideas?, do: dgettext("notifications", "new_match.looking_for_date_ideas") <> "\n\n")}#{action_url}
         """,
         "body_html" => """
         #{if(match_kind == :love,
         do: "<p>#{dgettext("notifications", "liked_you", name: target_display_name)}</p>",
         else: "<p>#{dgettext("notifications", "homied_you", name: target_display_name)}</p>")}
 
-        <p>#{dgettext("notifications", "new_match.looking_for_date_ideas_html")}</p>
+        #{if(date_ideas?, do: dgettext("notifications", "new_match.looking_for_date_ideas_html"))}
 
         <p>
           <a href="#{action_url}" class="btn" style="display: inline-block; padding: 12px 16px; font-size: 18px">
@@ -334,7 +334,7 @@ defmodule Flirtual.Accounts.Email do
           }),
         "action_url" => action_url,
         "body_text" => """
-        #{dngettext("notifications", "this_week_1_person_liked_you", "this_week_x_people_liked_you", like_count, %{count: like_count})}
+        #{liked_you_this_week(like_count)}
 
         #{if(is_premium?,
         do: dgettext("notifications", "see_who_likes_you"),
@@ -344,7 +344,7 @@ defmodule Flirtual.Accounts.Email do
         #{if(is_premium?, do: "", else: dgettext("notifications", "or_upgrade_to_premium", subscription_url: subscription_url))}
         """,
         "body_html" => """
-        <p>#{dngettext("notifications", "this_week_1_person_liked_you", "this_week_x_people_liked_you", like_count, %{count: like_count})}</p>
+        <p>#{liked_you_this_week(like_count)}</p>
 
         <p>#{if(is_premium?,
         do: "<a href=\"#{action_url}\">#{dgettext("notifications", "see_who_likes_you")}</a>",
@@ -460,12 +460,44 @@ defmodule Flirtual.Accounts.Email do
     end)
   end
 
+  defp liked_you_this_week(count) do
+    if Features.homie_mode?(),
+      do:
+        dngettext(
+          "notifications",
+          "this_week_1_person_liked_you",
+          "this_week_x_people_liked_you",
+          count,
+          %{count: count}
+        ),
+      else:
+        dngettext(
+          "notifications",
+          "this_week_1_person_liked_your_profile",
+          "this_week_x_people_liked_your_profile",
+          count,
+          %{count: count}
+        )
+  end
+
   defp get_reminder(670, action_url) do
-    {
-      dgettext("notifications", "deletion_reminder_670.subject"),
-      dgettext("notifications", "deletion_reminder_670.body_text", action_url: action_url),
-      dgettext("notifications", "deletion_reminder_670.body_html", action_url: action_url)
-    }
+    if Features.homie_mode?() do
+      {
+        dgettext("notifications", "deletion_reminder_670.subject"),
+        dgettext("notifications", "deletion_reminder_670.body_text", action_url: action_url),
+        dgettext("notifications", "deletion_reminder_670.body_html", action_url: action_url)
+      }
+    else
+      {
+        dgettext("notifications", "deletion_reminder_670.subject"),
+        dgettext("notifications", "deletion_reminder_670.body_text_without_homie_mode",
+          action_url: action_url
+        ),
+        dgettext("notifications", "deletion_reminder_670.body_html_without_homie_mode",
+          action_url: action_url
+        )
+      }
+    end
   end
 
   defp get_reminder(700, action_url) do
@@ -477,10 +509,22 @@ defmodule Flirtual.Accounts.Email do
   end
 
   defp get_reminder(723, action_url) do
-    {
-      dgettext("notifications", "deletion_reminder_723.subject"),
-      dgettext("notifications", "deletion_reminder_723.body_text", action_url: action_url),
-      dgettext("notifications", "deletion_reminder_723.body_html", action_url: action_url)
-    }
+    if Features.homie_mode?() do
+      {
+        dgettext("notifications", "deletion_reminder_723.subject"),
+        dgettext("notifications", "deletion_reminder_723.body_text", action_url: action_url),
+        dgettext("notifications", "deletion_reminder_723.body_html", action_url: action_url)
+      }
+    else
+      {
+        dgettext("notifications", "deletion_reminder_723.subject"),
+        dgettext("notifications", "deletion_reminder_723.body_text_without_homie_mode",
+          action_url: action_url
+        ),
+        dgettext("notifications", "deletion_reminder_723.body_html_without_homie_mode",
+          action_url: action_url
+        )
+      }
+    end
   end
 end

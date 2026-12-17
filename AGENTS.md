@@ -282,6 +282,8 @@ vars, read separately by each app:
   also read by tailwind, capacitor, gradle and watchOS); `BRAND_*` → `Flirtual.Brand`
   (defaults in `config/runtime.exs`). Only the name, colours, background, GIF searches and the privacy/safety emails have defaults. `VITE_BRAND_ASSET_DOMAIN` and `VITE_BRAND_REPOSITORY_URL` (AGPL) are required; every
   other value is optional, and whatever links to an unset one must disappear, not break.
+  Flitty, the mascot, is Flirtual's own: it shows only while the brand name is Flirtual
+  (`brand.mascot`). The new-match email's date ideas line needs Flirtual's own Discord invite.
 - **Flags**: `VITE_FEATURE_*` → `src/features.ts`; `FEATURE_*` → `Flirtual.Features`. Homie Mode,
   personality, VR tags (platform + game), VRChat, playlists, timezones, custom interests, advanced filters, the list of connection providers (empty, with playlists off, removes the
   connections page), and (frontend

@@ -42,7 +42,7 @@ import {
 	preview,
 	siteOrigin
 } from "./const";
-import { homieMode } from "./features";
+import { homieMode, vrTags } from "./features";
 import { useDeepLinks } from "./hooks/use-deep-links";
 import { device } from "./hooks/use-device";
 import { useKeyboardViewport } from "./hooks/use-keyboard-viewport";
@@ -90,12 +90,13 @@ export function meta({
 
 	if (!locale || !isLocale(locale)) return document;
 	const t = i18n.getFixedT(locale);
+	const socialDescription = vrTags ? t("meta_social_description") : t("meta_social_description_without_vr");
 
 	return [
 		...document,
 
 		{ title: brand.name },
-		{ name: "description", content: t("meta_description") },
+		{ name: "description", content: vrTags ? t("meta_description") : t("meta_description_without_vr") },
 
 		{ name: "theme-color", media: "(prefers-color-scheme: light)", content: "#ffffff" },
 		{ name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#111111" },
@@ -103,13 +104,13 @@ export function meta({
 		{ name: "twitter:card", content: "summary" },
 		urls.socials.x && { name: "twitter:site", content: `@${urls.socials.x.split("x.com/")[1]}` },
 		{ name: "twitter:title", content: brand.name },
-		{ name: "twitter:description", content: t("meta_social_description") },
+		{ name: "twitter:description", content: socialDescription },
 		{ name: "twitter:image:type", content: "image/webp" },
 		{ name: "twitter:image:width", content: 1000 },
 		{ name: "twitter:image:height", content: 1000 },
 		{ name: "twitter:image", content: TwitterImage },
 		{ property: "og:title", content: brand.name },
-		{ property: "og:description", content: t("meta_social_description") },
+		{ property: "og:description", content: socialDescription },
 		{ property: "og:image:type", content: "image/png" },
 		{ property: "og:image:width", content: 1000 },
 		{ property: "og:image:height", content: 1000 },

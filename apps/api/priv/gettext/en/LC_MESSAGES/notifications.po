@@ -342,3 +342,25 @@ msgstr "Hey %{name},\n\n%{sender} sent you a message on %{app}."
 #, elixir-autogen, elixir-format
 msgid "new_message.subject"
 msgstr "%{name} sent you a message on %{app}!"
+
+#, elixir-autogen, elixir-format
+msgid "this_week_1_person_liked_your_profile"
+msgid_plural "this_week_x_people_liked_your_profile"
+msgstr[0] "This week 1 person liked your profile on %{brand_name}!"
+msgstr[1] "This week %{count} people liked your profile on %{brand_name}!"
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_670.body_html_without_homie_mode"
+msgstr "<p>It's been a while since you last logged in. There have been many updates to %{brand_name} over the last couple years such as improvements to our matchmaking system. We think you'd enjoy reconnecting with our community!</p><p>Logging in anytime in the next 60 days will keep your account active and save all your profile information.</p><p>If we don't see you log in within 60 days, we'll need to delete your account and data in accordance with our privacy policy. But we're hoping you'll come back and give %{brand_name} another try!</p><p><a href=\"%{action_url}\" class=\"btn\">Log in</a></p>"
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_670.body_text_without_homie_mode"
+msgstr "It's been a while since you last logged in. There have been many updates to %{brand_name} over the last couple years such as improvements to our matchmaking system. We think you'd enjoy reconnecting with our community!\n\nLogging in anytime in the next 60 days will keep your account active and save all your profile information.\n\nIf we don't see you log in within 60 days, we'll need to delete your account and data in accordance with our privacy policy. But we're hoping you'll come back and give %{brand_name} another try!\n\nLog in anytime to keep your account: %{action_url}"
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_723.body_html_without_homie_mode"
+msgstr "<p><strong>This is your final reminder.</strong> Your %{brand_name} account will be permanently deleted in 7 days.</p><p>You only need to log in once in the next 7 days to prevent your account from being deleted: no other action is required.</p><p>We've improved our matchmaking system to get better matches for you.</p><p>If you don't log in, your account and data will be permanently deleted in accordance with our privacy policy.</p><p><a href=\"%{action_url}\" class=\"btn\">Log in</a></p>"
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_723.body_text_without_homie_mode"
+msgstr "This is your final reminder. Your %{brand_name} account will be permanently deleted in 7 days.\n\nYou only need to log in once in the next 7 days to prevent your account from being deleted: no other action is required.\n\nWe've improved our matchmaking system to get better matches for you.\n\nIf you don't log in, your account and data will be permanently deleted in accordance with our privacy policy.\n\nDon't lose your account. Log in today: %{action_url}"

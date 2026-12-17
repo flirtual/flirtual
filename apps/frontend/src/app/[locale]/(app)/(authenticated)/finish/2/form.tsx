@@ -4,7 +4,7 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
-import { ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
+import { ProfileMonopolyList, ProfileRelationshipLabels, ProfileRelationshipList } from "~/api/user/profile";
 import { ButtonLink } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
@@ -76,12 +76,7 @@ export const Finish2Form: FC = () => {
 									{...field.props}
 									items={ProfileRelationshipList.map((item) => ({
 										key: item,
-										label: t(({
-											serious: "serious_dating_hint",
-											vr: "casual_dating_hint",
-											hookups: "hookups_hint",
-											friends: "new_friends"
-										} as const)[item])
+										label: t(ProfileRelationshipLabels[item])
 									}))}
 								/>
 							</>

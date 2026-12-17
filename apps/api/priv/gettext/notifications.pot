@@ -342,3 +342,25 @@ msgstr ""
 #, elixir-autogen, elixir-format
 msgid "new_message.subject"
 msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "this_week_1_person_liked_your_profile"
+msgid_plural "this_week_x_people_liked_your_profile"
+msgstr[0] ""
+msgstr[1] ""
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_670.body_html_without_homie_mode"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_670.body_text_without_homie_mode"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_723.body_html_without_homie_mode"
+msgstr ""
+
+#, elixir-autogen, elixir-format
+msgid "deletion_reminder_723.body_text_without_homie_mode"
+msgstr ""

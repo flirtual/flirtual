@@ -13,7 +13,7 @@ import {
 	updateProfileMutation,
 	updateProfilePreferencesMutation
 } from "@flirtual/api-client/react-query";
-import { CustomWeightSteps, ProfileMonopolyList, ProfileRelationshipList } from "~/api/user/profile";
+import { CustomWeightSteps, ProfileMonopolyList, ProfileRelationshipLabels, ProfileRelationshipList } from "~/api/user/profile";
 import { PremiumBadge } from "~/components/badge";
 import { Button } from "~/components/button";
 import {
@@ -250,12 +250,7 @@ export const MatchmakingForm: FC = () => {
 									{...field.props}
 									items={ProfileRelationshipList.map((item) => ({
 										key: item,
-										label: t(({
-											serious: "serious_dating_hint",
-											vr: "casual_dating_hint",
-											hookups: "hookups_hint",
-											friends: "new_friends"
-										} as const)[item])
+										label: t(ProfileRelationshipLabels[item])
 									}))}
 								/>
 							</>

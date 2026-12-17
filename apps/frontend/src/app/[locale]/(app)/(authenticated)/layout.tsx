@@ -1,5 +1,6 @@
 import { Outlet } from "react-router";
 
+import { mascot } from "~/brand";
 import Flitty from "~/components/flitty";
 import {
 	DiscordSpamDialog,
@@ -24,7 +25,7 @@ export default function AuthenticatedLayout() {
 					</RedirectBoundary>
 					<ModerationMessageDialog />
 					<DiscordSpamDialog />
-					{fun.includes("assistant") && <Flitty />}
+					{mascot && fun.includes("assistant") && <Flitty />}
 				</NotificationProvider>
 			</ShepherdProvider>
 		</PurchaseProvider>

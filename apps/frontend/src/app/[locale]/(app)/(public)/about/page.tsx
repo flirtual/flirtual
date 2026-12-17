@@ -23,6 +23,10 @@ import type { Route } from "./+types/page";
 import { TeamList } from "./team-list";
 import { TimelineItem } from "./timeline-item";
 
+function Omitted() {
+	return null;
+}
+
 export const meta: Route.MetaFunction = (options) => {
 	invariant(isLocale(options.params.locale));
 	const t = i18n.getFixedT(options.params.locale);
@@ -113,7 +117,7 @@ export default function AboutPage() {
 						subscription: <InlineLink href={urls.subscription.default} />,
 						ideas: <IdeasLink />,
 						logo: <Logo className="-ml-2.5 w-36" />,
-						discord: <InlineLink className="select-text" href={urls.socials.discord} />,
+						discord: urls.socials.discord ? <InlineLink className="select-text" href={urls.socials.discord} /> : <Omitted />,
 						"team-list": (
 							<TeamList>
 								{Object.values(team).map((member) => ({ ...member, avatar: avatar(member.avatar) }))}

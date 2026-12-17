@@ -10,6 +10,7 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Received do
   import Ash.Expr
 
   alias Flirtual.Data.Gender
+  alias Flirtual.Matchmaking
   alias Flirtual.Matchmaking.LikesAndPasses
 
   @impl true
@@ -21,10 +22,11 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Received do
     |> Ash.Query.filter(^unanswered(actor.id))
     |> then(fn query ->
       case query.arguments do
-        %{kind: kind} when not is_nil(kind) -> Ash.Query.filter(query, kind == ^kind)
+        %{kind: kind} when not is_nil(kind) -> Ash.Query.filter(query, kind in ^counted_as(kind))
         _ -> query
       end
     end)
+    |> as_likes_without_homie_mode()
     |> then(fn query ->
       case query.arguments do
         %{gender: gender} when not is_nil(gender) ->
@@ -53,6 +55,22 @@ defmodule Flirtual.Matchmaking.LikesAndPasses.Received do
             (type == :like or source in [:likes, :unknown])
         )
     )
+  end
+
+  defp counted_as(kind),
+    do: Enum.filter(Matchmaking.all_kinds(), &(Matchmaking.enabled_kind(&1) == kind))
+
+  defp as_likes_without_homie_mode(query) do
+    if Flirtual.Features.homie_mode?(),
+      do: query,
+      else: Ash.Query.after_action(query, &as_likes/2)
+  end
+
+  defp as_likes(_query, likes) do
+    {:ok,
+     likes
+     |> Enum.map(&%{&1 | kind: Matchmaking.enabled_kind(&1.kind)})
+     |> Enum.uniq_by(& &1.profile_id)}
   end
 
   defp gender_ids(gender) do

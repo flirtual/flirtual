@@ -2,7 +2,7 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { updateProfileMutation } from "@flirtual/api-client/react-query";
-import { ProfileRelationshipList } from "~/api/user/profile";
+import { ProfileRelationshipLabels, ProfileRelationshipList } from "~/api/user/profile";
 import { FormButton } from "~/components/forms/button";
 import { InputLabel } from "~/components/inputs";
 import { InputCheckboxList } from "~/components/inputs/checkbox-list";
@@ -51,12 +51,7 @@ export const CatchUp2025: FC<{ onSaved?: () => void }> = () => {
 												{...field.props}
 												items={ProfileRelationshipList.map((item) => ({
 													key: item,
-													label: t(({
-														serious: "serious_dating_hint",
-														vr: "casual_dating_hint",
-														hookups: "hookups_hint",
-														friends: "new_friends"
-													} as const)[item])
+													label: t(ProfileRelationshipLabels[item])
 												}))}
 											/>
 										</>

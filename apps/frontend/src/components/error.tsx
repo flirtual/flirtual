@@ -63,16 +63,18 @@ export function HavingIssues({ error }: { error?: unknown }) {
 
 	return (
 		<div className="flex flex-col items-center p-4">
-			<Image
-				priority
-				alt=""
-				className="mx-auto mb-4 h-14 w-fit shrink-0 pettable rotate-10 desktop:mt-1 desktop:h-16"
-				draggable={false}
-				height={345}
-				src={FlittyHardhat}
-				width={412}
-				onClick={() => setSquishCount((squishCount) => squishCount + 1)}
-			/>
+			{brand.mascot && (
+				<Image
+					priority
+					alt=""
+					className="mx-auto mb-4 h-14 w-fit shrink-0 pettable rotate-10 desktop:mt-1 desktop:h-16"
+					draggable={false}
+					height={345}
+					src={FlittyHardhat}
+					width={412}
+					onClick={() => setSquishCount((squishCount) => squishCount + 1)}
+				/>
+			)}
 			<h1>{t2.title}</h1>
 			{t2.subtitle && <h2 className="mb-2 text-sm desktop:text-base">{t2.subtitle}</h2>}
 			<div className="flex flex-wrap items-center justify-center gap-2 text-center text-xs desktop:text-sm">

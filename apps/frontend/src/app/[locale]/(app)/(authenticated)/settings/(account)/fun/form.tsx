@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 
+import { mascot } from "~/brand";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";
 import {
@@ -85,7 +86,7 @@ export const FunForm: React.FC = () => {
 							)}
 						</FormField>
 					)}
-					{fun.includes("assistant") && (
+					{mascot && fun.includes("assistant") && (
 						<FormField name="assistant">
 							{(field) => (
 								<>

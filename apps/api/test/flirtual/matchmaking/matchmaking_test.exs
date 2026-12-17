@@ -332,6 +332,57 @@ defmodule Flirtual.MatchmakingTest do
       assert thumbnails.(premium!(viewer)) ==
                [url.("sharp-matchmakingearlier/icon"), url.("sharp-matchmakinglater/icon")]
     end
+
+    # Catches a homie listed, counted or matched apart from likes once Homie Mode is off, or
+    # someone who answered in both modes listed twice.
+    test "counts homies as likes while Homie Mode is off" do
+      features = Application.fetch_env!(:flirtual, :features)
+      Application.put_env(:flirtual, :features, Keyword.put(features, :homie_mode?, false))
+      on_exit(fn -> Application.put_env(:flirtual, :features, features) end)
+
+      viewer = premium!(viewer!())
+      homie = man!("homie")
+      both = man!("both")
+
+      Ash.Seed.seed!(LikesAndPasses, %{
+        profile_id: homie.id,
+        target_id: viewer.id,
+        type: :like,
+        kind: :friend
+      })
+
+      like!(both, viewer, 5)
+
+      Ash.Seed.seed!(LikesAndPasses, %{
+        profile_id: both.id,
+        target_id: viewer.id,
+        type: :like,
+        kind: :friend
+      })
+
+      received = fn arguments ->
+        LikesAndPasses
+        |> Ash.Query.for_read(:received, arguments, actor: load(viewer))
+        |> Ash.read!()
+        |> Enum.map(&{&1.profile_id, &1.kind})
+        |> Enum.sort()
+      end
+
+      assert received.(%{}) == Enum.sort([{homie.id, :love}, {both.id, :love}])
+      assert received.(%{kind: :love}) == received.(%{})
+      assert received.(%{kind: :friend}) == []
+
+      preview =
+        LikesAndPasses
+        |> Ash.ActionInput.for_action(:preview, %{}, actor: load(viewer))
+        |> Ash.run_action!()
+
+      assert {preview.love, preview.friend} == {2, 0}
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        assert respond(viewer, homie, :like, :love) == {:ok, %{match: true, match_kind: :love}}
+      end)
+    end
   end
 
   describe "the queue" do
