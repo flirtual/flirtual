@@ -507,7 +507,7 @@ importers:
         version: 3.4.2(@uppy/core@4.5.3)
       '@uppy/locales':
         specifier: ^5.1.1
-        version: 5.3.2
+        version: 5.3.3
       '@uppy/progress-bar':
         specifier: ^4.3.2
         version: 4.3.2(@uppy/core@4.5.3)
@@ -5146,8 +5146,8 @@ packages:
   '@uppy/core@4.5.3':
     resolution: {integrity: sha512-52VLeBUY/j904h48lpPGykuWikkOOS4Lz/qkmalDiBQfNALb6iB1MOZs079IM3o/uMLYxzZRL80C3sKpkBUYcw==}
 
-  '@uppy/core@6.3.2':
-    resolution: {integrity: sha512-xZOazr4P59wwEeGJVktH67/0D0OzWy3HbsdCKi368JKzSNgTmDHv2FvGbFqcNY4b3K3j09ji+AwE6Oif7IvTmg==}
+  '@uppy/core@6.4.0':
+    resolution: {integrity: sha512-ciXJoStThdZYm27uzSwLZJGtgIYu0UOQtWIheWrEB4wqtPW2mvbI5LjFCCKLInaaWJS3zZl0tD6d9ilewu+w5Q==}
 
   '@uppy/dashboard@4.4.3':
     resolution: {integrity: sha512-IwgDDTbk9p4OoAJvvvx6sQSemKTIJq9IDSryNVgbbC6NiR9HSyRcu0+WdOZLiR9DOhDg2oYcoNgv7DMlrktI6g==}
@@ -5204,8 +5204,8 @@ packages:
     peerDependencies:
       '@uppy/core': ^4.5.2
 
-  '@uppy/locales@5.3.2':
-    resolution: {integrity: sha512-DEHclK0QKemrYTKxX5pfNdMxq7UtlBZsoGDqV6d6gGB7RrSqDxfuuW9n5FuNWosO+/xqj8R4RF+Dtn97QgdJog==}
+  '@uppy/locales@5.3.3':
+    resolution: {integrity: sha512-Lo63PwJye5tcHxmVv+Mx3COY8+knp1NbOSTxuUn7s0qRdED6+/nqZFyYFxrL2RdfAVgUBcIRt+wJSOsqPs3dIA==}
 
   '@uppy/onedrive@4.3.2':
     resolution: {integrity: sha512-dfJAl9qsoQsL1LdIrDPKEKmAj82VNA63BInsJ80nF8bx3tf67AvlMz4O1I9fDW2zctfgOiFlGz47kamz01eSPQ==}
@@ -13058,13 +13058,12 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@uppy/core@6.3.2':
+  '@uppy/core@6.4.0':
     dependencies:
       '@transloadit/prettier-bytes': 2.0.0
       classnames: 2.5.1
       lodash: 4.18.1
       mime-match: 1.0.2
-      namespace-emitter: 2.0.1
       nanoid: 6.0.2
       p-queue: 9.3.5
       p-retry: 8.0.1
@@ -13178,9 +13177,9 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@uppy/locales@5.3.2':
+  '@uppy/locales@5.3.3':
     dependencies:
-      '@uppy/core': 6.3.2
+      '@uppy/core': 6.4.0
     transitivePeerDependencies:
       - preact-render-to-string
 
