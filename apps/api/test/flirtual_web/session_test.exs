@@ -198,13 +198,15 @@ defmodule FlirtualWeb.SessionTest do
       assert json_response(current(token), 200)["sudoer_id"] == admin.id
     end
 
-    # Catches: a banned user locked out of their own account, and so of why they were banned.
-    test "lets a banned user read themselves" do
+    # Catches: a banned user locked out of their own account, and so of why they were banned,
+    # or sent it without their profile, which the app reads their link from before it can
+    # show the ban (FLIRTUAL-6WZ).
+    test "lets a banned user read themselves, with their profile" do
       user = user!() |> ban!()
 
       body = json_response(current(session!(user).token, "?include=user.profile"), 200)
 
-      assert body["user"]["id"] == user.id
+      assert {body["user"]["id"], is_map(body["user"]["profile"])} == {user.id, true}
     end
 
     # Catches: someone else's session answered to a request that isn't signed in.
