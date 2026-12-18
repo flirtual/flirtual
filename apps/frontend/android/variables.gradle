@@ -2,7 +2,7 @@ ext {
     minSdkVersion = 24
     compileSdkVersion = 36
     targetSdkVersion = 36
-    androidxActivityVersion = '1.13.0'
+    androidxActivityVersion = '1.13.1'
     androidxAppCompatVersion = '1.8.0'
     androidxCoordinatorLayoutVersion = '1.4.0'
     materialVersion = '1.14.0'
