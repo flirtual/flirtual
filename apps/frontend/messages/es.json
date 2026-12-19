@@ -1,8 +1,5 @@
 {
 	"errors": {
-		"cannot_block_user": "Error al bloquear usuario (cuenta deshabilitada).",
-		"cannot_unblock_user": "Error al desbloquear usuario (cuenta deshabilitada).",
-		"profile_not_blocked": "Error al desbloquear usuario (ya desbloqueado).",
 		"passkey_login_failed": "Error al iniciar sesión con la llave de acceso; inténtelo nuevamente o utilice un método diferente.",
 		"internal_server_error": "¡Lo sentimos, algo salió mal! Inténtalo de nuevo más tarde.",
 		"must_be_accepted": "Obligatorio.",
