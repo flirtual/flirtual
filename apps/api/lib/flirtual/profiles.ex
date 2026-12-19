@@ -76,8 +76,11 @@ defmodule Flirtual.Profiles do
   end
 
   policies do
+    # A banned user still reads their own profile, which the app links them by. Reading one is
+    # up to whether they may read its user, and `User` lets a banned user read only themselves.
     policy always() do
-      authorize_if Flirtual.Checks.ActorNotBanned
+      authorize_if {Flirtual.Checks.ActorNotBanned,
+                    allow_banned: [{Flirtual.Profiles.Profile, :read}]}
     end
   end
 end

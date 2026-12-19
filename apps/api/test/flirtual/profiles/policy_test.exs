@@ -20,6 +20,15 @@ defmodule Flirtual.Profiles.PolicyTest do
 
   defp visible(value), do: not is_struct(value, Ash.ForbiddenField)
 
+  # Catches: a banned user refused their own profile, which the app reads their link from
+  # before it can show the ban, or let through to read everyone else's.
+  test "a banned user reads their own profile and no one else's" do
+    banned = insert_user("banned") |> Flirtual.Test.Accounts.ban!()
+    insert_user("bannedother")
+
+    assert Profile |> Ash.read!(actor: banned) |> Enum.map(& &1.user_id) == [banned.id]
+  end
+
   describe "reading private fields" do
     # Catches a field policy that ignores the target's privacy setting, or that treats every
     # viewer as a match.
