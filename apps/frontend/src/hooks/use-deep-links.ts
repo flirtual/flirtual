@@ -6,6 +6,7 @@ import { createPath, generatePath, matchPath } from "react-router";
 import { redirects } from "~/app/_redirects";
 import { defaultLocale, replaceLanguage, useNavigate } from "~/i18n";
 import { getLocale } from "~/i18n/languages";
+import { grantOrphanedCallback } from "~/oauth";
 import { deepLinkToRelativeUrl, isInternalHref } from "~/urls";
 
 // Links already followed this session. getLaunchUrl keeps returning the launch link on Android and
@@ -56,6 +57,18 @@ function toHref(url: string) {
 	return redirected(href);
 }
 
+function isOAuthCallback(url: string) {
+	return deepLinkToRelativeUrl(url)?.startsWith("/oauth-callback") ?? false;
+}
+
+function grantCallback(url: string) {
+	markHandled(url);
+	return grantOrphanedCallback(url).catch((reason: unknown) => {
+		console.error(reason);
+		return null;
+	});
+}
+
 function withLocale(href: string) {
 	return createPath(replaceLanguage(href, getLocale(href) ?? getLocale(location.pathname) ?? defaultLocale));
 }
@@ -63,6 +76,11 @@ function withLocale(href: string) {
 // Opens a link without loading the page again. A page load that starts while React Router is still
 // loading routes makes it reload the old page instead.
 export function openDeepLink(url: string) {
+	if (isOAuthCallback(url)) {
+		void grantCallback(url).then((next) => next && location.assign(next));
+		return;
+	}
+
 	const href = toHref(url);
 	if (!href) return;
 
@@ -80,6 +98,14 @@ export async function followLaunchDeepLink() {
 		new Promise<undefined>((resolve) => setTimeout(resolve, 1000))
 	]);
 	if (!launch?.url || handled().includes(launch.url)) return;
+
+	if (isOAuthCallback(launch.url)) {
+		const next = await grantCallback(launch.url);
+		if (!next) return;
+
+		location.replace(next);
+		return "redirecting";
+	}
 
 	const href = toHref(launch.url);
 	markHandled(launch.url);
