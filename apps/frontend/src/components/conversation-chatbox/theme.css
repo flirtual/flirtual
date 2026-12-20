@@ -2,6 +2,13 @@
 @import "@talkjs/react-components/default.css" layer(talkjs);
 @reference "../../app/index.css";
 
+/* TalkJS's `all: revert` drops Tailwind's preflight; roll back to the base layer instead. */
+@layer talkjs {
+	html:is(html):is(html):is(html):is(html):is(html) :where([data-chatbox] .t-chatbox *:not(svg, svg *, .ProseMirror)) {
+		all: revert-layer;
+	}
+}
+
 /* Markup TalkJS renders itself. Unlayered, so these win over the talkjs layer. */
 
 [data-chatbox] .t-chatbox {
