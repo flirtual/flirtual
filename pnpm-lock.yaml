@@ -561,7 +561,7 @@ importers:
         version: 1.12.0
       flag-icons:
         specifier: ^7.5.0
-        version: 7.8.0
+        version: 7.9.0
       i18next:
         specifier: ^27.0.0
         version: 27.2.13(@typescript/typescript6@6.0.2)
@@ -6631,8 +6631,8 @@ packages:
   fix-dts-default-cjs-exports@1.0.1:
     resolution: {integrity: sha512-pVIECanWFC61Hzl2+oOCtoJ3F17kglZC/6N94eRWycFgBH35hHx0Li604ZIzhseh97mf2p0cv7vVrOZGoqhlEg==}
 
-  flag-icons@7.8.0:
-    resolution: {integrity: sha512-L0rpufvED300v7VkecumqIHAy9/tSKOzOIkg1QLkuhx+lZ2hCvmZwxAzdPO6pug4bXpYp0Eo0sWU/ztEk/CYhw==}
+  flag-icons@7.9.0:
+    resolution: {integrity: sha512-xI+DWCqwN7gDPcy9at1KzCOge0u3hIXKLEGmS81HYX62Vt5UCnIcp79OEWR+Y82ph8qdxags+llZfJPoEOuwRg==}
 
   flat-cache@4.0.1:
     resolution: {integrity: sha512-f7ccFPK3SXFHpx15UIGyRJ/FJQctuKZ0zVuN3frBo4HnK3cay9VEW0R6yPYFHC0AgqhukPzKjq22t5DmAyqGyw==}
@@ -14878,7 +14878,7 @@ snapshots:
       mlly: 1.8.2
       rollup: 4.69.0
 
-  flag-icons@7.8.0: {}
+  flag-icons@7.9.0: {}
 
   flat-cache@4.0.1:
     dependencies:
