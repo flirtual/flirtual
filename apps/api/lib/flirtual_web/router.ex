@@ -222,6 +222,7 @@ defmodule FlirtualWeb.Router do
           get("/grant", ConnectionController, :grant)
           # Apple posts its code back here (`form_post`).
           post("/grant", ConnectionController, :grant)
+          get("/callback/app", ConnectionController, :app_callback)
           get("/meta/callback", ConnectionController, :meta_callback)
           get("/meta/callback/app", ConnectionController, :meta_callback_app)
         end

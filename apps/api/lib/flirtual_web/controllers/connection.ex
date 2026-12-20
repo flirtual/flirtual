@@ -41,7 +41,12 @@ defmodule FlirtualWeb.ConnectionController do
              truthy?(params["signup"])
            ),
          {:ok, authorize_url} <-
-           provider.authorize_url(conn, %{prompt: prompt, redirect: :app, state: state}) do
+           provider.authorize_url(conn, %{
+             prompt: prompt,
+             redirect: :app,
+             state: state,
+             code_challenge: params["code_challenge"]
+           }) do
       conn
       |> json(%{
         authorize_url: authorize_url |> URI.to_string(),
@@ -244,11 +249,7 @@ defmodule FlirtualWeb.ConnectionController do
       |> Map.reject(fn {_, value} -> is_nil(value) end)
       |> URI.encode_query()
 
-    conn
-    |> redirect(
-      external: Application.fetch_env!(:flirtual, :app_scheme) <> "://apple-login?" <> query
-    )
-    |> halt()
+    redirect_to_app(conn, "apple-login", query, true)
   end
 
   # Meta appends its response as a URL fragment, which never reaches the server,
@@ -303,18 +304,18 @@ defmodule FlirtualWeb.ConnectionController do
   # type=meta stays first. With no state to check here, a missing code can only
   # mean the user cancelled.
   defp do_meta_callback_app(conn, %{"payload" => payload}) do
-    suffix =
+    params =
       case decode_meta_payload(payload) do
-        {:ok, code, org_scoped_id} ->
-          URI.encode_query(%{code: code, org_scoped_id: org_scoped_id})
-
-        _ ->
-          "error=user_cancelled_authorize"
+        {:ok, code, org_scoped_id} -> [code: code, org_scoped_id: org_scoped_id]
+        _ -> [error: "user_cancelled_authorize"]
       end
 
-    conn
-    |> redirect(external: Meta.redirect_url!(redirect: :app) <> "&" <> suffix)
-    |> halt()
+    redirect_to_app(
+      conn,
+      "oauth-callback",
+      URI.encode_query([type: "meta"] ++ params),
+      android?(conn)
+    )
   end
 
   defp do_meta_callback_app(conn, _), do: send_meta_bootstrap(conn)
@@ -323,6 +324,44 @@ defmodule FlirtualWeb.ConnectionController do
     conn
     |> put_resp_content_type("text/html")
     |> send_resp(200, @meta_callback_page)
+  end
+
+  def app_callback(conn, %{"type" => type}) do
+    case Providers.fetch(to_atom(type)) do
+      {:ok, _} ->
+        query =
+          conn.query_string
+          |> URI.decode_query()
+          |> Map.delete("type")
+          |> then(&[{"type", type} | Enum.to_list(&1)])
+          |> URI.encode_query()
+
+        redirect_to_app(conn, "oauth-callback", query, android?(conn))
+
+      {:error, _} ->
+        {:error, {:not_found, :provider_not_found, %{type: type}}}
+    end
+  end
+
+  def app_callback(_conn, _), do: {:error, {:not_found, :provider_not_found}}
+
+  defp redirect_to_app(conn, host, query, android) do
+    scheme = Application.fetch_env!(:flirtual, :app_scheme)
+
+    url =
+      if android,
+        do: "intent://#{host}?#{query}#Intent;scheme=#{scheme};end",
+        else: "#{scheme}://#{host}?#{query}"
+
+    conn
+    |> put_resp_header("cache-control", "no-store")
+    |> put_resp_header("referrer-policy", "no-referrer")
+    |> redirect(external: url)
+    |> halt()
+  end
+
+  defp android?(conn) do
+    conn |> get_req_header("user-agent") |> Enum.any?(&String.contains?(&1, "Android"))
   end
 
   defp decode_meta_payload(payload) when is_binary(payload) do
@@ -404,6 +443,7 @@ defmodule FlirtualWeb.ConnectionController do
                provider.exchange_code(code,
                  redirect: if(redirect_type == "app", do: :app, else: true),
                  state: params["state"],
+                 code_verifier: params["code_verifier"],
                  org_scoped_id: params["org_scoped_id"]
                ),
              {:ok, profile} <- provider.get_profile(authorization) do

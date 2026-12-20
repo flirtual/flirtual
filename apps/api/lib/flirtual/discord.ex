@@ -227,7 +227,7 @@ defmodule Flirtual.Discord do
   def authorize_url(_, %{prompt: prompt} = options) do
     query = %{
       client_id: config(:client_id),
-      redirect_uri: redirect_url!(redirect: Map.get(options, :redirect, true)),
+      redirect_uri: oauth_redirect_url(Map.get(options, :redirect, true)),
       response_type: "code",
       scope: Enum.join(@scope, " "),
       prompt: prompt
@@ -241,6 +241,11 @@ defmodule Flirtual.Discord do
 
     query =
       case options do
+        %{redirect: :app, code_challenge: challenge} when is_binary(challenge) ->
+          query
+          |> Map.put(:code_challenge, challenge)
+          |> Map.put(:code_challenge_method, "S256")
+
         %{redirect: :app, state: state} ->
           query
           |> Map.put(:code_challenge, pkce_challenge(pkce_verifier(state)))
@@ -253,9 +258,13 @@ defmodule Flirtual.Discord do
     URI.new("https://discord.com/api/oauth2/authorize?" <> URI.encode_query(query))
   end
 
-  # Discord requires PKCE for custom-scheme redirect URIs. The verifier is
-  # derived from the state token, so the token exchange can recompute it instead
-  # of storing it or round-tripping it through the redirect.
+  defp oauth_redirect_url(:app), do: app_callback_url()
+  defp oauth_redirect_url(redirect), do: redirect_url!(redirect: redirect)
+
+  # Discord requires PKCE on mobile, since the code returns to the app through a
+  # custom scheme. The app sends its own challenge and verifier, so an app that
+  # intercepts the callback can't redeem the code. Earlier builds get a verifier
+  # derived from the state token.
   defp pkce_verifier(state) do
     :crypto.mac(
       :hmac,
@@ -278,13 +287,17 @@ defmodule Flirtual.Discord do
       client_id: config(:client_id),
       client_secret: config(:client_secret),
       grant_type: "authorization_code",
-      redirect_uri: redirect_url!(redirect: Keyword.get(options, :redirect, true)),
+      redirect_uri: oauth_redirect_url(Keyword.get(options, :redirect, true)),
       code: code
     }
 
     params =
-      case {Keyword.get(options, :redirect, true), Keyword.get(options, :state)} do
-        {:app, state} when is_binary(state) ->
+      case {Keyword.get(options, :redirect, true), Keyword.get(options, :code_verifier),
+            Keyword.get(options, :state)} do
+        {:app, verifier, _} when is_binary(verifier) ->
+          Map.put(params, :code_verifier, verifier)
+
+        {:app, _, state} when is_binary(state) ->
           Map.put(params, :code_verifier, pkce_verifier(state))
 
         _ ->
