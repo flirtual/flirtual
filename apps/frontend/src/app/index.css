@@ -1,3 +1,4 @@
+@layer theme, base, talkjs, components, utilities;
 @import 'tailwindcss' source("../");
 
 @config '../../tailwind.config.ts';
