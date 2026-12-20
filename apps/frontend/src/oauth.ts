@@ -10,6 +10,7 @@ export interface AuthorizeOptions {
 	json?: boolean;
 	notifications?: boolean;
 	signup?: boolean;
+	codeChallenge?: string;
 }
 
 export interface GrantOptions {
@@ -18,6 +19,7 @@ export interface GrantOptions {
 	state: string;
 	redirect?: string;
 	orgScopedId?: string;
+	codeVerifier?: string;
 }
 
 // The OAuth redirects stay outside the generated client: the browser follows
@@ -49,6 +51,19 @@ function grant(options: GrantOptions) {
 // We don't show user-cancellation errors.
 const cancelErrors = ["access_denied", "user_cancelled_authorize"];
 
+function base64Url(bytes: Uint8Array) {
+	return btoa(String.fromCharCode(...bytes))
+		.replaceAll("+", "-")
+		.replaceAll("/", "_")
+		.replace(/=+$/, "");
+}
+
+async function createVerifier() {
+	const verifier = base64Url(crypto.getRandomValues(new Uint8Array(32)));
+	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+	return { verifier, challenge: base64Url(new Uint8Array(digest)) };
+}
+
 // Native OAuth connection flow (login/link) via ASWebAuthenticationSession
 // (iOS) / Custom Tabs (Android). The provider redirects to an app-scheme deep
 // link, which resolves openSecureWindow with the final URL. The redirect URI
@@ -61,12 +76,14 @@ export async function authorizeAndGrant(
 	notifications?: boolean,
 	signup?: boolean
 ): Promise<string | null> {
+	const { verifier, challenge } = await createVerifier();
 	const { authorizeUrl, redirectUri, state: authorizeState } = await authorize({
 		type,
 		prompt: "consent",
 		next,
 		notifications,
-		signup
+		signup,
+		codeChallenge: challenge
 	});
 
 	let redirectedUri: string;
@@ -95,6 +112,7 @@ export async function authorizeAndGrant(
 		code: query.code,
 		state: authorizeState ?? query.state,
 		orgScopedId: query.org_scoped_id,
+		codeVerifier: verifier,
 		redirect: "app"
 	});
 
