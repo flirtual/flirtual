@@ -12,7 +12,7 @@ vi.stubEnv("VITE_BRAND_ASSET_DOMAIN", "flirtual.test");
 vi.stubEnv("VITE_BRAND_REPOSITORY_URL", "https://github.com/flirtual/flirtual");
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 
-const { queryClient, useQuery } = await import("./query");
+const { evictErrors, queryClient, useQuery } = await import("./query");
 
 class ErrorBoundary extends Component<PropsWithChildren, { error: Error | null }> {
 	public override state = { error: null as Error | null };
@@ -79,4 +79,21 @@ it("throws a failed query's error to the nearest error boundary", async () => {
 
 	await act(async () => response.reject(new Error("unavailable")));
 	await vi.waitFor(() => expect(container.textContent).toBe("error: unavailable"));
+});
+
+it("loads a query again after its cached error is evicted", async () => {
+	const queryFunction = vi.fn<() => Promise<string>>()
+		.mockRejectedValueOnce(new Error("deactivated"))
+		.mockResolvedValue("loaded");
+	const options = { queryKey: ["evicts"], queryFn: queryFunction, retry: false };
+	queryClient.setQueryData(["kept"], "kept");
+	await queryClient.prefetchQuery(options);
+
+	expect((await render(() => useQuery(options))).textContent).toBe("error: deactivated");
+
+	await evictErrors();
+	const container = await render(() => useQuery(options));
+
+	await vi.waitFor(() => expect(container.textContent).toBe("loaded"));
+	expect(queryClient.getQueryData(["kept"])).toBe("kept");
 });

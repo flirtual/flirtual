@@ -177,6 +177,13 @@ export async function evictQueries() {
 	await queryClient.resetQueries();
 }
 
+// React Query rethrows cached errors on mount instead of refetching.
+export async function evictErrors() {
+	log("evictErrors()");
+
+	await queryClient.resetQueries({ predicate: ({ state }) => state.status === "error" });
+}
+
 // Errors are typed as their query function throws them: the API's `Errors` for the generated
 // client's options.
 export function useQuery<
