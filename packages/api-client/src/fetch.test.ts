@@ -196,3 +196,33 @@ it("sends generated queries to the client's origin", async () => {
 	expect(await answered).toEqual(config);
 	expect(fetch.mock.calls[0]![0].url).toBe("https://api.example/v2/config");
 });
+
+// Catches: a deletion the API is still running may be reported as failed.
+it("waits up to two minutes for a write the API is still running", async () => {
+	const started = Date.now();
+	fetch.mockImplementation((request, init) => {
+		if (fetch.mock.calls.length === 1) return unanswered(request, init);
+		if (fetch.mock.calls.length === 5) return Promise.reject(lost);
+		return Promise.resolve(
+			Date.now() - started < 100_000
+				? refusal(409, "request_in_progress")
+				: new Response(null, { status: 204 }),
+		);
+	});
+
+	const deleted = deleteUser(deletion);
+	await vi.runAllTimersAsync();
+
+	expect((await deleted).response.status).toBe(204);
+	expect(new Set(keys()).size).toBe(1);
+});
+
+it("stops waiting for a write that is still running after two minutes", async () => {
+	fetch.mockImplementation(async () => refusal(409, "request_in_progress"));
+
+	const failed = expect(deleteUser(deletion)).rejects.toMatchObject({
+		errors: [{ code: "request_in_progress" }],
+	});
+	await vi.advanceTimersByTimeAsync(121_000);
+	await failed;
+});

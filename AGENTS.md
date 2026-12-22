@@ -118,7 +118,8 @@ as it starts, in `entry-late.client.tsx`, and the upload worker with the media p
 
 `src/fetch.ts` gives up after 30 seconds, sends a write again under the same `idempotency-key` when
 its response is lost, and fetches a GET that answered 200 without its body, as iOS sometimes hands
-over, again past the cache. These timings stay inside the package, whose callers never set them.
+over, again past the cache. It waits up to two minutes for a write the API is still running. These
+timings stay inside the package, whose callers never set them.
 
 Errors carry a `code` and the `fields` it is about, never text: the app words each one from
 `errors.<code>` in `messages/en.json`, and falls back to `errors.internal_server_error`. A new

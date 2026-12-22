@@ -4,6 +4,8 @@ import { apiErrorCode } from "./errors";
 const timeout = 30_000;
 const resendAfter = 15_000;
 const retryDelay = 1000;
+// How long a write may take while the API says it is still running it.
+const runningTimeout = 120_000;
 
 // `fetch` for the API: it gives up after `timeout`, and recovers from a response lost on the way.
 export const apiFetch: typeof fetch = async (input, init) => {
@@ -28,21 +30,28 @@ async function write(request: Request, signal: AbortSignal): Promise<Response> {
 		return fetch(request, { signal });
 
 	request.headers.set("idempotency-key", crypto.randomUUID());
-	const attempt = (signal: AbortSignal) => fetch(request.clone() as Request, { signal });
+	const started = Date.now();
 
-	const firstTimeout = AbortSignal.timeout(resendAfter);
-	let response = await attempt(AbortSignal.any([signal, firstTimeout])).catch((reason) => {
-		// `fetch` rejects with a `TypeError` when the network fails.
-		const lost = firstTimeout.aborted || reason instanceof TypeError;
-		if (!lost) throw reason;
-		return attempt(signal);
-	});
-
-	while (await isFirstAttemptRunning(response)) {
+	let response =
+		(await sendUnlessLost(request)) ?? (await fetch(request.clone() as Request, { signal }));
+	while (Date.now() - started < runningTimeout && (await isFirstAttemptRunning(response))) {
 		await new Promise((resolve) => setTimeout(resolve, retryDelay));
-		response = await attempt(signal);
+		response = (await sendUnlessLost(request)) ?? response;
 	}
 	return response;
+}
+
+// Undefined when the network lost the request or its response.
+async function sendUnlessLost(request: Request): Promise<Response | undefined> {
+	const timedOut = AbortSignal.timeout(resendAfter);
+	try {
+		const signal = AbortSignal.any([request.signal, timedOut]);
+		return await fetch(request.clone() as Request, { signal });
+	} catch (reason) {
+		// `fetch` rejects with a `TypeError` when the network fails.
+		const lost = timedOut.aborted || reason instanceof TypeError;
+		if (request.signal.aborted || !lost) throw reason;
+	}
 }
 
 async function isFirstAttemptRunning(response: Response): Promise<boolean> {
