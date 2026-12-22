@@ -8,14 +8,17 @@ import {
 	InputSelect,
 	InputSwitch
 } from "~/components/inputs";
-import { snowfallOptions, useSnowfall } from "~/components/snowfall";
+import { snowfallOptions, snowfallSeason, useSnowfall } from "~/components/snowfall";
 import { fun } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useToast } from "~/hooks/use-toast";
+import { useLocale } from "~/i18n";
+import { intlLocale } from "~/i18n/languages";
 
 export const FunForm: React.FC = () => {
 	const toasts = useToast();
 	const { t } = useTranslation();
+	const [locale] = useLocale();
 
 	const [assistantVisible, setAssistantVisible] = usePreferences<boolean>("assistant_visible");
 	const [, setAssistantPosition] = usePreferences(
@@ -40,6 +43,11 @@ export const FunForm: React.FC = () => {
 	const [rankedMode, setRankedMode] = usePreferences<boolean>("ranked_mode");
 
 	const { snowfall, setSnowfall } = useSnowfall();
+
+	const dayFormatter = new Intl.DateTimeFormat(intlLocale(locale), { month: "short", day: "numeric" });
+	const seasonDates = [snowfallSeason.start, snowfallSeason.end]
+		.map(({ month, day }) => dayFormatter.format(new Date(2000, month, day)))
+		.join(" – ");
 
 	return (
 		<Form
@@ -80,7 +88,10 @@ export const FunForm: React.FC = () => {
 									</InputLabel>
 									<InputSelect
 										{...field.props}
-										options={snowfallOptions.map((id) => ({ id, name: t(`snowfall_option_${id}`) }))}
+										options={snowfallOptions.map((id) => {
+											const name = t(`snowfall_option_${id}`);
+											return { id, name: id === "auto" ? `${name} (${seasonDates})` : name };
+										})}
 									/>
 								</>
 							)}
