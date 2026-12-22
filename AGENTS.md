@@ -199,7 +199,7 @@ it in `Data.list`, and the API with `Flirtual.ICU.format/3`.
   it; it's live everywhere once the API deploys. A new field goes in the file's schema first.
 - **Deleting**: remove the entry. Stored rows that still hold its id drop it when they load.
 - **Fields**: everything besides `internal` is sent to clients; `internal` (curated order,
-  legacy ids, game release dates, country names) stays on the server.
+  legacy ids, the date each game was added, country names) stays on the server.
 - **Checks**: `pnpm lint` in `packages/data` checks that every file is formatted, with keys
   sorted and each key or list item on its own line (`pnpm fmt` does both). Every entry is checked
   against its schema (with JSV) when the data compiles, so an entry that doesn't match fails the

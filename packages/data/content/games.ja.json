@@ -446,9 +446,6 @@
 	"human_fall_flat": {
 		"name": "Human Fall Flat VR"
 	},
-	"hyper_dash": {
-		"name": "Hyper Dash"
-	},
 	"i_am_cat": {
 		"name": "I Am Cat"
 	},
@@ -758,9 +755,6 @@
 	"shootout": {
 		"name": "SHOOTOUT"
 	},
-	"silent_north": {
-		"name": "Silent North"
-	},
 	"sky_climb": {
 		"name": "Sky Climb"
 	},
@@ -775,9 +769,6 @@
 	},
 	"spaceteam": {
 		"name": "Spaceteam VR"
-	},
-	"spatial_ops": {
-		"name": "スペーシャルオプス"
 	},
 	"spectral_scream": {
 		"name": "スペクトラルスクリーム"
@@ -848,9 +839,6 @@
 	"the_forest": {
 		"name": "The Forest"
 	},
-	"the_green_spurt": {
-		"name": "The Green Spurt"
-	},
 	"the_pirate_republic_of_nassau": {
 		"name": "The Pirate: Republic of Nassau"
 	},
@@ -881,9 +869,6 @@
 	"tower_tag": {
 		"name": "Tower Tag"
 	},
-	"toyboom": {
-		"name": "ToyBoom"
-	},
 	"tracery_of_fate": {
 		"name": "Tracery of Fate"
 	},
@@ -904,9 +889,6 @@
 	},
 	"ultimate_swing_golf": {
 		"name": "Ultimate Swing Golf"
-	},
-	"ultimechs": {
-		"name": "Ultimechs"
 	},
 	"ultrawings_2": {
 		"name": "Ultrawings 2"
@@ -1007,9 +989,6 @@
 	"warplanes_ww1_fighters": {
 		"name": "Warplanes: WW1 Fighters"
 	},
-	"wave": {
-		"name": "Wave"
-	},
 	"we_are_soccer": {
 		"name": "We Are Soccer"
 	},
@@ -1042,9 +1021,6 @@
 	},
 	"zaccaria_pinball": {
 		"name": "Zaccaria Pinball"
-	},
-	"zenith_nexus": {
-		"name": "Zenith: Nexus"
 	},
 	"zero_caliber": {
 		"name": "Zero Caliber VR"
