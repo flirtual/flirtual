@@ -82,7 +82,7 @@ export const SignUpForm: FC = () => {
 					if (agreementDenials.current > 1)
 						setFieldErrors((fieldErrors) => ({
 							...fieldErrors,
-							serviceAgreement: [t("errors.must_be_accepted")]
+							serviceAgreement: [t("errors.service_agreement_required")]
 						}));
 
 					return false;

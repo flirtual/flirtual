@@ -4,9 +4,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { signInWithProvider } from "@flirtual/api-client";
+import { apiErrorCode, signInWithProvider } from "@flirtual/api-client";
 import { isWretchError } from "~/api/common";
-import { apiErrorText } from "~/api/error-text";
+import { errorText } from "~/api/error-text";
 import { Button } from "~/components/button";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
@@ -116,13 +116,7 @@ export const LoginConnectionButton: FC<LoginConnectionButtonProps> = ({
 
 			if ((reason as { code?: unknown })?.code === "USER_CANCELLED") return;
 
-			const text = apiErrorText(t, reason);
-			if (text) {
-				toasts.add({ type: "error", value: text });
-				return;
-			}
-
-			toasts.add({ type: "error", value: t("errors.internal_server_error" as any) });
+			toasts.add({ type: "error", value: errorText(t, apiErrorCode(reason) ?? "internal_server_error") });
 		}
 	};
 

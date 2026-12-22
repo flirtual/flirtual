@@ -2,7 +2,7 @@ defmodule Flirtual.Profiles.Validations.Playlist do
   @moduledoc "A playlist is empty or a link to a playlist on a music service the app embeds."
   use Ash.Resource.Validation
 
-  alias Ash.Error.Changes.InvalidAttribute
+  alias Flirtual.Errors.InvalidInput
 
   @patterns [
     ~r/^https?:\/\/open\.spotify\.com\/playlist\/[\dA-Za-z]+/,
@@ -21,7 +21,7 @@ defmodule Flirtual.Profiles.Validations.Playlist do
          playlist when playlist not in [nil, ""] <-
            Ash.Changeset.get_attribute(changeset, :playlist),
          false <- Enum.any?(@patterns, &Regex.match?(&1, playlist)) do
-      {:error, InvalidAttribute.exception(field: :playlist, message: "is not a playlist link")}
+      {:error, InvalidInput.exception(field: :playlist, code: :playlist_invalid)}
     else
       _ -> :ok
     end

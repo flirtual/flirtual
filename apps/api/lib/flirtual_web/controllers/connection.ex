@@ -604,6 +604,9 @@ defmodule FlirtualWeb.ConnectionController do
       when code in [:email_domain_blocked, :email_in_use] ->
         code
 
+      %Ash.Error.Changes.Required{field: :email} ->
+        :connection_missing_email
+
       _ ->
         nil
     end) || sign_up_error({:unexpected, error})

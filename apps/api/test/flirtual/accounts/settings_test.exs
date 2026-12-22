@@ -214,10 +214,10 @@ defmodule Flirtual.Accounts.SettingsTest do
       Moderation.create_flag!(:email, "flagged.test", authorize?: false)
 
       for {email, confirmation, expected} <- [
-            {"not an address", nil, [{:email, :must_be_a_valid_email_address}]},
+            {"not an address", nil, [{:email, :email_invalid}]},
             {"new@accounts.test", "other@accounts.test",
-             [{:email_confirmation, :does_not_match_confirmation}]},
-            {"new@accounts.test", "", [{:email_confirmation, :does_not_match_confirmation}]},
+             [{:email_confirmation, :email_does_not_match}]},
+            {"new@accounts.test", "", [{:email_confirmation, :email_does_not_match}]},
             {:own, nil, [{:email, :email_must_be_different}]},
             {"someone@flagged.test", nil, [{:email, :email_domain_blocked}]},
             {taken, nil, [{:email, :email_in_use}]}

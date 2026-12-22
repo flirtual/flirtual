@@ -8,6 +8,7 @@ defmodule Flirtual.Profiles.Changes.ReplaceAdvancedFilters do
 
   require Ash.Query
 
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.Profiles.AdvancedFilter
   alias Flirtual.Profiles.AdvancedFilter, as: Categories
 
@@ -28,10 +29,12 @@ defmodule Flirtual.Profiles.Changes.ReplaceAdvancedFilters do
       |> Enum.any?(fn {_, count} -> count > Categories.max_per_kind() end)
 
     if too_many do
-      Ash.Changeset.add_error(changeset,
-        field: :advanced_filters,
-        message: "must have at most %{count} of each kind",
-        vars: [count: Categories.max_per_kind()]
+      Ash.Changeset.add_error(
+        changeset,
+        InvalidInput.exception(
+          field: :advanced_filters,
+          code: :advanced_filters_too_many
+        )
       )
     else
       Ash.Changeset.after_action(changeset, &replace(&1, &2, filters, enabled, context))

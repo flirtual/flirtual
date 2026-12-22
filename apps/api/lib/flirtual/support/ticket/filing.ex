@@ -36,7 +36,7 @@ defmodule Flirtual.Support.Ticket.Filing do
   defp requester(_user, email) do
     if EmailAddress.valid?(email),
       do: {:ok, email},
-      else: {:error, InvalidInput.exception(field: :email, code: :must_be_a_valid_email_address)}
+      else: {:error, InvalidInput.exception(field: :email, code: :email_invalid)}
   end
 
   defp captcha(%User{}, _token), do: :ok
@@ -59,12 +59,7 @@ defmodule Flirtual.Support.Ticket.Filing do
       end
 
     if uploads |> Enum.map(&File.stat!(&1.path).size) |> Enum.sum() > @max_size,
-      do:
-        {:error,
-         InvalidInput.exception(
-           field: :attachments,
-           code: :"must_be_less_than_or_equal_to_{number}"
-         )},
+      do: {:error, InvalidInput.exception(field: :attachments, code: :attachments_too_large)},
       else: {:ok, uploads}
   end
 

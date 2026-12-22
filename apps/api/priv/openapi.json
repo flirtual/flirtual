@@ -702,14 +702,10 @@
                 "id": {
                   "description": "Sent with an error the server logged instead of describing it.",
                   "type": "string"
-                },
-                "message": {
-                  "type": "string"
                 }
               },
               "required": [
                 "code",
-                "message",
                 "fields"
               ],
               "type": "object"

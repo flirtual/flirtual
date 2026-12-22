@@ -13,8 +13,7 @@ defimpl AshRest.ToRestError, for: Flirtual.Errors.Failed do
   def to_rest_error(error) do
     %AshRest.Error{
       status: error.status,
-      code: to_string(error.code),
-      message: AshRest.Error.message(error)
+      code: to_string(error.code)
     }
   end
 end

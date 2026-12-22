@@ -21,8 +21,7 @@ defmodule FlirtualWeb.RetiredApiTest do
                 [
                   %{
                     "code" => "api_retired",
-                    "fields" => [],
-                    "message" => "This version of the API is retired; update the app to use /v2"
+                    "fields" => []
                   }
                 ]}
     end

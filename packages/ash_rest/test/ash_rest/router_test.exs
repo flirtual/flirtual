@@ -170,7 +170,7 @@ defmodule AshRest.RouterTest do
                 {404,
                  %{
                    "errors" => [
-                     %{"code" => "not_found", "fields" => [], "message" => "Not found"}
+                     %{"code" => "not_found", "fields" => []}
                    ]
                  }}}
     end
@@ -424,7 +424,7 @@ defmodule AshRest.RouterTest do
         ExUnit.CaptureLog.capture_log(fn ->
           assert {400, %{"errors" => [error]}, _} = get("/posts/broken", ada)
           assert %{"code" => "invalid", "fields" => [], "id" => id} = error
-          assert error["message"] == "Invalid request (error #{id})"
+          refute Map.has_key?(error, "message")
           send(self(), {:id, id})
         end)
 
@@ -433,17 +433,16 @@ defmodule AshRest.RouterTest do
       assert log =~ "db.internal:5432"
     end
 
-    test "an argument error names the field and rule, not the value sent", %{ada: ada} do
+    test "an argument error names the field, not the value sent", %{ada: ada} do
       assert {400, %{"errors" => [error]}, _} = get("/posts/by-slug/secret-value", ada)
 
       assert error == %{
-               "code" => "invalid_argument",
-               "message" => "Invalid value for slug: length must be less than or equal to 8",
+               "code" => "slug_invalid",
                "fields" => ["slug"]
              }
     end
 
-    test "a bad filter value names the value, not the query the data layer attached" do
+    test "a bad filter value answers without the query the data layer attached" do
       error =
         InvalidFilterValue.exception(
           value: "not-a-uuid",
@@ -456,7 +455,6 @@ defmodule AshRest.RouterTest do
                   errors: [
                     %{
                       code: "invalid_filter_value",
-                      message: ~s(Invalid value "not-a-uuid"),
                       fields: []
                     }
                   ]

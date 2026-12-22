@@ -18,6 +18,7 @@ defmodule Flirtual.Moderation.Report do
   alias Flirtual.LegacyShortUUID
   alias Flirtual.Checks
   alias Flirtual.Data.ReportReason
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.Moderation.{Signals, Standing}
   alias Flirtual.Moderation.Report.{AfterFiling, AfterReview, ConversationId, Queue}
 
@@ -91,7 +92,12 @@ defmodule Flirtual.Moderation.Report do
       # Only once the actor is related: without one, there is no self to compare.
       validate fn changeset, context ->
                  if Ash.Changeset.get_attribute(changeset, :target_id) == context.actor.id,
-                   do: {:error, field: :target_id, message: "cannot report yourself"},
+                   do:
+                     {:error,
+                      InvalidInput.exception(
+                        field: :target_id,
+                        code: :cannot_report_self
+                      )},
                    else: :ok
                end,
                only_when_valid?: true

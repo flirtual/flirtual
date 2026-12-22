@@ -1,18 +1,18 @@
 defmodule Flirtual.Profiles.Validations.Count do
   @moduledoc """
-  A list attribute or argument holds between `min` and `max` items, checked only when it's sent
+  A list attribute or argument holds at most `max` items, and with `required?` at least one, checked only when it's sent
   or changes, so a limit added later never blocks saving an unrelated field. With `feature`, only
   while that feature is on.
   """
   use Ash.Resource.Validation
 
-  alias Ash.Error.Changes.InvalidAttribute
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.Features
 
   @impl true
   def init(options) do
     if is_atom(options[:field]),
-      do: {:ok, Keyword.put_new(options, :min, 0)},
+      do: {:ok, options},
       else: {:error, "`field` must name an attribute or argument"}
   end
 
@@ -25,21 +25,11 @@ defmodule Flirtual.Profiles.Validations.Count do
       count = length(List.wrap(value))
 
       cond do
-        count < options[:min] ->
-          {:error,
-           InvalidAttribute.exception(
-             field: field,
-             message: "must have at least %{count}",
-             vars: [count: options[:min]]
-           )}
+        options[:required?] && count == 0 ->
+          {:error, InvalidInput.exception(field: field, code: :"#{field}_required")}
 
         options[:max] && count > options[:max] ->
-          {:error,
-           InvalidAttribute.exception(
-             field: field,
-             message: "must have at most %{count}",
-             vars: [count: options[:max]]
-           )}
+          {:error, InvalidInput.exception(field: field, code: :"#{field}_too_many")}
 
         true ->
           :ok
@@ -73,5 +63,5 @@ defmodule Flirtual.Profiles.Validations.Count do
 
   @impl true
   def describe(options),
-    do: [message: "#{options[:field]} must have between %{min} and %{max}", vars: options]
+    do: [message: "#{options[:field]} must have at most %{max}", vars: options]
 end

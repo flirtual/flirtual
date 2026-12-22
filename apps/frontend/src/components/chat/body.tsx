@@ -55,7 +55,7 @@ const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind })
 			const message = reason === "rate_limited"
 				? t("errors.message_rate_limit")
 				: reason === "message_too_long"
-					? t("errors.should_be_at_most_{count}_character(s)" as never, { count: maxMessageLength })
+					? t("errors.text_too_long", { count: maxMessageLength })
 					: reason === "warning_unacknowledged"
 						? t("errors.warning_unacknowledged")
 						: t("errors.internal_server_error");

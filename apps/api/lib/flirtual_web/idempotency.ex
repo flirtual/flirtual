@@ -27,22 +27,22 @@ defmodule FlirtualWeb.Idempotency do
         {:error, :in_progress} ->
           conn
           |> put_resp_header("retry-after", "1")
-          |> refuse(409, "request_in_progress", "The first attempt is still running")
+          |> refuse(409, "request_in_progress")
 
         {:error, :completed} ->
-          refuse(conn, 409, "request_completed", "The first attempt changed the session")
+          refuse(conn, 409, "request_completed")
 
         {:error, :reused} ->
-          refuse(conn, 422, "idempotency_key_reused", "The key was used for another request")
+          refuse(conn, 422, "idempotency_key_reused")
       end
     else
       _ -> conn
     end
   end
 
-  defp refuse(conn, status, code, message) do
+  defp refuse(conn, status, code) do
     {status, body} =
-      AshRest.Error.response(%AshRest.Error{status: status, code: code, message: message})
+      AshRest.Error.response(%AshRest.Error{status: status, code: code})
 
     conn |> put_status(status) |> Phoenix.Controller.json(body) |> halt()
   end

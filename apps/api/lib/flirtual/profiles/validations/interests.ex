@@ -6,7 +6,7 @@ defmodule Flirtual.Profiles.Validations.Interests do
   """
   use Ash.Resource.Validation
 
-  alias Ash.Error.Changes.InvalidAttribute
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.Features
   alias Flirtual.Profiles.Validations.Count
 
@@ -23,15 +23,16 @@ defmodule Flirtual.Profiles.Validations.Interests do
 
       count = length(Ash.Changeset.get_attribute(changeset, :interests) || []) + length(custom)
 
-      if count in @min..@max,
-        do: :ok,
-        else:
-          {:error,
-           InvalidAttribute.exception(
-             field: :interests,
-             message: "must number between %{min} and %{max}, with custom interests",
-             vars: [min: @min, max: @max]
-           )}
+      cond do
+        count < @min ->
+          {:error, InvalidInput.exception(field: :interests, code: :interests_required)}
+
+        count > @max ->
+          {:error, InvalidInput.exception(field: :interests, code: :interests_too_many)}
+
+        true ->
+          :ok
+      end
     else
       :ok
     end

@@ -4,6 +4,8 @@ defmodule Flirtual.Connections.NativeToken do
   takes it. Apple's comes with a one-time authorization code, exchanged here for the refresh
   token that revoking it later needs. Only Apple and Google sign in natively.
   """
+  require Logger
+
   alias Flirtual.Connections.Providers
   alias Flirtual.Errors.Failed
 
@@ -22,8 +24,12 @@ defmodule Flirtual.Connections.NativeToken do
       {:error, %_{} = error} ->
         {:error, error}
 
+      {:error, :upstream} ->
+        {:error, Failed.exception(status: 502, code: :upstream_error)}
+
       {:error, reason} when is_atom(reason) ->
-        {:error, Failed.exception(status: 401, code: reason)}
+        Logger.warning("#{type} id token refused: #{reason}")
+        {:error, Failed.exception(status: 401, code: :invalid_token)}
     end
   end
 

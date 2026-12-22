@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { linkConnectionWithToken, unlinkConnection } from "@flirtual/api-client";
+import { apiErrorCode, linkConnectionWithToken, unlinkConnection } from "@flirtual/api-client";
 import { isWretchError } from "~/api/common";
-import { apiErrorText } from "~/api/error-text";
+import { errorText } from "~/api/error-text";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
 import { connectionProvider } from "~/features";
@@ -93,13 +93,7 @@ export const AddConnectionButton: React.FC<ConnectionButtonProps> = (props) => {
 
 			if ((reason as { code?: unknown })?.code === "USER_CANCELLED") return;
 
-			const text = apiErrorText(t, reason);
-			if (text) {
-				toasts.add({ type: "error", value: text });
-				return;
-			}
-
-			toasts.add({ type: "error", value: t("errors.internal_server_error" as any) });
+			toasts.add({ type: "error", value: errorText(t, apiErrorCode(reason) ?? "internal_server_error") });
 		}
 	};
 

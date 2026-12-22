@@ -1,5 +1,5 @@
 defmodule Flirtual.Billing.Errors do
-  @moduledoc "Billing's errors, each shown to the client in its own words."
+  @moduledoc "Billing's errors, each with the code a client acts on."
 
   defmodule ExistingSubscription do
     @moduledoc "Promotional Premium was refused: the user already has Premium."

@@ -431,8 +431,7 @@ defmodule AshRest.Router do
 
     case {route.body, conn.body_params} do
       {nil, %{"_json" => _}} ->
-        {:error,
-         %Error{status: 400, code: "invalid_body", message: "The body must be a JSON object"}}
+        {:error, %Error{status: 400, code: "invalid_body"}}
 
       {nil, params} ->
         {:ok, params}
@@ -443,9 +442,7 @@ defmodule AshRest.Router do
       # Ash would read an object's keys as the list's items.
       {input, params} ->
         if array_input?(route.resource, action, input),
-          do:
-            {:error,
-             %Error{status: 400, code: "invalid_body", message: "The body must be a JSON array"}},
+          do: {:error, %Error{status: 400, code: "invalid_body"}},
           else: {:ok, %{to_string(input) => params}}
     end
   end
@@ -532,7 +529,6 @@ defmodule AshRest.Router do
          %Error{
            status: 400,
            code: "invalid_page",
-           message: "#{name} must be a whole number",
            fields: [name]
          }}
     end

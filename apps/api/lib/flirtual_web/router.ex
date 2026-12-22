@@ -86,8 +86,7 @@ defmodule FlirtualWeb.Router do
           :error ->
             put_rest_error(conn, %AshRest.Error{
               status: 401,
-              code: "invalid_access_token",
-              message: "The access token is invalid"
+              code: "invalid_access_token"
             })
         end
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Breaking: errors no longer carry a `message`, only their `code`, `fields` and `id`, and
+  `AshRest.Error.message/1` and `interpolate/2` are gone.
+- Breaking: Ash's own input errors name the field in their code, `title_required` or
+  `title_invalid`, not `required`, `invalid_argument` or `invalid_attribute`.
 - `on_success` on `post`, `patch` and `delete` routes: a function given the conn and what the
   action returned once it succeeds, returning the conn to answer on, as for a session cookie. A generic action's answer is
   loaded for that conn's actor, so a sign-in answers as the user it signed in.

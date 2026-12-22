@@ -49,7 +49,7 @@ defmodule Flirtual.Accounts.PasskeyChallenge do
          :ok <- spend(token) do
       {:ok, %{fresh(ceremony) | bytes: bytes}}
     else
-      _ -> {:error, InvalidInput.exception(field: :challenge, code: :invalid_challenge)}
+      _ -> {:error, InvalidInput.exception(field: :challenge, code: :passkey_challenge_expired)}
     end
   end
 

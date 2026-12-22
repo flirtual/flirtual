@@ -32,7 +32,6 @@ defmodule AshRest.Includes do
             %AshRest.Error{
               status: 400,
               code: "invalid_include",
-              message: "#{path} can't be included",
               fields: ["include"]
             }}}
       end

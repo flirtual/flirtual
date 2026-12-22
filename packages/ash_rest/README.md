@@ -15,8 +15,8 @@ from the same resources.
   client never promises a value the viewer can't see.
 - **Includes are an allowlist.** A resource lists the relationship paths a request may include;
   anything else is a 400, so a client can't walk the graph.
-- **Errors opt in.** An error reaches the client in its own words only if it implements
-  `AshRest.ToRestError`. Anything else gets a generic message with an id, and is logged under
+- **Errors opt in.** An error reaches the client as its own code only if it implements
+  `AshRest.ToRestError`. Anything else gets a generic code with an id, and is logged under
   that id.
 - **Routes are checked at compile time.** Each route must name a public action of a type it can
   run, each path param something the action takes, and no two routes may answer the same
@@ -118,7 +118,7 @@ end
 ```
 
 A paginated index answers `{"results": [...], "has_more": true}`, paged with `?limit=` and
-`?offset=`. Errors answer `{"errors": [{"code", "message", "fields"}]}`.
+`?offset=`. Errors answer `{"errors": [{"code", "fields"}]}`, for the client to word.
 
 ## Uploads
 
@@ -142,7 +142,7 @@ Implement `AshRest.ToRestError` for your own errors to show them:
 ```elixir
 defimpl AshRest.ToRestError, for: MyApp.Errors.SlotTaken do
   def to_rest_error(_error) do
-    %AshRest.Error{status: 409, code: "slot_taken", message: "That slot is taken", fields: [:starts_at]}
+    %AshRest.Error{status: 409, code: "slot_taken", fields: [:starts_at]}
   end
 end
 ```

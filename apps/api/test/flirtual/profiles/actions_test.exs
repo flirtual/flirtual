@@ -206,7 +206,6 @@ defmodule Flirtual.Profiles.ActionsTest do
                   errors: [
                     %{
                       code: "geolocation_rate_limit",
-                      message: "You can only update your location 3 times a week",
                       fields: []
                     }
                   ]

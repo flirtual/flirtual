@@ -207,12 +207,12 @@ defmodule Flirtual.Profiles.Profile do
       validate {Validations.RichText, field: :biography, min: 48, max: 10_000}
       validate one_of(:country, Data.Country.ids())
       validate {Validations.Count, field: :languages, max: 5}
-      validate {Validations.Count, field: :genders, min: 1, max: 4}
+      validate {Validations.Count, field: :genders, required?: true, max: 4}
       validate Validations.Genders
       validate {Validations.Count, field: :sexualities, max: 3}
       validate {Validations.Count, field: :kinks, max: 8}
-      validate {Validations.Count, field: :games, min: 1, max: 5, feature: :vr_tags?}
-      validate {Validations.Count, field: :platforms, min: 1, max: 8, feature: :vr_tags?}
+      validate {Validations.Count, field: :games, required?: true, max: 5, feature: :vr_tags?}
+      validate {Validations.Count, field: :platforms, required?: true, max: 8, feature: :vr_tags?}
       validate Validations.Interests
       validate Validations.Playlist
       validate one_of(:timezone, TzExtra.time_zone_ids(include_aliases: true))

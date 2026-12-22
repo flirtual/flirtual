@@ -7,8 +7,14 @@ import { Trans, useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { apiErrorCode, passkeySignInOptions, signInWithPasskey, signInWithPassword } from "@flirtual/api-client";
-import { apiErrorText } from "~/api/error-text";
+import {
+	apiErrorCode,
+	isApiError,
+	passkeySignInOptions,
+	signInWithPasskey,
+	signInWithPassword
+} from "@flirtual/api-client";
+import { errorText } from "~/api/error-text";
 import { ButtonLink } from "~/components/button";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";
@@ -75,8 +81,7 @@ function useKylesWebAuthnImplementation() {
 							await navigate(next());
 						})
 						.catch((reason) => {
-							const text = apiErrorText(t, reason);
-							if (text) toasts.addError(text);
+							if (isApiError(reason)) void toasts.addError(reason);
 							challengeGenerated.current = false;
 						});
 				}
@@ -206,9 +211,8 @@ export const LoginForm: FC = () => {
 										/>
 									];
 
-								const text = apiErrorText(t, reason);
-								if (!text) throw reason;
-								throw [text];
+								if (!code) throw reason;
+								throw [errorText(t, code)];
 							});
 
 							if ("login_id" in data) {

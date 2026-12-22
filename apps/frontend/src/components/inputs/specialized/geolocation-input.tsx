@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { Geolocation } from "@capacitor/geolocation";
+import type { TFunction } from "i18next";
 import { useCallback } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,15 +21,36 @@ async function setGeolocation(userId: string, coordinates: { longitude: number; 
 	await profileChanged(userId);
 }
 
-async function captureGeolocation(userId: string, native: boolean) {
-	if (native)
-		await Geolocation.requestPermissions({ permissions: ["coarseLocation"] });
+// https://capacitorjs.com/docs/apis/geolocation#errors, and `GeolocationPositionError.code` on the web.
+const permissionDeniedCodes: Array<unknown> = [1, "OS-PLUG-GLOC-0003", "OS-PLUG-GLOC-0008"];
 
-	const { coords: { longitude, latitude } } = await Geolocation.getCurrentPosition();
-	await setGeolocation(userId, { longitude, latitude });
+async function currentCoordinates(t: TFunction, native: boolean) {
+	try {
+		if (native)
+			await Geolocation.requestPermissions({ permissions: ["coarseLocation"] });
+
+		const { coords: { longitude, latitude } } = await Geolocation.getCurrentPosition();
+		return { longitude, latitude };
+	}
+	catch (reason) {
+		const { code } = reason as { code?: unknown };
+
+		throw new Error(t(
+			permissionDeniedCodes.includes(code)
+				? "errors.geolocation_permission_denied"
+				: code === "UNAVAILABLE"
+					? "errors.geolocation_not_supported"
+					: "errors.geolocation_failed"
+		), { cause: reason });
+	}
+}
+
+async function captureGeolocation(t: TFunction, userId: string, native: boolean) {
+	await setGeolocation(userId, await currentCoordinates(t, native));
 }
 
 export function useApplyGeolocation() {
+	const { t } = useTranslation();
 	const { user } = useSession();
 	const { native } = useDevice();
 	const { longitude, latitude } = useOwnProfile(user.id);
@@ -37,10 +59,10 @@ export function useApplyGeolocation() {
 
 	return useCallback(
 		async (enabled: boolean) => {
-			if (enabled) return captureGeolocation(user.id, native);
+			if (enabled) return captureGeolocation(t, user.id, native);
 			if (hasLocation) await setGeolocation(user.id, null);
 		},
-		[native, user.id, hasLocation]
+		[t, native, user.id, hasLocation]
 	);
 }
 
@@ -54,7 +76,7 @@ export const InputGeolocation: FC = () => {
 	const hasLocation = longitude !== null && latitude !== null;
 
 	const { isPending, mutate } = useMutation({
-		mutationFn: () => captureGeolocation(user.id, native),
+		mutationFn: () => captureGeolocation(t, user.id, native),
 		onSuccess: () => toasts.add(t("geolocation_updated")),
 		onError: toasts.addError
 	});

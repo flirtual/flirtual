@@ -8,6 +8,7 @@ defmodule Flirtual.Profiles.Validations.AdvancedFilter do
   alias Ash.Error.Changes.InvalidAttribute
   alias Flirtual.Data.{Country, Interest, Language, Platform, Relationship}
   alias Flirtual.Billing.Entitlement
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.Profiles.AdvancedFilter, as: Categories
 
   @values %{
@@ -26,7 +27,7 @@ defmodule Flirtual.Profiles.Validations.AdvancedFilter do
         {:error, InvalidAttribute.exception(field: :value, message: "is not in its category")}
 
       not (premium?(context.actor) or free?(category, value)) ->
-        {:error, InvalidAttribute.exception(field: :category, message: "needs premium")}
+        {:error, InvalidInput.exception(field: :category, code: :premium_required)}
 
       true ->
         :ok

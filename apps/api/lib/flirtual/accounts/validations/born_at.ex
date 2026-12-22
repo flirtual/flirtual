@@ -23,7 +23,7 @@ defmodule Flirtual.Accounts.Validations.BornAt do
          %Date{} = born_at <- Ash.Changeset.get_attribute(changeset, :born_at) do
       cond do
         not is_nil(user.born_at) and :dob_locked in user.tags ->
-          error(:already_set)
+          error(:born_at_locked)
 
         Date.before?(born_at, ~D[1901-01-03]) ->
           error(:invalid_age)

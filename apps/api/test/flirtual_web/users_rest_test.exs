@@ -209,9 +209,9 @@ defmodule FlirtualWeb.UsersRestTest do
               error(patch_as(me, path, %{slug: "no spaces"})),
               error(patch_as(me, path, %{slug: String.duplicate("a", 22)})),
               json_response(patch_as(me, path, %{slug: "new_name"}), 200)["slug"]} ==
-               {%{"code" => "has_already_been_taken", "fields" => ["slug"]},
-                %{"code" => "has_invalid_format", "fields" => ["slug"]},
-                %{"code" => "has_invalid_format", "fields" => ["slug"]}, "new_name"}
+               {%{"code" => "slug_taken", "fields" => ["slug"]},
+                %{"code" => "slug_invalid", "fields" => ["slug"]},
+                %{"code" => "slug_invalid", "fields" => ["slug"]}, "new_name"}
     end
 
     # Catches: a form step saved without a field it requires.
@@ -442,7 +442,7 @@ defmodule FlirtualWeb.UsersRestTest do
             {%{email: "taken@profiles.test"}, %{"code" => "email_in_use", "fields" => ["email"]}},
             {%{password: "short"}, %{"code" => "password_too_short", "fields" => ["password"]}},
             {%{service_agreement: false},
-             %{"code" => "invalid_attribute", "fields" => ["service_agreement"]}},
+             %{"code" => "service_agreement_required", "fields" => ["service_agreement"]}},
             {%{captcha: "robot"}, %{"code" => "turnstile_invalid", "fields" => ["captcha"]}}
           ] do
         conn = sign_up(ip, body)

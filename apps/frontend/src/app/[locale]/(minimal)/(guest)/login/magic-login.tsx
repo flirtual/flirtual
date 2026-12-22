@@ -2,8 +2,7 @@ import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { apiErrorCode, redeemMagicLink } from "@flirtual/api-client";
-import { apiErrorText } from "~/api/error-text";
+import { apiErrorCode, isApiError, redeemMagicLink } from "@flirtual/api-client";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 import { invalidate, sessionKey, useMutation } from "~/query";
@@ -25,10 +24,7 @@ export const MagicLogin: React.FC<{ token: string; onInvalid: () => void }> = ({
 		},
 		onError: (reason) => {
 			// An expired or used link goes to the regular login without a word.
-			if (apiErrorCode(reason) !== "invalid_token") {
-				const text = apiErrorText(t, reason);
-				if (text) toasts.addError(text);
-			}
+			if (isApiError(reason) && apiErrorCode(reason) !== "invalid_token") void toasts.addError(reason);
 			onInvalid();
 		}
 	});

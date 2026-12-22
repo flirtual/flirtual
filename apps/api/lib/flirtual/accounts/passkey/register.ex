@@ -45,6 +45,6 @@ defmodule Flirtual.Accounts.Passkey.Register do
 
   defp registered(attestation_object, client_data_json, challenge) do
     with {:error, _reason} <- Wax.register(attestation_object, client_data_json, challenge),
-         do: {:error, InvalidInput.exception(field: :attestation_object, code: :invalid_passkey)}
+         do: {:error, InvalidInput.exception(field: :attestation_object, code: :passkey_invalid)}
   end
 end

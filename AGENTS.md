@@ -120,7 +120,13 @@ as it starts, in `entry-late.client.tsx`, and the upload worker with the media p
 its response is lost, and fetches a GET that answered 200 without its body, as iOS sometimes hands
 over, again past the cache. These timings stay inside the package, whose callers never set them.
 
-`apiError`, `apiErrorCode` and `apiErrorMessage` read the errors AshRest answers with.
+Errors carry a `code` and the `fields` it is about, never text: the app words each one from
+`errors.<code>` in `messages/en.json`, and falls back to `errors.internal_server_error`. A new
+code someone can run into needs its English there. Codes name the exact problem, as
+`<field>_<problem>` where there is a field: Ash's own errors answer `biography_required` or
+`display_name_invalid`, and a rule with more to say refuses with `Flirtual.Errors.InvalidInput`
+(or `Failed`) and its own code (`biography_too_short`, `slug_taken`, `premium_required`), since an
+Ash error's `message` never reaches the app. `isApiError` and `apiErrorCode` read them.
 
 ## Data flow
 

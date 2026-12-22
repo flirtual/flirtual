@@ -107,7 +107,7 @@ export const SupportContactForm: FC<SupportContactFormProps> = ({ subject = "", 
 				const size = values.attachments.reduce((total, file) => total + file.size, 0);
 				if (size > maxSupportAttachmentsSize) {
 					setFieldErrors({
-						attachments: [t("errors.must_be_less_than_or_equal_to_{number}", { number: `${maxSupportAttachmentsSize / 1_000_000} MB` })]
+						attachments: [t("errors.attachments_too_large")]
 					});
 					return;
 				}
