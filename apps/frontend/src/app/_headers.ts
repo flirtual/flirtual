@@ -3,6 +3,7 @@
 import { playlistPlatforms } from "~/components/profile/playlist";
 import {
 	apiOrigin,
+	bucketRetainedOrigin,
 	commitId,
 	development,
 	embedOrigin,
@@ -54,6 +55,7 @@ const contentSecurityPolicy: Record<string, Sources> = {
 		"blob:",
 		"data:",
 		...bucketOrigins.map((origin) => new URL(origin).host),
+		bucketRetainedOrigin && new URL(bucketRetainedOrigin).host,
 		// https://www.chargebee.com/docs/billing/2.0/hosted-capabilities/embedded-checkout
 		"*.chargebee.com",
 		"cb-invoice-logos-prod.s3.us-east-1.amazonaws.com",
