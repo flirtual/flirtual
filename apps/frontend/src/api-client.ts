@@ -8,6 +8,7 @@ import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
 import { urls } from "~/urls";
 import { newIdempotencyKey } from "~/utilities";
 
+import { fetchWithBody } from "./api/empty-response";
 import { noteApiRequest } from "./api/keep-alive";
 import { sendRetryingLostWrite } from "./api/retry-write";
 
@@ -20,10 +21,10 @@ async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<R
 	const headers = new Headers(request.headers);
 	if (request.method !== "GET") headers.set("idempotency-key", newIdempotencyKey());
 
-	const response = await sendRetryingLostWrite(new Request(request, {
+	const response = await fetchWithBody(new Request(request, {
 		headers,
 		signal: AbortSignal.any([request.signal, AbortSignal.timeout(ms("30s"))])
-	}), ms("15s"));
+	}), (request) => sendRetryingLostWrite(request, ms("15s")));
 
 	if (response.status === 403) await onForbidden(response);
 	return response;
