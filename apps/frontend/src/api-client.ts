@@ -19,7 +19,7 @@ async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<R
 
 	const request = new Request(input, init);
 	const headers = new Headers(request.headers);
-	if (request.method !== "GET") headers.set("idempotency-key", newIdempotencyKey());
+	if (request.method !== "GET" && !headers.has("idempotency-key")) headers.set("idempotency-key", newIdempotencyKey());
 
 	const response = await fetchWithBody(new Request(request, {
 		headers,

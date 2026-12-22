@@ -883,6 +883,7 @@
 	"saved_connections": "Saved connections",
 	"reactivated_account": "Reactivated account",
 	"deactivated_account": "Deactivated account",
+	"deleted_account": "Deleted account",
 	"saved_notifications": "Saved notification preferences",
 	"removed_item": "Removed {item}",
 	"removed_passkey": "Removed passkey",

@@ -150,6 +150,13 @@ defmodule Flirtual.Accounts.Sessions do
 
   defp recover_method(_token), do: :ok
 
+  def id(token) do
+    case Jwt.peek(token) do
+      {:ok, %{"jti" => jti}} -> jti
+      _ -> nil
+    end
+  end
+
   @doc "Ends the session a token names."
   def finish(token), do: TokenResource.revoke(Token, token, store_all_tokens?: true)
 

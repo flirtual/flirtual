@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { deleteUser } from "@flirtual/api-client";
+import { deleteAccount } from "~/api/delete-account";
 import { activeEntitlements } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormAlternativeActionLink } from "~/components/forms/alt-action-link";
@@ -16,6 +16,7 @@ import { deleteReasonsOptions } from "~/data";
 import { useDevice } from "~/hooks/use-device";
 import { useSession } from "~/hooks/use-session";
 import { useSupport } from "~/hooks/use-support";
+import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
 import { invalidate, sessionKey } from "~/query";
 import { urls } from "~/urls";
@@ -24,6 +25,7 @@ export const DeleteForm: FC = () => {
 	const { native } = useDevice();
 	const { t } = useTranslation();
 	const support = useSupport();
+	const toasts = useToast();
 	const [locale] = useLocale();
 	const { data: deleteReasons } = useSuspenseQuery(deleteReasonsOptions({ locale }));
 
@@ -52,11 +54,16 @@ export const DeleteForm: FC = () => {
 			}}
 			className="flex flex-col gap-8"
 			onSubmit={async ({ currentPassword, ...body }) => {
-				await deleteUser({
-					path: { user_id: user.id },
-					body: { ...body, current_password: currentPassword }
-				});
-				await invalidate({ queryKey: sessionKey() });
+				try {
+					await deleteAccount({
+						path: { user_id: user.id },
+						body: { ...body, current_password: currentPassword }
+					});
+					toasts.add(t("deleted_account"));
+				}
+				finally {
+					await invalidate({ queryKey: sessionKey() });
+				}
 			}}
 		>
 			{({ FormField, fields }) => (

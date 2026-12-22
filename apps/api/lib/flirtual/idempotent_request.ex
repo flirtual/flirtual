@@ -36,7 +36,8 @@ defmodule Flirtual.IdempotentRequest do
   end
 
   @ttl_seconds 60 * 60
-  @abandoned_seconds 60
+  # Must be longer than the 2 minutes the frontend retries an account deletion for.
+  @abandoned_seconds 180
 
   def claim(key, fingerprint) do
     now = DateTime.utc_now(:second)

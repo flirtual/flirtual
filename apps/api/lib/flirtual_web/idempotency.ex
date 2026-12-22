@@ -80,8 +80,9 @@ defmodule FlirtualWeb.Idempotency do
 
   defp scoped_key(conn, key) do
     scope =
-      case conn.assigns[:session] do
-        %{id: id} -> to_string(id)
+      case conn.assigns do
+        %{session: %{id: id}} -> to_string(id)
+        %{ended_session_id: id} when is_binary(id) -> id
         _ -> ""
       end
 
