@@ -6,8 +6,8 @@ import { useInView } from "react-intersection-observer";
 import { useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
-import { listModerationEvents, listReports, reviewModerationEvent, reviewReport } from "@flirtual/api-client";
 import type { ModerationEvent } from "@flirtual/api-client";
+import { listModerationEvents, listReports, reviewModerationEvent, reviewReport } from "@flirtual/api-client";
 import { InputCheckbox, InputLabel, InputSwitch, InputText } from "~/components/inputs";
 import { ModelCard } from "~/components/model-card";
 import { ModerationEntryCard, toModerationEntries } from "~/components/moderation-entry";

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { apiErrorCode, redeemMagicLink } from "@flirtual/api-client";
-import { apiErrorText } from "~/api-client";
+import { apiErrorText } from "~/api/error-text";
 import { useToast } from "~/hooks/use-toast";
 import { useNavigate } from "~/i18n";
 import { invalidate, sessionKey, useMutation } from "~/query";

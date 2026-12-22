@@ -1,8 +1,8 @@
 import type { InfiniteData } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { apiErrorCode, respondToProspect, unmatchUser } from "@flirtual/api-client";
 import type { LikesAndPasses } from "@flirtual/api-client";
+import { apiErrorCode, respondToProspect, unmatchUser } from "@flirtual/api-client";
 import { getLikesSummaryQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { preloadProfile } from "~/components/profile";

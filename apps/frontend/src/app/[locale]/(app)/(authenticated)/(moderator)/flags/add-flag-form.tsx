@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 
-import { createFlag } from "@flirtual/api-client";
 import type { Flag } from "@flirtual/api-client";
+import { createFlag } from "@flirtual/api-client";
 import { searchFlagsQueryKey } from "@flirtual/api-client/react-query";
 import { Form } from "~/components/forms";
 import { FormButton } from "~/components/forms/button";

@@ -12,8 +12,8 @@ import { twMerge } from "tailwind-merge";
 import invariant from "tiny-invariant";
 import { withSuspense } from "with-suspense";
 
-import { listVrChatWorlds } from "@flirtual/api-client";
 import type { ListVrChatWorldsData, VrchatWorld as World } from "@flirtual/api-client";
+import { listVrChatWorlds } from "@flirtual/api-client";
 import { Button } from "~/components/button";
 import {
 	DialogBody,

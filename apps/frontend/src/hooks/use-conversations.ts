@@ -1,8 +1,8 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import type { UseQueryOptions } from "@tanstack/react-query";
 
-import { getConversation, listConversations } from "@flirtual/api-client";
 import type { Conversation as ConversationSummary } from "@flirtual/api-client";
+import { getConversation, listConversations } from "@flirtual/api-client";
 import { getConversationQueryKey } from "@flirtual/api-client/react-query";
 import type { Conversation, ConversationList } from "~/api/conversations";
 import { conversationsKey, invalidate, queryClient, useInfiniteQuery, useQuery } from "~/query";

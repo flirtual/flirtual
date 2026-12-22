@@ -67,7 +67,6 @@ import { absoluteUrl, bucketOrigins, urls } from "./urls";
 
 import "@fontsource-variable/montserrat";
 import "@fontsource-variable/nunito";
-import "./api-client";
 import "./app/index.css";
 
 export const clientMiddleware: Array<Route.ClientMiddlewareFunction> = [

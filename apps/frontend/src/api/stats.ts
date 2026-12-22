@@ -1,5 +1,5 @@
-import { getStat, listStats } from "@flirtual/api-client";
 import type { GetStatResponse } from "@flirtual/api-client";
+import { getStat, listStats } from "@flirtual/api-client";
 
 export type StatFormat = "count" | "percent";
 

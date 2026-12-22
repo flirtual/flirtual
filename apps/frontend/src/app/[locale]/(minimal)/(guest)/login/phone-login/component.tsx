@@ -8,7 +8,7 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { apiErrorCode, sendPhoneCode, signInWithPhone } from "@flirtual/api-client";
-import { apiErrorText } from "~/api-client";
+import { apiErrorText } from "~/api/error-text";
 import { Button } from "~/components/button";
 import { Form, FormButton } from "~/components/forms";
 import { FormInputMessages } from "~/components/forms/input-messages";

@@ -2,15 +2,16 @@
 	"name": "@flirtual/api-client",
 	"private": true,
 	"type": "module",
+	"sideEffects": false,
 	"exports": {
 		".": "./src/index.ts",
-		"./client": "./src/generated/client/index.ts",
 		"./react-query": "./src/generated/@tanstack/react-query.gen.ts"
 	},
 	"scripts": {
 		"generate:api": "openapi-ts",
 		"postinstall": "pnpm generate:api",
 		"build": "tsc",
+		"test": "vitest run",
 		"lint": "oxlint && oxfmt --check",
 		"fmt": "oxfmt"
 	},
@@ -21,7 +22,8 @@
 		"@typescript/native": "catalog:",
 		"oxfmt": "catalog:",
 		"oxlint": "catalog:",
-		"typescript": "catalog:"
+		"typescript": "catalog:",
+		"vitest": "catalog:"
 	},
 	"peerDependencies": {
 		"@tanstack/react-query": "^5.101.2"

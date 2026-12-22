@@ -5,8 +5,8 @@ import { useLocation } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { linkConnectionWithToken, unlinkConnection } from "@flirtual/api-client";
-import { apiErrorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
+import { apiErrorText } from "~/api/error-text";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";
 import { connectionProvider } from "~/features";

@@ -105,13 +105,22 @@ without them `getConfig`'s `support` is false and every support link hides.
 
 ## API client
 
-`packages/api-client` (`@flirtual/api-client`) is the generated client for the REST API: Hey API
-SDK functions and types, with TanStack Query options under `@flirtual/api-client/react-query`.
-It is generated from `apps/api/priv/openapi.json` on install and not committed. The package holds
-no configuration: an app sets its own with `client.setConfig()` at startup (the frontend's
-`src/api-client.ts`), and code that calls as someone else passes its own `client`, as the upload
-worker does with the media pipeline's token. `apiError`, `apiErrorCode` and `apiErrorMessage`
-read the errors AshRest answers with.
+`packages/api-client` (`@flirtual/api-client`) is the generated client for the REST API: Hey API SDK
+and types, with TanStack Query options, generated from `apps/api/priv/openapi.json` on install and
+not committed. How a request is made stays in the package, and what an error means stays in the app,
+whose `onError` hears of every one (a banned account or an unacknowledged warning goes to the
+frontend's `api/account-errors.ts`).
+
+Import functions and types from `@flirtual/api-client` (`skipProspect({ ... })`), and TanStack
+Query's options, keys and mutations from `@flirtual/api-client/react-query` (`listGendersOptions()`,
+`updateProfileMutation()`). They all share one client, which `configureApiClient()` sets up: the app
+as it starts, in `entry-late.client.tsx`, and the upload worker with the media pipeline's token.
+
+`src/fetch.ts` gives up after 30 seconds, sends a write again under the same `idempotency-key` when
+its response is lost, and fetches a GET that answered 200 without its body, as iOS sometimes hands
+over, again past the cache. These timings stay inside the package, whose callers never set them.
+
+`apiError`, `apiErrorCode` and `apiErrorMessage` read the errors AshRest answers with.
 
 ## Data flow
 
@@ -123,8 +132,8 @@ uploads, and `FlirtualWeb.LegacyController`, which serves callers that don't upd
 deploy from the `/v2` routes that replaced theirs; everything else there answers 410.
 
 Apple's `URLSession` loses writes on an idle HTTP/3 connection the network dropped, so the app
-keeps it alive on Apple devices (`api/keep-alive.ts`) and retries a lost `/v2` write once
-(`api/retry-write.ts`, from `src/api-client.ts`), which `FlirtualWeb.Idempotency` replays by
+keeps it alive on Apple devices and sends a lost `/v2` write again (`apple-keep-alive.ts` and `fetch.ts`
+in `packages/api-client/src`), which `FlirtualWeb.Idempotency` replays by
 `idempotency-key` rather than running twice.
 
 ## pnpm workspace

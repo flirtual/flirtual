@@ -41,8 +41,8 @@ import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { createFlag } from "@flirtual/api-client";
 import type { ModerationEvent, Report } from "@flirtual/api-client";
+import { createFlag } from "@flirtual/api-client";
 import type { ProfileImage } from "~/api/user/profile/images";
 import { banReasonsOptions, byId, deleteReasonsOptions, gendersOptions, reportReasonsOptions, warnReasonsOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";

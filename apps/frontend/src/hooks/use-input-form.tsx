@@ -6,9 +6,9 @@ import { entries, fromEntries, toCamelCase } from "remeda";
 import { WretchError } from "wretch/resolver";
 
 import { isApiError } from "@flirtual/api-client";
-import { errorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
 import type { WretchIssue } from "~/api/common";
+import { errorText } from "~/api/error-text";
 import type { FormCaptchaReference } from "~/components/forms/captcha";
 import { FormField } from "~/components/forms/field";
 import type { FormFieldFC } from "~/components/forms/field";

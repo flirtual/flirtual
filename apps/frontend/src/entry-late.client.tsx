@@ -3,9 +3,12 @@ import { StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
 
+import { configureApiClient } from "@flirtual/api-client";
+
 import { setupAnalytics } from "./analytics";
-import { keepApiConnectionAlive } from "./api/keep-alive";
+import { handleAccountErrors } from "./api/account-errors";
 import { reportAppOutdated } from "./capacitor";
+import { apiOrigin } from "./const";
 import { followLaunchDeepLink, openDeepLink } from "./hooks/use-deep-links";
 import { setupMonitoring } from "./monitoring";
 import { clearNativeActions } from "./native-navigation";
@@ -17,13 +20,17 @@ import "./double-tap";
 import "./hooks/use-back-button";
 import "./press";
 
+configureApiClient({
+	origin: apiOrigin,
+	onError: handleAccountErrors
+});
+
 void setupMonitoring();
 void setupAnalytics();
 
 window.addEventListener("unhandledrejection", ({ reason }) => void reportAppOutdated(reason));
 
 clearNativeActions();
-keepApiConnectionAlive();
 void initializeSocialLogin();
 void preloadAll();
 

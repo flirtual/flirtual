@@ -8,7 +8,7 @@ import { useSearchParams } from "react-router";
 import { twMerge } from "tailwind-merge";
 
 import { apiErrorCode, passkeySignInOptions, signInWithPasskey, signInWithPassword } from "@flirtual/api-client";
-import { apiErrorText } from "~/api-client";
+import { apiErrorText } from "~/api/error-text";
 import { ButtonLink } from "~/components/button";
 import { ConnectionError } from "~/components/connection-error";
 import { Form, FormButton } from "~/components/forms";

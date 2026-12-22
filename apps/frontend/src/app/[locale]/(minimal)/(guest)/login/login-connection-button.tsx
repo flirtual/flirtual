@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
 import { signInWithProvider } from "@flirtual/api-client";
-import { apiErrorText } from "~/api-client";
 import { isWretchError } from "~/api/common";
+import { apiErrorText } from "~/api/error-text";
 import { Button } from "~/components/button";
 import { ConnectionMetadata } from "~/connections";
 import type { ConnectionType } from "~/connections";

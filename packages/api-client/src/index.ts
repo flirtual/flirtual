@@ -1,5 +1,5 @@
+export { configureApiClient } from "./configure";
 export * from "./errors";
-export { client } from "./generated/client.gen";
 export * from "./generated/index";
 
 // `T` with the relationships `K` present, as the API sends them when asked to `include` them.

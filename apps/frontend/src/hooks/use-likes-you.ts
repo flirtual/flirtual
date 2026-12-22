@@ -1,8 +1,8 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { useDeferredValue } from "react";
 
-import { listLikes } from "@flirtual/api-client";
 import type { ListLikesResponse } from "@flirtual/api-client";
+import { listLikes } from "@flirtual/api-client";
 import { getLikesSummaryOptions } from "@flirtual/api-client/react-query";
 import type { LikesYouFilters } from "~/matchmaking";
 import {
