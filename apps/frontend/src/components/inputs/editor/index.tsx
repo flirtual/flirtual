@@ -82,7 +82,7 @@ export const InputEditor: React.FC<InputEditorProps> = ({
 				<div className="flex items-center gap-2 font-nunito text-sm">
 					{tooLong && (
 						<span className="text-red-600 dark:text-red-400">
-							{t("errors.should_be_at_most_{count}_character(s)" as never, {
+							{t("errors.text_too_long", {
 								count: maxLength
 							})}
 						</span>

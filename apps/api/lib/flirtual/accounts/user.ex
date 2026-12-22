@@ -20,7 +20,8 @@ defmodule Flirtual.Accounts.User do
     Email,
     EmailLogin,
     Human,
-    Password
+    Password,
+    ServiceAgreement
   }
 
   alias AshAuthentication.AddOn.Confirmation.ConfirmChange
@@ -917,7 +918,7 @@ defmodule Flirtual.Accounts.User do
 
       validate EmailLogin
       validate Human
-      validate argument_equals(:service_agreement, true), message: "must be accepted"
+      validate ServiceAgreement
       validate {Email, rule: :format}
       validate {Email, rule: :allowed}
       validate {Email, rule: :available}, only_when_valid?: true

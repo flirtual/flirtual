@@ -6,7 +6,6 @@ import { talkjsAppId } from "~/const";
 import { theme } from "./theme";
 import type { ThemeCustom } from "./theme";
 
-import "@talkjs/react-components/default.css";
 import "./theme.css";
 
 export interface ChatboxProps {

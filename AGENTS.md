@@ -105,13 +105,29 @@ without them `getConfig`'s `support` is false and every support link hides.
 
 ## API client
 
-`packages/api-client` (`@flirtual/api-client`) is the generated client for the REST API: Hey API
-SDK functions and types, with TanStack Query options under `@flirtual/api-client/react-query`.
-It is generated from `apps/api/priv/open_api.json` on install and not committed. The package holds
-no configuration: an app sets its own with `client.setConfig()` at startup (the frontend's
-`src/api-client.ts`), and code that calls as someone else passes its own `client`, as the upload
-worker does with the media pipeline's token. `apiError`, `apiErrorCode` and `apiErrorMessage`
-read the errors AshRest answers with.
+`packages/api-client` (`@flirtual/api-client`) is the generated client for the REST API: Hey API SDK
+and types, with TanStack Query options, generated from `apps/api/priv/openapi.json` on install and
+not committed. How a request is made stays in the package, and what an error means stays in the app,
+whose `onError` hears of every one (a banned account or an unacknowledged warning goes to the
+frontend's `api/account-errors.ts`).
+
+Import functions and types from `@flirtual/api-client` (`skipProspect({ ... })`), and TanStack
+Query's options, keys and mutations from `@flirtual/api-client/react-query` (`listGendersOptions()`,
+`updateProfileMutation()`). They all share one client, which `configureApiClient()` sets up: the app
+as it starts, in `entry-late.client.tsx`, and the upload worker with the media pipeline's token.
+
+`src/fetch.ts` gives up after 30 seconds, sends a write again under the same `idempotency-key` when
+its response is lost, and fetches a GET that answered 200 without its body, as iOS sometimes hands
+over, again past the cache. It waits up to two minutes for a write the API is still running. These
+timings stay inside the package, whose callers never set them.
+
+Errors carry a `code` and the `fields` it is about, never text: the app words each one from
+`errors.<code>` in `messages/en.json`, and falls back to `errors.internal_server_error`. A new
+code someone can run into needs its English there. Codes name the exact problem, as
+`<field>_<problem>` where there is a field: Ash's own errors answer `biography_required` or
+`display_name_invalid`, and a rule with more to say refuses with `Flirtual.Errors.InvalidInput`
+(or `Failed`) and its own code (`biography_too_short`, `slug_taken`, `premium_required`), since an
+Ash error's `message` never reaches the app. `isApiError` and `apiErrorCode` read them.
 
 ## Data flow
 
@@ -123,8 +139,8 @@ uploads, and `FlirtualWeb.LegacyController`, which serves callers that don't upd
 deploy from the `/v2` routes that replaced theirs; everything else there answers 410.
 
 Apple's `URLSession` loses writes on an idle HTTP/3 connection the network dropped, so the app
-keeps it alive on Apple devices (`api/keep-alive.ts`) and retries a lost `/v2` write once
-(`api/retry-write.ts`, from `src/api-client.ts`), which `FlirtualWeb.Idempotency` replays by
+keeps it alive on Apple devices and sends a lost `/v2` write again (`apple-keep-alive.ts` and `fetch.ts`
+in `packages/api-client/src`), which `FlirtualWeb.Idempotency` replays by
 `idempotency-key` rather than running twice.
 
 ## pnpm workspace
@@ -199,7 +215,7 @@ it in `Data.list`, and the API with `Flirtual.ICU.format/3`.
   it; it's live everywhere once the API deploys. A new field goes in the file's schema first.
 - **Deleting**: remove the entry. Stored rows that still hold its id drop it when they load.
 - **Fields**: everything besides `internal` is sent to clients; `internal` (curated order,
-  legacy ids, game release dates, country names) stays on the server.
+  legacy ids, the date each game was added, country names) stays on the server.
 - **Checks**: `pnpm lint` in `packages/data` checks that every file is formatted, with keys
   sorted and each key or list item on its own line (`pnpm fmt` does both). Every entry is checked
   against its schema (with JSV) when the data compiles, so an entry that doesn't match fails the
@@ -321,5 +337,5 @@ vars, read separately by each app:
   `mix ecto.gen.migration` → edit for a table no resource models yet; then `mix ecto.migrate`
   (no rollbacks).
 - **API contract**: update the API and its callers together.
-  `mix open_api` in `apps/api` rewrites `priv/open_api.json`, and `pnpm generate:api` in
+  `mix open_api` in `apps/api` rewrites `priv/openapi.json`, and `pnpm generate:api` in
   `packages/api-client` regenerates the client from it (`pnpm install` does too).

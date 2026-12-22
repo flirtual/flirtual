@@ -41,8 +41,8 @@ import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
-import { createFlag } from "@flirtual/api-client";
 import type { ModerationEvent, Report } from "@flirtual/api-client";
+import { createFlag } from "@flirtual/api-client";
 import type { ProfileImage } from "~/api/user/profile/images";
 import { banReasonsOptions, byId, deleteReasonsOptions, gendersOptions, reportReasonsOptions, warnReasonsOptions } from "~/data";
 import { useDialog } from "~/hooks/use-dialog";
@@ -52,7 +52,6 @@ import { useUser } from "~/hooks/use-user";
 import { useLocale } from "~/i18n";
 import { invalidate } from "~/query";
 import { urls } from "~/urls";
-import { toCamelObject } from "~/utilities";
 
 import { Button } from "./button";
 import { CopyClick } from "./copy-click";
@@ -577,7 +576,7 @@ function entryImages(entry: ModerationEntry): Array<EntryImage> {
 
 	const images = ids.flatMap((id): Array<EntryImage> => {
 		const found = entry.event.images?.find(({ image }) => image.id === id);
-		const image = found && toCamelObject<ProfileImage>(found.image);
+		const image = found?.image;
 		const source = image && urls.image(image, "profile");
 		const full = image && urls.image(image, "full");
 		if (found && source && full) {

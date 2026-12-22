@@ -26,5 +26,5 @@
   fields with field policies; give each field policy a `description` so the document can say
   who sees the field.
 - Check the written document in CI with `mix ash_rest.open_api <Router> --output <file> --check`.
-- Only errors implementing `AshRest.ToRestError` reach clients in their own words. Implement it
-  for errors meant for clients, and never send a value or query in the message.
+- Only errors implementing `AshRest.ToRestError` reach clients as their own code. Implement it
+  for errors meant for clients, with a `code` they can translate.

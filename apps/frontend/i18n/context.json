@@ -19640,15 +19640,6 @@
 		"tone": "Firm",
 		"hash": "fbe8798d810d85ce"
 	},
-	"flirtual:errors.are_still_associated_with_this_entry": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. Technical database message (multiple related records) that users should rarely see; same English as is_still_associated_with_this_entry.",
-		"hash": "2c5357b40c16feea"
-	},
 	"flirtual:errors.authorize_not_supported": {
 		"group": "errors/connections",
 		"screens": [
@@ -19679,15 +19670,6 @@
 		"element": "error",
 		"description": "Error toast when unblocking a profile fails because that account is deactivated.",
 		"hash": "d4950f48424114ff"
-	},
-	"flirtual:errors.cant_be_blank": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. The field was left empty but is required.",
-		"hash": "99cf6e4221d780d7"
 	},
 	"flirtual:errors.checkout_not_available": {
 		"group": "errors/premium",
@@ -19771,17 +19753,7 @@
 		"description": "Error shown (in a toast, or in red at the top of the login/sign-up page after the redirect back) when logging in, signing up, or linking an account with a third-party provider (Google, Apple, Discord, Meta, VRChat): the provider reports the user's email as unverified, so they must verify it with that provider first.",
 		"hash": "55e49aab1f9f5089"
 	},
-	"flirtual:errors.conversation_not_found": {
-		"group": "errors",
-		"screens": [
-			"/matches",
-			"toast"
-		],
-		"element": "error",
-		"description": "Server error message shown in a red toast or form error list when opening a chat that no longer exists. The parenthesis lists possible reasons: the match was undone, one user blocked the other, deactivated their account, or was suspended.",
-		"hash": "fd9f4008b822255a"
-	},
-	"flirtual:errors.does_not_match_confirmation": {
+	"flirtual:errors.email_does_not_match": {
 		"group": "errors/validation",
 		"screens": [
 			"any form (field error)"
@@ -19819,7 +19791,7 @@
 		"description": "Shown under the new email field when it's identical to the current account email.",
 		"hash": "a3fa4d7305b36719"
 	},
-	"flirtual:errors.email_required": {
+	"flirtual:errors.connection_missing_email": {
 		"group": "errors/connections",
 		"screens": [
 			"/login",
@@ -19871,7 +19843,7 @@
 		"description": "Error toast when the user tries to update their profile location from their device too often (more than 3 times in a week).",
 		"hash": "343db2c267d0d305"
 	},
-	"flirtual:errors.has_already_been_taken": {
+	"flirtual:errors.slug_taken": {
 		"group": "errors/validation",
 		"screens": [
 			"any form (field error)"
@@ -19879,24 +19851,6 @@
 		"element": "error",
 		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. The value must be unique and someone else already uses it (e.g. a username or email).",
 		"hash": "412fbc44920519a9"
-	},
-	"flirtual:errors.has_an_invalid_entry": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For multi-select fields: one of the chosen items isn't an allowed option.",
-		"hash": "e2197fd9b57e9d84"
-	},
-	"flirtual:errors.has_invalid_format": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. The value doesn't match the expected pattern (e.g. a username with disallowed characters).",
-		"hash": "918485e8aa403300"
 	},
 	"flirtual:errors.idempotency_key_reused": {
 		"group": "errors",
@@ -19961,7 +19915,7 @@
 		},
 		"hash": "e2cf76ef35c2a7df"
 	},
-	"flirtual:errors.invalid_gender_selection": {
+	"flirtual:errors.genders_conflict": {
 		"group": "errors/validation",
 		"screens": [
 			"/settings/info",
@@ -19992,7 +19946,7 @@
 		"description": "Shown under the current-password field when a logged-in user confirms a sensitive change (e.g. changing email or password) with the wrong password. \"Log out\" is the app's logout action.",
 		"hash": "a1485efe3b597e96"
 	},
-	"flirtual:errors.invalid_playlist_url": {
+	"flirtual:errors.playlist_invalid": {
 		"group": "errors/validation",
 		"screens": [
 			"/settings/connections"
@@ -20011,7 +19965,7 @@
 		"description": "Error when a login token (from Apple/Google sign-in) fails validation. \"(invalid token)\" is a technical hint for support.",
 		"hash": "6db3fa4757cb63cc"
 	},
-	"flirtual:errors.is_invalid": {
+	"flirtual:errors.invalid_input": {
 		"group": "errors/validation",
 		"screens": [
 			"any form (field error)"
@@ -20019,24 +19973,6 @@
 		"element": "error",
 		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. Catch-all for an unacceptable value.",
 		"hash": "5475a83b9be54962"
-	},
-	"flirtual:errors.is_reserved": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. The value (e.g. a username) is on a blocklist of reserved names and can't be used.",
-		"hash": "b851f614382aeafd"
-	},
-	"flirtual:errors.is_still_associated_with_this_entry": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. Technical database message (single related record) that users should rarely see; same English as the plural-form key are_still_associated_with_this_entry.",
-		"hash": "2c5357b40c16feea"
 	},
 	"flirtual:errors.leaked_password": {
 		"group": "errors/validation",
@@ -20091,7 +20027,7 @@
 		"description": "Error when an Apple/Google sign-in on the mobile app returns without the expected login token. \"(missing token)\" is a technical hint for support.",
 		"hash": "b1c0c5cbd5458b0f"
 	},
-	"flirtual:errors.must_be_a_valid_email_address": {
+	"flirtual:errors.email_invalid": {
 		"group": "errors/validation",
 		"screens": [
 			"/sign-up",
@@ -20101,7 +20037,7 @@
 		"description": "Shown in red under an email address field when the value isn't a valid email address.",
 		"hash": "65f9c6d2e7fc853e"
 	},
-	"flirtual:errors.must_be_accepted": {
+	"flirtual:errors.service_agreement_required": {
 		"group": "errors",
 		"screens": [
 			"/sign-up"
@@ -20111,82 +20047,7 @@
 		"lengthNote": "Short inline field error under a checkbox",
 		"hash": "bfdb2503b0f2e951"
 	},
-	"flirtual:errors.must_be_equal_to_{number}": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For number fields: the value must be exactly this number.",
-		"placeholders": {
-			"number": {
-				"meaning": "Required value",
-				"example": "1"
-			}
-		},
-		"hash": "5b2d57c30d88a2ef"
-	},
-	"flirtual:errors.must_be_greater_than_{number}": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For number fields: the value must be strictly above the limit.",
-		"placeholders": {
-			"number": {
-				"meaning": "Lower limit (exclusive)",
-				"example": "0"
-			}
-		},
-		"hash": "43b8f12ad38514ad"
-	},
-	"flirtual:errors.must_be_greater_than_or_equal_to_{number}": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For number fields: the value is below the minimum allowed.",
-		"placeholders": {
-			"number": {
-				"meaning": "Minimum allowed value (inclusive)",
-				"example": "18"
-			}
-		},
-		"hash": "edf8b33b154ebbc2"
-	},
-	"flirtual:errors.must_be_less_than_{number}": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For number fields: the value must be strictly below the limit.",
-		"placeholders": {
-			"number": {
-				"meaning": "Upper limit (exclusive)",
-				"example": "100"
-			}
-		},
-		"hash": "00ff1c4028542e17"
-	},
-	"flirtual:errors.must_be_less_than_or_equal_to_{number}": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For number fields: the value is above the maximum allowed.",
-		"placeholders": {
-			"number": {
-				"meaning": "Maximum allowed value (inclusive)",
-				"example": "100"
-			}
-		},
-		"hash": "c4b8aa214ed56d68"
-	},
-	"flirtual:errors.must_include_a_non_pronoun_gender": {
+	"flirtual:errors.genders_only_pronouns": {
 		"group": "errors/validation",
 		"screens": [
 			"/settings/info",
@@ -20195,16 +20056,6 @@
 		"element": "error",
 		"description": "Shown under the gender selector when the user picked only pronoun options (e.g. they/them) without an actual gender; matchmaking needs at least one gender.",
 		"hash": "4fbde90eef14aa9b"
-	},
-	"flirtual:errors.native_login_not_supported": {
-		"group": "errors/connections",
-		"screens": [
-			"/login",
-			"toast"
-		],
-		"element": "error",
-		"description": "Error shown (in a toast, or in red at the top of the login/sign-up page after the redirect back) when logging in, signing up, or linking an account with a third-party provider (Google, Apple, Discord, Meta, VRChat): the chosen provider can't be used for sign-in in this app/device.",
-		"hash": "d4cb8f1b2966a8b4"
 	},
 	"flirtual:errors.passkey_login_failed": {
 		"group": "errors/login",
@@ -20318,17 +20169,6 @@
 		"description": "Error toast when unblocking a profile that isn't blocked anymore.",
 		"hash": "64f0974c42e7b867"
 	},
-	"flirtual:errors.prospect_not_found": {
-		"group": "errors",
-		"screens": [
-			"/discover",
-			"toast"
-		],
-		"element": "error",
-		"description": "Error toast when the Undo action in browsing (bringing back the last profile you liked/passed) fails. Legacy key; the current server may not send it.",
-		"tone": "Apologetic, casual",
-		"hash": "7bc888f5c6e4c90c"
-	},
 	"flirtual:errors.provider_not_found": {
 		"group": "errors/connections",
 		"screens": [
@@ -20350,24 +20190,6 @@
 		"description": "Error shown (in a toast, or in red at the top of the login/sign-up page after the redirect back) when logging in, signing up, or linking an account with a third-party provider (Google, Apple, Discord, Meta, VRChat): creating a new Flirtual account from the provider sign-up failed.",
 		"tone": "Apologetic",
 		"hash": "7428890d18a0fa8d"
-	},
-	"flirtual:errors.registration_rate_limit": {
-		"group": "errors/login",
-		"screens": [
-			"/sign-up"
-		],
-		"element": "error",
-		"description": "Error on the account creation page when too many accounts were attempted from the same source.",
-		"hash": "ba72ea4065a17dd1"
-	},
-	"flirtual:errors.report_not_found": {
-		"group": "errors",
-		"screens": [
-			"toast"
-		],
-		"element": "error",
-		"description": "Server error message shown in a red toast or form error list when a moderator acts on a user report that no longer exists (moderator-facing).",
-		"hash": "849fdb61bbb7a182"
 	},
 	"flirtual:errors.request_completed": {
 		"group": "errors",
@@ -20403,76 +20225,7 @@
 		},
 		"hash": "7241c5b9b6c0ad94"
 	},
-	"flirtual:errors.reset_password_rate_limit": {
-		"group": "errors/login",
-		"screens": [
-			"/forgot"
-		],
-		"element": "error",
-		"description": "Error on the password reset request page when too many reset emails were requested.",
-		"hash": "f3d11c37cd23216b"
-	},
-	"flirtual:errors.should_be_{count}_character(s)": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. The text must be exactly this many characters long.",
-		"placeholders": {
-			"count": {
-				"meaning": "Exact number of characters required",
-				"example": "6"
-			}
-		},
-		"hash": "6dcb2612b47c28af"
-	},
-	"flirtual:errors.should_be_at_least_{count}_byte(s)": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. Text is too short. The server counts bytes, but the message deliberately says characters; same English as the character version.",
-		"placeholders": {
-			"count": {
-				"meaning": "Minimum length (technically in bytes, shown to users as characters)",
-				"example": "8"
-			}
-		},
-		"hash": "191dd4987c140ca4"
-	},
-	"flirtual:errors.should_be_at_least_{count}_character(s)": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. Text is too short; 0 or 1 is shown as \"Required\".",
-		"placeholders": {
-			"count": {
-				"meaning": "Minimum number of characters",
-				"example": "8"
-			}
-		},
-		"hash": "191dd4987c140ca4"
-	},
-	"flirtual:errors.should_be_at_most_{count}_byte(s)": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. Text is too long. The server counts bytes, but the message deliberately says characters.",
-		"placeholders": {
-			"count": {
-				"meaning": "Maximum length (technically in bytes, shown to users as characters)",
-				"example": "10000"
-			}
-		},
-		"hash": "aa8aefe00bf26eb3"
-	},
-	"flirtual:errors.should_be_at_most_{count}_character(s)": {
+	"flirtual:errors.text_too_long": {
 		"group": "errors/validation",
 		"screens": [
 			"any form (field error)"
@@ -20486,51 +20239,6 @@
 			}
 		},
 		"hash": "6a70a14866a6fb70"
-	},
-	"flirtual:errors.should_have_{count}_item(s)": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For multi-select fields: exactly this many options must be chosen.",
-		"placeholders": {
-			"count": {
-				"meaning": "Exact number of items that must be selected",
-				"example": "3"
-			}
-		},
-		"hash": "137c3eca8dcac10d"
-	},
-	"flirtual:errors.should_have_at_least_{count}_item(s)": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For multi-select fields (e.g. interest tags): too few options chosen; 0 or 1 is shown as \"Required\".",
-		"placeholders": {
-			"count": {
-				"meaning": "Minimum number of items to select",
-				"example": "3"
-			}
-		},
-		"hash": "83078037a360bfc2"
-	},
-	"flirtual:errors.should_have_at_most_{count}_item(s)": {
-		"group": "errors/validation",
-		"screens": [
-			"any form (field error)"
-		],
-		"element": "error",
-		"description": "Generic validation message shown in red under a form field when the server rejects its value; can appear on any form (sign-up, onboarding, settings). The field it refers to isn't named in the text. For multi-select fields (e.g. interest tags, limit 10): too many options chosen.",
-		"placeholders": {
-			"count": {
-				"meaning": "Maximum number of items allowed",
-				"example": "10"
-			}
-		},
-		"hash": "124a7593b8c9e413"
 	},
 	"flirtual:errors.sms_failed": {
 		"group": "errors/login",
@@ -20562,16 +20270,6 @@
 		"element": "error",
 		"description": "Error shown (in a toast, or in red at the top of the login/sign-up page after the redirect back) when logging in, signing up, or linking an account with a third-party provider (Google, Apple, Discord, Meta, VRChat): a security check on the login redirect failed (state mismatch). The parenthesized part is a short technical hint for support; translating it is fine, but keep it brief.",
 		"hash": "5259da08dff6e8f0"
-	},
-	"flirtual:errors.subscription_not_found": {
-		"group": "errors",
-		"screens": [
-			"/subscription",
-			"toast"
-		],
-		"element": "error",
-		"description": "Error when canceling a Premium subscription fails because no subscription is found. Legacy key; the current server may not send it.",
-		"hash": "b0f1ff791f7baf80"
 	},
 	"flirtual:errors.token_expired": {
 		"group": "errors/connections",

@@ -5,7 +5,7 @@ defmodule FlirtualWeb.IdempotencyTest do
   import Plug.Test
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{IdempotentRequest, Repo}
+  alias Flirtual.Repo
   alias FlirtualWeb.Idempotency
 
   @key "0123456789abcdef0123456789abcdef"
@@ -55,16 +55,6 @@ defmodule FlirtualWeb.IdempotencyTest do
     assert second.resp_body =~ "request_in_progress"
   end
 
-  test "a first request that never answered is taken over" do
-    refute request().halted
-
-    Repo.update_all(IdempotentRequest,
-      set: [created_at: DateTime.add(DateTime.utc_now(:second), -120)]
-    )
-
-    refute request().halted
-  end
-
   test "a key reused for another request is refused" do
     request() |> respond(200)
 
@@ -96,7 +86,7 @@ defmodule FlirtualWeb.IdempotencyTest do
     other =
       json_conn(:post, %{"bio" => "hello"})
       |> put_req_header("idempotency-key", @key)
-      |> assign(:session, %{id: "another-session"})
+      |> assign(:session_token, "another-session")
       |> Idempotency.call([])
 
     refute other.halted
@@ -128,5 +118,38 @@ defmodule FlirtualWeb.IdempotencyTest do
     assert {first.status, get_resp_header(first, "idempotent-replayed"), second.status,
             get_resp_header(second, "idempotent-replayed"), second.resp_body == first.resp_body} ==
              {200, [], 200, ["true"], true}
+  end
+
+  test "a retried account deletion is told it went through, and only by its own session" do
+    user = Flirtual.Test.Profiles.insert_user("deleted-once")
+
+    [cookie, other_cookie] =
+      for _ <- 1..2 do
+        token = Flirtual.Test.Accounts.session!(user).token
+
+        %{"session" => %{value: cookie}} =
+          conn(:get, "/v2/session")
+          |> init_test_session(user_token: token)
+          |> FlirtualWeb.Endpoint.call([])
+          |> Map.fetch!(:resp_cookies)
+
+        cookie
+      end
+
+    delete = fn cookie, key ->
+      conn =
+        conn(:delete, "/v2/users/#{user.id}", ~s({"reason":"bad_matches"}))
+        |> put_req_header("content-type", "application/json")
+        |> put_req_header("idempotency-key", key)
+        |> put_req_cookie("session", cookie)
+        |> FlirtualWeb.Endpoint.call([])
+
+      {conn.status, get_resp_header(conn, "idempotent-replayed")}
+    end
+
+    assert delete.(cookie, @key) == {204, []}
+    assert delete.(cookie, @key) == {204, ["true"]}
+    assert {401, []} = delete.(other_cookie, @key)
+    assert {401, []} = delete.(cookie, String.reverse(@key))
   end
 end

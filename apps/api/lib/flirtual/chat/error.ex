@@ -38,8 +38,7 @@ defmodule Flirtual.Chat.Error do
     def to_rest_error(%{reason: reason}) do
       %AshRest.Error{
         status: Map.get(@statuses, reason, 400),
-        code: Atom.to_string(reason),
-        message: reason |> Atom.to_string() |> String.replace("_", " ") |> String.capitalize()
+        code: Atom.to_string(reason)
       }
     end
   end

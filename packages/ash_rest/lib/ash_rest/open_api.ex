@@ -582,14 +582,13 @@ defmodule AshRest.OpenApi do
       type: :object,
       properties: %{
         code: %{type: :string},
-        message: %{type: :string},
         fields: %{type: :array, items: %{type: :string}},
         id: %{
           type: :string,
           description: "Sent with an error the server logged instead of describing it."
         }
       },
-      required: [:code, :message, :fields]
+      required: [:code, :fields]
     }
 
     %{

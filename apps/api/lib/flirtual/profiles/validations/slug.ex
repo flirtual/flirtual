@@ -18,9 +18,9 @@ defmodule Flirtual.Profiles.Validations.Slug do
     with true <- Ash.Changeset.changing_attribute?(changeset, :slug),
          slug when is_binary(slug) <- Ash.Changeset.get_attribute(changeset, :slug) do
       cond do
-        not String.match?(slug, ~r/^[a-zA-Z0-9_]{3,20}$/) -> error(:has_invalid_format)
-        taken?(slug, changeset.data.user_id) -> error(:has_already_been_taken)
-        Flirtual.Moderation.get_flag!(:username, slug) -> error(:has_already_been_taken)
+        not String.match?(slug, ~r/^[a-zA-Z0-9_]{3,20}$/) -> error(:slug_invalid)
+        taken?(slug, changeset.data.user_id) -> error(:slug_taken)
+        Flirtual.Moderation.get_flag!(:username, slug) -> error(:slug_taken)
         true -> :ok
       end
     else

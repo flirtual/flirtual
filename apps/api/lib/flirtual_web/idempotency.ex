@@ -27,22 +27,22 @@ defmodule FlirtualWeb.Idempotency do
         {:error, :in_progress} ->
           conn
           |> put_resp_header("retry-after", "1")
-          |> refuse(409, "request_in_progress", "The first attempt is still running")
+          |> refuse(409, "request_in_progress")
 
         {:error, :completed} ->
-          refuse(conn, 409, "request_completed", "The first attempt changed the session")
+          refuse(conn, 409, "request_completed")
 
         {:error, :reused} ->
-          refuse(conn, 422, "idempotency_key_reused", "The key was used for another request")
+          refuse(conn, 422, "idempotency_key_reused")
       end
     else
       _ -> conn
     end
   end
 
-  defp refuse(conn, status, code, message) do
+  defp refuse(conn, status, code) do
     {status, body} =
-      AshRest.Error.response(%AshRest.Error{status: status, code: code, message: message})
+      AshRest.Error.response(%AshRest.Error{status: status, code: code})
 
     conn |> put_status(status) |> Phoenix.Controller.json(body) |> halt()
   end
@@ -78,15 +78,9 @@ defmodule FlirtualWeb.Idempotency do
 
   defp storable?(_), do: false
 
-  defp scoped_key(conn, key) do
-    scope =
-      case conn.assigns[:session] do
-        %{id: id} -> to_string(id)
-        _ -> ""
-      end
-
-    :crypto.hash(:sha256, [scope, ":", key])
-  end
+  # By the cookie's token rather than its session, which deleting an account ends.
+  defp scoped_key(conn, key),
+    do: :crypto.hash(:sha256, [conn.assigns[:session_token] || "", ":", key])
 
   defp fingerprint(conn) do
     request = {conn.method, conn.request_path, conn.query_string, conn.body_params}

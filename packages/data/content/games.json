@@ -59,6 +59,15 @@
 		"pcvr": "https://store.steampowered.com/app/1909820/ALTAIR_BREAKER/",
 		"psvr": "https://store.playstation.com/product/UP3363-PPSA09498_00-ALTAIRBREAKERUS0"
 	},
+	"altspacevr": {
+		"crossplay": ["pcvr", "horizon", "frame"],
+		"frame": "https://store.steampowered.com/app/5289710/AltspaceVR/",
+		"horizon": "https://www.meta.com/experiences/altspacevr/2432735420542711/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/5289710/AltspaceVR/"
+	},
 	"alvo": {
 		"crossplay": ["pcvr", "horizon", "pico", "psvr"],
 		"horizon": "https://www.meta.com/experiences/alvo/6937410016334124/",
@@ -91,6 +100,7 @@
 		"psvr": "https://store.playstation.com/product/UP5843-PPSA19291_00-0612081269240921"
 	},
 	"animal_company": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/animal-company/7190422614401072/",
 		"internal": {
 			"added": "2024-12-06",
@@ -174,6 +184,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/1199"
 	},
 	"band_space": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/band-space/26019802470968635/",
 		"internal": {
 			"added": "2024-12-06",
@@ -191,6 +202,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/7506103671378280504"
 	},
 	"barbaria": {
+		"crossplay": ["pcvr", "horizon", "psvr"],
 		"horizon": "https://www.meta.com/experiences/barbaria/5296016923775393/",
 		"internal": {
 			"legacy_id": "ZGLXgRN6WxdFXtn7PbuoMg"
@@ -206,6 +218,7 @@
 		"pcvr": "https://basisvr.org/"
 	},
 	"battle_talent": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/battle-talent/8752849024786000/",
 		"internal": {
 			"added": "2025-06-17",
@@ -215,6 +228,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/7275611313856921654"
 	},
 	"battlegroupvr": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/battlegroupvr/4459505850829471/",
 		"internal": {
 			"legacy_id": "tLfA6XspAcvCaQK6XC8mfT"
@@ -254,6 +268,7 @@
 		}
 	},
 	"bigscreen": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/bigscreen-beta/2497738113633933/",
 		"internal": {
 			"legacy_id": "GhScLf7QXNJa2GrZjWVk49"
@@ -297,8 +312,7 @@
 		"horizon": "https://www.meta.com/experiences/block-buster/4310142359062337/",
 		"internal": {
 			"legacy_id": "EaU8Vg4zaXw4h6BdAxqUCW"
-		},
-		"pcvr": "https://store.steampowered.com/app/2508100/Block_Buster/"
+		}
 	},
 	"bounce_shot": {
 		"horizon": "https://www.meta.com/experiences/bounce-shot/5315620021784200/",
@@ -308,6 +322,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/7200144186786545669"
 	},
 	"boxing_underdog": {
+		"crossplay": ["pcvr", "horizon", "frame"],
 		"frame": "https://store.steampowered.com/app/2521800/Boxing_Underdog/",
 		"horizon": "https://www.meta.com/experiences/boxing-underdog/25383077251307938/",
 		"internal": {
@@ -324,6 +339,7 @@
 		"pcvr": "https://www.meta.com/experiences/pcvr/brass-tactics/1101975213197949/"
 	},
 	"brazen_blaze": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/brazen-blaze-3vs3-brawl-arena/7109109785811976/",
 		"internal": {
 			"legacy_id": "j8VAyoKBqpAKLoGYZBpvA9"
@@ -359,6 +375,12 @@
 		"pcvr": "https://store.steampowered.com/app/1947070/Broken_Edge/",
 		"psvr": "https://store.playstation.com/product/UP4773-PPSA16771_00-0683240041941835"
 	},
+	"buildworks": {
+		"horizon": "https://www.meta.com/experiences/buildworks-vr/1324553347412372/",
+		"internal": {
+			"added": "2026-12-21"
+		}
+	},
 	"cards_and_tankards": {
 		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/cards-tankards/3073319699437112/",
@@ -374,13 +396,36 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/1489630/Carrier_Command_2/"
 	},
+	"carx_drift_racing_online_2": {
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/1826420/CarX_Drift_Racing_Online_2/"
+	},
 	"catan": {
+		"crossplay": ["pcvr", "horizon", "psvr"],
 		"horizon": "https://www.meta.com/experiences/catan-vr/3882524545155280/",
 		"internal": {
 			"legacy_id": "TSCWbVuxyUkZtra7atqPB9"
 		},
 		"pcvr": "https://store.steampowered.com/app/857680/Catan_VR/",
 		"psvr": "https://store.playstation.com/product/UP2294-CUSA14126_00-CATANVRPSVRE7001"
+	},
+	"catto_pew_pew": {
+		"horizon": "https://www.meta.com/experiences/catto-pew-pew/8363022260482165/",
+		"internal": {
+			"added": "2026-12-21"
+		}
+	},
+	"cave_crave": {
+		"crossplay": ["pcvr", "horizon"],
+		"horizon": "https://www.meta.com/experiences/cave-crave/7527722310622065/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/3929970/Cave_Crave_VR/",
+		"pico": "https://store-global.picoxr.com/global/detail/1/7622972597738913845",
+		"psvr": "https://store.playstation.com/concept/10013706"
 	},
 	"chained_escape": {
 		"horizon": "https://www.meta.com/experiences/chained-escape/23907847868803362/",
@@ -391,6 +436,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/7542742464608616504"
 	},
 	"chess_club": {
+		"androidxr": "https://play.google.com/store/apps/details?id=com.odders.livechess",
 		"horizon": "https://www.meta.com/experiences/chess-club/5353996901307344/",
 		"internal": {
 			"legacy_id": "f5zwQJNjEHehfvaxmSL9Za"
@@ -448,6 +494,7 @@
 		"vive": "https://www.viveport.com/apps/d3e9ff04-f646-471f-8602-21795e3045ad"
 	},
 	"cluster": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/cluster/4178943235565629/",
 		"internal": {
 			"curated": 5,
@@ -464,6 +511,8 @@
 		"pcvr": "https://store.steampowered.com/app/963930/Contractors/"
 	},
 	"contractors_showdown": {
+		"crossplay": ["pcvr", "horizon"],
+		"horizon": "https://www.meta.com/experiences/contractors-showdown-exfilzone/4963431797114722/",
 		"internal": {
 			"legacy_id": "cQUv4XrTKKAcrak34Tvjpc"
 		},
@@ -502,6 +551,7 @@
 		"psvr": "https://store.playstation.com/product/UP2292-CUSA12801_00-CR1RELEASE000001"
 	},
 	"crime_shop_simulator": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/crime-shop-simulator-a-prison-boss-game/6710396435653866/",
 		"internal": {
 			"added": "2025-11-14",
@@ -537,6 +587,16 @@
 		"pcvr": "https://store.steampowered.com/app/3285300/Crowbar_Climber/",
 		"pico": "https://store-global.picoxr.com/global/detail/1/7527200899484237830"
 	},
+	"crystal_commanders": {
+		"androidxr": "https://play.google.com/store/apps/details?id=com.db.basecamp",
+		"crossplay": ["pcvr", "frame"],
+		"frame": "https://store.steampowered.com/app/4390380/Crystal_Commanders/",
+		"horizon": "https://www.meta.com/experiences/crystal-commanders/24406315732346709/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/4390380/Crystal_Commanders/"
+	},
 	"cybrix": {
 		"horizon": "https://www.meta.com/experiences/cybrix/4625005897550253/",
 		"internal": {
@@ -561,6 +621,7 @@
 		"pcvr": "https://store.steampowered.com/app/2485000/Darksword_Battle_Eternity/"
 	},
 	"davigo": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/davigo/6244027602378363/",
 		"internal": {
 			"legacy_id": "rFXCdJEuaD5b6SiiQWdYgi"
@@ -594,6 +655,7 @@
 		"psvr": "https://store.playstation.com/product/UB0081-PPSA32691_00-0024682326322696"
 	},
 	"death_lap": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/death-lap/1954488057986071/",
 		"internal": {
 			"legacy_id": "gnZzXhApVnhpLH4SAAuxBR"
@@ -665,6 +727,8 @@
 		"pcvr": "https://www.meta.com/experiences/pcvr/digigods/6859397944122034/"
 	},
 	"dimensional_double_shift": {
+		"androidxr": "https://play.google.com/store/apps/details?id=com.owlchemylabs.coral",
+		"crossplay": ["horizon", "frame", "androidxr"],
 		"frame": "https://store.steampowered.com/app/4738640/Dimensional_Double_Shift/",
 		"horizon": "https://www.meta.com/experiences/dimensional-double-shift/4449903565103159/",
 		"internal": {
@@ -695,6 +759,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/4423"
 	},
 	"dragon_fist": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/dragon-fist-vr-kung-fu/5075285115918784/",
 		"internal": {
 			"legacy_id": "dprz2Fy5RkZ9xMtv3u7hp5"
@@ -711,6 +776,7 @@
 		"pcvr": "https://store.steampowered.com/app/3843700/Dread_Meridian/"
 	},
 	"drop_dead_dual_strike": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/drop-dead-dual-strike-edition/1935017546592600/",
 		"internal": {
 			"legacy_id": "JMcgrsasKgQ4n5LiHNsaHG"
@@ -725,7 +791,8 @@
 			"legacy_id": "PWXhBhetZzxgsfyuTyWGvM"
 		},
 		"pcvr": "https://store.steampowered.com/app/3516890/Drop_Dead_The_Cabin/",
-		"pico": "https://store-global.picoxr.com/global/detail/1/7139825908231307269"
+		"pico": "https://store-global.picoxr.com/global/detail/1/7139825908231307269",
+		"psvr": "https://store.playstation.com/concept/10020221"
 	},
 	"drunkn_bar_fight": {
 		"androidxr": "https://play.google.com/store/apps/details?id=com.themunky.drunknbarfightAndroidXR",
@@ -815,6 +882,12 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/1444",
 		"psvr": "https://store.playstation.com/product/UP5207-PPSA09660_00-EPICROLLCOASTERS"
 	},
+	"escape_simulator_2": {
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/2879840/Escape_Simulator_2/"
+	},
 	"espire_2_stealth_operatives": {
 		"horizon": "https://www.meta.com/experiences/espire-2-stealth-operatives/3529713943716002/",
 		"internal": {
@@ -886,6 +959,7 @@
 		"psvr": "https://store.playstation.com/product/UP9000-CUSA09831_00-FIREWALL00000000"
 	},
 	"first_person_tennis": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/first-person-tennis-the-real-tennis-simulator/6119989094742166/",
 		"internal": {
 			"legacy_id": "YR6BMd4YhdY8prtgqiiYt4"
@@ -930,6 +1004,7 @@
 		"psvr": "https://store.playstation.com/concept/10018044"
 	},
 	"forevr_bowl": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/forevr-bowl/3420508614708029/",
 		"internal": {
 			"legacy_id": "Lp5SSmGdQbko5nLdtdsjPK"
@@ -953,6 +1028,7 @@
 		}
 	},
 	"forevr_pool": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/forevr-pool/4760607174068295/",
 		"internal": {
 			"legacy_id": "ARJTLv5p7uxqtuJ4Zw3Vwn"
@@ -1036,6 +1112,20 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/7294560799153209349",
 		"psvr": "https://store.playstation.com/product/UP7408-PPSA24677_00-0720696502679415"
 	},
+	"ghosts_of_tabor_fury": {
+		"horizon": "https://www.meta.com/experiences/ghosts-of-tabor-fury/32730785543173276/",
+		"internal": {
+			"added": "2026-12-21"
+		}
+	},
+	"ghosts_of_tabor_legacy": {
+		"crossplay": ["pcvr", "horizon"],
+		"horizon": "https://www.meta.com/experiences/ghosts-of-tabor-legacy/964643299532542/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/4836070/Ghosts_of_Tabor_LEGACY/"
+	},
 	"glassbreakers_champions_of_moss": {
 		"crossplay": ["pcvr", "horizon", "frame", "vision"],
 		"frame": "https://store.steampowered.com/app/887330/Glassbreakers_Champions_of_Moss/",
@@ -1054,6 +1144,7 @@
 		}
 	},
 	"golf_5": {
+		"crossplay": ["pcvr", "horizon", "pico"],
 		"horizon": "https://www.meta.com/experiences/golf-5/4113720305326115/",
 		"internal": {
 			"legacy_id": "UaYWH2QPYGbKGc4YVfkm9e"
@@ -1094,6 +1185,12 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/1701130/GRAB/",
 		"pico": "https://store-global.picoxr.com/global/detail/1/3605"
+	},
+	"gran_turismo_7": {
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"psvr": "https://store.playstation.com/concept/10000956"
 	},
 	"grapple_tournament": {
 		"crossplay": ["pcvr", "horizon"],
@@ -1161,6 +1258,7 @@
 		}
 	},
 	"half_plus_half": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/half-half/2035353573194060/",
 		"internal": {
 			"legacy_id": "ZTJnqN7w9NDaeEcaRF2w3g"
@@ -1219,25 +1317,12 @@
 		"pcvr": "https://store.steampowered.com/app/2777220/Human_Fall_Flat_VR/",
 		"psvr": "https://store.playstation.com/product/UP4395-PPSA22811_00-HUMANFALLFLAT0VR"
 	},
-	"hyper_dash": {
-		"crossplay": ["pcvr", "pico", "vive"],
-		"horizon": "https://www.meta.com/experiences/hyper-dash/3070239359662935/",
-		"internal": {
-			"legacy_id": "HiPFU76JUxsbmiFNjR5JXf"
-		},
-		"pcvr": "https://store.steampowered.com/app/1386890/Hyper_Dash/",
-		"pico": "https://store-global.picoxr.com/global/detail/1/2129",
-		"vive": "https://www.viveport.com/apps/4fa85736-a429-4767-97a6-332615d48a49"
-	},
 	"i_am_cat": {
 		"horizon": "https://www.meta.com/experiences/i-am-cat/6061406827268889/",
 		"internal": {
 			"added": "2025-06-17",
 			"legacy_id": "CgnV68Gk32JuSFJHvyiwtM"
-		},
-		"pcvr": "https://store.steampowered.com/app/3016840/I_Am_Cat/",
-		"pico": "https://store-global.picoxr.com/global/detail/1/7475335600636198967",
-		"psvr": "https://store.playstation.com/product/UB1027-PPSA25041_00-0129055730840630"
+		}
 	},
 	"i_fetch_rocks": {
 		"crossplay": ["pcvr", "horizon"],
@@ -1347,7 +1432,7 @@
 		}
 	},
 	"just_hoops": {
-		"crossplay": ["pcvr", "horizon", "pico", "vision", "psvr"],
+		"crossplay": ["pcvr", "horizon", "pico", "psvr"],
 		"horizon": "https://www.meta.com/experiences/just-hoops/4038407439503919/",
 		"internal": {
 			"added": "2024-12-21",
@@ -1355,8 +1440,7 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/1633080/JUST_HOOPS/",
 		"pico": "https://store-global.picoxr.com/global/detail/1/2657",
-		"psvr": "https://store.playstation.com/concept/10003253",
-		"vision": "https://apps.apple.com/app/just-hoops/id6474666203?platform=vision"
+		"psvr": "https://store.playstation.com/concept/10003253"
 	},
 	"killing_floor_incursion": {
 		"internal": {
@@ -1371,6 +1455,12 @@
 			"legacy_id": "6jaR2MaS3zCefnHmLan6DV"
 		},
 		"pcvr": "https://store.steampowered.com/app/471660/Kingspray_Graffiti_VR/"
+	},
+	"korea_il_2_series": {
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/247970/Korea_IL2_Series/"
 	},
 	"labyrinthine": {
 		"crossplay": ["pcvr"],
@@ -1411,6 +1501,7 @@
 	},
 	"lumines_arise": {
 		"crossplay": ["pcvr", "psvr"],
+		"horizon": "https://www.meta.com/experiences/lumines-arise/2969382033405978/",
 		"internal": {
 			"added": "2025-11-14",
 			"legacy_id": "s9BEJJCYmBEdvZot73DpU8"
@@ -1419,6 +1510,10 @@
 		"psvr": "https://store.playstation.com/product/UP0751-PPSA27236_00-LUMINESARISE0001"
 	},
 	"mahjong_space": {
+		"androidxr": "https://play.google.com/store/apps/details?id=gg.Boxtree.MahjongSpace",
+		"crossplay": ["horizon", "frame", "androidxr", "vision"],
+		"frame": "https://store.steampowered.com/app/5601410/Mahjong_Space/",
+		"horizon": "https://www.meta.com/experiences/mahjong-space/2589975334816815/",
 		"internal": {
 			"legacy_id": "XDtbVnYqYaUq9DuMdxj5da"
 		},
@@ -1434,11 +1529,30 @@
 		"pcvr": "https://store.steampowered.com/app/2409260/Mannequin/"
 	},
 	"marineverse_sailing_club": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/marineverse-sailing-club/2465388190184288/",
 		"internal": {
 			"legacy_id": "bQfJUMuUR2sR7mVcNCDk7a"
 		},
 		"pcvr": "https://store.steampowered.com/app/1035320/MarineVerse_Sailing_Club/"
+	},
+	"martian_attack": {
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"vision": "https://apps.apple.com/app/id6759349472?platform=vision"
+	},
+	"match_point_tennis": {
+		"horizon": "https://www.meta.com/experiences/match-point-tennis/4182698635109247/",
+		"internal": {
+			"added": "2026-12-21"
+		}
+	},
+	"medieval_dynasty": {
+		"horizon": "https://www.meta.com/experiences/medieval-dynasty-new-settlement/5900444653303887/",
+		"internal": {
+			"added": "2026-12-21"
+		}
 	},
 	"merlins_chess": {
 		"horizon": "https://www.meta.com/experiences/merlins-chess/8016743778416709/",
@@ -1498,15 +1612,15 @@
 			"legacy_id": "dXbVxiHPTDPRnCiyBnXWY3"
 		},
 		"pcvr": "https://store.steampowered.com/app/1931240/MOTHERGUNSHIP_FORGE/",
-		"pico": "https://store-global.picoxr.com/global/detail/1/7379996198284967942"
+		"pico": "https://store-global.picoxr.com/global/detail/1/7379996198284967942",
+		"psvr": "https://store.playstation.com/concept/10020379"
 	},
 	"motox": {
 		"horizon": "https://www.meta.com/experiences/motox/5754014731339882/",
 		"internal": {
 			"added": "2025-06-17",
 			"legacy_id": "YX8XwXs45gnHbLKEzDoUE3"
-		},
-		"pcvr": "https://store.steampowered.com/app/1787800/MotoX/"
+		}
 	},
 	"mozilla_hubs": {
 		"internal": {
@@ -1559,6 +1673,14 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/2729480/NightClub_Simulator/"
 	},
+	"no_mans_sky": {
+		"crossplay": ["pcvr", "psvr"],
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/275850/No_Mans_Sky/",
+		"psvr": "https://store.playstation.com/concept/216600"
+	},
 	"no_more_rainbows": {
 		"androidxr": "https://play.google.com/store/apps/details?id=com.squido.nmr",
 		"crossplay": ["pcvr", "horizon", "pico", "androidxr", "psvr"],
@@ -1571,6 +1693,7 @@
 		"psvr": "https://store.playstation.com/product/UP7413-PPSA19806_00-0634319425921388"
 	},
 	"nock": {
+		"crossplay": ["pcvr", "horizon", "pico", "psvr"],
 		"horizon": "https://www.meta.com/experiences/nock-bow-arrow-soccer/5157404804284116/",
 		"internal": {
 			"legacy_id": "ynW2JCRLR4X9oU6Kqj7LKY"
@@ -1626,18 +1749,16 @@
 		"internal": {
 			"added": "2024-12-06",
 			"legacy_id": "Md756VHbDQh8ytWLoMiU8B"
-		},
-		"pcvr": "https://store.steampowered.com/app/4930580/Paintball_Playground_VR/"
+		}
 	},
 	"painting": {
 		"horizon": "https://www.meta.com/experiences/painting-vr/3106117596158066/",
 		"internal": {
 			"legacy_id": "tr7gmQpLb4f2EUDGg4GdKL"
-		},
-		"pcvr": "https://store.steampowered.com/app/1905940/Painting_VR/",
-		"pico": "https://store-global.picoxr.com/global/detail/1/7091488835762159621"
+		}
 	},
 	"paradiddle": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/paradiddle/5719805344724551/",
 		"internal": {
 			"legacy_id": "4TPmwvW8y9xw7AiUuWtp2m"
@@ -1654,6 +1775,7 @@
 		}
 	},
 	"patchworld": {
+		"crossplay": ["pcvr", "pico"],
 		"internal": {
 			"legacy_id": "ucFdaZAkrrAjRLkj7KDbPB"
 		},
@@ -1661,6 +1783,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/7195596911028568070"
 	},
 	"path_of_the_warrior": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/path-of-the-warrior/2032870023439846/",
 		"internal": {
 			"legacy_id": "ZCodFBajjKVX6xnq6zhesg"
@@ -1688,6 +1811,15 @@
 			"legacy_id": "mHF6zQZ3tbVe9iYjGuzAPK"
 		},
 		"pcvr": "https://store.steampowered.com/app/218620/PAYDAY_2/"
+	},
+	"payday_aces_high": {
+		"crossplay": ["pcvr", "horizon", "frame"],
+		"frame": "https://store.steampowered.com/app/3456660/PAYDAY_Aces_High/",
+		"horizon": "https://www.meta.com/experiences/payday-aces-high/9059428207447106/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/3456660/PAYDAY_Aces_High/"
 	},
 	"penguin_paradise": {
 		"horizon": "https://www.meta.com/experiences/penguin-paradise/5817303821616533/",
@@ -1745,6 +1877,15 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/1918590/PlanetA/"
 	},
+	"plastic_battlegrounds": {
+		"crossplay": ["pcvr", "horizon", "frame"],
+		"frame": "https://store.steampowered.com/app/3384090/Plastic_Battlegrounds/",
+		"horizon": "https://www.meta.com/experiences/plastic-battlegrounds/7796723770415439/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/3384090/Plastic_Battlegrounds/"
+	},
 	"poker": {
 		"horizon": "https://www.meta.com/experiences/poker-vr-w-slots-and-blackjack/2257223740990488/",
 		"internal": {
@@ -1759,6 +1900,7 @@
 		"pcvr": "https://store.steampowered.com/app/2336430/PoligonVR/"
 	},
 	"population_one": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/population-one/2564158073609422/",
 		"internal": {
 			"legacy_id": "HF4tppeRywmq9oWsR2GyMg"
@@ -1771,6 +1913,14 @@
 			"legacy_id": "oysKPjuBR4cKeksTJBh5cm"
 		}
 	},
+	"premier_league_player": {
+		"androidxr": "https://play.google.com/store/apps/details?id=com.Rezzil.PremierLeaguePlayer",
+		"horizon": "https://www.meta.com/experiences/premier-league-player-football-soccer/6442996282466138/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pico": "https://store-global.picoxr.com/global/detail/1/7441213791112773687"
+	},
 	"premium_bowling": {
 		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/premium-bowling/2773034772778845/",
@@ -1780,6 +1930,7 @@
 		"pcvr": "https://store.steampowered.com/app/898580/Premium_Bowling/"
 	},
 	"project_terminus": {
+		"crossplay": ["pcvr", "horizon", "pico"],
 		"horizon": "https://www.meta.com/experiences/project-terminus-vr/4243111539050423/",
 		"internal": {
 			"legacy_id": "84LTttUvpxL9Qnp7SRRjcc"
@@ -1802,7 +1953,7 @@
 		"pcvr": "https://store.steampowered.com/app/800390/Puppet_Fever/"
 	},
 	"puzzling_places": {
-		"crossplay": ["pcvr", "horizon", "frame", "pico", "vive", "vision", "psvr"],
+		"crossplay": ["pcvr", "horizon", "frame", "pico", "vive", "psvr"],
 		"frame": "https://store.steampowered.com/app/3530820/Puzzling_Places__3D_Jigsaw_Sim/",
 		"horizon": "https://www.meta.com/experiences/puzzling-places/3931148300302917/",
 		"internal": {
@@ -1811,10 +1962,10 @@
 		"pcvr": "https://store.steampowered.com/app/3530820/Puzzling_Places__3D_Jigsaw_Sim/",
 		"pico": "https://store-global.picoxr.com/global/detail/1/2870",
 		"psvr": "https://store.playstation.com/product/UP6978-PPSA14219_00-0930814246230118",
-		"vision": "https://apps.apple.com/app/puzzling-places/id6473639841?platform=vision",
 		"vive": "https://www.viveport.com/apps/76aff4e5-6695-415f-a732-6526c03488fc"
 	},
 	"raccoon_lagoon": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/raccoon-lagoon/1903584373052985/",
 		"internal": {
 			"legacy_id": "VAXHujeaGhwJspxF7WzkFA"
@@ -1869,6 +2020,7 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/7123513493034336262"
 	},
 	"real_vr_fishing": {
+		"androidxr": "https://play.google.com/store/apps/details?id=com.DevsUnitedGames.RealVrFishing",
 		"crossplay": ["pcvr", "frame"],
 		"frame": "https://store.steampowered.com/app/1266470/Real_VR_Fishing/",
 		"horizon": "https://www.meta.com/experiences/real-vr-fishing/2582932495064035/",
@@ -1922,6 +2074,7 @@
 		"pcvr": "https://store.steampowered.com/app/2937440/Rival_Stars_Horse_Racing_VR_Edition/"
 	},
 	"roblox": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/roblox/5804350719675181/",
 		"internal": {
 			"curated": 4,
@@ -1930,6 +2083,7 @@
 		"pcvr": "https://help.roblox.com/hc/articles/208260046-Setting-up-VR-for-Roblox"
 	},
 	"roboquest": {
+		"crossplay": ["pcvr", "horizon", "psvr"],
 		"horizon": "https://www.meta.com/experiences/roboquest-vr/9269393463181825/",
 		"internal": {
 			"added": "2026-07-29",
@@ -2025,15 +2179,6 @@
 			"legacy_id": "tFd3LWWTn5zzRrkxKboBuh"
 		}
 	},
-	"silent_north": {
-		"crossplay": ["pcvr", "horizon"],
-		"horizon": "https://www.meta.com/experiences/silent-north/6245697225519539/",
-		"internal": {
-			"added": "2025-04-07",
-			"legacy_id": "TQ3DDwvnrJxnSGDkCmnEj4"
-		},
-		"pcvr": "https://store.steampowered.com/app/2440750/Silent_North/"
-	},
 	"sky_climb": {
 		"horizon": "https://www.meta.com/experiences/sky-climb/6439300372853604/",
 		"internal": {
@@ -2043,6 +2188,7 @@
 		"psvr": "https://store.playstation.com/product/UP0458-PPSA21638_00-SKYCLIMBSKYCLIMB"
 	},
 	"skystrikers": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/skystrikers/6538347462860679/",
 		"internal": {
 			"added": "2024-12-06",
@@ -2075,14 +2221,6 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/866770/Spaceteam_VR/"
 	},
-	"spatial_ops": {
-		"horizon": "https://www.meta.com/experiences/spatial-ops/5503065683135424/",
-		"internal": {
-			"added": "2024-12-06",
-			"legacy_id": "gnNSNrNaVyLu9VNDkgNeqe"
-		},
-		"pico": "https://store-global.picoxr.com/global/detail/1/7392231734542090245"
-	},
 	"spectral_scream": {
 		"internal": {
 			"added": "2024-10-31",
@@ -2091,6 +2229,7 @@
 		"pcvr": "https://store.steampowered.com/app/2620240/Spectral_Scream/"
 	},
 	"sports_scramble": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/sports-scramble/705576999566582/",
 		"internal": {
 			"legacy_id": "NDmNAPeGknzWeSMghLwCHW"
@@ -2104,6 +2243,7 @@
 		}
 	},
 	"stagetime": {
+		"crossplay": ["horizon", "pico"],
 		"horizon": "https://www.meta.com/experiences/stagetime/8938419752938126/",
 		"internal": {
 			"added": "2025-02-27",
@@ -2134,6 +2274,7 @@
 		"psvr": "https://store.playstation.com/product/UP8825-PPSA17331_00-0193753039164316"
 	},
 	"starvault": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/starvault/7535945739825988/",
 		"internal": {
 			"added": "2026-07-29",
@@ -2153,7 +2294,15 @@
 		},
 		"pcvr": "https://www.meta.com/experiences/pcvr/stormland/1360938750683878/"
 	},
+	"strayed": {
+		"horizon": "https://www.meta.com/experiences/strayed/6494125457273469/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/2359470/Strayed/"
+	},
 	"stride": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/stride/4901911359882668/",
 		"internal": {
 			"legacy_id": "FzP5g29sSgzrieSCrrXJed"
@@ -2161,6 +2310,12 @@
 		"pcvr": "https://store.steampowered.com/app/1292040/STRIDE/",
 		"pico": "https://store-global.picoxr.com/global/detail/1/4029",
 		"psvr": "https://store.playstation.com/product/UP6195-CUSA25130_00-6556661881407173"
+	},
+	"supernatural": {
+		"horizon": "https://www.meta.com/experiences/supernatural-new/1340246269161324/",
+		"internal": {
+			"added": "2026-12-21"
+		}
 	},
 	"survival_nation": {
 		"crossplay": ["pcvr", "horizon", "pico"],
@@ -2175,12 +2330,10 @@
 		"horizon": "https://www.meta.com/experiences/swarm/2236053486488156/",
 		"internal": {
 			"legacy_id": "z7ynMsHUhvD9ri3criCzdj"
-		},
-		"pcvr": "https://www.meta.com/experiences/pcvr/swarm/3957610014306627/",
-		"pico": "https://store-global.picoxr.com/global/detail/1/2307",
-		"vive": "https://www.viveport.com/apps/0656d9a0-b093-44fb-b6d5-7b2fd89e5857"
+		}
 	},
 	"swords_of_gargantua": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/swords-of-gargantua/3064046640291676/",
 		"internal": {
 			"legacy_id": "n4kmKNpxtZa4wZu5CFQ52i"
@@ -2189,7 +2342,7 @@
 	},
 	"synth_riders": {
 		"androidxr": "https://play.google.com/store/apps/details?id=com.kluge.SynthRiders",
-		"crossplay": ["pcvr", "horizon", "frame", "pico", "androidxr", "vision", "psvr"],
+		"crossplay": ["pcvr", "horizon", "frame", "pico", "androidxr", "psvr"],
 		"frame": "https://store.steampowered.com/app/885000/Synth_Riders/",
 		"horizon": "https://www.meta.com/experiences/synth-riders/2436558143118760/",
 		"internal": {
@@ -2197,11 +2350,11 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/885000/Synth_Riders/",
 		"pico": "https://store-global.picoxr.com/global/detail/1/1899",
-		"psvr": "https://store.playstation.com/product/UP5238-PPSA11406_00-0563726181923383",
-		"vision": "https://apps.apple.com/app/synth-riders/id6473729300?platform=vision"
+		"psvr": "https://store.playstation.com/product/UP5238-PPSA11406_00-0563726181923383"
 	},
 	"table_space": {
-		"crossplay": ["horizon", "frame", "vision"],
+		"androidxr": "https://play.google.com/store/apps/details?id=gg.Boxtree.TableSpace",
+		"crossplay": ["horizon", "frame", "androidxr", "vision"],
 		"frame": "https://store.steampowered.com/app/4299630/Table_Space_Board_and_Card_Game_Sandbox/",
 		"horizon": "https://www.meta.com/experiences/table-space-board-and-card-game-sandbox/7704631686261190/",
 		"internal": {
@@ -2224,6 +2377,7 @@
 		"pcvr": "https://store.steampowered.com/app/286160/Tabletop_Simulator/"
 	},
 	"tactical_assault": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/tactical-assault-vr/5190911237633299/",
 		"internal": {
 			"legacy_id": "nmR9ZVp3jpMbqDG2fyoUnW"
@@ -2261,12 +2415,11 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/242760/The_Forest/"
 	},
-	"the_green_spurt": {
+	"the_lightkeepers": {
+		"horizon": "https://www.meta.com/experiences/the-lightkeepers-protect-the-lighthouse/27856043040707456/",
 		"internal": {
-			"added": "2025-11-14",
-			"legacy_id": "5DZoaT2KGQ7n5Gd4kHkh3b"
-		},
-		"vision": "https://apps.apple.com/app/the-green-spurt/id6738046217?platform=vision"
+			"added": "2026-12-21"
+		}
 	},
 	"the_pirate_republic_of_nassau": {
 		"horizon": "https://www.meta.com/experiences/the-pirate-republic-of-nassau/7749043518464805/",
@@ -2360,13 +2513,6 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/2378",
 		"vive": "https://www.viveport.com/apps/81a188d9-7099-4158-9e59-aa9627b7fdb4"
 	},
-	"toyboom": {
-		"internal": {
-			"added": "2024-12-06",
-			"legacy_id": "8uLRNdpJXBfbp9k44keGmY"
-		},
-		"vision": "https://apps.apple.com/app/toyboom-playground/id6479555853?platform=vision"
-	},
 	"tracery_of_fate": {
 		"internal": {
 			"added": "2024-12-21",
@@ -2374,7 +2520,14 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/1710670/Tracery_of_Fate/"
 	},
+	"trap_life_2_rico": {
+		"horizon": "https://www.meta.com/experiences/trap-life-2-rico/26431002879924987/",
+		"internal": {
+			"added": "2026-12-21"
+		}
+	},
 	"tribe_xr": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/tribe-xr-dj-academy/2055718171162796/",
 		"internal": {
 			"legacy_id": "qGrgAzy3oieNmdaLmREjJb"
@@ -2416,15 +2569,6 @@
 			"legacy_id": "BUNcqvRSwo8aMQX69wgMHR"
 		}
 	},
-	"ultimechs": {
-		"crossplay": ["pcvr", "horizon", "pico"],
-		"horizon": "https://www.meta.com/experiences/ultimechs/5118731164870081/",
-		"internal": {
-			"legacy_id": "RzcEGH96sX9wANAxQFrMBS"
-		},
-		"pcvr": "https://store.steampowered.com/app/1657780/Ultimechs/",
-		"pico": "https://store-global.picoxr.com/global/detail/1/7127523622272565253"
-	},
 	"ultrawings_2": {
 		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/ultrawings-2/3215828205181680/",
@@ -2435,6 +2579,15 @@
 		"pico": "https://store-global.picoxr.com/global/detail/1/3973",
 		"psvr": "https://store.playstation.com/product/UP0067-PPSA13480_00-0966740944912751",
 		"vive": "https://www.viveport.com/apps/85d994a9-2658-4a53-b10e-27bf68bed52a"
+	},
+	"underdogs": {
+		"crossplay": ["pcvr", "frame"],
+		"frame": "https://store.steampowered.com/app/2441700/UNDERDOGS/",
+		"horizon": "https://www.meta.com/experiences/underdogs/5302178529865980/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"pcvr": "https://store.steampowered.com/app/2441700/UNDERDOGS/"
 	},
 	"vail": {
 		"crossplay": ["pcvr", "horizon", "frame"],
@@ -2460,6 +2613,12 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/886250/Vegas_Infinite_by_PokerStars/",
 		"psvr": "https://store.playstation.com/product/UP5501-PPSA09743_00-0624751739548719"
+	},
+	"vehicle_construction_kit": {
+		"horizon": "https://www.meta.com/experiences/vehicle-construction-kit/27392640393707375/",
+		"internal": {
+			"added": "2026-12-21"
+		}
 	},
 	"vermillion": {
 		"crossplay": ["pcvr", "horizon", "frame"],
@@ -2527,6 +2686,7 @@
 		"pcvr": "https://cloud.vket.com/en/"
 	},
 	"vmx": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/vmx/9972621452774845/",
 		"internal": {
 			"added": "2026-03-31",
@@ -2552,8 +2712,7 @@
 		"horizon": "https://www.meta.com/experiences/vr-karts-sprint/2267061756700952/",
 		"internal": {
 			"legacy_id": "YQk3mniA5hRS8k7uSa6vFN"
-		},
-		"psvr": "https://store.playstation.com/product/UP3027-CUSA09430_00-VRKARTS0USA00001"
+		}
 	},
 	"vr_regatta": {
 		"internal": {
@@ -2626,6 +2785,7 @@
 		"psvr": "https://store.playstation.com/product/UP7438-PPSA12460_00-2352165465353670"
 	},
 	"wander": {
+		"crossplay": ["horizon", "pico"],
 		"horizon": "https://www.meta.com/experiences/wander/2078376005587859/",
 		"internal": {
 			"legacy_id": "o3ADHYL6zYENdDd6WrrzoT"
@@ -2644,6 +2804,7 @@
 		"psvr": "https://store.playstation.com/product/UP5579-CUSA17460_00-CORTOPIAWANDS001"
 	},
 	"wands_alliances": {
+		"crossplay": ["pcvr", "horizon", "pico"],
 		"horizon": "https://www.meta.com/experiences/wands-alliances/3637780062900902/",
 		"internal": {
 			"legacy_id": "RwfdcvqjWW6aK2Upo5wNt3"
@@ -2703,13 +2864,6 @@
 		"pcvr": "https://store.steampowered.com/app/1546500/Warplanes_WW1_Fighters/",
 		"pico": "https://store-global.picoxr.com/global/detail/1/7094857908936114181",
 		"vive": "https://www.viveport.com/apps/f09930a2-89a0-40a4-af0f-272143344e8b"
-	},
-	"wave": {
-		"horizon": "https://wavexr.com/joinbeta/",
-		"internal": {
-			"legacy_id": "XdotYY46M3coWWzYrgmaLA"
-		},
-		"pico": "https://store-global.picoxr.com/global/detail/1/7215604318534303750"
 	},
 	"we_are_soccer": {
 		"horizon": "https://www.meta.com/experiences/we-are-soccer/29030239516575272/",
@@ -2777,6 +2931,14 @@
 		},
 		"pcvr": "https://store.steampowered.com/app/2014780/XPlane_12/"
 	},
+	"xrworkout": {
+		"androidxr": "https://play.google.com/store/apps/details?id=io.xrworkout.vrworkout",
+		"horizon": "https://www.meta.com/experiences/xrworkout-free-to-play-vr-fitness-sport/8266372770101746/",
+		"internal": {
+			"added": "2026-12-21"
+		},
+		"vive": "https://www.viveport.com/apps/acad2888-1ba2-480f-a1cf-7783d54c43a5"
+	},
 	"yeeps": {
 		"horizon": "https://www.meta.com/experiences/yeeps/7276525889052788/",
 		"internal": {
@@ -2789,15 +2951,6 @@
 			"legacy_id": "CHtkc32XbfeBZMVWdsBwZ2"
 		},
 		"pcvr": "https://store.steampowered.com/app/444930/Zaccaria_Pinball/"
-	},
-	"zenith_nexus": {
-		"crossplay": ["pcvr", "horizon", "psvr"],
-		"horizon": "https://www.meta.com/experiences/zenith-nexus/3594982710558708/",
-		"internal": {
-			"legacy_id": "G9qwehfhnKZx2pE3WFwQw2"
-		},
-		"pcvr": "https://store.steampowered.com/app/1403370/Zenith_Nexus/",
-		"psvr": "https://store.playstation.com/product/UP5825-PPSA09408_00-5177623505461821"
 	},
 	"zero_caliber": {
 		"crossplay": ["pcvr", "horizon", "psvr"],
@@ -2813,7 +2966,8 @@
 		"internal": {
 			"legacy_id": "RQVUFNkHrLcwLSzWwa5NPH"
 		},
-		"pcvr": "https://store.steampowered.com/app/2719740/Zero_Caliber_2_Remastered/"
+		"pcvr": "https://store.steampowered.com/app/2719740/Zero_Caliber_2_Remastered/",
+		"psvr": "https://store.playstation.com/concept/10019536"
 	},
 	"zero_caliber_reloaded": {
 		"crossplay": ["pcvr", "horizon", "psvr"],
@@ -2825,6 +2979,7 @@
 		"psvr": "https://store.playstation.com/product/EP3886-PPSA30821_00-0872944045739260"
 	},
 	"zix": {
+		"crossplay": ["pcvr", "horizon"],
 		"horizon": "https://www.meta.com/experiences/zix/8582035711867299/",
 		"internal": {
 			"added": "2025-11-14",

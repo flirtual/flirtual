@@ -9,9 +9,6 @@ export function isApiError(reason: unknown): reason is Errors {
 	);
 }
 
-// The first error the API answered with: its `code` names a translation under `errors.`, and
-// its `message` is English.
-export const apiError = (reason: unknown) => (isApiError(reason) ? reason.errors[0] : undefined);
-
-export const apiErrorCode = (reason: unknown) => apiError(reason)?.code;
-export const apiErrorMessage = (reason: unknown) => apiError(reason)?.message;
+// What the first error the API answered with is called; undefined for any other failure.
+export const apiErrorCode = (reason: unknown) =>
+	isApiError(reason) ? reason.errors[0]?.code : undefined;

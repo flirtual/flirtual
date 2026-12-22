@@ -12,8 +12,8 @@ import { useSearchParams } from "react-router";
 import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import { searchUsers } from "@flirtual/api-client";
 import type { SearchUsersData } from "@flirtual/api-client";
+import { searchUsers } from "@flirtual/api-client";
 import {
 	searchSortKeys,
 	searchTags,

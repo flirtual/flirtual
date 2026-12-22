@@ -5,8 +5,8 @@ import ms from "ms" with { type: "macro" };
 import type { Dispatch, PropsWithChildren } from "react";
 import { useDebugValue, useSyncExternalStore } from "react";
 
-import { apiErrorCode, getConfig, getProfile, getQueue, getRelationship, getSession, getUser, listTimezones } from "@flirtual/api-client";
 import type { GetConfigResponse } from "@flirtual/api-client";
+import { apiErrorCode, getConfig, getProfile, getQueue, getRelationship, getSession, getUser, listTimezones } from "@flirtual/api-client";
 import { getConfigQueryKey, listTimezonesQueryKey } from "@flirtual/api-client/react-query";
 
 import { getAgeRange } from "./age-range";
@@ -175,6 +175,13 @@ export async function evictQueries() {
 	log("evictQueries()");
 
 	await queryClient.resetQueries();
+}
+
+// React Query rethrows cached errors on mount instead of refetching.
+export async function evictErrors() {
+	log("evictErrors()");
+
+	await queryClient.resetQueries({ predicate: ({ state }) => state.status === "error" });
 }
 
 // Errors are typed as their query function throws them: the API's `Errors` for the generated

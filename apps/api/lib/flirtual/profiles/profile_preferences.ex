@@ -35,7 +35,7 @@ defmodule Flirtual.Profiles.ProfilePreferences do
 
       validate compare(:agemin, greater_than_or_equal_to: 18, less_than_or_equal_to: 128)
       validate compare(:agemax, greater_than_or_equal_to: 18, less_than_or_equal_to: 128)
-      validate {Validations.Count, field: :genders, min: 1, max: 3}
+      validate {Validations.Count, field: :genders, required?: true, max: 3}
       validate Flirtual.Validations.Required
 
       change {Flirtual.Changes.RecomputeVisibility, owner: :profile_id}

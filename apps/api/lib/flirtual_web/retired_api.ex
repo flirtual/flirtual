@@ -14,8 +14,7 @@ defmodule FlirtualWeb.RetiredApi do
     {status, body} =
       AshRest.Error.response(%AshRest.Error{
         status: 410,
-        code: "api_retired",
-        message: "This version of the API is retired; update the app to use /v2"
+        code: "api_retired"
       })
 
     conn

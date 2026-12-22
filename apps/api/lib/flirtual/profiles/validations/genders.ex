@@ -5,7 +5,7 @@ defmodule Flirtual.Profiles.Validations.Genders do
   """
   use Ash.Resource.Validation
 
-  alias Ash.Error.Changes.InvalidAttribute
+  alias Flirtual.Errors.InvalidInput
   alias Flirtual.Profiles.Tags
 
   @impl true
@@ -16,12 +16,12 @@ defmodule Flirtual.Profiles.Validations.Genders do
 
       cond do
         Enum.all?(genders, &Tags.pronoun?/1) ->
-          invalid("must include a non-pronoun gender")
+          invalid(:genders_only_pronouns)
 
         Enum.any?(genders, fn gender ->
           gender.conflicts |> List.wrap() |> Enum.any?(&MapSet.member?(ids, &1))
         end) ->
-          invalid("must not include genders that conflict")
+          invalid(:genders_conflict)
 
         true ->
           :ok
@@ -31,8 +31,7 @@ defmodule Flirtual.Profiles.Validations.Genders do
     end
   end
 
-  defp invalid(message),
-    do: {:error, InvalidAttribute.exception(field: :genders, message: message)}
+  defp invalid(code), do: {:error, InvalidInput.exception(field: :genders, code: code)}
 
   @impl true
   def describe(_options),

@@ -177,6 +177,8 @@ jobs:
     defaults:
       run:
         working-directory: apps/frontend
+    outputs:
+      build-number: ${{ steps.archive.outputs.build-number }}
     env:
       ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
       ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
@@ -247,10 +249,13 @@ jobs:
           /usr/libexec/PlistBuddy "${COMMANDS[@]}" "$SCHEME.entitlements"
 
       - name: Archive
+        id: archive
         working-directory: apps/frontend/ios/App
         env:
           BUILD_NUMBER_OFFSET: ${{ vars.BUILD_NUMBER_OFFSET }}
         run: |
+          BUILD_NUMBER=$(( GITHUB_RUN_NUMBER + ${BUILD_NUMBER_OFFSET:-100} ))
+          echo "build-number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
           GOOGLE_IOS_URL_SCHEME=${GOOGLE_IOS_CLIENT_ID:+com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID%.apps.googleusercontent.com}}
           xcodebuild archive \
             -project App.xcodeproj \
@@ -258,7 +263,7 @@ jobs:
             -scheme "$SCHEME" \
             -destination generic/platform=iOS \
             -archivePath "$RUNNER_TEMP/Flirtual.xcarchive" \
-            CURRENT_PROJECT_VERSION=$(( GITHUB_RUN_NUMBER + ${BUILD_NUMBER_OFFSET:-100} )) \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             VITE_APP_BUNDLE_ID="$VITE_APP_BUNDLE_ID" \
             APPLE_TEAM_ID="$APPLE_TEAM_ID" \
             APP_SCHEME="$APP_SCHEME" \
@@ -311,6 +316,46 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_API_KEY_ID.p8" \
             -authenticationKeyID "$ASC_API_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
+
+  submit:
+    name: Submit for TestFlight review
+    needs: release
+    if: needs.release.result == 'success' && inputs.channel != 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    continue-on-error: true
+    environment: mobile
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.ASC_API_KEY_P8 }}
+      ASC_BYPASS_KEYCHAIN: 1
+      BUILD_NUMBER: ${{ needs.release.outputs.build-number }}
+    steps:
+      - name: Install asc
+        uses: rudrankriyam/setup-asc@e6df20c8aa7c7765a2483efeabc9e6d0218582bc # v1.0.2
+        with:
+          version: 7.21.3
+
+      - name: Find the app and its external groups
+        id: app
+        run: |
+          APP_ID=$(asc api GET /v1/apps --query "filter[bundleId]=$VITE_APP_BUNDLE_ID" \
+            | jq -er --arg bundle "$VITE_APP_BUNDLE_ID" '.data[] | select(.attributes.bundleId == $bundle) | .id')
+          GROUP_IDS=$(asc api GET /v1/betaGroups --query "filter[app]=$APP_ID" --query "filter[isInternalGroup]=false" --paginate \
+            | jq -er '[.data[].id] | select(length > 0) | join(",")')
+          echo "id=$APP_ID" >> "$GITHUB_OUTPUT"
+          echo "groups=$GROUP_IDS" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for processing
+        run: |
+          asc builds wait --app "${{ steps.app.outputs.id }}" --build-number "$BUILD_NUMBER" --platform IOS \
+            --timeout 60m --fail-on-invalid
+
+      - name: Add to external groups and submit for review
+        run: |
+          asc builds add-groups --app "${{ steps.app.outputs.id }}" --build-number "$BUILD_NUMBER" --platform IOS \
+            --group "${{ steps.app.outputs.groups }}" --submit --confirm
 
   ios:
     name: iOS

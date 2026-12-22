@@ -8,13 +8,18 @@ import { usePreferences } from "~/hooks/use-preferences";
 export const snowfallOptions = ["always", "auto", "never"] as const;
 export type SnowfallOption = typeof snowfallOptions[number];
 
+// A week before Christmas to a week after New Year's. Months count from 0, as in Date.
+export const snowfallSeason = {
+	start: { month: 11, day: 18 },
+	end: { month: 0, day: 8 }
+} as const;
+
 function isCheerful() {
+	const { start, end } = snowfallSeason;
 	const now = new Date();
 
-	// December 24th to 31st.
-	return now.getMonth() === 11
-		&& now.getDate() >= 24
-		&& now.getDate() <= 31;
+	return (now.getMonth() === start.month && now.getDate() >= start.day)
+		|| (now.getMonth() === end.month && now.getDate() <= end.day);
 }
 
 export function useSnowfall() {
@@ -32,19 +37,11 @@ export function useSnowfall() {
 	};
 }
 
-const Snowfall = lazy(() => import("react-snowfall"));
+const SnowfallEffects = lazy(() => import("./effects"));
 
 export const ConditionalSnowfall = withSuspense(() => {
 	const { on } = useSnowfall();
 	if (!on) return null;
 
-	return (
-		<Snowfall
-			style={{
-				position: "fixed",
-				width: "100vw",
-				height: "100vh",
-			}}
-		/>
-	);
+	return <SnowfallEffects />;
 });

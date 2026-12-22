@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import invariant from "tiny-invariant";
 
-import { getAgeVerification, startAgeVerification } from "@flirtual/api-client";
 import type { StartAgeVerificationData } from "@flirtual/api-client";
+import { getAgeVerification, startAgeVerification } from "@flirtual/api-client";
 import { Button, ButtonLink } from "~/components/button";
 import { InlineLink } from "~/components/inline-link";
 import { ModelCard } from "~/components/model-card";

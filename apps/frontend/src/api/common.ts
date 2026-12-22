@@ -4,11 +4,11 @@ import AbortAddon from "wretch/addons/abort";
 import QueryAddon from "wretch/addons/queryString";
 import { WretchError } from "wretch/resolver";
 
-import { client, development } from "~/const";
-import { refreshModeratorMessage } from "~/hooks/use-moderator-message-refresh";
+import { development } from "~/const";
 import { urls } from "~/urls";
 import { newIdempotencyKey, toCamelObject, toSnakeObject } from "~/utilities";
 
+import { handleAccountErrors } from "./account-errors";
 import { delay, timeout } from "./middleware";
 
 export interface UuidModel {
@@ -65,20 +65,9 @@ export const api = wretch(urls.api)
 				() => error
 			)
 	)
-	.catcher(403, (error) => {
-		if ((error as WretchIssue).json?.error === "warning_unacknowledged") {
-			refreshModeratorMessage();
-			throw error;
-		}
-
-		if (
-			!client
-			|| (error as WretchIssue).json?.error !== "account_banned"
-			|| location.pathname.endsWith(urls.banned)
-		) throw error;
-
-		location.href = urls.banned;
-		return new Promise<never>(() => {});
+	.catcher(403, async (error) => {
+		await handleAccountErrors({ errors: [{ code: (error as WretchIssue).json?.error }] });
+		throw error;
 	})
 	.defer((wretch, _url, options) => {
 		const headers = new Headers(options.headers || {});

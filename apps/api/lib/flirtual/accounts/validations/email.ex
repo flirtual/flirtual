@@ -60,10 +60,10 @@ defmodule Flirtual.Accounts.Validations.Email do
   end
 
   defp error(:format),
-    do: InvalidInput.exception(field: :email, code: :must_be_a_valid_email_address)
+    do: InvalidInput.exception(field: :email, code: :email_invalid)
 
   defp error(:confirmed),
-    do: InvalidInput.exception(field: :email_confirmation, code: :does_not_match_confirmation)
+    do: InvalidInput.exception(field: :email_confirmation, code: :email_does_not_match)
 
   defp error(:changed), do: InvalidInput.exception(field: :email, code: :email_must_be_different)
   defp error(:allowed), do: InvalidInput.exception(field: :email, code: :email_domain_blocked)

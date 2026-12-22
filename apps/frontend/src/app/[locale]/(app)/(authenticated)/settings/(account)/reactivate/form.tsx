@@ -12,7 +12,7 @@ import { ModelCard } from "~/components/model-card";
 import { usePurchase } from "~/hooks/use-purchase";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
-import { invalidate, sessionKey } from "~/query";
+import { evictErrors, invalidate, sessionKey } from "~/query";
 import { throwRedirect } from "~/redirect";
 import { urls } from "~/urls";
 
@@ -40,6 +40,7 @@ export const ReactivationForm: React.FC = () => {
 				requireChange={false}
 				onSubmit={async () => {
 					await reactivateUser({ path: { user_id: user.id } });
+					await evictErrors();
 					await invalidate({ queryKey: sessionKey() });
 
 					toasts.add(t("reactivated_account"));

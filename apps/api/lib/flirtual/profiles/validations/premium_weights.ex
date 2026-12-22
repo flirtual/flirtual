@@ -2,8 +2,8 @@ defmodule Flirtual.Profiles.Validations.PremiumWeights do
   @moduledoc "Without premium, only the location weight may change."
   use Ash.Resource.Validation
 
-  alias Ash.Error.Changes.InvalidAttribute
   alias Flirtual.Billing.Entitlement
+  alias Flirtual.Errors.InvalidInput
 
   @impl true
   def validate(changeset, options, context) do
@@ -19,8 +19,7 @@ defmodule Flirtual.Profiles.Validations.PremiumWeights do
         :ok
 
       fields ->
-        {:error,
-         Enum.map(fields, &InvalidAttribute.exception(field: &1, message: "needs premium"))}
+        {:error, Enum.map(fields, &InvalidInput.exception(field: &1, code: :premium_required))}
     end
   end
 

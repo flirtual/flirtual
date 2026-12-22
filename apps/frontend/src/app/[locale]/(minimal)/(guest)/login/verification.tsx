@@ -6,7 +6,7 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { apiErrorCode, resendSignInCode, verifySignIn } from "@flirtual/api-client";
-import { apiErrorText } from "~/api-client";
+import { errorText } from "~/api/error-text";
 import { Button } from "~/components/button";
 import { Form } from "~/components/forms";
 import { FormInputMessages } from "~/components/forms/input-messages";
@@ -65,9 +65,9 @@ export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, on
 							/>
 						];
 
-					const text = apiErrorText(t, reason);
-					if (!text) throw reason;
-					throw [text];
+					const code = apiErrorCode(reason);
+					if (!code) throw reason;
+					throw [errorText(t, code)];
 				});
 
 				await invalidate({ refetchType: "none" });
@@ -82,9 +82,9 @@ export const VerificationForm: FC<VerificationFormProps> = ({ loginId, email, on
 						await resendSignInCode({ body: { login_id: loginId } });
 					}
 					catch (reason) {
-						const text = apiErrorText(t, reason);
-						if (!text) throw reason;
-						setErrors([text]);
+						const code = apiErrorCode(reason);
+						if (!code) throw reason;
+						setErrors([errorText(t, code)]);
 						return;
 					}
 

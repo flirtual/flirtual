@@ -70,6 +70,7 @@ export const googleIosClientId = import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID as st
 
 export const bucketContentOrigin = (import.meta.env.VITE_BUCKET_CONTENT_ORIGIN as string) || "";
 export const bucketUploadsOrigin = (import.meta.env.VITE_BUCKET_UPLOADS_ORIGIN as string) || "";
+export const bucketRetainedOrigin = import.meta.env.VITE_BUCKET_RETAINED_ORIGIN as string || undefined;
 
 export const region = import.meta.env.VERCEL_REGION as string;
 

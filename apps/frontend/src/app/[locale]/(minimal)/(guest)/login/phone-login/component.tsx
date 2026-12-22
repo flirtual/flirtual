@@ -8,7 +8,7 @@ import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
 import { apiErrorCode, sendPhoneCode, signInWithPhone } from "@flirtual/api-client";
-import { apiErrorText } from "~/api-client";
+import { errorText } from "~/api/error-text";
 import { Button } from "~/components/button";
 import { Form, FormButton } from "~/components/forms";
 import { FormInputMessages } from "~/components/forms/input-messages";
@@ -82,9 +82,9 @@ const PhoneNumberForm: FC<PhoneNumberFormProps> = ({ entered, onBack, onSent }) 
 
 				const { data } = await sendPhoneCode({ body: { phone_number: parsed.number, captcha } })
 					.catch((reason) => {
-						const text = apiErrorText(t, reason);
-						if (!text) throw reason;
-						throw [text];
+						const code = apiErrorCode(reason);
+						if (!code) throw reason;
+						throw [errorText(t, code)];
 					});
 
 				onSent(data.phone_number, values);
@@ -169,9 +169,9 @@ const PhoneCodeForm: FC<PhoneCodeFormProps> = ({ phoneNumber, signup, onBack }) 
 								/>
 							];
 
-						const text = apiErrorText(t, reason);
-						if (!text) throw reason;
-						throw [text];
+						const code = apiErrorCode(reason);
+						if (!code) throw reason;
+						throw [errorText(t, code)];
 					});
 
 				await invalidate({ refetchType: "none" });

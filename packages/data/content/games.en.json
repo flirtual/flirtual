@@ -20,6 +20,9 @@
 	"altair_breaker": {
 		"name": "ALTAIR BREAKER"
 	},
+	"altspacevr": {
+		"name": "AltspaceVR"
+	},
 	"alvo": {
 		"name": "Alvo"
 	},
@@ -128,14 +131,26 @@
 	"broken_edge": {
 		"name": "Broken Edge"
 	},
+	"buildworks": {
+		"name": "BuildWorks"
+	},
 	"cards_and_tankards": {
 		"name": "Cards & Tankards"
 	},
 	"carrier_command_2": {
 		"name": "Carrier Command 2"
 	},
+	"carx_drift_racing_online_2": {
+		"name": "CarX Drift Racing Online 2"
+	},
 	"catan": {
 		"name": "Catan VR"
+	},
+	"catto_pew_pew": {
+		"name": "Catto Pew Pew!"
+	},
+	"cave_crave": {
+		"name": "Cave Crave"
 	},
 	"chained_escape": {
 		"name": "Chained Escape"
@@ -190,6 +205,9 @@
 	},
 	"crowbar_climber": {
 		"name": "Crowbar Climber"
+	},
+	"crystal_commanders": {
+		"name": "Crystal Commanders"
 	},
 	"cybrix": {
 		"name": "Cybrix"
@@ -290,6 +308,9 @@
 	"epic_roller_coasters": {
 		"name": "Epic Roller Coasters"
 	},
+	"escape_simulator_2": {
+		"name": "Escape Simulator 2"
+	},
 	"espire_2_stealth_operatives": {
 		"name": "Espire 2: Stealth Operatives"
 	},
@@ -377,6 +398,12 @@
 	"ghosts_of_tabor": {
 		"name": "Ghosts of Tabor"
 	},
+	"ghosts_of_tabor_fury": {
+		"name": "Ghosts of Tabor: FURY"
+	},
+	"ghosts_of_tabor_legacy": {
+		"name": "Ghosts of Tabor: LEGACY"
+	},
 	"glassbreakers_champions_of_moss": {
 		"name": "Glassbreakers: Champions of Moss"
 	},
@@ -397,6 +424,9 @@
 	},
 	"grab": {
 		"name": "GRAB"
+	},
+	"gran_turismo_7": {
+		"name": "Gran Turismo 7"
 	},
 	"grapple_tournament": {
 		"name": "Grapple Tournament"
@@ -445,9 +475,6 @@
 	},
 	"human_fall_flat": {
 		"name": "Human Fall Flat VR"
-	},
-	"hyper_dash": {
-		"name": "Hyper Dash"
 	},
 	"i_am_cat": {
 		"name": "I Am Cat"
@@ -503,6 +530,9 @@
 	"kingspray_graffiti": {
 		"name": "Kingspray Graffiti"
 	},
+	"korea_il_2_series": {
+		"name": "Korea. IL-2 Series"
+	},
 	"labyrinthine": {
 		"name": "Labyrinthine"
 	},
@@ -529,6 +559,15 @@
 	},
 	"marineverse_sailing_club": {
 		"name": "MarineVerse Sailing Club"
+	},
+	"martian_attack": {
+		"name": "Martian Attack"
+	},
+	"match_point_tennis": {
+		"name": "Match Point Tennis"
+	},
+	"medieval_dynasty": {
+		"name": "Medieval Dynasty New Settlement"
 	},
 	"merlins_chess": {
 		"name": "Merlin's Chess"
@@ -574,6 +613,9 @@
 	},
 	"nightclub_simulator": {
 		"name": "NightClub Simulator VR"
+	},
+	"no_mans_sky": {
+		"name": "No Man's Sky"
 	},
 	"no_more_rainbows": {
 		"name": "No More Rainbows"
@@ -626,6 +668,9 @@
 	"payday_2": {
 		"name": "PAYDAY 2"
 	},
+	"payday_aces_high": {
+		"name": "PAYDAY: Aces High"
+	},
 	"penguin_paradise": {
 		"name": "Penguin Paradise"
 	},
@@ -650,6 +695,9 @@
 	"planeta": {
 		"name": "Planeta"
 	},
+	"plastic_battlegrounds": {
+		"name": "Plastic Battlegrounds"
+	},
 	"poker": {
 		"name": "Poker VR"
 	},
@@ -661,6 +709,9 @@
 	},
 	"powerwash_simulator": {
 		"name": "PowerWash Simulator VR"
+	},
+	"premier_league_player": {
+		"name": "Premier League Player"
 	},
 	"premium_bowling": {
 		"name": "Premium Bowling"
@@ -758,9 +809,6 @@
 	"shootout": {
 		"name": "SHOOTOUT"
 	},
-	"silent_north": {
-		"name": "Silent North"
-	},
 	"sky_climb": {
 		"name": "Sky Climb"
 	},
@@ -775,9 +823,6 @@
 	},
 	"spaceteam": {
 		"name": "Spaceteam VR"
-	},
-	"spatial_ops": {
-		"name": "Spatial Ops"
 	},
 	"spectral_scream": {
 		"name": "Spectral Scream"
@@ -809,8 +854,14 @@
 	"stormland": {
 		"name": "Stormland VR"
 	},
+	"strayed": {
+		"name": "Strayed"
+	},
 	"stride": {
 		"name": "STRIDE"
+	},
+	"supernatural": {
+		"name": "Supernatural"
 	},
 	"survival_nation": {
 		"name": "Survival Nation"
@@ -848,8 +899,8 @@
 	"the_forest": {
 		"name": "The Forest"
 	},
-	"the_green_spurt": {
-		"name": "The Green Spurt"
+	"the_lightkeepers": {
+		"name": "The Lightkeepers"
 	},
 	"the_pirate_republic_of_nassau": {
 		"name": "The Pirate: Republic of Nassau"
@@ -881,11 +932,11 @@
 	"tower_tag": {
 		"name": "Tower Tag"
 	},
-	"toyboom": {
-		"name": "ToyBoom"
-	},
 	"tracery_of_fate": {
 		"name": "Tracery of Fate"
+	},
+	"trap_life_2_rico": {
+		"name": "Trap Life 2: RICO"
 	},
 	"tribe_xr": {
 		"name": "Tribe XR"
@@ -905,11 +956,11 @@
 	"ultimate_swing_golf": {
 		"name": "Ultimate Swing Golf"
 	},
-	"ultimechs": {
-		"name": "Ultimechs"
-	},
 	"ultrawings_2": {
 		"name": "Ultrawings 2"
+	},
+	"underdogs": {
+		"name": "UNDERDOGS"
 	},
 	"vail": {
 		"name": "VAIL"
@@ -919,6 +970,9 @@
 	},
 	"vegas_infinite": {
 		"name": "Vegas Infinite"
+	},
+	"vehicle_construction_kit": {
+		"name": "Vehicle Construction Kit"
 	},
 	"vermillion": {
 		"name": "Vermillion - VR Painting"
@@ -1007,9 +1061,6 @@
 	"warplanes_ww1_fighters": {
 		"name": "Warplanes: WW1 Fighters"
 	},
-	"wave": {
-		"name": "Wave"
-	},
 	"we_are_soccer": {
 		"name": "We Are Soccer"
 	},
@@ -1037,14 +1088,14 @@
 	"xplane_12": {
 		"name": "X-Plane 12"
 	},
+	"xrworkout": {
+		"name": "XRWorkout"
+	},
 	"yeeps": {
 		"name": "Yeeps"
 	},
 	"zaccaria_pinball": {
 		"name": "Zaccaria Pinball"
-	},
-	"zenith_nexus": {
-		"name": "Zenith: Nexus"
 	},
 	"zero_caliber": {
 		"name": "Zero Caliber VR"

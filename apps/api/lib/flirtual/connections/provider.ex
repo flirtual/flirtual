@@ -56,6 +56,12 @@ defmodule Flirtual.Connections.Provider do
         url
       end
 
+      def app_callback_url do
+        Application.get_env(:flirtual, :origin)
+        |> URI.merge("/v1/connections/callback/app?" <> URI.encode_query(%{type: @provider_name}))
+        |> URI.to_string()
+      end
+
       def exchange_code(_, _) do
         {:error, :not_supported}
       end

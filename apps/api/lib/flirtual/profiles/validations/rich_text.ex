@@ -7,7 +7,7 @@ defmodule Flirtual.Profiles.Validations.RichText do
   """
   use Ash.Resource.Validation
 
-  alias Ash.Error.Changes.InvalidAttribute
+  alias Flirtual.Errors.InvalidInput
 
   @impl true
   def init(options), do: {:ok, Keyword.put_new(options, :min, 0)}
@@ -20,17 +20,17 @@ defmodule Flirtual.Profiles.Validations.RichText do
          value when is_binary(value) <- Ash.Changeset.get_attribute(changeset, field) do
       case Floki.parse_fragment(value) do
         {:error, _} ->
-          invalid(field, "is invalid", [])
+          refuse(field, "#{field}_invalid")
 
         {:ok, _} ->
           length = content_length(value)
 
           cond do
             length < options[:min] ->
-              invalid(field, "should be at least %{count} character(s)", count: options[:min])
+              refuse(field, "#{field}_too_short")
 
             options[:max] && length > options[:max] ->
-              invalid(field, "should be at most %{count} character(s)", count: options[:max])
+              refuse(field, "#{field}_too_long")
 
             true ->
               :ok
@@ -41,8 +41,7 @@ defmodule Flirtual.Profiles.Validations.RichText do
     end
   end
 
-  defp invalid(field, message, vars),
-    do: {:error, InvalidAttribute.exception(field: field, message: message, vars: vars)}
+  defp refuse(field, code), do: {:error, InvalidInput.exception(field: field, code: code)}
 
   @impl true
   def describe(options),

@@ -1,20 +1,15 @@
 @import "@sableclient/twemoji-font";
+@import "@talkjs/react-components/default.css" layer(talkjs);
 @reference "../../app/index.css";
 
-/*
- * Styles for markup TalkJS renders itself (the chatbox, message list, editor and suggestion bars).
- * Our own theme components are styled in their JSX. TalkJS's CSS is unlayered, so these rules
- * are too, and use the app's tokens through @apply.
- */
-
-/*
- * https://unpkg.com/@talkjs/react-components@0.3.14/default.css resets every descendant with
- * `all: revert`, which discards every layered style, Tailwind's included. This has the same
- * specificity and comes later.
- */
-html:is(html):is(html):is(html):is(html):is(html) :where([data-chatbox] .t-chatbox *:not(svg, svg *, .ProseMirror)) {
-	all: revert-layer;
+/* TalkJS's `all: revert` drops Tailwind's preflight; roll back to the base layer instead. */
+@layer talkjs {
+	html:is(html):is(html):is(html):is(html):is(html) :where([data-chatbox] .t-chatbox *:not(svg, svg *, .ProseMirror)) {
+		all: revert-layer;
+	}
 }
+
+/* Markup TalkJS renders itself. Unlayered, so these win over the talkjs layer. */
 
 [data-chatbox] .t-chatbox {
 	/* Twemoji after the text font, which keeps digits, # and * (the font has its own glyphs for them). */

@@ -15,7 +15,6 @@ defmodule Flirtual.Media.Errors do
         %AshRest.Error{
           status: 403,
           code: "image_unavailable",
-          message: "That upload can't be attached",
           fields: [:images]
         }
       end
@@ -30,16 +29,16 @@ defmodule Flirtual.Media.Errors do
 
     defimpl AshRest.ToRestError do
       def to_rest_error(%{reason: reason}) do
-        {status, code, message} =
+        {status, code} =
           case reason do
-            :no_image -> {400, "image_required", "Send an image as data or url"}
-            :forbidden_origin -> {400, "forbidden_origin", "Only our own image URLs are fetched"}
-            :not_found -> {404, "image_not_found", "No image at that URL"}
-            :invalid_data -> {400, "invalid_data", "data must be base64"}
-            _ -> {422, "hash_failed", "The image couldn't be hashed"}
+            :no_image -> {400, "image_required"}
+            :forbidden_origin -> {400, "forbidden_origin"}
+            :not_found -> {404, "image_not_found"}
+            :invalid_data -> {400, "invalid_data"}
+            _ -> {422, "hash_failed"}
           end
 
-        %AshRest.Error{status: status, code: code, message: message}
+        %AshRest.Error{status: status, code: code}
       end
     end
   end
@@ -54,8 +53,7 @@ defmodule Flirtual.Media.Errors do
       def to_rest_error(_) do
         %AshRest.Error{
           status: 500,
-          code: "image_retention_failed",
-          message: "The image couldn't be quarantined; it was not deleted"
+          code: "image_retention_failed"
         }
       end
     end

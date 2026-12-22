@@ -42,12 +42,10 @@ defmodule Flirtual.Moderation.Errors do
 end
 
 defimpl AshRest.ToRestError, for: AshStateMachine.Errors.NoMatchingTransition do
-  # Its own message names the states, which say nothing a client doesn't already know.
-  def to_rest_error(error) do
+  def to_rest_error(_error) do
     %AshRest.Error{
       status: 409,
-      code: "invalid_transition",
-      message: "Can't #{error.action} from #{error.old_state}"
+      code: "invalid_transition"
     }
   end
 end

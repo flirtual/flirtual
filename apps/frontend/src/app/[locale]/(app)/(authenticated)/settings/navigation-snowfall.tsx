@@ -3,7 +3,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import { InputSwitch } from "~/components/inputs";
-import { useSnowfall } from "~/components/snowfall";
+import { snowfallSeason, useSnowfall } from "~/components/snowfall";
 
 export const NavigationSnowfall: FC = () => {
 	const { t } = useTranslation();
@@ -12,17 +12,23 @@ export const NavigationSnowfall: FC = () => {
 	if (!on && !autoOn) return null;
 
 	const value = snowfall !== "never";
+	const { month, day } = snowfallSeason.end;
 
 	return (
 		<div className="flex items-center justify-between gap-4 px-6 text-black-80 dark:text-white-20 vision:text-white-20">
-			<span className="flex items-center gap-2 font-montserrat font-semibold">
-				<Snowflake className="w-6" />
-				{t("snowfall")}
-			</span>
+			<div className="flex items-center gap-2">
+				<Snowflake className="w-6 shrink-0" />
+				<div className="flex flex-col">
+					<span className="font-montserrat font-semibold">{t("snowfall")}</span>
+					{autoOn && snowfall !== "always" && (
+						<span className="text-sm text-black-50 dark:text-white-50 vision:text-white-50">
+							{t("until_date", { date: new Date(2000, month, day) })}
+						</span>
+					)}
+				</div>
+			</div>
 			<InputSwitch
-				no={t("off")}
 				value={value}
-				yes={t("on")}
 				onChange={(next) => {
 					if (next === value) return;
 					setSnowfall(next ? "auto" : "never");

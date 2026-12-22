@@ -126,7 +126,7 @@ defmodule Flirtual.MixProject do
       # https://github.com/open-telemetry/opentelemetry-erlang-contrib/commit/7f48f84
       {:opentelemetry_finch,
        github: "open-telemetry/opentelemetry-erlang-contrib",
-       ref: "0631e00b739e8c493891f4af87027ac444e129dd",
+       ref: "0673baf4b35716db4b03eecc7a821f5a11f33311",
        sparse: "instrumentation/opentelemetry_finch"},
       {:jason, "~> 1.4"},
       {:gettext, "~> 1.1.0"},
@@ -168,8 +168,7 @@ defmodule Flirtual.MixProject do
       "ecto.setup": ["ecto.create", "ecto.migrate"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       test: ["ash.setup --quiet", "test"],
-      open_api:
-        "ash_rest.open_api FlirtualWeb.RestRouter --output priv/open_api.json --prefix /v2"
+      open_api: "ash_rest.open_api FlirtualWeb.RestRouter --output priv/openapi.json --prefix /v2"
     ]
   end
 

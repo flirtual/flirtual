@@ -41,7 +41,12 @@ defmodule FlirtualWeb.ConnectionController do
              truthy?(params["signup"])
            ),
          {:ok, authorize_url} <-
-           provider.authorize_url(conn, %{prompt: prompt, redirect: :app, state: state}) do
+           provider.authorize_url(conn, %{
+             prompt: prompt,
+             redirect: :app,
+             state: state,
+             code_challenge: params["code_challenge"]
+           }) do
       conn
       |> json(%{
         authorize_url: authorize_url |> URI.to_string(),
@@ -61,6 +66,7 @@ defmodule FlirtualWeb.ConnectionController do
 
   def authorize(conn, %{"type" => type, "prompt" => prompt, "next" => next} = params) do
     type = to_atom(type)
+    nonce = generate_nonce()
 
     with {:ok, provider} <- Providers.fetch(type),
          {:ok, state} <-
@@ -68,10 +74,12 @@ defmodule FlirtualWeb.ConnectionController do
              conn,
              next,
              truthy?(params["notifications"]),
-             truthy?(params["signup"])
+             truthy?(params["signup"]),
+             nonce
            ),
          {:ok, authorize_url} <- provider.authorize_url(conn, %{prompt: prompt, state: state}) do
       conn
+      |> put_session(:oauth_nonce, nonce)
       |> redirect(external: authorize_url |> URI.to_string())
     else
       {:error, :provider_not_found} ->
@@ -108,15 +116,19 @@ defmodule FlirtualWeb.ConnectionController do
 
   # Web opens our endpoint (302 to oculus) and stashes state in the session.
   defp authorize_meta(conn, %{"next" => next} = params) do
+    nonce = generate_nonce()
+
     with {:ok, state} <-
            generate_oauth_state(
              conn,
              next,
              truthy?(params["notifications"]),
-             truthy?(params["signup"])
+             truthy?(params["signup"]),
+             nonce
            ),
          {:ok, authorize_url} <- Meta.authorize_url(conn, %{}) do
       conn
+      |> put_session(:oauth_nonce, nonce)
       |> put_session(:meta_state, state)
       |> redirect(external: URI.to_string(authorize_url))
     end
@@ -128,14 +140,15 @@ defmodule FlirtualWeb.ConnectionController do
   # Generate a signed state token containing user_id, next URL, and newsletter
   # opt-in. This preserves context across OAuth callbacks that don't send
   # cookies (e.g., Apple's form_post).
-  defp generate_oauth_state(conn, next, notifications, signup) do
+  defp generate_oauth_state(conn, next, notifications, signup, nonce \\ nil) do
     user_id = if conn.assigns[:session], do: conn.assigns[:session].user_id, else: nil
 
     %{
       "user_id" => user_id,
       "next" => next,
       "notifications" => if(notifications, do: true),
-      "signup" => if(signup, do: true)
+      "signup" => if(signup, do: true),
+      "nonce" => nonce
     }
     |> Map.reject(fn {_, value} -> is_nil(value) end)
     |> then(&Jwt.sign(Jwt.config("oauth-state"), &1))
@@ -150,7 +163,8 @@ defmodule FlirtualWeb.ConnectionController do
            user_id: claim(claims, "user_id"),
            next: claim(claims, "next"),
            notifications: truthy?(claim(claims, "notifications")),
-           signup: truthy?(claim(claims, "signup"))
+           signup: truthy?(claim(claims, "signup")),
+           nonce: claim(claims, "nonce")
          }}
 
       error ->
@@ -177,6 +191,23 @@ defmodule FlirtualWeb.ConnectionController do
     session_user_id = conn.assigns[:session] && conn.assigns[:session].user_id
     if session_user_id in [nil, user_id], do: :ok, else: {:error, :session_mismatch}
   end
+
+  defp generate_nonce, do: Base.url_encode64(:crypto.strong_rand_bytes(32), padding: false)
+
+  defp verify_nonce(conn, "app", _, _) do
+    if get_req_header(conn, "sec-fetch-mode") == ["navigate"],
+      do: {:error, :session_mismatch},
+      else: :ok
+  end
+
+  defp verify_nonce(_conn, _, %{nonce: nonce}, session_nonce)
+       when is_binary(nonce) and is_binary(session_nonce) do
+    if Plug.Crypto.secure_compare(nonce, session_nonce),
+      do: :ok,
+      else: {:error, :session_mismatch}
+  end
+
+  defp verify_nonce(_conn, _, _, _), do: {:error, :session_mismatch}
 
   defp grant_next(conn, redirect_type, next) do
     next = safe_next(next) || safe_next(get_session(conn, :next))
@@ -244,11 +275,7 @@ defmodule FlirtualWeb.ConnectionController do
       |> Map.reject(fn {_, value} -> is_nil(value) end)
       |> URI.encode_query()
 
-    conn
-    |> redirect(
-      external: Application.fetch_env!(:flirtual, :app_scheme) <> "://apple-login?" <> query
-    )
-    |> halt()
+    redirect_to_app(conn, "apple-login", query, true)
   end
 
   # Meta appends its response as a URL fragment, which never reaches the server,
@@ -303,18 +330,18 @@ defmodule FlirtualWeb.ConnectionController do
   # type=meta stays first. With no state to check here, a missing code can only
   # mean the user cancelled.
   defp do_meta_callback_app(conn, %{"payload" => payload}) do
-    suffix =
+    params =
       case decode_meta_payload(payload) do
-        {:ok, code, org_scoped_id} ->
-          URI.encode_query(%{code: code, org_scoped_id: org_scoped_id})
-
-        _ ->
-          "error=user_cancelled_authorize"
+        {:ok, code, org_scoped_id} -> [code: code, org_scoped_id: org_scoped_id]
+        _ -> [error: "user_cancelled_authorize"]
       end
 
-    conn
-    |> redirect(external: Meta.redirect_url!(redirect: :app) <> "&" <> suffix)
-    |> halt()
+    redirect_to_app(
+      conn,
+      "oauth-callback",
+      URI.encode_query([type: "meta"] ++ params),
+      android?(conn)
+    )
   end
 
   defp do_meta_callback_app(conn, _), do: send_meta_bootstrap(conn)
@@ -323,6 +350,44 @@ defmodule FlirtualWeb.ConnectionController do
     conn
     |> put_resp_content_type("text/html")
     |> send_resp(200, @meta_callback_page)
+  end
+
+  def app_callback(conn, %{"type" => type}) do
+    case Providers.fetch(to_atom(type)) do
+      {:ok, _} ->
+        query =
+          conn.query_string
+          |> URI.decode_query()
+          |> Map.delete("type")
+          |> then(&[{"type", type} | Enum.to_list(&1)])
+          |> URI.encode_query()
+
+        redirect_to_app(conn, "oauth-callback", query, android?(conn))
+
+      {:error, _} ->
+        {:error, {:not_found, :provider_not_found, %{type: type}}}
+    end
+  end
+
+  def app_callback(_conn, _), do: {:error, {:not_found, :provider_not_found}}
+
+  defp redirect_to_app(conn, host, query, android) do
+    scheme = Application.fetch_env!(:flirtual, :app_scheme)
+
+    url =
+      if android,
+        do: "intent://#{host}?#{query}#Intent;scheme=#{scheme};end",
+        else: "#{scheme}://#{host}?#{query}"
+
+    conn
+    |> put_resp_header("cache-control", "no-store")
+    |> put_resp_header("referrer-policy", "no-referrer")
+    |> redirect(external: url)
+    |> halt()
+  end
+
+  defp android?(conn) do
+    conn |> get_req_header("user-agent") |> Enum.any?(&String.contains?(&1, "Android"))
   end
 
   defp decode_meta_payload(payload) when is_binary(payload) do
@@ -364,6 +429,20 @@ defmodule FlirtualWeb.ConnectionController do
     app_grant_redirect(conn, %{success: false, state: params["state"]})
   end
 
+  def grant(%{method: "POST"} = conn, params) do
+    query =
+      params
+      |> Map.take(~w(type code state error))
+      |> URI.encode_query()
+
+    conn
+    |> put_resp_header("cache-control", "no-store")
+    |> put_resp_header("referrer-policy", "no-referrer")
+    |> put_status(:see_other)
+    |> redirect(to: "/v1/connections/grant?" <> query)
+    |> halt()
+  end
+
   # OAuth redirect flow - provider returned an error or the user cancelled
   def grant(conn, %{"error" => error} = params) do
     error_next =
@@ -383,6 +462,8 @@ defmodule FlirtualWeb.ConnectionController do
   def grant(conn, %{"type" => type, "code" => code} = params) do
     type = to_atom(type)
     redirect_type = params["redirect"] || "auto"
+    session_nonce = get_session(conn, :oauth_nonce)
+    conn = delete_session(conn, :oauth_nonce)
 
     case verify_oauth_state(params["state"]) do
       {:ok, state_data} ->
@@ -399,17 +480,19 @@ defmodule FlirtualWeb.ConnectionController do
         # authorization, and the response is a 200 whose location header the
         # app reads itself (a 303 would make fetch follow it).
         with :ok <- verify_session_user(conn, state_data),
+             :ok <- verify_nonce(conn, redirect_type, state_data, session_nonce),
              {:ok, provider} <- Providers.fetch(type),
              {:ok, authorization} <-
                provider.exchange_code(code,
                  redirect: if(redirect_type == "app", do: :app, else: true),
                  state: params["state"],
+                 code_verifier: params["code_verifier"],
                  org_scoped_id: params["org_scoped_id"]
                ),
              {:ok, profile} <- provider.get_profile(authorization) do
           profile = Map.merge(profile, provider.tokens(authorization))
 
-          # Try session first, fall back to user_id from state (for Apple's form_post)
+          # Try session first, fall back to user_id from state
           user =
             cond do
               conn.assigns[:user] ->
@@ -520,6 +603,9 @@ defmodule FlirtualWeb.ConnectionController do
       %InvalidInput{field: :email, code: code}
       when code in [:email_domain_blocked, :email_in_use] ->
         code
+
+      %Ash.Error.Changes.Required{field: :email} ->
+        :connection_missing_email
 
       _ ->
         nil

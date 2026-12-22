@@ -5,8 +5,8 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
-import { resetPasses } from "@flirtual/api-client";
 import type { CustomWeights } from "@flirtual/api-client";
+import { resetPasses } from "@flirtual/api-client";
 import {
 	updateProfileAdvancedFiltersMutation,
 	updateProfileCustomWeightsMutation,

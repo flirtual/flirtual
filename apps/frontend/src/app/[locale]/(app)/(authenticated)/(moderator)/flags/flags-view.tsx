@@ -8,8 +8,8 @@ import { Search, Trash2 } from "lucide-react";
 import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import type { FC } from "react";
 
-import { deleteFlag } from "@flirtual/api-client";
 import type { Flag as FlagModel } from "@flirtual/api-client";
+import { deleteFlag } from "@flirtual/api-client";
 import { searchFlagsOptions, searchFlagsQueryKey } from "@flirtual/api-client/react-query";
 import { Button } from "~/components/button";
 import { InputSelect, InputSwitch, InputText } from "~/components/inputs";

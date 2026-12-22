@@ -113,7 +113,7 @@ defmodule FlirtualWeb.RestAccessTest do
 
     assert {request(session, :get, "/v2/vrchat/worlds?category=spotlight&search=club"),
             request(session, :get, "/v2/vrchat/worlds")} ==
-             {{400, "invalid_argument"}, {400, "invalid_argument"}}
+             {{400, "category_invalid"}, {400, "category_invalid"}}
   end
 
   # Catches: VRChat turned on without an account to browse as answering with a 500 and an
