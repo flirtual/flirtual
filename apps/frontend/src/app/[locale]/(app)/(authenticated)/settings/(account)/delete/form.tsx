@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 
-import { deleteAccount } from "~/api/delete-account";
+import { deleteUser } from "@flirtual/api-client";
 import { activeEntitlements } from "~/api/user";
 import { Form } from "~/components/forms";
 import { FormAlternativeActionLink } from "~/components/forms/alt-action-link";
@@ -55,7 +55,7 @@ export const DeleteForm: FC = () => {
 			className="flex flex-col gap-8"
 			onSubmit={async ({ currentPassword, ...body }) => {
 				try {
-					await deleteAccount({
+					await deleteUser({
 						path: { user_id: user.id },
 						body: { ...body, current_password: currentPassword }
 					});

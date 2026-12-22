@@ -59,7 +59,7 @@ defmodule FlirtualWeb.IdempotencyTest do
     refute request().halted
 
     Repo.update_all(IdempotentRequest,
-      set: [created_at: DateTime.add(DateTime.utc_now(:second), -200)]
+      set: [created_at: DateTime.add(DateTime.utc_now(:second), -120)]
     )
 
     refute request().halted
