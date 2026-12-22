@@ -78,16 +78,9 @@ defmodule FlirtualWeb.Idempotency do
 
   defp storable?(_), do: false
 
-  defp scoped_key(conn, key) do
-    scope =
-      case conn.assigns do
-        %{session: %{id: id}} -> to_string(id)
-        %{ended_session_id: id} when is_binary(id) -> id
-        _ -> ""
-      end
-
-    :crypto.hash(:sha256, [scope, ":", key])
-  end
+  # By the cookie's token rather than its session, which deleting an account ends.
+  defp scoped_key(conn, key),
+    do: :crypto.hash(:sha256, [conn.assigns[:session_token] || "", ":", key])
 
   defp fingerprint(conn) do
     request = {conn.method, conn.request_path, conn.query_string, conn.body_params}

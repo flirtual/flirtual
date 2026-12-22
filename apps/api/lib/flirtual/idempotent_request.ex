@@ -36,22 +36,19 @@ defmodule Flirtual.IdempotentRequest do
   end
 
   @ttl_seconds 60 * 60
-  @abandoned_seconds 60
 
   def claim(key, fingerprint) do
-    now = DateTime.utc_now(:second)
-
     case Repo.insert_all(
            IdempotentRequest,
-           [%{key: key, fingerprint: fingerprint, created_at: now}],
+           [%{key: key, fingerprint: fingerprint, created_at: DateTime.utc_now(:second)}],
            on_conflict: :nothing
          ) do
       {1, _} -> :claimed
-      {0, _} -> existing(key, fingerprint, now)
+      {0, _} -> existing(key, fingerprint)
     end
   end
 
-  defp existing(key, fingerprint, now) do
+  defp existing(key, fingerprint) do
     case Repo.get(IdempotentRequest, key) do
       nil ->
         claim(key, fingerprint)
@@ -59,11 +56,8 @@ defmodule Flirtual.IdempotentRequest do
       %IdempotentRequest{fingerprint: other} when other != fingerprint ->
         {:error, :reused}
 
-      %IdempotentRequest{status: nil, created_at: created_at} ->
-        if DateTime.diff(now, created_at) >= @abandoned_seconds and
-             take_over(key, created_at, now),
-           do: :claimed,
-           else: {:error, :in_progress}
+      %IdempotentRequest{status: nil} ->
+        {:error, :in_progress}
 
       %IdempotentRequest{body: nil} ->
         {:error, :completed}
@@ -71,16 +65,6 @@ defmodule Flirtual.IdempotentRequest do
       %IdempotentRequest{} = request ->
         {:replay, request}
     end
-  end
-
-  defp take_over(key, created_at, now) do
-    {count, _} =
-      IdempotentRequest
-      |> where(key: ^key, created_at: ^created_at)
-      |> where([request], is_nil(request.status))
-      |> Repo.update_all(set: [created_at: now])
-
-    count == 1
   end
 
   def store(key, response) do

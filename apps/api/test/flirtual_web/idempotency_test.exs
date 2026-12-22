@@ -5,7 +5,7 @@ defmodule FlirtualWeb.IdempotencyTest do
   import Plug.Test
 
   alias Ecto.Adapters.SQL.Sandbox
-  alias Flirtual.{IdempotentRequest, Repo}
+  alias Flirtual.Repo
   alias FlirtualWeb.Idempotency
 
   @key "0123456789abcdef0123456789abcdef"
@@ -55,16 +55,6 @@ defmodule FlirtualWeb.IdempotencyTest do
     assert second.resp_body =~ "request_in_progress"
   end
 
-  test "a first request that never answered is taken over" do
-    refute request().halted
-
-    Repo.update_all(IdempotentRequest,
-      set: [created_at: DateTime.add(DateTime.utc_now(:second), -120)]
-    )
-
-    refute request().halted
-  end
-
   test "a key reused for another request is refused" do
     request() |> respond(200)
 
@@ -96,7 +86,7 @@ defmodule FlirtualWeb.IdempotencyTest do
     other =
       json_conn(:post, %{"bio" => "hello"})
       |> put_req_header("idempotency-key", @key)
-      |> assign(:session, %{id: "another-session"})
+      |> assign(:session_token, "another-session")
       |> Idempotency.call([])
 
     refute other.halted

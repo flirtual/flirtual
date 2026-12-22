@@ -3,6 +3,7 @@ defmodule FlirtualWeb.Authentication do
   Who a request is from: the session its cookie holds (`Flirtual.Accounts.Sessions`), as
   `:session` (its `id`, `user_id`, and the `sudoer_id` of an admin acting as its user) and
   `:user`, a `Flirtual.Accounts.User` with what policies read of an actor loaded, in its assigns.
+  `:session_token` is the cookie's token, whether or not its session still lasts.
   """
   import Plug.Conn
 
@@ -20,8 +21,10 @@ defmodule FlirtualWeb.Authentication do
 
   def fetch_current_session(conn, _options) do
     conn = conn |> fetch_session() |> convert_legacy()
+    token = get_session(conn, @token_key)
+    conn = assign(conn, :session_token, token)
 
-    with token when is_binary(token) <- get_session(conn, @token_key),
+    with true <- is_binary(token),
          {:ok, user_id, claims} <- Sessions.authenticate(token),
          :ok <- Sessions.slide(claims, origin: session_origin(conn, claims["sudoer"])),
          {:ok, %Accounts.User{deleted_at: nil} = user} <- Accounts.get_actor(user_id),
@@ -33,14 +36,8 @@ defmodule FlirtualWeb.Authentication do
       |> assign(:session, %{id: claims["jti"], user_id: user.id, sudoer_id: claims["sudoer"]})
       |> assign(:user, user)
     else
-      _ -> conn |> assign(:session, nil) |> assign(:user, nil) |> assign_ended_session()
+      _ -> conn |> assign(:session, nil) |> assign(:user, nil)
     end
-  end
-
-  # Deleting an account ends the session, but a retry still needs its id to find the stored response.
-  defp assign_ended_session(conn) do
-    token = get_session(conn, @token_key)
-    assign(conn, :ended_session_id, token && Sessions.id(token))
   end
 
   defp session_origin(_conn, sudoer_id) when is_binary(sudoer_id), do: nil
