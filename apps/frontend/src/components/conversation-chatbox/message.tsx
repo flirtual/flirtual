@@ -19,6 +19,7 @@ import { isKlipyMedia } from "~/api/embed";
 import { customEmojiNames } from "~/components/chat/custom-emojis";
 import { Link } from "~/components/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
+import { UserAvatar } from "~/components/user-avatar";
 import { useCopy } from "~/hooks/use-copy";
 import { useDevice } from "~/hooks/use-device";
 import { useLocale } from "~/i18n";
@@ -209,7 +210,9 @@ export function Message({ message, messageStatus, permissions, common }: Message
 	);
 
 	const author = message.sender && people[message.sender.id];
-	const avatar = message.sender && <Avatar common={common} photoUrl={getPhotoUrlWithFallback(message.sender)} />;
+	const avatar = author
+		? <UserAvatar className="size-10 rounded-full shadow-brand-1" draggable={false} height={40} user={author} variant="icon" width={40} />
+		: message.sender && <Avatar common={common} photoUrl={getPhotoUrlWithFallback(message.sender)} />;
 
 	const addReaction = (className: string) => (
 		<PopoverButton
