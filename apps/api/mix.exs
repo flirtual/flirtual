@@ -106,7 +106,6 @@ defmodule Flirtual.MixProject do
       {:goth, "~> 1.4"},
       {:pigeon, "~> 2.0"},
       {:wax_, "~> 0.7.0"},
-      {:httpoison, "~> 3.0", override: true},
       {:tls_certificate_check, "~> 1.20"},
       {:finch, "~> 0.25.0"},
       {:req, "~> 0.7.0"},
