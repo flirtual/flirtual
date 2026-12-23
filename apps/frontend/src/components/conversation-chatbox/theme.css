@@ -33,6 +33,11 @@
 	font-size: var(--t-font-size-base);
 }
 
+/* The chatbox's skeleton shows instead. */
+[data-chatbox] .t-loading-panel {
+	@apply hidden;
+}
+
 /*
  * A stuck avatar rests 8px below the top. Sticky offsets measure from inside the 10px padding, so
  * Message's is 8px - 10px.

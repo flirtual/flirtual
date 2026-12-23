@@ -25,6 +25,8 @@ import { VRChatButton } from "./vrchat-button";
 
 const headerClassName = "flex min-h-(--status-bar-height,0rem) w-full items-center bg-brand-gradient p-3 pl-[calc(0.75rem+var(--top-clearance-left,0rem))] pr-[calc(0.75rem+var(--top-clearance-right,0rem))] pt-[max(calc(var(--status-bar-inset-top,var(--safe-area-inset-top,0rem))+0.25rem),0.75rem)] full-bleed-x vision:bg-none split:h-16 split:pt-3 desktop:mt-0 desktop:rounded-t-xl desktop:android:mt-0";
 
+const nameClassName = "font-montserrat text-2xl font-semibold text-white-20 desktop:font-extrabold";
+
 const BackButton: FC = () => {
 	const { t } = useTranslation();
 	const back = useBack(urls.conversations.list());
@@ -80,13 +82,13 @@ export const Conversation = withSuspense<{ id: string }>(({ id: conversationId }
 					state={{ conversationId }}
 				>
 					<UserAvatar
-						className="mb-0.25 rounded-full data-fallback:bg-none"
+						className="mb-0.25 size-10 rounded-full data-fallback:bg-none"
 						height={40}
 						user={user}
 						variant="icon"
 						width={40}
 					/>
-					<span data-mask className="font-montserrat text-2xl font-semibold text-white-20 desktop:font-extrabold">
+					<span data-mask className={nameClassName}>
 						{user.profile.display_name || t("unnamed_user")}
 					</span>
 				</InlineLink>
@@ -108,19 +110,17 @@ export const Conversation = withSuspense<{ id: string }>(({ id: conversationId }
 	);
 }, {
 	fallback: (
-		<div className={twMerge("mt-0 w-full shrink-0 bg-brand-gradient vision:bg-none desktop:max-w-152 desktop:shrink desktop:rounded-2xl desktop:p-1 desktop:pt-0 desktop:shadow-brand-1", talkjsAppId ? "h-full" : "h-fit")}>
+		<div className="mt-0 h-fit w-full shrink-0 bg-brand-gradient vision:bg-none desktop:max-w-152 desktop:shrink desktop:rounded-2xl desktop:p-1 desktop:pt-0 desktop:shadow-brand-1">
 			<div data-dark-backdrop className={headerClassName}>
 				<BackButton />
-				<div className="size-10 animate-pulse rounded-full bg-white-20"></div>
-				<div className="ml-4 h-6 w-32 animate-pulse rounded-sm bg-white-20"></div>
+				<div className="mb-0.25 size-10 animate-pulse rounded-full bg-white-20/40" />
+				<span aria-hidden className={twMerge("ml-4", nameClassName)}>
+					<span className="ml-[0.08em] inline-block h-[0.7em] w-32 animate-pulse rounded-md bg-white-20/40" />
+				</span>
 			</div>
-			{talkjsAppId
-				? <div className="h-full rounded-xl bg-white-20 shadow-brand-inset" />
-				: (
-						<div className={frame}>
-							<ChatSkeleton />
-						</div>
-					)}
+			<div className={frame}>
+				<ChatSkeleton />
+			</div>
 		</div>
 	)
 });

@@ -23,6 +23,7 @@ import { followTabSwipes } from "../chat/emoji-tab-swipes";
 import { frame } from "../chat/frame";
 import { hideKeyboardOnScroll } from "../chat/keyboard";
 import { anchorMessageLists } from "../chat/scroll-anchor";
+import { ChatSkeleton } from "../chat/skeleton";
 import { followStickyAvatars } from "../chat/sticky-avatars";
 import { followEditors, insertCustomEmoji } from "./custom-emoji-editor";
 import { followReactionPickers } from "./reaction-picker";
@@ -131,10 +132,14 @@ export const ConversationChatbox: FC<
 		<div
 			data-block
 			data-chatbox
-			className={twMerge(frame, className)}
+			className={twMerge("group/chatbox", frame, className)}
 			{...props}
 			ref={followChatbox}
 		>
+			{/* TalkJS renders nothing for its first second of loading, then a spinner (hidden in theme.css). */}
+			<div className="absolute inset-0 group-has-[.t-chatbox-content,.t-error-panel]/chatbox:hidden">
+				<ChatSkeleton />
+			</div>
 			{talkjs && talkjsUserId && (
 				<Chatbox
 					colorScheme={vision ? "dark" : theme}

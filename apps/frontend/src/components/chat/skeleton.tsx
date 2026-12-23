@@ -22,11 +22,35 @@ export const ComposerSkeleton: FC = () => (
 	</div>
 );
 
+const messages = [
+	{ width: "w-3/5" },
+	{ width: "w-2/5", mine: true },
+	{ width: "w-1/2" },
+	{ width: "w-3/5", mine: true },
+	{ width: "w-1/3", mine: true, follows: true }
+];
+
+export const MessagesSkeleton: FC = () => (
+	<div aria-hidden className="flex min-h-0 grow animate-pulse flex-col justify-end overflow-hidden px-[18px] py-[10px]">
+		{messages.map(({ width, mine, follows }, index) => (
+			<div
+				// eslint-disable-next-line react/no-array-index-key
+				key={index}
+				className={twMerge("flex shrink-0 items-start gap-4", mine && "flex-row-reverse", follows ? "mt-2" : "mt-6")}
+			>
+				<div className={twMerge("size-10 shrink-0 rounded-full bg-white-40 dark:bg-black-60 vision:bg-white-30/70", follows && "invisible")} />
+				<div className={twMerge("h-[calc(1lh+1.5rem)] rounded-2xl bg-white-40 dark:bg-black-60 vision:bg-white-30/70", width)} />
+			</div>
+		))}
+	</div>
+);
+
 export const ChatSkeleton: FC = () => {
 	const [fontSize] = usePreferences<number>("font_size", 16);
 
 	return (
-		<div className="flex size-full flex-col justify-end" style={{ fontSize, lineHeight }}>
+		<div className="flex size-full flex-col" style={{ fontSize, lineHeight }}>
+			<MessagesSkeleton />
 			<ComposerSkeleton />
 		</div>
 	);
