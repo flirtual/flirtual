@@ -35,7 +35,7 @@ defmodule Flirtual.Order do
       end)
 
     Enum.sort(entries, fn a, b ->
-      case compare(values, a, b, locale || @locale) do
+      case compare(values, a, b) do
         :eq -> a.id <= b.id
         order -> order == :lt
       end
@@ -48,37 +48,22 @@ defmodule Flirtual.Order do
   defp values(:name, module, entries, locale) do
     Map.new(entries, fn entry ->
       translated = if locale, do: module.get(entry.id, locale), else: entry
-      {entry.id, Map.get(translated, :name) || entry.id}
+      name = Map.get(translated, :name) || entry.id
+      {entry.id, Localize.Collation.sort_key(name, locale: locale || @locale)}
     end)
   end
 
-  defp compare([], _, _, _), do: :eq
+  defp compare([], _, _), do: :eq
 
-  defp compare([{values, direction} | rest], a, b, locale) do
+  defp compare([{values, direction} | rest], a, b) do
     case {values[a.id], values[b.id]} do
-      {same, same} ->
-        compare(rest, a, b, locale)
-
-      {nil, _} ->
-        :gt
-
-      {_, nil} ->
-        :lt
-
-      {x, y} ->
-        case compare_values(x, y, locale) do
-          :eq -> compare(rest, a, b, locale)
-          order -> directed(order, direction)
-        end
+      {x, y} when x == y -> compare(rest, a, b)
+      {nil, _} -> :gt
+      {_, nil} -> :lt
+      {x, y} when x < y -> directed(:lt, direction)
+      _ -> directed(:gt, direction)
     end
   end
-
-  defp compare_values(x, y, locale) when is_binary(x) and is_binary(y),
-    do: Cldr.Collation.compare(x, y, locale: locale)
-
-  defp compare_values(x, y, _) when x < y, do: :lt
-  defp compare_values(x, y, _) when x > y, do: :gt
-  defp compare_values(_, _, _), do: :eq
 
   defp directed(order, :asc), do: order
   defp directed(:lt, :desc), do: :gt

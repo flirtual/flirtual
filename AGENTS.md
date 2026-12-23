@@ -251,7 +251,7 @@ A new file gets its struct and getters on the next compile.
   (`Flirtual.Catalog.Gender`) with the fields of its schema and text, listed at
   `GET /v2/catalog/<name>` with its text given `?locale=`, in the order `?order=` asks for
   (`Flirtual.Order`): keys, each breaking ties in the one before, `-` reversing one: `curated`,
-  `name` (collated for the locale, with `ex_cldr_collation`) and, for games, `popularity`. It
+  `name` (collated for the locale, with `localize`) and, for games, `popularity`. It
   defaults to the file's `endpoint` order in `meta.json`. Given the current `data_version` as
   `?version=`, a list is cached for a year, unless it's ordered by popularity.
 - **Game order** is the one runtime part: each API node scores games by popularity at boot and
