@@ -18,6 +18,7 @@ import {
 	ConversationListItem,
 	ConversationListItemSkeleton
 } from "./list-item";
+import { NoMatches } from "./no-matches";
 
 export interface ConversationAsideProps {
 	activeConversationId?: string;
@@ -89,9 +90,9 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 					)}
 				>
 					<LikesYouButton />
-					{conversations.length > 0 && (
-						<h2 className="shrink-0 px-4 pt-4 pb-1.5 font-montserrat text-lg leading-6 font-bold">{t("conversations")}</h2>
-					)}
+					{conversations.length === 0
+						? <NoMatches />
+						: <h2 className="shrink-0 px-4 pt-4 pb-1.5 font-montserrat text-lg leading-6 font-bold">{t("conversations")}</h2>}
 					{conversations.map((conversation) => (
 						<Suspense
 							key={conversation.id}

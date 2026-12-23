@@ -1,7 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
 import { HeartIcon } from "~/components/icons/gradient/heart";
@@ -12,11 +11,7 @@ import { useLikesYouSummary } from "~/hooks/use-likes-you";
 import { useSession } from "~/hooks/use-session";
 import { urls } from "~/urls";
 
-export interface LikesYouButtonProps {
-	className?: string;
-}
-
-export const LikesYouButton: FC<LikesYouButtonProps> = withSuspense(({ className }) => {
+export const LikesYouButton: FC = withSuspense(() => {
 	const { t } = useTranslation();
 
 	const { user } = useSession();
@@ -26,10 +21,7 @@ export const LikesYouButton: FC<LikesYouButtonProps> = withSuspense(({ className
 
 	return (
 		<Link
-			className={twMerge(
-				"flex min-h-19 w-full shrink-0 items-center gap-3 bg-linear-to-r from-theme-1/25 to-theme-2/25 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-theme-1 focus-visible:ring-inset",
-				className
-			)}
+			className="flex min-h-19 w-full shrink-0 items-center gap-3 bg-linear-to-r from-theme-1/25 to-theme-2/25 px-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-theme-1 focus-visible:ring-inset"
 			href={user.premium ? urls.likes : urls.subscription.default}
 		>
 			{thumbnails && thumbnails.length > 0 && (
@@ -70,7 +62,7 @@ export const LikesYouButton: FC<LikesYouButtonProps> = withSuspense(({ className
 		</Link>
 	);
 }, {
-	fallback: ({ className }) => (
-		<div className={twMerge("h-19 w-full shrink-0 animate-pulse bg-linear-to-r from-theme-1/25 to-theme-2/25", className)} />
+	fallback: () => (
+		<div className="h-19 w-full shrink-0 animate-pulse bg-linear-to-r from-theme-1/25 to-theme-2/25" />
 	)
 });
