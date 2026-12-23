@@ -55,7 +55,8 @@ function conversationsOptions(filters: ConversationFilters) {
 
 export function preloadConversations() {
 	return Promise.all([{ started: false }, { started: true }]
-		.filter((filters) => !queryClient.getQueryData(conversationsKey(filters)))
+		// Links preload on hover, so a list that failed waits for its "Try again".
+		.filter((filters) => (queryClient.getQueryState(conversationsKey(filters))?.status ?? "pending") === "pending")
 		.map((filters) => queryClient.prefetchInfiniteQuery(conversationsOptions(filters))));
 }
 
