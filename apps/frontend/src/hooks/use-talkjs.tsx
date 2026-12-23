@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { getTalkSession } from "@talkjs/core";
-import type { ConversationRef, TalkSession } from "@talkjs/core";
+import type { ConversationRef, ConversationSnapshot, TalkSession } from "@talkjs/core";
 import ms from "ms" with { type: "macro" };
 import {
 	createContext,
@@ -42,6 +42,11 @@ async function fetchTalkjsToken() {
 	}
 }
 
+// The message the API opens a match's conversation with. Until someone writes, there's nothing to read.
+function isMatchMessage(message: ConversationSnapshot["lastMessage"]) {
+	return message?.type === "SystemMessage" && message.plaintext === "It's a match!";
+}
+
 // `getTalkSession` returns one shared session per app and user, so the `<Chatbox>` reuses this
 // one and its token.
 function talkSession(userId: string) {
@@ -75,7 +80,7 @@ const TalkjsProvider_: FC<PropsWithChildren> = ({ children }) => {
 		const unreadSubscription = session.subscribeConversations(
 			{ filter: { isUnread: true } },
 			(snapshot, loadedAll) => {
-				setUnreadConversations(snapshot);
+				setUnreadConversations(snapshot.filter(({ lastMessage }) => !isMatchMessage(lastMessage)));
 				setLoadedAllUnreadConversations(loadedAll);
 				void invalidate({ queryKey: conversationsKey() });
 			}

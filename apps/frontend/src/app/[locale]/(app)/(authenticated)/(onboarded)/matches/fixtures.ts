@@ -30,7 +30,7 @@ const matches: Array<Match> = [
 ];
 
 // Newest first. A match nobody has written to yet has only its match message.
-export const conversations = matches.map((match): Conversation => {
+const all = matches.map((match): Conversation => {
 	const { user: { id: userId } } = person(match.person);
 	const createdAt = new Date(Date.now() - match.minutesAgo * 60_000).toISOString();
 
@@ -49,6 +49,9 @@ export const conversations = matches.map((match): Conversation => {
 		}
 	};
 });
+
+export const newMatches = all.filter(({ lastMessage }) => lastMessage?.kind === "match");
+export const conversations = all.filter(({ lastMessage }) => lastMessage?.kind !== "match");
 
 const likers = ["onyx", "lyra", "bun"].map(person);
 

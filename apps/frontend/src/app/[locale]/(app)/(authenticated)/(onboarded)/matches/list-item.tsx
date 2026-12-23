@@ -7,14 +7,14 @@ import type { Conversation } from "~/api/conversations";
 import { isKlipyMedia } from "~/api/embed";
 import { Badge } from "~/components/badge";
 import { customEmojis } from "~/components/chat/custom-emojis";
-import { HeartIcon } from "~/components/icons/gradient/heart";
-import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Image } from "~/components/image";
 import { Link } from "~/components/link";
 import { TimeRelative } from "~/components/time-relative";
 import { UserAvatar } from "~/components/user-avatar";
 import { useRelationship, useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
+
+import { KindIcon } from "./kind-icon";
 
 export type ConversationListItemProps = {
 	active?: boolean;
@@ -58,8 +58,6 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 	const official = user.tags?.includes("official");
 	const unread = isUnread && !active;
 
-	const KindIcon = kind === "love" ? HeartIcon : PeaceIcon;
-
 	return (
 		<Link
 			className={twMerge(
@@ -82,11 +80,7 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 					variant="thumb"
 					width={56}
 				/>
-				{!official && (
-					<div className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center">
-						<KindIcon className={twMerge("h-3.75", kind === "love" ? "translate-y-[3%]" : "translate-x-[4.5%]")} />
-					</div>
-				)}
+				{!official && <KindIcon className="-right-1 -bottom-1" kind={kind} />}
 			</div>
 			<div className="flex min-w-0 grow flex-col gap-0.5">
 				<div className="flex items-baseline gap-3">

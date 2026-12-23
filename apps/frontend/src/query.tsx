@@ -106,7 +106,7 @@ export function fetchQueue(kind: ProspectKind, signal?: AbortSignal): Promise<Qu
 
 export const likesYouKey = (filters?: { kind?: string; gender?: string }) => ["likes-you", filters ?? {}] as const;
 
-export const conversationsKey = () => ["conversations"] as const;
+export const conversationsKey = (filters?: { started: boolean }) => filters ? ["conversations", filters] as const : ["conversations"] as const;
 
 export const preferencesKey = (key: string) => ["preferences", key] as const;
 export function preferencesFetcher<T>({ queryKey: [, key] }: QueryFunctionContext<ReturnType<typeof preferencesKey>>) {
