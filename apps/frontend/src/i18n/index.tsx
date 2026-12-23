@@ -77,7 +77,7 @@ async function load(locale: AnyLocale) {
 	};
 }
 
-// Per-device, from /debugger: any locale's text (enabled or not), or every string as its key.
+// Per-device, from the debug panel: any locale's text (enabled or not), or every string as its key.
 export type TranslationPreview = "keys" | AnyLocale;
 
 const previewStorageKey = "translation_preview";

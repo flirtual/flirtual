@@ -7,10 +7,8 @@ import { twMerge } from "tailwind-merge";
 import type { Session } from "~/api/user";
 import { InlineLink } from "~/components/inline-link";
 import type { InlineLinkProps } from "~/components/inline-link";
-import { TranslationPreviewSelect } from "~/components/translation-preview-select";
 import { useLeakedPassword } from "~/hooks/use-leaked-password";
 import { useOptionalSession } from "~/hooks/use-session";
-import { useTranslationPreview } from "~/i18n";
 import { urls } from "~/urls";
 
 export const BannerLink: FC<PropsWithChildren<InlineLinkProps>> = ({
@@ -100,21 +98,9 @@ const LeakedPasswordBanner: FC<{ session: Session }> = ({ session }) => {
 
 export const AppBanner: FC = () => {
 	const session = useOptionalSession();
-	const preview = useTranslationPreview();
 
 	// load bearing, do not remove.
 	useTranslation();
-
-	if (preview) {
-		return (
-			<Banner icon={null}>
-				<span className="flex items-center gap-4 whitespace-nowrap">
-					<span className="truncate">Previewing translation</span>
-					<TranslationPreviewSelect className="w-60 shrink-0" />
-				</span>
-			</Banner>
-		);
-	}
 
 	if (!session || session.user.ban) return null;
 
