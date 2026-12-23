@@ -56,7 +56,7 @@ export default function ConversationsLayout() {
 						: t("no_matches_boost_without_discord")}
 				</details>
 				<div className="flex flex-col gap-2">
-					<LikesYouButton />
+					<LikesYouButton className="rounded-xl" />
 					<ButtonLink
 						href={urls.discover("dates")}
 						kind="tertiary"

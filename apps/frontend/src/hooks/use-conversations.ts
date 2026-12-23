@@ -59,11 +59,12 @@ function conversationsOptions() {
 }
 
 export function useConversations() {
-	const { data: { pages }, fetchNextPage } = useSuspenseInfiniteQuery(conversationsOptions(), queryClient);
+	const { data: { pages }, fetchNextPage, hasNextPage } = useSuspenseInfiniteQuery(conversationsOptions(), queryClient);
 
 	return {
 		data: pages,
 		loadMore: fetchNextPage,
+		hasMore: hasNextPage,
 		invalidate: () => invalidate({ queryKey: conversationsKey() })
 	};
 }

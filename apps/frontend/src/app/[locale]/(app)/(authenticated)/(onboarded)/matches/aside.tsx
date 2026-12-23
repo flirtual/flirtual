@@ -29,7 +29,7 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 
 	const { activeConversationId } = props;
 
-	const { data, invalidate, loadMore } = useConversations();
+	const { data, hasMore, invalidate, loadMore } = useConversations();
 	const conversations = data.flatMap((page) => page.data);
 	const [loadMoreReference, loadMoreInView] = useInView();
 
@@ -42,9 +42,9 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 	}, []);
 
 	useLayoutEffect(() => {
-		if (!loadMoreInView) return;
+		if (!loadMoreInView || !hasMore) return;
 		void loadMore();
-	}, [loadMoreInView, loadMore]);
+	}, [loadMoreInView, hasMore, loadMore, data.length]);
 
 	return (
 		<div
@@ -84,27 +84,27 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 			<div className="h-full split:flex split:min-h-0 split:flex-1 split:flex-col split:border-r split:border-r-black-90/10 dark:split:border-r-white-10/10 desktop:border-r-0 desktop:p-1 desktop:pt-0">
 				<div
 					className={twMerge(
-						"flex h-full flex-col gap-4 p-4 vision:bg-transparent split:min-h-0 split:flex-1 split:overflow-y-auto split:native-nav:pb-[calc(1rem+var(--safe-area-inset-bottom,0rem))] desktop:rounded-xl desktop:bg-white-20 desktop:py-4 desktop:shadow-brand-inset dark:desktop:bg-black-70 desktop:android:pt-4",
+						"flex h-full flex-col pb-4 vision:bg-transparent split:min-h-0 split:flex-1 split:overflow-y-auto split:native-nav:pb-[calc(1rem+var(--safe-area-inset-bottom,0rem))] desktop:overflow-y-auto desktop:rounded-xl desktop:bg-white-20 desktop:shadow-brand-inset dark:desktop:bg-black-70",
 						activeConversationId && "hidden split:flex desktop:flex"
 					)}
 				>
 					<LikesYouButton />
-					<div className="flex flex-col gap-2">
-						{conversations.map((conversation, index) => (
-							<Suspense
-								key={conversation.id}
-								fallback={<ConversationListItemSkeleton />}
-							>
-								<ConversationListItem
-									{...conversation}
-									active={activeConversationId === conversation.id}
-									lastItem={index === conversations.length - 1}
-								/>
-							</Suspense>
-						))}
-					</div>
+					{conversations.length > 0 && (
+						<h2 className="shrink-0 px-4 pt-4 pb-1.5 font-montserrat text-lg leading-6 font-bold">{t("conversations")}</h2>
+					)}
+					{conversations.map((conversation) => (
+						<Suspense
+							key={conversation.id}
+							fallback={<ConversationListItemSkeleton />}
+						>
+							<ConversationListItem
+								{...conversation}
+								active={activeConversationId === conversation.id}
+							/>
+						</Suspense>
+					))}
+					{hasMore && <div className="h-px shrink-0" ref={loadMoreReference} />}
 				</div>
-				<div ref={loadMoreReference} />
 			</div>
 		</div>
 	);
