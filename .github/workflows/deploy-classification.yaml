@@ -31,6 +31,9 @@ jobs:
     name: Build Image Classification
     needs: changes
     if: needs.changes.outputs.image-classification != 'false'
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-latest
     env:
       PUBLISH: ${{ format('{0}', vars.CI_DEPLOY) != '0' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
@@ -49,6 +52,13 @@ jobs:
           username: x
           password: ${{ secrets.FLY_API_TOKEN }}
 
+      - name: Log in to the GitHub registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
       - name: Build image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
@@ -56,8 +66,8 @@ jobs:
           file: apps/image-classification/Dockerfile
           push: ${{ env.PUBLISH == 'true' }}
           tags: registry.fly.io/image-classification:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=registry,ref=ghcr.io/${{ github.repository }}/image-classification:cache
+          cache-to: ${{ github.ref == 'refs/heads/main' && format('type=registry,ref=ghcr.io/{0}/image-classification:cache,mode=max,ignore-error=true', github.repository) || '' }}
 
   image-classification:
     name: Image classification
