@@ -241,8 +241,8 @@ jobs:
 
   image:
     name: Build image
-    if: format('{0}', vars.CI_DEPLOY) != '0' && github.event_name != 'merge_group' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    needs: [build, lint]
+    if: needs.changes.outputs.api != 'false' && format('{0}', vars.CI_DEPLOY) != '0' && github.event_name != 'merge_group' && github.event_name != 'schedule' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    needs: changes
     permissions:
       contents: read
       packages: write
@@ -281,7 +281,10 @@ jobs:
   preview:
     name: Deploy preview
     if: github.ref != 'refs/heads/production' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
-    needs: [image]
+    needs:
+      - build
+      - lint
+      - image
     environment:
       name: preview
       url: ${{ steps.preview.outputs.url }}
@@ -484,7 +487,10 @@ jobs:
   deploy-production:
     name: Deploy production
     if: github.ref == 'refs/heads/production' && github.event_name == 'push'
-    needs: [image]
+    needs:
+      - build
+      - lint
+      - image
     environment:
       name: production
       url: https://api.flirtu.al
