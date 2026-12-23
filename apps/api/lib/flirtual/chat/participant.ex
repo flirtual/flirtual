@@ -46,14 +46,15 @@ defmodule Flirtual.Chat.Participant do
 
     read :unread do
       description """
-      Someone's conversations with unread messages, the latest first, leaving out those with
-      someone no longer visible or blocked either way.
+      Someone's conversations with unread messages, the latest first, leaving out matches no
+      one has written to yet, and those with someone no longer visible or blocked either way.
       """
 
       argument :user_id, LegacyShortUUID, allow_nil?: false
 
       filter expr(
                user_id == ^arg(:user_id) and is_nil(left_at) and unread_count > 0 and
+                 conversation.started and
                  exists(
                    Flirtual.Chat.Participant,
                    conversation_id == parent(conversation_id) and user_id != parent(user_id) and

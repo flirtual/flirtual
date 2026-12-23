@@ -15,7 +15,7 @@ defmodule Flirtual.Chat.Actions.Summaries do
     chat = if Chat.enabled?(), do: Builtin, else: Talkjs
 
     case name do
-      :list -> chat.list(actor, arguments[:cursor])
+      :list -> chat.list(actor, arguments[:cursor], arguments[:started])
       :get -> chat.get(actor, arguments.conversation_id)
       :messages -> chat.messages(actor, arguments.conversation_id, arguments[:cursor])
       :mark_all_read -> chat.mark_all_read(actor)

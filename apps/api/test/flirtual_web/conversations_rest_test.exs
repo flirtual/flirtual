@@ -160,6 +160,54 @@ defmodule FlirtualWeb.ConversationsRestTest do
            }
   end
 
+  # Catches: matches nobody has written to mixed in with conversations, a page that stops at
+  # TalkJS's first one, or a next page that repeats or skips someone.
+  test "lists matches and conversations apart, across TalkJS's own pages", %{
+    actor: actor,
+    friend: friend
+  } do
+    # Newest first: 150 matches nobody has written to, then 12 conversations.
+    all =
+      for n <- 162..1//-1 do
+        text = if n > 12, do: Chat.match_message(), else: "message #{n}"
+        type = if n > 12, do: "SystemMessage", else: "UserMessage"
+
+        "c#{n}"
+        |> conversation([actor, friend], text)
+        |> put_in(["lastMessage", "type"], type)
+        |> put_in(["lastMessage", "createdAt"], @created_at + n)
+      end
+
+    Req.Test.stub(Talkjs, fn conn ->
+      query = fetch_query_params(conn).query_params
+      before = String.to_integer(query["lastMessageBefore"] || "#{@created_at + 1000}")
+
+      Req.Test.json(conn, %{
+        "data" =>
+          all
+          |> Enum.filter(&(&1["lastMessage"]["createdAt"] < before))
+          |> Enum.take(String.to_integer(query["limit"]))
+      })
+    end)
+
+    page = fn query ->
+      body =
+        actor
+        |> request(:get, "/v2/conversations?" <> URI.encode_query(query))
+        |> json_response(200)
+
+      {Enum.map(body["results"], & &1["id"]), body["next"]}
+    end
+
+    {first, next} = page.(%{started: true})
+    assert first == ~w(c12 c11 c10 c9 c8 c7 c6 c5 c4 c3)
+    assert page.(%{started: true, cursor: next}) == {["c2", "c1"], nil}
+
+    {first, next} = page.(%{started: false})
+    assert first == ~w(c162 c161 c160 c159 c158 c157 c156 c155 c154 c153)
+    assert {["c152" | _], _} = page.(%{started: false, cursor: next})
+  end
+
   # Catches: a conversation read by someone who isn't in it.
   test "only someone in a conversation reads it", %{actor: actor, stranger: stranger} do
     assert {request(actor, :get, "/v2/conversations/with-friend").status,

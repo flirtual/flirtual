@@ -60,7 +60,9 @@ TalkJS-free helpers.
   (`DELETE /v2/relationships/:user_id/match`). A match lists once it has a conversation row:
   new matches and the faker create one, nothing backfills older ones. The API hands out every
   conversation id clients need (on a match, an undone match and a report), so clients never
-  derive one.
+  derive one. The list takes `started`: false gives the matches no one has written to, whose
+  latest message is still the match's, and true the rest. TalkJS can't filter by that, so the API
+  reads through its pages, and one of ours can come back short or empty with more after it.
 - **Ordering**: every change takes the next `conversations.seq` under its row lock: a message's `seq`
   orders it, its `version` is the seq of its last change, and a deleted message stays as an empty
   tombstone so clients can catch up by version.

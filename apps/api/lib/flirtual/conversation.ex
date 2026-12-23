@@ -58,15 +58,6 @@ defmodule Flirtual.Conversation do
                      (is_tuple(value) and tuple_size(value) == 2 and is_integer(elem(value, 0)) and
                         is_binary(elem(value, 1)))
 
-    def map(self, data) do
-      %{
-        previous: self |> previous(data) |> encode(),
-        next: self |> next(data) |> encode(),
-        page: self.page
-      }
-      |> exclude_nil()
-    end
-
     def first(), do: %Cursor{}
 
     def encode(nil), do: nil
@@ -114,34 +105,11 @@ defmodule Flirtual.Conversation do
 
     def decode(_), do: first()
 
-    def next(_, []), do: nil
+    @doc "The cursor of the page starting before a time, or none without one."
+    def next(_, nil), do: nil
 
-    def next(%Cursor{} = self, data) do
-      if length(data) == self.limit do
-        last_conversation = data |> List.last()
-
-        %Cursor{
-          before:
-            (last_conversation.last_message || last_conversation).created_at
-            |> DateTime.to_unix(:millisecond),
-          last_before: self.before,
-          page: self.page + 1,
-          limit: self.limit
-        }
-      else
-        nil
-      end
-    end
-
-    def previous(%Cursor{page: 1}, _), do: nil
-
-    def previous(%Cursor{} = self, _) do
-      %Cursor{
-        before: self.last_before,
-        last_before: nil,
-        page: self.page - 1,
-        limit: self.limit
-      }
+    def next(%Cursor{} = self, before) do
+      %Cursor{before: before, last_before: self.before, page: self.page + 1, limit: self.limit}
     end
   end
 
@@ -169,13 +137,70 @@ defmodule Flirtual.Conversation do
     end
   end
 
-  def list(user_id, token \\ nil) do
+  # TalkJS can't filter by what a conversation's last message is, so a filtered page reads
+  # through full ones until it's filled, or this many requests have been made.
+  @filtered_requests 5
+  @filtered_limit 100
+
+  @doc """
+  A page of someone's conversations, the latest active first, and the token of the next one.
+  `started` keeps only those someone has written in since the match, or only those no one has;
+  a page can then come back short, or empty, with a next one.
+  """
+  def list(user_id, token \\ nil, started \\ nil) do
     cursor = Cursor.decode(token)
 
+    with {:ok, {conversations, before}} <-
+           collect(user_id, cursor.before, cursor.limit, started, @filtered_requests) do
+      {:ok, {conversations, cursor |> Cursor.next(before) |> Cursor.encode()}}
+    end
+  end
+
+  defp collect(user_id, before, wanted, started, requests) do
+    limit = if is_nil(started), do: wanted, else: @filtered_limit
+
+    with {:ok, data} <- fetch_page(user_id, before, limit) do
+      matching =
+        for item <- data,
+            conversation = decode(item),
+            is_nil(started) or started?(conversation) == started,
+            do: {conversation, position(item)}
+
+      {taken, left} = Enum.split(matching, wanted)
+      conversations = Enum.map(taken, &elem(&1, 0))
+      missing = wanted - length(taken)
+
+      cond do
+        left != [] ->
+          {:ok, {conversations, taken |> List.last() |> elem(1)}}
+
+        length(data) < limit ->
+          {:ok, {conversations, nil}}
+
+        missing == 0 or requests == 1 or is_nil(started) ->
+          {:ok, {conversations, data |> List.last() |> position()}}
+
+        true ->
+          before = data |> List.last() |> position()
+
+          with {:ok, {more, before}} <-
+                 collect(user_id, before, missing, started, requests - 1),
+               do: {:ok, {conversations ++ more, before}}
+      end
+    end
+  end
+
+  defp started?(%Conversation{last_message: nil}), do: false
+  defp started?(%Conversation{last_message: %Message{kind: kind}}), do: kind != :match
+
+  defp position(%{"lastMessage" => %{"createdAt" => created_at}}), do: created_at
+  defp position(%{"createdAt" => created_at}), do: created_at
+
+  defp fetch_page(user_id, before, limit) do
     query =
       %{
-        limit: cursor.limit,
-        lastMessageBefore: if(is_integer(cursor.before), do: cursor.before)
+        limit: limit,
+        lastMessageBefore: if(is_integer(before), do: before)
       }
       |> exclude_nil()
 
@@ -188,9 +213,7 @@ defmodule Flirtual.Conversation do
            ),
          {:ok, body} <- Jason.decode(body),
          %{"data" => data} when is_list(data) <- body do
-      data = data |> decode() |> Enum.reject(&is_nil/1)
-
-      {:ok, {data, Cursor.map(cursor, data)}}
+      {:ok, data}
     else
       %{"errorCode" => "LIMIT_OUT_OF_BOUNDS"} ->
         {:error, :invalid_limit}

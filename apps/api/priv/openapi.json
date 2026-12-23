@@ -6901,6 +6901,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Only those someone has written in, or only the matches no one has yet.",
+            "in": "query",
+            "name": "started",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -6945,7 +6954,7 @@
             "description": "The request is invalid."
           }
         },
-        "summary": "A page of the actor's conversations, latest message first, with whoever they're with\nstill readable to them; `next` is the cursor for the page after it.\n",
+        "summary": "A page of the actor's conversations, latest message first, with whoever they're with\nstill readable to them; `next` is the cursor for the page after it. A page can hold\nfewer than the others, or none, with a `next`.\n",
         "tags": [
           "conversation"
         ]
