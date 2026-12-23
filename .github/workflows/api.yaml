@@ -268,6 +268,23 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ github.token }}
 
+      - name: Cache compiled build
+        id: cache-build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: image-build-cache
+          key: api-image-${{ hashFiles('apps/api/Dockerfile', 'apps/api/mix.exs', 'apps/api/mix.lock', 'apps/api/config/config.exs', 'apps/api/config/prod.exs', 'packages/*/mix.exs') }}
+          restore-keys: api-image-
+
+      # Buildx starts empty on every run, so this fills the Dockerfile's cache mounts before the
+      # build, and saves them after one on main that compiled other dependencies.
+      - name: Restore the image's cache mounts
+        uses: reproducible-containers/buildkit-cache-dance@5422eac04292c961a382e0f584ea0f03ad9da723 # v3.4.0
+        with:
+          dockerfile: apps/api/Dockerfile
+          cache-dir: image-build-cache
+          skip-extraction: ${{ steps.cache-build.outputs.cache-hit == 'true' || github.ref != 'refs/heads/main' }}
+
       - name: Build image
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
