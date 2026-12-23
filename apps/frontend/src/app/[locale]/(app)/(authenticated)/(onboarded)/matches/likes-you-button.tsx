@@ -5,8 +5,8 @@ import { withSuspense } from "with-suspense";
 
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
-import { Image } from "~/components/image";
 import { Link } from "~/components/link";
+import { UserImage } from "~/components/user-avatar";
 import { useLikesYouSummary } from "~/hooks/use-likes-you";
 import { useSession } from "~/hooks/use-session";
 import { urls } from "~/urls";
@@ -27,10 +27,10 @@ export const LikesYouButton: FC = withSuspense(() => {
 			{thumbnails && thumbnails.length > 0 && (
 				<div className="flex shrink-0 -space-x-3.5">
 					{thumbnails.map((thumbnail) => (
-						<Image
+						<UserImage
 							key={thumbnail}
-							alt={t("likes_preview_alt")}
-							className="size-12 rounded-full object-cover not-last:mask-[radial-gradient(circle_at_3.625rem_50%,transparent_1.625rem,black_1.65625rem)]"
+							alt=""
+							className="size-12 rounded-full not-last:mask-[radial-gradient(circle_at_3.625rem_50%,transparent_1.625rem,black_1.65625rem)]"
 							draggable={false}
 							height={48}
 							src={thumbnail}
