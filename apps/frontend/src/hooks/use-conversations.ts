@@ -1,4 +1,4 @@
-import type { UseQueryOptions } from "@tanstack/react-query";
+import type { InfiniteData, UseQueryOptions } from "@tanstack/react-query";
 import { useLayoutEffect } from "react";
 import { useInView } from "react-intersection-observer";
 
@@ -97,9 +97,19 @@ export function conversationKey(conversationId: string) {
 	return getConversationQueryKey({ path: { conversation_id: conversationId } });
 }
 
+// The conversation as a loaded list has it, so opening it from there waits for nothing.
+function listedConversation(conversationId: string) {
+	for (const { queryKey, state } of queryClient.getQueryCache().findAll({ queryKey: conversationsKey() })) {
+		const conversation = queryClient.getQueryData<InfiniteData<ConversationList>>(queryKey)?.pages.flatMap(({ data }) => data).find(({ id }) => id === conversationId);
+		if (conversation) return { conversation, updatedAt: state.dataUpdatedAt };
+	}
+}
+
 function conversationOptions(conversationId: string): UseQueryOptions<Conversation | null> {
 	return {
 		queryKey: conversationKey(conversationId),
+		initialData: () => listedConversation(conversationId)?.conversation,
+		initialDataUpdatedAt: () => listedConversation(conversationId)?.updatedAt,
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
 			const { data, response } = await getConversation({ path: { conversation_id: conversationId }, signal, throwOnError: false });
 			if (response?.status === 404) return null;

@@ -2,7 +2,7 @@ import { twemoji } from "@sableclient/twemoji-font/package.json";
 import type Picker from "emoji-picker-element/picker";
 import type { EmojiClickEvent } from "emoji-picker-element/shared";
 import type { FC } from "react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
@@ -113,6 +113,7 @@ export const ConversationChatbox: FC<
 > = ({ conversationId, participant, kind, className, ...props }) => {
 	const session = useOptionalSession();
 	const talkjs = useTalkjs();
+	const [firstConversationId] = useState(conversationId);
 
 	const [theme] = useTheme();
 	const { native, vision } = useDevice();
@@ -138,7 +139,7 @@ export const ConversationChatbox: FC<
 		>
 			{/* TalkJS renders nothing for its first second of loading, then a spinner (hidden in theme.css). */}
 			<div className="absolute inset-0 group-has-[.t-chatbox-content,.t-error-panel]/chatbox:hidden">
-				<ChatSkeleton />
+				<ChatSkeleton late={conversationId !== firstConversationId} />
 			</div>
 			{talkjs && talkjsUserId && (
 				<Chatbox

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { FC } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -12,7 +13,14 @@ import { anchorMessageLists } from "./scroll-anchor";
 import { ChatSkeleton } from "./skeleton";
 import { followStickyAvatars } from "./sticky-avatars";
 
-const loadBody = () => import("./body").then(({ default: ChatBody }) => ChatBody);
+let bodyLoaded = false;
+
+function loadBody() {
+	return import("./body").then(({ default: ChatBody }) => {
+		bodyLoaded = true;
+		return ChatBody;
+	});
+}
 
 const ChatBody = lazy(loadBody, { fallback: <ChatSkeleton /> });
 
@@ -38,6 +46,7 @@ export const Chat: FC<{
 	kind?: ProspectKind;
 } & React.ComponentProps<"div">> = ({ conversationId, participants, kind, className, ...props }) => {
 	const session = useOptionalSession();
+	const [first] = useState(() => ({ conversationId, bodyLoaded }));
 
 	return (
 		<div data-block data-chatbox className={twMerge(frame, className)} {...props} ref={followChat}>
@@ -46,6 +55,7 @@ export const Chat: FC<{
 					key={conversationId}
 					conversationId={conversationId}
 					kind={kind}
+					late={first.bodyLoaded || conversationId !== first.conversationId}
 					me={session.user}
 					participants={participants}
 				/>
