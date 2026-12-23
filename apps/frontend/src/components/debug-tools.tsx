@@ -1,11 +1,9 @@
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { Suspense, useEffect } from "react";
 import type { FC } from "react";
 
 import { setSlowRequests } from "~/api/common";
 import { development } from "~/const";
 import { useOptionalSession } from "~/hooks/use-session";
-import { queryClient } from "~/query";
 
 import { InsetPreview } from "./inset-preview";
 
@@ -18,7 +16,6 @@ const DebuggerTools: FC = () => {
 	return (
 		<>
 			<InsetPreview />
-			<ReactQueryDevtools client={queryClient} />
 		</>
 	);
 };
