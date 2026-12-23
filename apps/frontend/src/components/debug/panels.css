@@ -1,0 +1,88 @@
+@reference "../../app/index.css";
+
+.dialkit-root[data-theme] {
+	@apply font-nunito;
+
+	/* The card's own colours, in panels.tsx: DialKit paints each section and dropdown itself. */
+	--dial-glass-bg: --theme(--color-white-20);
+	--dial-surface: --theme(--color-white-30);
+	--dial-surface-hover: --theme(--color-white-40);
+	--dial-surface-active: --theme(--color-white-50);
+	--dial-surface-subtle: --theme(--color-white-30);
+	--dial-border: --theme(--color-white-40);
+	--dial-border-hover: --theme(--color-white-50);
+	--dial-focus-ring: var(--theme-2);
+	--dial-icon: --theme(--color-black-50);
+	--dial-text-root: --theme(--color-black-80);
+	--dial-text-section: --theme(--color-black-60);
+	--dial-text-label: --theme(--color-black-60);
+	--dial-text-focus: --theme(--color-black-80);
+	--dial-text-primary: --theme(--color-black-80);
+	--dial-text-secondary: --theme(--color-black-60);
+	--dial-text-tertiary: --theme(--color-black-30);
+
+	@variant dark {
+		--dial-glass-bg: --theme(--color-black-70);
+		--dial-surface: --theme(--color-black-60);
+		--dial-surface-hover: --theme(--color-black-50);
+		--dial-surface-active: --theme(--color-black-40);
+		--dial-surface-subtle: --theme(--color-black-60);
+		--dial-border: --theme(--color-black-50);
+		--dial-border-hover: --theme(--color-black-40);
+		--dial-icon: --theme(--color-white-40);
+		--dial-text-root: --theme(--color-white-20);
+		--dial-text-section: --theme(--color-white-40);
+		--dial-text-label: --theme(--color-white-40);
+		--dial-text-focus: --theme(--color-white-20);
+		--dial-text-primary: --theme(--color-white-20);
+		--dial-text-secondary: --theme(--color-white-40);
+		--dial-text-tertiary: --theme(--color-black-10);
+	}
+
+	/* One continuous card instead of a rounded block for each section. */
+	--join: 0;
+	--edge: --theme(--radius-lg);
+
+	.dialkit-panel {
+		--panel-gap: 0px;
+	}
+
+	.dialkit-folder-root .dialkit-panel-controls {
+		border-radius: 0;
+	}
+
+	.dialkit-panel-controls {
+		--title-height: 32px;
+	}
+
+	.dialkit-select-dropdown {
+		@apply shadow-brand-1;
+	}
+
+	:is(input, button, .dialkit-value-number, .dialkit-value-input) {
+		font-family: inherit;
+	}
+
+	/* Down when closed and up when open, as in Section. */
+	.dialkit-panel-controls .dialkit-folder-icon {
+		rotate: none !important;
+	}
+
+	/* As in InputSwitch. */
+	.dialkit-segmented-pill {
+		@apply bg-brand-gradient;
+	}
+
+	.dialkit-segmented-button[data-active="true"] {
+		@apply text-white-10;
+	}
+}
+
+/* The card scrolls as a whole, so sections need no fade at their edges. DialKit has no option to
+leave out a panel's copy button and versions, or the title above the panels. */
+.dialkit-panel-controls > .dialkit-folder-content::before,
+.dialkit-panel-controls > .dialkit-folder-content::after,
+.dialkit-panel-controls .dialkit-panel-section-toolbar-clip,
+.dialkit-folder-root > .dialkit-panel-header {
+	display: none;
+}

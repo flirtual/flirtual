@@ -271,6 +271,11 @@ const data = [
 				key: "cache-control",
 				value: "public, max-age=31536000, immutable"
 			},
+			// A service worker built into this folder may still control every page.
+			{
+				key: "service-worker-allowed",
+				value: "/"
+			},
 			!(development || preview) && {
 				key: "x-robots-tag",
 				value: [

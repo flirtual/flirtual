@@ -8,4 +8,7 @@ export interface ProfileImageMetadata {
 	worldName?: string;
 }
 
-export type ProfileImage = Image;
+export type ProfileImage = {
+	// Where a fixture's photo is. The API never sends one.
+	url?: string;
+} & Image;

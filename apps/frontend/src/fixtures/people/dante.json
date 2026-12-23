@@ -1,0 +1,30 @@
+{
+	"age": 29,
+	"display_name": "Dante",
+	"biography": "<p>I DJ on Fridays and sleep through Saturdays.</p>",
+	"country": "ca",
+	"genders": [
+		"man"
+	],
+	"interests": [
+		"djing",
+		"electronic",
+		"clubbing"
+	],
+	"games": [
+		"vrchat",
+		"synth_riders"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

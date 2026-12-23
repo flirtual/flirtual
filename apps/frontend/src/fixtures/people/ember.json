@@ -1,0 +1,31 @@
+{
+	"age": 24,
+	"display_name": "Ember",
+	"biography": "<p>Dance floor first, small talk later.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"dancing",
+		"pop",
+		"fitness"
+	],
+	"games": [
+		"vrchat",
+		"synth_riders",
+		"beat_saber"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

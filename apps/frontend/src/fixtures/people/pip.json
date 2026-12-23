@@ -1,0 +1,30 @@
+{
+	"age": 23,
+	"display_name": "Pip",
+	"biography": "<p>Small, loud, and probably behind you.</p>",
+	"country": "ca",
+	"genders": [
+		"nonbinary"
+	],
+	"interests": [
+		"furry",
+		"memelord",
+		"cuddles"
+	],
+	"games": [
+		"vrchat",
+		"gorilla_tag"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

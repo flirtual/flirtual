@@ -1,0 +1,30 @@
+{
+	"age": 28,
+	"display_name": "Indigo",
+	"biography": "<p>If I vanish, my headset died again.</p>",
+	"country": "ca",
+	"genders": [
+		"nonbinary"
+	],
+	"interests": [
+		"technology",
+		"programming",
+		"furry"
+	],
+	"games": [
+		"vrchat",
+		"pavlov"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

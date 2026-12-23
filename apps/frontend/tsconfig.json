@@ -39,6 +39,7 @@
 	],
 	"exclude": [
 		"src/worker/**/*",
+		"src/api/slow-loading/worker.ts",
 		"worker-configuration.d.ts"
 	]
 }

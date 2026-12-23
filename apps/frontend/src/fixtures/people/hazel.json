@@ -1,0 +1,30 @@
+{
+	"age": 26,
+	"display_name": "Hazel",
+	"biography": "<p>Looking for someone to fall asleep in VR with.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"sleeps_in_vr",
+		"cuddles",
+		"stardew_valley"
+	],
+	"games": [
+		"vrchat",
+		"bigscreen"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

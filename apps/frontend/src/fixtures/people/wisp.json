@@ -1,0 +1,30 @@
+{
+	"age": 25,
+	"display_name": "Wisp",
+	"biography": "<p>Quiet at first, then I won't stop talking.</p>",
+	"country": "ca",
+	"genders": [
+		"nonbinary"
+	],
+	"interests": [
+		"shy",
+		"fantasy",
+		"writing"
+	],
+	"games": [
+		"vrchat",
+		"demeo"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

@@ -1,0 +1,31 @@
+{
+	"age": 26,
+	"display_name": "Nova",
+	"biography": "<p>I collect secret rooms. If there's a bookshelf, I'm pulling every book.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"exploring_worlds",
+		"piano",
+		"photography"
+	],
+	"games": [
+		"vrchat",
+		"walkabout_mini_golf",
+		"puzzling_places"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

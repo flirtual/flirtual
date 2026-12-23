@@ -1,5 +1,6 @@
 import invariant from "tiny-invariant";
 
+import { debugPanel } from "~/components/debug/debug-panel";
 import { useBreakpoint } from "~/hooks/use-breakpoint";
 import { useHasConversations } from "~/hooks/use-conversations";
 import { i18n, Navigate } from "~/i18n";
@@ -9,6 +10,8 @@ import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
 import { ConversationAside } from "./aside";
+
+const MatchesPanel = debugPanel(() => import("./debug-panel"));
 
 export const meta: Route.MetaFunction = (options) => {
 	invariant(isLocale(options.params.locale));
@@ -28,5 +31,10 @@ export default function ConversationListPage() {
 	const hasConversations = useHasConversations();
 	if (split && hasConversations) return <Navigate replace to={urls.discover("dates")} />;
 
-	return <ConversationAside />;
+	return (
+		<>
+			<MatchesPanel />
+			<ConversationAside />
+		</>
+	);
 }

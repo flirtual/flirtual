@@ -39,7 +39,7 @@ export const unmatched = (userId: string) => Promise.all([invalidateMatch(userId
 const likeStreaks = new Map<ProspectKind, number>();
 const likeStreakListeners = new Set<() => void>();
 
-function setLikeStreak(mode: ProspectKind, value: number) {
+export function setLikeStreak(mode: ProspectKind, value: number) {
 	likeStreaks.set(mode, value);
 	likeStreakListeners.forEach((listener) => listener());
 }

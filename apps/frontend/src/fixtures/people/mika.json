@@ -1,0 +1,30 @@
+{
+	"age": 24,
+	"display_name": "Mika",
+	"biography": "<p>Karaoke regular with exactly four good songs.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"karaoke",
+		"jpop",
+		"anime"
+	],
+	"games": [
+		"vrchat",
+		"beat_saber"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

@@ -1,0 +1,30 @@
+{
+	"age": 24,
+	"display_name": "Bun",
+	"biography": "<p>Professional pile enthusiast.</p>",
+	"country": "ca",
+	"genders": [
+		"nonbinary"
+	],
+	"interests": [
+		"furry",
+		"cuddles",
+		"social_butterfly"
+	],
+	"games": [
+		"vrchat",
+		"gorilla_tag"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

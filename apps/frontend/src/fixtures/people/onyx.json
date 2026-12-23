@@ -1,0 +1,30 @@
+{
+	"age": 29,
+	"display_name": "Onyx",
+	"biography": "<p>Tall avatar, soft voice.</p>",
+	"country": "ca",
+	"genders": [
+		"man"
+	],
+	"interests": [
+		"voice_acting",
+		"metal",
+		"rpgs"
+	],
+	"games": [
+		"vrchat",
+		"eleven_table_tennis"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

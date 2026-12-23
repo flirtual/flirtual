@@ -1,0 +1,30 @@
+{
+	"age": 30,
+	"display_name": "Sable",
+	"biography": "<p>Horror movies, strong coffee, bad puns.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"horror",
+		"caffeinated",
+		"movies"
+	],
+	"games": [
+		"vrchat",
+		"phasmophobia"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

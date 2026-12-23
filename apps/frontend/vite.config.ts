@@ -16,6 +16,7 @@ import { imagetools } from "vite-imagetools";
 import { ViteImageOptimizer as imageOptimize } from "vite-plugin-image-optimizer";
 
 import { targets } from "./src/targets.ts";
+import { blurhashFormat } from "./vite-image-blurhash.ts";
 import { reactRouterHookFilters, withHookFilters } from "./vite-plugin-hook-filters.ts";
 import { hush } from "./vite-plugin-hush.ts";
 import { packageSvgs } from "./vite-plugin-package-svgs.ts";
@@ -104,8 +105,14 @@ export default defineConfig(async (config): Promise<UserConfig> => {
 				}
 			}
 		},
+		worker: {
+			rolldownOptions: {
+				output: { entryFileNames: "static/[hash:16].js" }
+			}
+		},
 		server: {
 			host: "::",
+			headers: { "service-worker-allowed": "/" },
 			origin,
 			port: 3000,
 			strictPort: true,
@@ -174,6 +181,7 @@ export default defineConfig(async (config): Promise<UserConfig> => {
 			}),
 			imagetools({
 				exclude: [],
+				extendOutputFormats: (formats) => ({ ...formats, blurhash: blurhashFormat }),
 				// include: /^[^?]+\.(avif|gif|heif|jpeg|jpg|png|tiff|webp)(\?.*)?$/
 				// https://github.com/JonasKruckenberg/imagetools/issues/317
 				include: [

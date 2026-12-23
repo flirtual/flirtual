@@ -1,5 +1,6 @@
 import invariant from "tiny-invariant";
 
+import { debugPanel } from "~/components/debug/debug-panel";
 import { preloadProfileData } from "~/components/profile";
 import { i18n } from "~/i18n";
 import { isLocale } from "~/i18n/languages";
@@ -11,6 +12,8 @@ import { SplitLayout } from "../matches/split-layout";
 import type { Route } from "./+types/page";
 import { Queue } from "./queue";
 import { useRatingPrompt } from "./rating-prompt";
+
+const QueuePanel = debugPanel(() => import("./debug-panel"));
 
 // eslint-disable-next-line unused-imports/no-unused-vars
 const discoverGroups = ["dates", "homies"] as const;
@@ -53,13 +56,16 @@ export default function DiscoverPage({ matches: [,,,,{ id: group }] }: Route.Com
 	useRatingPrompt();
 
 	return (
-		<SplitLayout>
-			<Queue
-				kind={({
-					dates: "love",
-					homies: "friend"
-				} as const)[group] ?? "love"}
-			/>
-		</SplitLayout>
+		<>
+			<QueuePanel />
+			<SplitLayout>
+				<Queue
+					kind={({
+						dates: "love",
+						homies: "friend"
+					} as const)[group] ?? "love"}
+				/>
+			</SplitLayout>
+		</>
 	);
 }

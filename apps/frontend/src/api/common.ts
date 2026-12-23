@@ -4,12 +4,11 @@ import AbortAddon from "wretch/addons/abort";
 import QueryAddon from "wretch/addons/queryString";
 import { WretchError } from "wretch/resolver";
 
-import { development } from "~/const";
 import { urls } from "~/urls";
 import { newIdempotencyKey, toCamelObject, toSnakeObject } from "~/utilities";
 
 import { handleAccountErrors } from "./account-errors";
-import { delay, timeout } from "./middleware";
+import { timeout } from "./middleware";
 
 export interface UuidModel {
 	id: string;
@@ -36,26 +35,13 @@ export interface CursorPaginate<T> {
 	metadata: CursorPaginateMetadata;
 }
 
-// Artificially slow requests for debuggers in development, ensuring we can see
-// loading/pending states.
-let slowRequests = false;
-
-export function setSlowRequests(value: boolean) {
-	slowRequests = value;
-}
-
 export const api = wretch(urls.api)
 	.addon(QueryAddon)
 	.addon(AbortAddon())
 	.options({
 		credentials: "include"
 	})
-	.middlewares(
-		[
-			timeout(ms("30s")),
-			development && delay((_, { method }) => slowRequests ? 500 * Math.random() * (method === "GET" ? 1 : 2) : 0)
-		].filter(Boolean)
-	)
+	.middlewares([timeout(ms("30s"))])
 	.customError((error, response) =>
 		response
 			.clone()

@@ -1,0 +1,30 @@
+{
+	"age": 22,
+	"display_name": "Clover",
+	"biography": "<p>Sweet tooth, sweeter hugs.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"sweets",
+		"headpats",
+		"kawaii"
+	],
+	"games": [
+		"vrchat",
+		"beat_saber"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}
