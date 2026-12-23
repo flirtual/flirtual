@@ -229,6 +229,11 @@ export function useQuery<
 	if (result.data !== undefined) return result.data;
 	if (result.isError) throw result.error;
 
+	// Switching a mounted component to a query that already failed reports it as loading, and
+	// fetching it here would suspend, fail and start over without end.
+	const state = queryCache.get<T, E>(hashKey(queryKey))?.state;
+	if (state?.status === "error") throw state.error;
+
 	// Suspend until the fetch settles, as useSuspenseQuery does; a failure is
 	// thrown from the next render, as above.
 	throw queryClient.fetchQuery({ queryKey, queryFn, ...options }).catch(() => {});
