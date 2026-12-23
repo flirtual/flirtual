@@ -1,4 +1,4 @@
-import { CheckCheck } from "lucide-react";
+import { CheckCheck, Loader2 } from "lucide-react";
 import { Suspense, useEffect, useLayoutEffect, useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -6,7 +6,6 @@ import { useInView } from "react-intersection-observer";
 import { twMerge } from "tailwind-merge";
 
 import { markConversationsReadMutation } from "@flirtual/api-client/react-query";
-import { Button } from "~/components/button";
 import { preloadChat } from "~/components/chat";
 import { talkjsAppId } from "~/const";
 import { useConversations } from "~/hooks/use-conversations";
@@ -57,8 +56,30 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 					: "desktop:mx-auto desktop:w-full desktop:max-w-md"
 			)}
 		>
-			<div data-dark-backdrop className="full-bleed-x flex min-h-(--status-bar-height,0rem) w-full items-center justify-center bg-black-70 p-4 pt-[max(calc(var(--status-bar-inset-top,var(--safe-area-inset-top,0rem))+0.5rem),1rem)] pr-[calc(1rem+var(--top-clearance-right,0rem))] pl-[calc(1rem+var(--top-clearance-left,0rem))] text-white-20 split:shrink-0 split:border-r split:border-r-black-70 desktop:static desktop:border-r-0 desktop:bg-transparent desktop:px-4 desktop:pt-4.5">
+			<div data-dark-backdrop className="relative full-bleed-x flex min-h-(--status-bar-height,0rem) w-full items-center justify-center bg-black-70 p-4 pt-[max(calc(var(--status-bar-inset-top,var(--safe-area-inset-top,0rem))+0.5rem),1rem)] pr-[calc(1rem+var(--top-clearance-right,0rem))] pl-[calc(1rem+var(--top-clearance-left,0rem))] text-white-20 split:shrink-0 split:border-r split:border-r-black-70 desktop:border-r-0 desktop:bg-transparent desktop:px-4 desktop:pt-4.5">
 				<span className="font-montserrat text-2xl font-extrabold">{t("matches")}</span>
+				{unreadConversations.length > 0 && (
+					<button
+						aria-label={t("mark_all_as_read")}
+						className="absolute right-[calc(0.625rem+var(--top-clearance-right,0rem))] bottom-2.5 flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-theme-1"
+						disabled={markingRead}
+						title={t("mark_all_as_read")}
+						type="button"
+						onClick={async () => {
+							setMarkingRead(true);
+							await markRead({})
+								.catch(toasts.addError)
+								.finally(() => {
+									setMarkingRead(false);
+									invalidate();
+								});
+						}}
+					>
+						{markingRead
+							? <Loader2 className="size-5.5 animate-spin" />
+							: <CheckCheck className="size-5.5" />}
+					</button>
+				)}
 			</div>
 			<div className="h-full split:flex split:min-h-0 split:flex-1 split:flex-col split:border-r split:border-r-black-90/10 dark:split:border-r-white-10/10 desktop:border-r-0 desktop:p-1 desktop:pt-0">
 				<div
@@ -67,27 +88,7 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 						activeConversationId && "hidden split:flex desktop:flex"
 					)}
 				>
-					<div className="flex flex-col gap-2">
-						<LikesYouButton />
-						{unreadConversations.length > 0 && (
-							<Button
-								Icon={CheckCheck}
-								pending={markingRead}
-								size="sm"
-								onClick={async () => {
-									setMarkingRead(true);
-									await markRead({})
-										.catch(toasts.addError)
-										.finally(() => {
-											setMarkingRead(false);
-											invalidate();
-										});
-								}}
-							>
-								{t("mark_all_as_read")}
-							</Button>
-						)}
-					</div>
+					<LikesYouButton />
 					<div className="flex flex-col gap-2">
 						{conversations.map((conversation, index) => (
 							<Suspense
