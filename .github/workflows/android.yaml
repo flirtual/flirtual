@@ -73,6 +73,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: false
 
       - name: Install Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6

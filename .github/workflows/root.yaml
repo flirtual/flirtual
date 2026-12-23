@@ -26,6 +26,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: false
           install: false
 
       - name: Install dependencies

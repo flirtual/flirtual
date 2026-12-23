@@ -77,6 +77,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: false
 
       - name: Sync native project
         if: matrix.platform

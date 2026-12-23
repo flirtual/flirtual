@@ -63,6 +63,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: false
 
       - name: ESLint
         run: ./node_modules/.bin/eslint -f stylish
@@ -84,6 +85,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: false
 
       - name: Audit dependencies
         run: pnpm audit --audit-level low --ignore-registry-errors
@@ -126,6 +128,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Cache build caches
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -186,6 +189,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: false
 
       - name: Restore build caches
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
