@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { Rows, Section, Select } from "~/components/debug/fields";
 
 import {
+	defaultLocale,
 	localeNames,
 	locales,
 	setTranslationPreview,
@@ -17,12 +18,13 @@ export const LanguageDebugSection: FC = () => {
 	const preview = useTranslationPreview();
 
 	return (
-		<Section title="Language">
+		<Section changed={locale !== defaultLocale || !!preview} title="Language">
 			<Rows>
-				<Select label="Language" value={locale} onChange={({ target }) => void setLocale(target.value as Locale)}>
+				<Select changed={locale !== defaultLocale} label="Language" value={locale} onChange={({ target }) => void setLocale(target.value as Locale)}>
 					{locales.map((locale) => <option key={locale} value={locale}>{localeNames[locale]}</option>)}
 				</Select>
 				<Select
+					changed={!!preview}
 					label="Preview text"
 					value={preview ?? ""}
 					onChange={({ target }) => void setTranslationPreview((target.value || null) as TranslationPreview | null)}

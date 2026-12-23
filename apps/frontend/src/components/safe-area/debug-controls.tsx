@@ -33,7 +33,7 @@ const getControls = () => DialStore.getPanel(id)?.controls;
 
 function useInsetControls() {
 	useEffect(() => {
-		// DialRoot shows every standard panel, and these controls belong here instead.
+		// Simulate shows every standard panel, and these controls belong here instead.
 		DialStore.registerPanel(id, "Safe area", config, undefined, { kind: "timeline", retainOnUnmount: true, persist: { presets: false } });
 		return () => DialStore.unregisterPanel(id);
 	}, []);
@@ -44,9 +44,20 @@ function useInsetControls() {
 	};
 }
 
+const useShown = () => usePreferences<boolean>("debug_safe_areas", false);
+
+const isInset = (pair?: [number, number]) => !!pair?.some((inset) => inset > 0);
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useSafeAreaChanged() {
+	const [shown] = useShown();
+	const { vertical, horizontal } = useSyncExternalStore(subscribe, getInsets, getInsets);
+	return shown || isInset(vertical) || isInset(horizontal);
+}
+
 export const SafeAreaDebugControls: FC = () => {
 	const [theme] = useTheme();
-	const [shown, setShown] = usePreferences<boolean>("debug_safe_areas", false);
+	const [shown, setShown] = useShown();
 
 	const { controls, insets } = useInsetControls();
 	const { vertical: [top, bottom] = [0, 0], horizontal: [left, right] = [0, 0] } = insets;
@@ -68,7 +79,11 @@ export const SafeAreaDebugControls: FC = () => {
 				<div className="dialkit-root" data-theme={theme}>
 					{/* eslint-disable-next-line tailwindcss/no-custom-classname */}
 					<div className="dialkit-panel-controls flex flex-col gap-px [--dial-radius:0px]">
-						{controls && <ControlRenderer controls={controls} panelId={id} values={insets} />}
+						{controls?.map((control) => (
+							<div key={control.path} data-changed={isInset(insets[control.path as keyof Insets])}>
+								<ControlRenderer controls={[control]} panelId={id} values={insets} />
+							</div>
+						))}
 					</div>
 				</div>
 				<Toggle checked={shown} label="Show" onChange={(checked) => void setShown(checked)} />

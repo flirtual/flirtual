@@ -1,4 +1,3 @@
-import { DialRoot } from "dialkit";
 import { LogOut, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 import type { FC } from "react";
@@ -11,10 +10,9 @@ import { Link } from "~/components/link";
 import { commitUrl, version } from "~/const";
 import { useDevice } from "~/hooks/use-device";
 import { logout, useOptionalSession } from "~/hooks/use-session";
-import { useTheme } from "~/hooks/use-theme";
 import { LanguageDebugSection } from "~/i18n/debug-section";
 
-import { Section } from "./fields";
+import { Simulate } from "./simulate";
 
 import "dialkit/styles.css";
 import "./panels.css";
@@ -45,7 +43,6 @@ const LogoutButton: FC = () => useOptionalSession() && (
 
 // The panels every page has; a feature mounts its own with `debugPanel`.
 export const DebugPanels: FC = () => {
-	const [theme] = useTheme();
 	const [open, setOpen] = useState(false);
 	const Icon = open ? X : SlidersHorizontal;
 
@@ -70,14 +67,13 @@ export const DebugPanels: FC = () => {
 					)}
 					inert={!open}
 				>
-					<div className="max-h-[calc(100dvh-10.5rem)] overflow-y-auto rounded-xl bg-white-20 font-nunito text-black-80 shadow-brand-inset dark:bg-black-70 dark:text-white-20">
+					{/* eslint-disable-next-line tailwindcss/no-custom-classname */}
+					<div className="debug-panels max-h-[calc(100dvh-10.5rem)] overflow-y-auto rounded-xl bg-white-20 font-nunito text-black-80 shadow-brand-inset dark:bg-black-70 dark:text-white-20">
 						<Information />
 						<AppearanceDebugSection />
 						<LanguageDebugSection />
 						<NetworkDebugSection />
-						<Section className="mb-3 ml-4 border-l-2 border-white-40 p-0 dark:border-black-50" title="Simulate">
-							<DialRoot productionEnabled mode="inline" theme={theme} />
-						</Section>
+						<Simulate />
 						<LogoutButton />
 					</div>
 				</div>

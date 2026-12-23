@@ -16,10 +16,15 @@ async function setSlowLoading(slow: boolean) {
 	location.reload();
 }
 
-export const NetworkDebugSection: FC = () => "serviceWorker" in navigator && (
-	<Section title="Network">
-		<Rows>
-			<Toggle checked={!!navigator.serviceWorker.controller} label="Slow loading" onChange={(checked) => void setSlowLoading(checked)} />
-		</Rows>
-	</Section>
-);
+export const NetworkDebugSection: FC = () => {
+	if (!("serviceWorker" in navigator)) return null;
+	const slow = !!navigator.serviceWorker.controller;
+
+	return (
+		<Section changed={slow} title="Network">
+			<Rows>
+				<Toggle checked={slow} label="Slow loading" onChange={(checked) => void setSlowLoading(checked)} />
+			</Rows>
+		</Section>
+	);
+};

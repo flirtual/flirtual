@@ -4,4 +4,4 @@ export const select = <const T extends string>(...options: Array<T>) => ({ type:
 
 export const action = { type: "action" as const };
 
-export const panel = (id: string) => ({ id: `debug-${id}`, persist: { presets: false }, defaultCollapsed: true });
+export const panel = (id: string) => ({ id: `debug-${id}`, persist: { presets: false } });

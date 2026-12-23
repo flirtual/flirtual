@@ -2,7 +2,7 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import type { FC } from "react";
 
 import { Rows, Section, Select } from "~/components/debug/fields";
-import { SafeAreaDebugControls } from "~/components/safe-area/debug-controls";
+import { SafeAreaDebugControls, useSafeAreaChanged } from "~/components/safe-area/debug-controls";
 import { defaultFontSize, fontSizes } from "~/font-size";
 import type { FontSize } from "~/font-size";
 import { usePreferences } from "~/hooks/use-preferences";
@@ -43,12 +43,13 @@ const ThemeToggle: FC = () => {
 
 export const AppearanceDebugSection: FC = () => {
 	const [fontSize, setFontSize] = usePreferences<FontSize>("font_size", defaultFontSize);
+	const safeAreaChanged = useSafeAreaChanged();
 
 	return (
-		<Section title="Appearance">
+		<Section changed={fontSize !== defaultFontSize || safeAreaChanged} title="Appearance">
 			<ThemeToggle />
 			<Rows>
-				<Select label="Text size" value={fontSize} onChange={({ target }) => void setFontSize(Number(target.value) as FontSize)}>
+				<Select changed={fontSize !== defaultFontSize} label="Text size" value={fontSize} onChange={({ target }) => void setFontSize(Number(target.value) as FontSize)}>
 					{fontSizes.map((size) => <option key={size} value={size}>{`${Math.round(size / defaultFontSize * 100)}%`}</option>)}
 				</Select>
 			</Rows>
