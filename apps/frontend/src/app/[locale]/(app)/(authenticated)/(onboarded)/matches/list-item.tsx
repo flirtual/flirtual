@@ -130,7 +130,7 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 };
 
 export const ConversationListItemSkeleton: FC = () => (
-	<div className="flex h-19 w-full shrink-0 items-center gap-3.5 border-b border-black-90/10 px-4 dark:border-white-10/15">
+	<div className="flex h-19 w-full shrink-0 items-center gap-3.5 border-b border-black-90/10 px-4 last:border-transparent dark:border-white-10/15 dark:last:border-transparent">
 		<div className="size-14 shrink-0 animate-pulse rounded-full bg-white-40 dark:bg-black-60 vision:bg-white-20/50" />
 		<div className="flex grow flex-col gap-2.5">
 			<div className="flex justify-between gap-3">
