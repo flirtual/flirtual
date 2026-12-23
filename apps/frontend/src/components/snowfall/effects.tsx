@@ -21,7 +21,6 @@ const SnowfallEffects: FC = () => {
 				zIndex: 1000
 			},
 			buttonSnow: { enabled: true, mode: "manual", selector: primaryButtons, style: "fluffy" },
-			buttonBurst: { enabled: true, selector: primaryButtons },
 			toggleButton: false
 		});
 
