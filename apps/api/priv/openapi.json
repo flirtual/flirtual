@@ -2968,6 +2968,7 @@
             ]
           },
           "vrchat_name": {
+            "description": "Only sent to the owner, matches and moderators.",
             "type": [
               "string",
               "null"
@@ -2990,8 +2991,7 @@
           "playlist",
           "relationship_types",
           "slug",
-          "user_id",
-          "vrchat_name"
+          "user_id"
         ],
         "type": "object"
       },
