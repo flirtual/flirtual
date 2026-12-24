@@ -5,9 +5,10 @@ defmodule Flirtual.Moderation.AgeVerification do
 
   `status` is the lifecycle. A Yoti check starts `pending` and moves as Yoti reports on it, by
   `refresh`: when the user returns, and when Yoti notifies us
-  (`Flirtual.Moderation.AgeVerification.Receipt`). A passed check emits
-  `:age_verification_passed`, which lifts an underage ban made before it. A platform's report
-  is `complete` from the start.
+  (`Flirtual.Moderation.AgeVerification.Receipt`). Yoti lets the user try again in the same
+  session, so only `complete` is final: a check that errored can still pass. A passed check
+  emits `:age_verification_passed`, which lifts an underage ban made before it. A platform's
+  report is `complete` from the start.
   """
   use Ash.Resource,
     domain: Flirtual.Moderation,
@@ -74,7 +75,7 @@ defmodule Flirtual.Moderation.AgeVerification do
     default_initial_state(:pending)
 
     transitions do
-      transition(:refresh, from: @unfinished, to: @statuses)
+      transition(:refresh, from: @statuses -- [:complete], to: @statuses)
       transition(:fail_to_start, from: :pending, to: :error)
     end
   end

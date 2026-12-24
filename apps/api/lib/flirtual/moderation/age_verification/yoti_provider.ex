@@ -50,17 +50,13 @@ defmodule Flirtual.Moderation.AgeVerification.YotiProvider do
   @impl true
   def handle_event(type, payload) do
     case find(payload) do
-      %AgeVerification{status: status} = verification ->
-        if status in AgeVerification.unfinished() do
-          case Ash.update(verification, %{}, action: :refresh, authorize?: false) do
-            {:ok, _} -> Event.build(type, payload)
-            {:error, reason} -> {:error, :retry, reason}
-          end
-        else
-          Event.build(type, payload)
+      %AgeVerification{status: status} = verification when status != :complete ->
+        case Ash.update(verification, %{}, action: :refresh, authorize?: false) do
+          {:ok, _} -> Event.build(type, payload)
+          {:error, reason} -> {:error, :retry, reason}
         end
 
-      nil ->
+      _ ->
         Event.build(type, payload)
     end
   end
