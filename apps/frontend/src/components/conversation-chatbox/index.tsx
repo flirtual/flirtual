@@ -147,6 +147,8 @@ export const ConversationChatbox: FC<
 			</div>
 			{talkjs && talkjsUserId && (
 				<Chatbox
+					// TalkJS keeps the last conversation up, and sends to it, until the next one loads.
+					key={conversationId}
 					colorScheme={vision ? "dark" : theme}
 					conversationId={conversationId}
 					enterSendsMessage={!native}
