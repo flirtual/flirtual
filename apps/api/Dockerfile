@@ -24,16 +24,13 @@ RUN mix local.hex --force && \
 # set build ENV
 ENV MIX_ENV="prod"
 
-# compile dependencies, and their C code, on four cores at once
-ENV MIX_OS_DEPS_COMPILE_PARTITION_COUNT="4"
-ENV MAKEFLAGS="-j4"
-
 COPY packages /build/packages
 COPY apps/api .
 
 # The mounts keep what earlier builds compiled, so Mix only compiles what changed since.
 RUN --mount=type=cache,target=/build/apps/api/deps,sharing=locked \
     --mount=type=cache,target=/build/apps/api/_build,sharing=locked \
+    export MIX_OS_DEPS_COMPILE_PARTITION_COUNT=$(nproc) MAKEFLAGS=-j$(nproc) && \
     mix deps.get --only $MIX_ENV && \
     mix compile && \
     mix sentry.package_source_code && \
