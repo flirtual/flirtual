@@ -8,7 +8,7 @@
 	"semanticCommitScope": "{{#if parentDir}}{{parentDir}}{{else}}repo{{/if}}",
 	"osvVulnerabilityAlerts": true,
 	"toolSettings": {
-		"pnpmMinimumReleaseAgeExcludeSecurityUpdates": true
+		"minimumReleaseAgeExcludeSecurityUpdates": true
 	},
 	"dependencyDashboard": {
 		"osvVulnerabilitySummary": "unresolved"
