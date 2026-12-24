@@ -8,7 +8,7 @@
 #   - https://hub.docker.com/_/debian?tab=tags - for the release image
 #   - https://pkgs.org/ - resource for finding needed packages
 
-FROM elixir:1.20.5-otp-29-slim@sha256:26c1b699eeb46518c8782681d42d60464002f4f8edc103ae01c5321c1cf28831 AS builder
+FROM elixir:1.20.5-otp-29-slim@sha256:ab1405bf5e3d6402d2bb76e60ebb923118f00538fcb3570320d0743f3bc4ec90 AS builder
 
 # install build dependencies
 RUN apt-get update -y && apt-get install -y --no-install-recommends build-essential ca-certificates cmake git \
