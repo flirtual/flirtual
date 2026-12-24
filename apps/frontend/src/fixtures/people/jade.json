@@ -1,0 +1,30 @@
+{
+	"age": 28,
+	"display_name": "Jade",
+	"biography": "<p>Night owl. Ask me about my plants.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"gardening",
+		"nature",
+		"tattoos"
+	],
+	"games": [
+		"vrchat",
+		"real_vr_fishing"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

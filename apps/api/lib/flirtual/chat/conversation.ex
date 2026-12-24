@@ -33,7 +33,10 @@ defmodule Flirtual.Chat.Conversation do
 
     read :list do
       description "The actor's open conversations, the latest active first."
+      argument :started, :boolean
+
       filter expr(exists(participants, user_id == ^actor(:id) and is_nil(left_at)))
+      filter expr(is_nil(^arg(:started)) or started == ^arg(:started))
       prepare build(sort: [active_at: :desc, id: :desc])
 
       pagination offset?: true, default_limit: 10, max_page_size: 100, required?: false
@@ -140,6 +143,10 @@ defmodule Flirtual.Chat.Conversation do
               ) do
       description "Whether the actor reads it as one of its people, or as an observing admin."
       constraints one_of: [:participant, :observer]
+    end
+
+    calculate :started, :boolean, expr(exists(last_message, is_nil(kind))) do
+      description "Whether someone has written since the match: its latest message isn't the match's."
     end
   end
 

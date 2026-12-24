@@ -1,0 +1,31 @@
+{
+	"age": 31,
+	"display_name": "Theo",
+	"biography": "<p>Dad jokes. So many dad jokes.</p>",
+	"country": "ca",
+	"genders": [
+		"man"
+	],
+	"interests": [
+		"dad_jokester",
+		"board_games",
+		"strategy_games"
+	],
+	"games": [
+		"vrchat",
+		"demeo",
+		"catan"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

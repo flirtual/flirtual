@@ -20,7 +20,7 @@ import { MessageList } from "./message-list";
 import { highlightMessage } from "./replying";
 import { revealOffset } from "./scroll-anchor";
 import { messageList } from "./selectors";
-import { ComposerSkeleton } from "./skeleton";
+import { ComposerSkeleton, MessagesSkeleton } from "./skeleton";
 import { ChatStore, maxMessageLength } from "./store";
 import type { ChatMessage, ChatReply } from "./store";
 
@@ -34,9 +34,10 @@ export interface ChatBodyProps {
 	me: User;
 	participants: Array<User>;
 	kind?: ProspectKind;
+	late: boolean;
 }
 
-const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind }) => {
+const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind, late }) => {
 	const { t } = useTranslation();
 	const toasts = useToast();
 	const [fontSize] = usePreferences<number>("font_size", 16);
@@ -135,7 +136,7 @@ const ChatBody: FC<ChatBodyProps> = ({ conversationId, me, participants, kind })
 					className="flex size-full flex-col text-black-80 dark:text-white-20 vision:text-black-80"
 					style={{ fontSize, "--chat-line-height": lineHeight } as React.CSSProperties}
 				>
-					<MessageList />
+					{state.status === "connecting" ? <MessagesSkeleton late={late} /> : <MessageList />}
 					{state.status === "ready" && !state.readOnly && (
 						<Composer
 							placeholder={t("talkjs_input_placeholder", { name: participant?.profile.display_name || t("unnamed_user") })}

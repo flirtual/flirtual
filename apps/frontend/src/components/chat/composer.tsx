@@ -60,6 +60,8 @@ const TextField: FC<{
 	const element = useRef<HTMLDivElement>(null);
 	const selection = useRef({ from: value.length, to: value.length });
 	const composing = useRef(false);
+	// The text the field last reported, which tells its own changes from ones made for it.
+	const reported = useRef(value);
 
 	const moveCaret = (position: number) => {
 		selection.current = { from: position, to: position };
@@ -80,8 +82,13 @@ const TextField: FC<{
 
 	useLayoutEffect(() => {
 		const field = element.current;
-		if (!field || composing.current || !stale(field, value)) return;
+		if (!field || !stale(field, value)) return;
+		// While an IME composes, what it typed is left as it is. A change made for the field (a
+		// send clearing it, an emoji put in) is drawn all the same, which ends the composition:
+		// its end would otherwise report the old text back.
+		if (composing.current && value === reported.current) return;
 
+		composing.current = false;
 		const position = Math.min(selection.current.to, value.length);
 		render(field, value);
 		if (document.activeElement === field) setCaret(field, position);
@@ -122,6 +129,7 @@ const TextField: FC<{
 			return moveCaret(position);
 		}
 
+		reported.current = text;
 		onChange(text);
 		if (offsets) onCaret?.(offsets.to);
 	};

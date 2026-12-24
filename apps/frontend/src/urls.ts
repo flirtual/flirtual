@@ -149,10 +149,10 @@ export const urls = {
 	api: apiUrl,
 	media: (id: string, bucket: BucketName = "static", variant: string = "", folder: string = "") =>
 		`${bucketOriginMap[bucket]}/${folder ? `${folder}/` : ""}${id}${variant ? `/${variant}` : ""}`,
-	image: (image: Pick<ProfileImage, "external_id" | "original_file">, variant: string = "profile") =>
-		image.external_id
+	image: (image: Pick<ProfileImage, "external_id" | "original_file" | "url">, variant: string = "profile") =>
+		image.url ?? (image.external_id
 			? urls.media(image.external_id, "content", variant)
-			: urls.media(image.original_file, "uploads"),
+			: urls.media(image.original_file, "uploads")),
 	arbitraryImage: (urlOrPathname: string, options: ArbitraryImageOptions = { quality: 90 }) =>
 		`https://${brand.assetDomain}/cdn-cgi/image/${Object.entries(options).map(([key, value]) =>
 			`${{

@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Outlet } from "react-router";
 
 import { AgeGate } from "./components/age-gate";
-import { DebugTools } from "./components/debug-tools";
+import { DebugTools } from "./components/debug";
 import { Loading } from "./components/loading";
 import { server } from "./const";
 import { ConfigSubscriber } from "./hooks/use-config";
@@ -17,7 +17,6 @@ export function App() {
 	return (
 		<>
 			<QueryProvider>
-				<DebugTools />
 				<Suspense fallback={null}>
 					{!server && <ConfigSubscriber />}
 				</Suspense>
@@ -25,6 +24,7 @@ export function App() {
 					<UpdateInformation />
 					<ToastProvider>
 						<DialogProvider>
+							<DebugTools />
 							<Suspense fallback={<Loading />}>
 								<AgeGate>
 									<Outlet />

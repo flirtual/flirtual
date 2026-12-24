@@ -1,0 +1,30 @@
+{
+	"age": 24,
+	"display_name": "Kit",
+	"biography": "<p>I build avatars and then never finish them.</p>",
+	"country": "ca",
+	"genders": [
+		"nonbinary"
+	],
+	"interests": [
+		"avatar_creator",
+		"3d_modeling",
+		"cats"
+	],
+	"games": [
+		"vrchat",
+		"resonite"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

@@ -106,7 +106,7 @@ export function fetchQueue(kind: ProspectKind, signal?: AbortSignal): Promise<Qu
 
 export const likesYouKey = (filters?: { kind?: string; gender?: string }) => ["likes-you", filters ?? {}] as const;
 
-export const conversationsKey = () => ["conversations"] as const;
+export const conversationsKey = (filters?: { started: boolean }) => filters ? ["conversations", filters] as const : ["conversations"] as const;
 
 export const preferencesKey = (key: string) => ["preferences", key] as const;
 export function preferencesFetcher<T>({ queryKey: [, key] }: QueryFunctionContext<ReturnType<typeof preferencesKey>>) {
@@ -228,6 +228,11 @@ export function useQuery<
 	// Placeholder data counts, so a query with a placeholder never suspends.
 	if (result.data !== undefined) return result.data;
 	if (result.isError) throw result.error;
+
+	// Switching a mounted component to a query that already failed reports it as loading, and
+	// fetching it here would suspend, fail and start over without end.
+	const state = queryCache.get<T, E>(hashKey(queryKey))?.state;
+	if (state?.status === "error") throw state.error;
 
 	// Suspend until the fetch settles, as useSuspenseQuery does; a failure is
 	// thrown from the next render, as above.

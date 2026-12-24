@@ -148,6 +148,17 @@ defmodule Flirtual.ChatTest do
     assert unread.() == []
   end
 
+  # Catches: the badge counting matches nobody has written to, or missing one once somebody has.
+  test "a match counts as unread once someone writes to it", %{sender: sender} do
+    match = insert_user("match")
+    {:ok, %{id: id}} = Chat.open_conversation([sender.id, match.id], :love)
+    unread = fn -> Enum.map(Chat.list_unread!(sender.id, actor: sender), & &1.conversation_id) end
+
+    assert unread.() == []
+    assert {:ok, _} = send_message(match, id)
+    assert unread.() == [id]
+  end
+
   test "a block either way leaves a conversation out of the unread ones", %{
     sender: sender,
     recipient: recipient
@@ -420,6 +431,29 @@ defmodule Flirtual.ChatTest do
 
     assert Enum.sort(Enum.map(first.results ++ second.results, & &1.id)) ==
              Enum.sort([@conversation | ids])
+  end
+
+  # Catches: a match listed among conversations or the other way round, one whose only message
+  # was deleted staying a conversation with nothing in it.
+  test "matches and conversations list apart", %{sender: sender} do
+    [date, homie, deleted] =
+      for {name, kind} <- [{"date", :love}, {"homie", :friend}, {"deleted", :love}] do
+        other = insert_user(name)
+        {:ok, conversation} = Chat.open_conversation([sender.id, other.id], kind)
+        conversation.id
+      end
+
+    {:ok, message} = send_message(sender, deleted)
+    {:ok, _} = Chat.delete_message(deleted, message.id, actor: sender)
+    {:ok, _} = send_message(sender)
+
+    list = fn filters ->
+      filters |> Chat.list_conversations!(actor: sender) |> Enum.map(& &1.id)
+    end
+
+    assert list.(%{started: false}) == [deleted, homie, date]
+    assert list.(%{started: true}) == [@conversation]
+    assert list.(%{}) == [@conversation, deleted, homie, date]
   end
 
   test "the latest active conversation lists first", %{sender: sender, recipient: recipient} do

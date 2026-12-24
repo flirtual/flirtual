@@ -9,7 +9,7 @@ flow, and environment setup.
 - **Database**: PostgreSQL, through Ash resources (AshPostgres)
 - **Matchmaking**: Manticore
 - **Jobs**: Oban
-- **i18n**: Gettext for emails and push notifications (`priv/gettext`). The data's text is ICU MessageFormat, like the frontend's: `Flirtual.ICU` formats it with `ex_cldr_messages` and binds `brand_name` in every message, and `Flirtual.Cldr` installs only enabled locales.
+- **i18n**: Gettext for emails and push notifications (`priv/gettext`). The data's text is ICU MessageFormat, like the frontend's: `Flirtual.ICU` formats it with `localize_mf1` and binds `brand_name` in every message.
 - **Auth**: an AshAuthentication token (`Flirtual.Accounts.Sessions`) in the Plug session cookie; email/username+password, passkey (WebAuthn), OAuth; email verification for new login locations; JWT for confirmation links and Canny SSO.
 - **Push**: APNS + FCM via Pigeon; tokens synced to TalkJS, which sends message notifications unless TalkJS is unset and `Flirtual.Chat` sends them (see the root AGENTS.md).
 - **Integrations**: Chargebee (web pay), RevenueCat (mobile pay; Stripe deprecated), TalkJS (messaging), Listmonk (newsletters), VRChat (worlds/invites), OpenAI (bio moderation, translating mod messages).

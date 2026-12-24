@@ -1,12 +1,10 @@
 import type { ComponentProps, FC, MouseEvent } from "react";
 import { twMerge } from "tailwind-merge";
 
-import { BuildInformation } from "~/components/build";
 import { HeartIcon } from "~/components/icons/gradient/heart";
 import { HomeIcon } from "~/components/icons/gradient/home";
 import { LoginIcon } from "~/components/icons/gradient/login";
 import { PeaceIcon } from "~/components/icons/gradient/peace";
-import { development } from "~/const";
 import { homieMode } from "~/features";
 import { useDevice } from "~/hooks/use-device";
 import { useHistoryTabs } from "~/hooks/use-history-tabs";
@@ -121,7 +119,6 @@ export function Navigation() {
 
 	return (
 		<header data-dark-backdrop className="sticky bottom-0 z-30 order-last flex w-screen flex-col items-center justify-center bg-brand-gradient text-white-20 shadow-brand-1 [overflow-anchor:none] vision:hidden desktop:top-0 desktop:bottom-auto desktop:order-0">
-			{development && session?.user.tags?.includes("debugger") && <BuildInformation />}
 			<div className="flex size-full items-center justify-evenly gap-4 pt-2 pr-[calc(1.25rem+var(--content-inset-right,0rem))] pb-[max(calc(var(--safe-area-inset-bottom,0rem)-0.25rem),0.5rem)] pl-[calc(1.25rem+var(--content-inset-left,0rem))] font-nunito text-white-20 desktop:w-auto desktop:pb-2">
 				<NavigationContent />
 			</div>

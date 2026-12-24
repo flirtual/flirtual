@@ -1,24 +1,25 @@
-import { CheckCheck } from "lucide-react";
-import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { CheckCheck, Loader2 } from "lucide-react";
+import { Suspense, useEffect, useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { useInView } from "react-intersection-observer";
 import { twMerge } from "tailwind-merge";
 
 import { markConversationsReadMutation } from "@flirtual/api-client/react-query";
-import { Button } from "~/components/button";
 import { preloadChat } from "~/components/chat";
 import { talkjsAppId } from "~/const";
-import { useConversations } from "~/hooks/use-conversations";
+import { useConversations, useLoadMore } from "~/hooks/use-conversations";
 import { useToast } from "~/hooks/use-toast";
 import { useUnreadConversations } from "~/hooks/use-unread-conversations";
-import { useMutation } from "~/query";
+import { conversationsKey, invalidate, useMutation } from "~/query";
 
 import { LikesYouButton } from "./likes-you-button";
 import {
 	ConversationListItem,
 	ConversationListItemSkeleton
 } from "./list-item";
+import { LoadFailed } from "./load-failed";
+import { NewMatchesRow } from "./new-matches";
+import { NoMatches } from "./no-matches";
 
 export interface ConversationAsideProps {
 	activeConversationId?: string;
@@ -30,10 +31,6 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 
 	const { activeConversationId } = props;
 
-	const { data, invalidate, loadMore } = useConversations();
-	const conversations = data.flatMap((page) => page.data);
-	const [loadMoreReference, loadMoreInView] = useInView();
-
 	const { unreadConversations } = useUnreadConversations();
 	const [markingRead, setMarkingRead] = useState(false);
 	const { mutateAsync: markRead } = useMutation(markConversationsReadMutation());
@@ -41,11 +38,6 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 	useEffect(() => {
 		if (!talkjsAppId) preloadChat();
 	}, []);
-
-	useLayoutEffect(() => {
-		if (!loadMoreInView) return;
-		void loadMore();
-	}, [loadMoreInView, loadMore]);
 
 	return (
 		<div
@@ -57,54 +49,85 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 					: "desktop:mx-auto desktop:w-full desktop:max-w-md"
 			)}
 		>
-			<div data-dark-backdrop className="full-bleed-x flex min-h-(--status-bar-height,0rem) w-full items-center justify-center bg-black-70 p-4 pt-[max(calc(var(--status-bar-inset-top,var(--safe-area-inset-top,0rem))+0.5rem),1rem)] pr-[calc(1rem+var(--top-clearance-right,0rem))] pl-[calc(1rem+var(--top-clearance-left,0rem))] text-white-20 split:shrink-0 split:border-r split:border-r-black-70 desktop:static desktop:border-r-0 desktop:bg-transparent desktop:px-4 desktop:pt-4.5">
+			<div data-dark-backdrop className="relative full-bleed-x flex min-h-(--status-bar-height,0rem) w-full items-center justify-center bg-black-70 p-4 pt-[max(calc(var(--status-bar-inset-top,var(--safe-area-inset-top,0rem))+0.5rem),1rem)] pr-[calc(1rem+var(--top-clearance-right,0rem))] pl-[calc(1rem+var(--top-clearance-left,0rem))] text-white-20 split:shrink-0 split:border-r split:border-r-black-70 desktop:border-r-0 desktop:bg-transparent desktop:px-4 desktop:pt-4.5">
 				<span className="font-montserrat text-2xl font-extrabold">{t("matches")}</span>
+				{unreadConversations.length > 0 && (
+					<button
+						aria-label={t("mark_all_as_read")}
+						className="absolute right-[calc(0.625rem+var(--top-clearance-right,0rem))] bottom-2.5 flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-theme-1"
+						disabled={markingRead}
+						title={t("mark_all_as_read")}
+						type="button"
+						onClick={async () => {
+							setMarkingRead(true);
+							await markRead({})
+								.catch(toasts.addError)
+								.finally(() => {
+									setMarkingRead(false);
+									void invalidate({ queryKey: conversationsKey() });
+								});
+						}}
+					>
+						{markingRead
+							? <Loader2 className="size-5.5 animate-spin" />
+							: <CheckCheck className="size-5.5" />}
+					</button>
+				)}
 			</div>
 			<div className="h-full split:flex split:min-h-0 split:flex-1 split:flex-col split:border-r split:border-r-black-90/10 dark:split:border-r-white-10/10 desktop:border-r-0 desktop:p-1 desktop:pt-0">
 				<div
 					className={twMerge(
-						"flex h-full flex-col gap-4 p-4 vision:bg-transparent split:min-h-0 split:flex-1 split:overflow-y-auto split:native-nav:pb-[calc(1rem+var(--safe-area-inset-bottom,0rem))] desktop:rounded-xl desktop:bg-white-20 desktop:py-4 desktop:shadow-brand-inset dark:desktop:bg-black-70 desktop:android:pt-4",
+						"flex h-full flex-col pb-4 vision:bg-transparent split:min-h-0 split:flex-1 split:overflow-y-auto split:native-nav:pb-[calc(1rem+var(--safe-area-inset-bottom,0rem))] desktop:overflow-y-auto desktop:rounded-xl desktop:bg-white-20 desktop:shadow-brand-inset dark:desktop:bg-black-70",
 						activeConversationId && "hidden split:flex desktop:flex"
 					)}
 				>
-					<div className="flex flex-col gap-2">
-						<LikesYouButton />
-						{unreadConversations.length > 0 && (
-							<Button
-								Icon={CheckCheck}
-								pending={markingRead}
-								size="sm"
-								onClick={async () => {
-									setMarkingRead(true);
-									await markRead({})
-										.catch(toasts.addError)
-										.finally(() => {
-											setMarkingRead(false);
-											invalidate();
-										});
-								}}
-							>
-								{t("mark_all_as_read")}
-							</Button>
-						)}
-					</div>
-					<div className="flex flex-col gap-2">
-						{conversations.map((conversation, index) => (
-							<Suspense
-								key={conversation.id}
-								fallback={<ConversationListItemSkeleton />}
-							>
-								<ConversationListItem
-									{...conversation}
-									active={activeConversationId === conversation.id}
-									lastItem={index === conversations.length - 1}
-								/>
-							</Suspense>
-						))}
-					</div>
+					<Lists activeConversationId={activeConversationId} />
 				</div>
-				<div ref={loadMoreReference} />
 			</div>
 		</div>
+	);
+};
+
+const Lists: FC<{ activeConversationId?: string }> = ({ activeConversationId }) => {
+	const { t } = useTranslation();
+
+	const matches = useConversations({ started: false });
+	const started = useConversations({ started: true });
+	const loadMoreReference = useLoadMore(started);
+
+	const none = [matches, started].every(({ conversations, pending, failed, hasMore }) =>
+		!pending && !failed && !hasMore && conversations.length === 0);
+
+	if (none)
+		return (
+			<>
+				<LikesYouButton />
+				<NoMatches />
+			</>
+		);
+
+	return (
+		<>
+			<NewMatchesRow activeConversationId={activeConversationId} matches={matches} />
+			<LikesYouButton />
+			<h2 className="shrink-0 px-4 py-3 font-montserrat text-lg leading-6 font-bold">{t("conversations")}</h2>
+			{started.failed && <LoadFailed title={t("conversations_failed")} onRetry={started.retry} />}
+			{started.pending && Array.from({ length: 5 }, (_, index) => <ConversationListItemSkeleton key={index} />)}
+			{!started.pending && !started.failed && !started.hasMore && started.conversations.length === 0 && (
+				<p className="px-4 text-pretty text-black-60 dark:text-white-40">{t("no_conversations")}</p>
+			)}
+			{started.conversations.map((conversation) => (
+				<Suspense
+					key={conversation.id}
+					fallback={<ConversationListItemSkeleton />}
+				>
+					<ConversationListItem
+						{...conversation}
+						active={activeConversationId === conversation.id}
+					/>
+				</Suspense>
+			))}
+			{started.hasMore && <div className="h-px shrink-0" ref={loadMoreReference} />}
+		</>
 	);
 };

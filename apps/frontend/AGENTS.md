@@ -68,6 +68,7 @@ Tailwind 4 with custom classes and variants. `src/app/index.css` loads `tailwind
 - **Data** (genders, games, reasons, …): fetched from the API's `list<File>` (`listGenders`), never bundled; each file has query options in `src/data.ts` (`gendersOptions({ locale, order })`) for `useSuspenseQuery` or a loader's `prefetchQuery`, its entries carrying their text in that locale; `select: byId` looks entries up by id. Types come from the generated client (`DataEntry<"genders">` is `Gender`); only `locales.json` is imported from `@flirtual/data` at runtime.
 - **Auth**: session via TanStack Query (`useSession`, `useUser`).
 - **Routing**: import from `~/i18n`, not `react-router`, for locale-aware `Navigate`/`useNavigate`/`useMatch`/`redirect`.
+- **Debug panels**: DialKit switches for states that are hard to reach, for everyone in development and on previews (beta included), and in production for accounts tagged `debugger` or anyone with a translation preview on. Each lives beside what it changes: a feature mounts its own `debug-panel.tsx` with `debugPanel`, so it shows only where the feature does, and settings every page has are a `debug-section.tsx` listed in `src/components/debug/panels.tsx`, whose folder holds only the shared parts. States shown there come from fixtures (a `fixtures.ts` beside the panel, people from `src/fixtures/people`, a JSON file and photo each, whose BlurHash is computed on import), not the API. Add one when you build a new state.
 
 ### Translations (i18next)
 

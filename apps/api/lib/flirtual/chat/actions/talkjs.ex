@@ -14,9 +14,9 @@ defmodule Flirtual.Chat.Actions.Talkjs do
 
   @page_size 30
 
-  def list(actor, cursor) do
-    with {:ok, {conversations, metadata}} <- upstream(Conversation.list(actor.id, cursor)) do
-      {:ok, %{results: readable(conversations, actor), next: metadata[:next]}}
+  def list(actor, cursor, started) do
+    with {:ok, {conversations, next}} <- upstream(Conversation.list(actor.id, cursor, started)) do
+      {:ok, %{results: readable(conversations, actor), next: next}}
     end
   end
 

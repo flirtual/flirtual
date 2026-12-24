@@ -1,4 +1,5 @@
 import signal from "signal-tus-server/src/index.ts";
+import { parseUploadMetadata } from "signal-tus-server/src/parse.ts";
 
 export { AttachmentUploadHandler } from "signal-tus-server/src/index.ts";
 
@@ -33,6 +34,48 @@ const exposedHeaders = [
 	"Upload-Expires",
 ];
 
+// An upload's `filetype` becomes its object's Content-Type, on a host that serves it to anyone
+// and that moderators open report attachments from. Only types a browser shows and never runs
+// are kept: the images the pipeline takes (`supportedTypes` in the frontend's upload worker)
+// and video. Anything else (HTML, above all) or nothing is stored as a download.
+const displayedTypes = new Set([
+	"image/gif",
+	"image/heic",
+	"image/heif",
+	"image/jpeg",
+	"image/png",
+	"image/webp",
+	"video/mp4",
+	"video/quicktime",
+	"video/webm",
+]);
+const downloadedType = "application/octet-stream";
+
+// https://tus.io/protocols/resumable-upload#upload-metadata
+function withDisplayedType(request: Request) {
+	if (request.method !== "POST") return request;
+
+	let filetype: string | undefined;
+	try {
+		({ filetype } = parseUploadMetadata(request.headers));
+	} catch {
+		// Malformed metadata, which Signal's server refuses itself.
+		return request;
+	}
+
+	if (filetype !== undefined && displayedTypes.has(filetype)) return request;
+
+	const entries = (request.headers.get("Upload-Metadata") ?? "")
+		.split(",")
+		.map((entry) => entry.trim())
+		.filter((entry) => entry && entry.split(" ")[0] !== "filetype");
+
+	const headers = new Headers(request.headers);
+	headers.set("Upload-Metadata", [...entries, `filetype ${btoa(downloadedType)}`].join(","));
+
+	return new Request(request, { headers });
+}
+
 // Maps a /tus path onto Signal's, and back.
 function rebase(pathname: string, from: string, to: string) {
 	const rest = pathname.slice(from.length).replace(/^\/$/u, "");
@@ -55,7 +98,8 @@ function withCors(response: Response, request: Request, env: Environment) {
 }
 
 export default {
-	async fetch(request, env, context) {
+	async fetch(incoming, env, context) {
+		const request = withDisplayedType(incoming);
 		const url = new URL(request.url);
 		if (!isUnder(url.pathname, tusPath)) return signal.fetch(request, env, context);
 

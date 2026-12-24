@@ -11,10 +11,11 @@ defmodule Flirtual.Chat.Actions.Builtin do
   @page_size 10
   @load [:user_id, :participant_ids, :unread, last_message: [:masked_text]]
 
-  def list(actor, cursor) do
+  def list(actor, cursor, started) do
     with {:ok, offset} <- offset(cursor),
          {:ok, page} <-
            Chat.list_conversations(
+             %{started: started},
              actor: actor,
              page: [limit: @page_size, offset: offset],
              load: @load

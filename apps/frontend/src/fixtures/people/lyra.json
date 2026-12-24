@@ -1,0 +1,29 @@
+{
+	"age": 26,
+	"display_name": "Lyra",
+	"biography": "<p>I'll sing if you ask nicely.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"singing",
+		"theater",
+		"music"
+	],
+	"games": [
+		"vrchat"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

@@ -1,0 +1,30 @@
+{
+	"age": 23,
+	"display_name": "Maple",
+	"biography": "<p>That minigolf map was unfair and I stand by it.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"golf",
+		"hiking",
+		"cottagecore"
+	],
+	"games": [
+		"vrchat",
+		"walkabout_mini_golf"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

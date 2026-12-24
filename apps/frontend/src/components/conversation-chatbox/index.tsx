@@ -2,7 +2,7 @@ import { twemoji } from "@sableclient/twemoji-font/package.json";
 import type Picker from "emoji-picker-element/picker";
 import type { EmojiClickEvent } from "emoji-picker-element/shared";
 import type { FC } from "react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
@@ -23,6 +23,7 @@ import { followTabSwipes } from "../chat/emoji-tab-swipes";
 import { frame } from "../chat/frame";
 import { hideKeyboardOnScroll } from "../chat/keyboard";
 import { anchorMessageLists } from "../chat/scroll-anchor";
+import { ChatSkeleton } from "../chat/skeleton";
 import { followStickyAvatars } from "../chat/sticky-avatars";
 import { followEditors, insertCustomEmoji } from "./custom-emoji-editor";
 import { followReactionPickers } from "./reaction-picker";
@@ -112,6 +113,7 @@ export const ConversationChatbox: FC<
 > = ({ conversationId, participant, kind, className, ...props }) => {
 	const session = useOptionalSession();
 	const talkjs = useTalkjs();
+	const [firstConversationId] = useState(conversationId);
 
 	const [theme] = useTheme();
 	const { native, vision } = useDevice();
@@ -131,10 +133,14 @@ export const ConversationChatbox: FC<
 		<div
 			data-block
 			data-chatbox
-			className={twMerge(frame, className)}
+			className={twMerge("group/chatbox", frame, className)}
 			{...props}
 			ref={followChatbox}
 		>
+			{/* TalkJS renders nothing for its first second of loading, then a spinner (hidden in theme.css). */}
+			<div className="absolute inset-0 group-has-[.t-chatbox-content,.t-error-panel]/chatbox:hidden">
+				<ChatSkeleton late={conversationId !== firstConversationId} />
+			</div>
 			{talkjs && talkjsUserId && (
 				<Chatbox
 					colorScheme={vision ? "dark" : theme}

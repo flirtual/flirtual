@@ -1,6 +1,8 @@
 import type { Profile as GeneratedProfile, Included } from "@flirtual/api-client";
 import { vrTags } from "~/features";
 
+import type { ProfileImage } from "./images";
+
 export const ProfileRelationshipList = [
 	"serious",
 	"vr",
@@ -31,7 +33,7 @@ export const ProfileMonopolyList = ["monogamous", "nonmonogamous"] as const sati
 export type ProfileMonopoly = (typeof ProfileMonopolyList)[number];
 
 // A profile as `userInclude` includes it.
-export type Profile = Included<GeneratedProfile, "images" | "preferences" | "prompts">;
+export type Profile = { images: Array<ProfileImage> } & Included<GeneratedProfile, "images" | "preferences" | "prompts">;
 export type ProfilePreferences = Profile["preferences"];
 export type ProfilePrompt = Profile["prompts"][number];
 

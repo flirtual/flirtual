@@ -2,6 +2,7 @@ import type { FC } from "react";
 import type React from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { doNothing } from "remeda";
 import { twMerge } from "tailwind-merge";
 
 import IconLightSVG from "@flirtual/assets/icon-light.svg";
@@ -101,6 +102,7 @@ export const UserImage: React.FC<UserImageProps> = ({ src, blurHash, ...props })
 			suppressHydrationWarning
 			className={twMerge(
 				"aspect-square shrink-0 bg-cover bg-center bg-no-repeat object-cover text-transparent",
+				!loaded && "bg-black-30/25",
 				props.className
 			)}
 			style={{
@@ -113,7 +115,8 @@ export const UserImage: React.FC<UserImageProps> = ({ src, blurHash, ...props })
 				props.onError?.(event);
 			}}
 			onLoad={(event) => {
-				setLoaded(true);
+				// The placeholder stays until the photo is decoded: painting it can take a few frames more.
+				void event.currentTarget.decode().catch(doNothing).then(() => setLoaded(true));
 				props.onLoad?.(event);
 			}}
 		/>

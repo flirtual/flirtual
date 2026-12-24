@@ -1,0 +1,30 @@
+{
+	"age": 27,
+	"display_name": "Raven",
+	"biography": "<p>I know a world for every mood.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"exploring_worlds",
+		"aesthetics",
+		"indie"
+	],
+	"games": [
+		"vrchat",
+		"wander"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

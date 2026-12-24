@@ -60,7 +60,9 @@ TalkJS-free helpers.
   (`DELETE /v2/relationships/:user_id/match`). A match lists once it has a conversation row:
   new matches and the faker create one, nothing backfills older ones. The API hands out every
   conversation id clients need (on a match, an undone match and a report), so clients never
-  derive one.
+  derive one. The list takes `started`: false gives the matches no one has written to, whose
+  latest message is still the match's, and true the rest. TalkJS can't filter by that, so the API
+  reads through its pages, and one of ours can come back short or empty with more after it.
 - **Ordering**: every change takes the next `conversations.seq` under its row lock: a message's `seq`
   orders it, its `version` is the seq of its last change, and a deleted message stays as an empty
   tombstone so clients can catch up by version.
@@ -249,7 +251,7 @@ A new file gets its struct and getters on the next compile.
   (`Flirtual.Catalog.Gender`) with the fields of its schema and text, listed at
   `GET /v2/catalog/<name>` with its text given `?locale=`, in the order `?order=` asks for
   (`Flirtual.Order`): keys, each breaking ties in the one before, `-` reversing one: `curated`,
-  `name` (collated for the locale, with `ex_cldr_collation`) and, for games, `popularity`. It
+  `name` (collated for the locale, with `localize`) and, for games, `popularity`. It
   defaults to the file's `endpoint` order in `meta.json`. Given the current `data_version` as
   `?version=`, a list is cached for a year, unless it's ordered by popularity.
 - **Game order** is the one runtime part: each API node scores games by popularity at boot and
@@ -288,6 +290,11 @@ Cross-app pipeline (frontend Worker + API + image-classification):
 4. **Classification** (`apps/image-classification/`): returns moderation results; API sets `scanned: true`; flagged images ping moderators via Discord webhook.
 
 R2 layout: originals at `uploads.flirtual.com/[key]`, variants at `[key]/[variant].jpg` (`thumb`, `icon`, `avatar`).
+
+An upload's `filetype` becomes its object's Content-Type on that public host, where moderators
+also open report attachments. `apps/tus-server` keeps only image and video types and stores
+anything else as `application/octet-stream`, a download: never let it store a type a browser
+runs, such as HTML or SVG.
 
 ## Branding and feature flags
 

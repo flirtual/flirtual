@@ -16,13 +16,13 @@ async function authorization(subject: string, audience = "attachments") {
 	return `Bearer ${token}`;
 }
 
-function metadata(entries: Record<string, string>) {
-	return Object.entries(entries)
+function metadata(entries: Record<string, string> | Array<[string, string]>) {
+	return (Array.isArray(entries) ? entries : Object.entries(entries))
 		.map(([key, value]) => `${key} ${btoa(value)}`)
 		.join(",");
 }
 
-async function upload(id: string, body: Uint8Array, entries: Record<string, string>) {
+async function upload(id: string, body: Uint8Array, entries: Parameters<typeof metadata>[0]) {
 	const create = await worker.fetch("http://localhost/upload/attachments", {
 		method: "POST",
 		headers: {
@@ -59,7 +59,7 @@ describe.each([
 ])("an upload finished through %s", (_, size) => {
 	it("is stored under its id, not its filename", async () => {
 		const id = crypto.randomUUID();
-		const location = await upload(id, new Uint8Array(size), { id, filename: "photo.jpg" });
+		const location = await upload(id, new Uint8Array(size), { id, filename: "photo.jpg", filetype: "image/jpeg" });
 
 		expect(new URL(location).pathname).toBe(`/upload/attachments/${id}`);
 		expect((await env.ATTACHMENT_BUCKET.head(id))?.size).toBe(size);
@@ -75,7 +75,7 @@ describe.each([
 
 	it("carries its stereo layout as custom metadata", async () => {
 		const id = crypto.randomUUID();
-		await upload(id, new Uint8Array(size), { id, filename: "photo.jpg", stereoLayout: "sbs" });
+		await upload(id, new Uint8Array(size), { id, filename: "photo.jpg", filetype: "image/jpeg", stereoLayout: "sbs" });
 
 		expect((await env.ATTACHMENT_BUCKET.head(id))?.customMetadata?.stereo).toBe("sbs");
 	});
@@ -88,11 +88,37 @@ it("rejects an upload whose id is not the token's subject", async () => {
 			Authorization: await authorization("someone-else"),
 			"Tus-Resumable": "1.0.0",
 			"Upload-Length": "4",
-			"Upload-Metadata": metadata({ id: crypto.randomUUID(), filename: "photo.jpg" }),
+			"Upload-Metadata": metadata({ id: crypto.randomUUID(), filename: "photo.jpg", filetype: "image/jpeg" }),
 		},
 	});
 
 	expect(response.status).toBe(401);
+});
+
+// An upload's filetype becomes the Content-Type its object is served with.
+describe.each([
+	["a single put", 4],
+	["a multipart upload", singlePartLimit + 1],
+])("an upload finished through %s", (_, size) => {
+	it.each([
+		["an HTML page", [["filetype", "text/html"]]],
+		["an SVG, which can hold scripts", [["filetype", "image/svg+xml"]]],
+		["a type with parameters", [["filetype", "image/png; charset=utf-8"]]],
+		["an image, then an HTML page", [["filetype", "image/png"], ["filetype", "text/html"]]],
+		["no type at all", []],
+	] satisfies Array<[string, Array<[string, string]>]>)("is stored as a download when it names %s", async (_, type) => {
+		const id = crypto.randomUUID();
+		await upload(id, new Uint8Array(size), [["id", id], ["filename", "page.html"], ...type]);
+
+		expect((await env.ATTACHMENT_BUCKET.head(id))?.httpMetadata?.contentType).toBe("application/octet-stream");
+	});
+
+	it("keeps the type of a video", async () => {
+		const id = crypto.randomUUID();
+		await upload(id, new Uint8Array(size), { id, filename: "clip.mp4", filetype: "video/mp4" });
+
+		expect((await env.ATTACHMENT_BUCKET.head(id))?.httpMetadata?.contentType).toBe("video/mp4");
+	});
 });
 
 it("rejects an upload token used on the unbound backups namespace", async () => {
@@ -103,7 +129,7 @@ it("rejects an upload token used on the unbound backups namespace", async () => 
 			Authorization: await authorization(id),
 			"Tus-Resumable": "1.0.0",
 			"Upload-Length": "4",
-			"Upload-Metadata": metadata({ id, filename: id }),
+			"Upload-Metadata": metadata({ id, filename: id, filetype: "image/jpeg" }),
 		},
 	});
 
@@ -121,7 +147,7 @@ describe("the /tus collection", () => {
 				Authorization: await authorization(id),
 				"Tus-Resumable": "1.0.0",
 				"Upload-Length": "4",
-				"Upload-Metadata": metadata({ id, filename: "photo.jpg" }),
+				"Upload-Metadata": metadata({ id, filename: "photo.jpg", filetype: "image/jpeg" }),
 				...headers,
 			},
 		});
@@ -207,7 +233,7 @@ describe("the /tus collection", () => {
 				Authorization: await authorization(id),
 				"Tus-Resumable": "1.0.0",
 				"Upload-Length": "4",
-				"Upload-Metadata": metadata({ id, filename: "photo.jpg" }),
+				"Upload-Metadata": metadata({ id, filename: "photo.jpg", filetype: "image/jpeg" }),
 			},
 		});
 

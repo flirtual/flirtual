@@ -49,6 +49,32 @@ defmodule FlirtualWeb.AccountSettingsTest do
              {true, false}
   end
 
+  # Bug: a write's validations answering before its policies, so a guess at someone else's
+  # password came back `invalid_password` when wrong and `forbidden` when right.
+  test "someone else's password can't be tested through a change to their account" do
+    owner = Fixtures.user!(status: :visible, password: "the old password")
+    other = Fixtures.session!(Fixtures.user!(status: :visible))
+
+    answers =
+      for guess <- ["a wrong guess", "the old password"] do
+        conn =
+          request(
+            :patch,
+            "/v2/users/#{owner.id}/email",
+            %{
+              "email" => "fresh@example.com",
+              "email_confirmation" => "fresh@example.com",
+              "current_password" => guess
+            },
+            other
+          )
+
+        {conn.status, get_in(Jason.decode!(conn.resp_body), ["errors", Access.at(0), "code"])}
+      end
+
+    assert answers == [{403, "forbidden"}, {403, "forbidden"}]
+  end
+
   # Bug: an AshRest route answering for someone else's settings.
   test "another user's privacy can't be changed over REST" do
     owner = Fixtures.user!()

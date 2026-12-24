@@ -259,6 +259,7 @@ defmodule AshRest.Router do
     include = answer_include(route, include)
 
     with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
+         :ok <- authorized(changeset, conn),
          {:ok, record} <- Ash.update(changeset, load: Includes.load(resource, include)) do
       {:written, record, fn _conn -> {:ok, 200, answer(route, record, include)} end}
     end
@@ -266,8 +267,26 @@ defmodule AshRest.Router do
 
   defp write(route, %{type: :destroy} = action, body, path_params, _include, conn) do
     with {:ok, changeset} <- changeset_for_found(route, action, body, path_params, conn),
+         :ok <- authorized(changeset, conn),
          :ok <- Ash.destroy(changeset) do
       {:written, nil, fn _conn -> :no_content end}
+    end
+  end
+
+  # Ash answers a changeset's errors before it authorizes it, and they are worked out from the
+  # stored record: an actor the write would refuse could still learn from them, as whether a
+  # guess at the record's password was right. So an invalid changeset is authorized here first.
+  # A valid one is authorized as it runs.
+  defp authorized(%Ash.Changeset{valid?: true}, _conn), do: :ok
+
+  defp authorized(changeset, conn) do
+    case Ash.can(changeset, Ash.PlugHelpers.get_actor(conn),
+           tenant: Ash.PlugHelpers.get_tenant(conn),
+           return_forbidden_error?: true
+         ) do
+      {:ok, false, error} -> {:error, error}
+      {:error, error} -> {:error, error}
+      _allowed -> :ok
     end
   end
 

@@ -1,0 +1,30 @@
+{
+	"age": 25,
+	"display_name": "Violet",
+	"biography": "<p>Here for slow evenings in cozy worlds.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"reading",
+		"jazz",
+		"quality_time"
+	],
+	"games": [
+		"vrchat",
+		"bigscreen"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import type { FC, RefAttributes } from "react";
+import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
@@ -7,8 +7,6 @@ import type { Conversation } from "~/api/conversations";
 import { isKlipyMedia } from "~/api/embed";
 import { Badge } from "~/components/badge";
 import { customEmojis } from "~/components/chat/custom-emojis";
-import { HeartIcon } from "~/components/icons/gradient/heart";
-import { PeaceIcon } from "~/components/icons/gradient/peace";
 import { Image } from "~/components/image";
 import { Link } from "~/components/link";
 import { TimeRelative } from "~/components/time-relative";
@@ -16,9 +14,10 @@ import { UserAvatar } from "~/components/user-avatar";
 import { useRelationship, useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
 
+import { KindIcon } from "./kind-icon";
+
 export type ConversationListItemProps = {
 	active?: boolean;
-	lastItem?: boolean;
 } & Conversation;
 
 function replaceEmojis(message: string) {
@@ -56,101 +55,83 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 
 	const preview = (content: string) => isKlipyMedia(content.trim()) ? t("gif") : content;
 
+	const official = user.tags?.includes("official");
+	const unread = isUnread && !active;
+
 	return (
-		<div
+		<Link
 			className={twMerge(
-				"relative rounded-xl shadow-brand-1",
-				active && "bg-brand-gradient pb-1"
+				"flex h-19 w-full shrink-0 items-center gap-3.5 border-b border-black-90/10 px-4 outline-none last:border-transparent focus-visible:ring-2 focus-visible:ring-theme-1 focus-visible:ring-inset dark:border-white-10/15 dark:last:border-transparent",
+				active
+					? "bg-linear-to-r from-theme-1/25 to-theme-2/25"
+					: "hover:bg-black-90/5 dark:hover:bg-white-10/5"
 			)}
+			aria-current={active ? "page" : undefined}
+			href={urls.conversations.of(id)}
 		>
-			<div
-				className={twMerge(
-					"flex rounded-xl bg-white-30 dark:bg-black-60 vision:bg-white-10/50 hover:vision:bg-white-20/50",
-					active && "rounded-b-xl"
-				)}
-			>
-				<Link
-					className="shrink-0 before:absolute before:size-full"
-					href={urls.conversations.of(id)}
-				>
-					<UserAvatar
-						className="size-20 rounded-l-xl"
-						height={80}
-						user={user}
-						variant="thumb"
-						width={80}
-					/>
-				</Link>
-				{isUnread && !active && (
-					<div className="absolute -top-1 -left-1 flex size-5 items-center justify-center rounded-full bg-theme-2 shadow-brand-1">
-						<div className="size-4 animate-ping rounded-full bg-theme-1" />
-					</div>
-				)}
-				<div className="flex w-1 grow flex-col p-4">
-					<div className="flex justify-between gap-4">
-						<span data-mask className="truncate font-montserrat text-lg leading-tight font-semibold">
-							{user.profile.display_name || "Unnamed user"}
+			<div className="relative shrink-0">
+				<UserAvatar
+					className={twMerge(
+						"size-14 rounded-full",
+						!official && "mask-[radial-gradient(circle_at_3rem_3rem,transparent_0.75rem,black_0.78125rem)]"
+					)}
+					height={56}
+					user={user}
+					variant="thumb"
+					width={56}
+				/>
+				{!official && <KindIcon className="-right-1 -bottom-1" kind={kind} />}
+			</div>
+			<div className="flex min-w-0 grow flex-col gap-0.5">
+				<div className="flex items-baseline gap-3">
+					<div className="flex min-w-0 grow items-center gap-2">
+						<span data-mask className="truncate font-montserrat text-[1.0625rem] leading-5.5 font-semibold">
+							{user.profile.display_name || t("unnamed_user")}
 						</span>
-						{user.tags?.includes("official")
-							? (
-									<Badge className="absolute top-2 right-2 shadow-none">
-										<Check className="inline size-4" />
-										{t("official")}
-									</Badge>
-								)
-							: kind === "love"
-								? (
-										<HeartIcon className="inline h-5" />
-									)
-								: (
-										<PeaceIcon className="inline h-5" />
-									)}
-					</div>
-					<div className="flex items-baseline justify-between gap-4">
-						<span data-mask className="w-full truncate text-black-50 dark:text-white-40">
-							{lastMessage && lastMessage.kind !== "match"
-								? (
-										<>
-											{replaceEmojis((lastMessage?.senderId !== userId && !lastMessage.system)
-												? t("last_message_from_you", { message: preview(lastMessage.content) })
-												: preview(lastMessage.content))}
-										</>
-									)
-								: (
-										<span className="truncate">{t("talkjs_match_message")}</span>
-									)}
-						</span>
-						{lastMessage && (
-							<TimeRelative
-								elementProps={{
-									className: "shrink-0 text-xs text-black-60 dark:text-white-50"
-								}}
-								value={lastMessage.createdAt}
-							/>
+						{official && (
+							<Badge small className="gap-1 py-0.5 shadow-none">
+								<Check className="size-3" strokeWidth={3} />
+								{t("official")}
+							</Badge>
 						)}
 					</div>
+					{lastMessage && (
+						<TimeRelative
+							elementProps={{ className: "shrink-0 text-[0.8125rem] text-black-50 dark:text-white-50" }}
+							value={lastMessage.createdAt}
+						/>
+					)}
+				</div>
+				<div className="flex items-center gap-3">
+					<span
+						data-mask
+						className={twMerge(
+							"min-w-0 grow truncate leading-5.5 text-black-60 dark:text-white-40",
+							unread && "font-bold"
+						)}
+					>
+						{lastMessage && lastMessage.kind !== "match"
+							? replaceEmojis((lastMessage.senderId !== userId && !lastMessage.system)
+									? t("last_message_from_you", { message: preview(lastMessage.content) })
+									: preview(lastMessage.content))
+							: t("talkjs_match_message")}
+					</span>
+					{unread && <div className="size-3 shrink-0 rounded-full bg-theme-2" />}
 				</div>
 			</div>
-		</div>
+		</Link>
 	);
 };
 
-export function ConversationListItemSkeleton({ ref }: RefAttributes<HTMLDivElement>) {
-	return (
-		<div className="relative rounded-xl shadow-brand-1" ref={ref}>
-			<div className="flex rounded-xl bg-white-30 dark:bg-black-60 vision:bg-white-10/50">
-				<div className="size-20 animate-pulse rounded-l-xl bg-white-20 dark:bg-black-50 vision:bg-white-20/50" />
-				<div className="flex w-1 grow flex-col gap-1 p-4">
-					<div className="flex justify-between gap-4">
-						<span className="h-5 w-1/2 animate-pulse rounded-sm bg-white-20 dark:bg-black-50 vision:bg-white-20/50" />
-						<span className="size-5 animate-pulse rounded-sm bg-white-20 dark:bg-black-50 vision:bg-white-20/50" />
-					</div>
-					<div className="flex items-baseline justify-between gap-4">
-						<span className="h-5 w-full animate-pulse rounded-sm bg-white-20 dark:bg-black-50 vision:bg-white-20/50" />
-						<span className="h-5 w-1/4 animate-pulse rounded-sm bg-white-20 dark:bg-black-50 vision:bg-white-20/50" />
-					</div>
-				</div>
+export const ConversationListItemSkeleton: FC = () => (
+	<div className="flex h-19 w-full shrink-0 items-center gap-3.5 border-b border-black-90/10 px-4 last:border-transparent dark:border-white-10/15 dark:last:border-transparent">
+		<div className="size-14 shrink-0 animate-pulse rounded-full bg-white-40 dark:bg-black-60 vision:bg-white-20/50" />
+		<div className="flex grow flex-col gap-2.5">
+			<div className="flex justify-between gap-3">
+				<div className="h-4 w-1/3 animate-pulse rounded-md bg-white-40 dark:bg-black-60 vision:bg-white-20/50" />
+				<div className="h-3 w-1/5 animate-pulse rounded-md bg-white-40 dark:bg-black-60 vision:bg-white-20/50" />
 			</div>
+			<div className="h-3.5 w-2/3 animate-pulse rounded-md bg-white-40 dark:bg-black-60 vision:bg-white-20/50" />
 		</div>
-	);
-}
+	</div>
+);

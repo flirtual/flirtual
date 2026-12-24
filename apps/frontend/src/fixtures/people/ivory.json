@@ -1,0 +1,30 @@
+{
+	"age": 27,
+	"display_name": "Ivory",
+	"biography": "<p>Undefeated at minigolf. Loser buys the drinks.</p>",
+	"country": "ca",
+	"genders": [
+		"woman"
+	],
+	"interests": [
+		"golf",
+		"drinking_buddies",
+		"cooking"
+	],
+	"games": [
+		"vrchat",
+		"walkabout_mini_golf"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

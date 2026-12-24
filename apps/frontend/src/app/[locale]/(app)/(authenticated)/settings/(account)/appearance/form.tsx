@@ -18,6 +18,8 @@ import { Slider } from "~/components/inputs/slider";
 import { InputLanguageSelect } from "~/components/inputs/specialized/language-select";
 import { byId, languagesOptions } from "~/data";
 import { fun } from "~/features";
+import { defaultFontSize, fontSizeNames, fontSizes } from "~/font-size";
+import type { FontSize } from "~/font-size";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useSession } from "~/hooks/use-session";
 import { themes, useTheme } from "~/hooks/use-theme";
@@ -247,27 +249,9 @@ const ProfileColorSelect: FC = () => {
 	);
 };
 
-export const defaultFontSize = 16;
-const fontSizeNamed = {
-	12: "tiny",
-	13.33: "extra_small",
-	14.67: "small",
-	[defaultFontSize]: "default_",
-	17.33: "large",
-	18.67: "extra_large",
-	20: "huge"
-} as const;
-
-type FontSize = keyof typeof fontSizeNamed;
-type NamedFontSize = typeof fontSizeNamed[FontSize];
-
-const fontSizes = Object.keys(fontSizeNamed)
-	.map(Number)
-	.sort((a, b) => a - b) as Array<FontSize>;
-
 const InputFontSize: FC = () => {
 	const [fontSize, setFontSize] = usePreferences<FontSize>("font_size", defaultFontSize);
-	const namedSize = fontSizeNamed[fontSize] as NamedFontSize;
+	const namedSize = fontSizeNames[fontSize];
 
 	const { t } = useTranslation();
 

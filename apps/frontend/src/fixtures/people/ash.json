@@ -1,0 +1,30 @@
+{
+	"age": 27,
+	"display_name": "Ash",
+	"biography": "<p>Usually the one holding the camera.</p>",
+	"country": "ca",
+	"genders": [
+		"man"
+	],
+	"interests": [
+		"photography",
+		"cars",
+		"rock"
+	],
+	"games": [
+		"vrchat",
+		"vail"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

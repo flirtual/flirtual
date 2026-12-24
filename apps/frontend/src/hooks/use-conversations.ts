@@ -1,11 +1,12 @@
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
-import type { UseQueryOptions } from "@tanstack/react-query";
+import type { InfiniteData, UseQueryOptions } from "@tanstack/react-query";
+import { useLayoutEffect } from "react";
+import { useInView } from "react-intersection-observer";
 
 import type { Conversation as ConversationSummary } from "@flirtual/api-client";
 import { getConversation, listConversations } from "@flirtual/api-client";
 import { getConversationQueryKey } from "@flirtual/api-client/react-query";
 import type { Conversation, ConversationList } from "~/api/conversations";
-import { conversationsKey, invalidate, queryClient, useInfiniteQuery, useQuery } from "~/query";
+import { conversationsKey, queryClient, useInfiniteQuery, useQuery } from "~/query";
 
 // A conversation in the shape the matches list takes.
 function fromSummary(conversation: ConversationSummary): Conversation {
@@ -31,46 +32,65 @@ function fromSummary(conversation: ConversationSummary): Conversation {
 	};
 }
 
-async function list({ pageParam, signal }: { pageParam: string; signal: AbortSignal }): Promise<ConversationList> {
-	const { data } = await listConversations({ query: { cursor: pageParam }, signal });
+// Matches no one has written to yet, or the conversations someone has.
+export interface ConversationFilters { started: boolean }
 
+function conversationsOptions(filters: ConversationFilters) {
 	return {
-		data: data.results.map(fromSummary),
-		metadata: { next: data.next ?? undefined }
+		queryKey: conversationsKey(filters),
+		queryFn: async ({ pageParam, signal }: { pageParam: string; signal: AbortSignal }): Promise<ConversationList> => {
+			const { data } = await listConversations({ query: { ...filters, cursor: pageParam }, signal });
+
+			return {
+				data: data.results.map(fromSummary),
+				metadata: { next: data.next ?? undefined }
+			};
+		},
+		initialPageParam: undefined as unknown as string,
+		getNextPageParam: ({ metadata: { next } }: ConversationList) => next,
+		// Whoever shows a list says when it failed.
+		throwOnError: false
 	};
 }
 
 export function preloadConversations() {
-	const queryKey = conversationsKey();
-
-	if (queryClient.getQueryData(queryKey)) return;
-
-	return queryClient.prefetchInfiniteQuery(conversationsOptions());
+	return Promise.all([{ started: false }, { started: true }]
+		// Links preload on hover, so a list that failed waits for its "Try again".
+		.filter((filters) => (queryClient.getQueryState(conversationsKey(filters))?.status ?? "pending") === "pending")
+		.map((filters) => queryClient.prefetchInfiniteQuery(conversationsOptions(filters))));
 }
 
-function conversationsOptions() {
-	return {
-		queryKey: conversationsKey(),
-		queryFn: list,
-		initialPageParam: undefined as unknown as string,
-		getNextPageParam: ({ metadata: { next } }: ConversationList) => next,
-		getPreviousPageParam: ({ metadata: { previous } }: ConversationList) => previous
-	};
-}
-
-export function useConversations() {
-	const { data: { pages }, fetchNextPage } = useSuspenseInfiniteQuery(conversationsOptions(), queryClient);
+export function useConversations(filters: ConversationFilters) {
+	const { data, isPending, isError, refetch, fetchNextPage, hasNextPage } = useInfiniteQuery(conversationsOptions(filters));
 
 	return {
-		data: pages,
+		conversations: data?.pages.flatMap((page) => page.data) ?? [],
+		pages: data?.pages.length ?? 0,
+		pending: isPending,
+		failed: isError && !data,
+		retry: () => void refetch(),
 		loadMore: fetchNextPage,
-		invalidate: () => invalidate({ queryKey: conversationsKey() })
+		hasMore: hasNextPage
 	};
+}
+
+// For an element at the end of a list, which loads the next page while in view. A page can come
+// back empty with more after it, so it goes by how many have loaded.
+export function useLoadMore({ hasMore, loadMore, pages }: Pick<ReturnType<typeof useConversations>, "hasMore" | "loadMore" | "pages">) {
+	const [reference, inView] = useInView();
+
+	useLayoutEffect(() => {
+		if (inView && hasMore) void loadMore();
+	}, [inView, hasMore, loadMore, pages]);
+
+	return reference;
 }
 
 export function useHasConversations({ enabled = true }: { enabled?: boolean } = {}) {
-	const { data } = useInfiniteQuery({ ...conversationsOptions(), enabled });
-	return !!data?.pages[0]?.data.length;
+	const matches = useInfiniteQuery({ ...conversationsOptions({ started: false }), enabled });
+	const conversations = useInfiniteQuery({ ...conversationsOptions({ started: true }), enabled });
+
+	return [matches, conversations].some(({ data, hasNextPage }) => hasNextPage || !!data?.pages[0]?.data.length);
 }
 
 // The conversation, or null when the viewer can't read it.
@@ -78,9 +98,19 @@ export function conversationKey(conversationId: string) {
 	return getConversationQueryKey({ path: { conversation_id: conversationId } });
 }
 
+// The conversation as a loaded list has it, so opening it from there waits for nothing.
+function listedConversation(conversationId: string) {
+	for (const { queryKey, state } of queryClient.getQueryCache().findAll({ queryKey: conversationsKey() })) {
+		const conversation = queryClient.getQueryData<InfiniteData<ConversationList>>(queryKey)?.pages.flatMap(({ data }) => data).find(({ id }) => id === conversationId);
+		if (conversation) return { conversation, updatedAt: state.dataUpdatedAt };
+	}
+}
+
 function conversationOptions(conversationId: string): UseQueryOptions<Conversation | null> {
 	return {
 		queryKey: conversationKey(conversationId),
+		initialData: () => listedConversation(conversationId)?.conversation,
+		initialDataUpdatedAt: () => listedConversation(conversationId)?.updatedAt,
 		queryFn: async ({ signal }: { signal: AbortSignal }) => {
 			const { data, response } = await getConversation({ path: { conversation_id: conversationId }, signal, throwOnError: false });
 			if (response?.status === 404) return null;

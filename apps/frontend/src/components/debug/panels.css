@@ -1,0 +1,87 @@
+@reference "../../app/index.css";
+
+.dialkit-root[data-theme] {
+	@apply font-nunito;
+
+	/* The card's own colours, in panels.tsx: DialKit paints each section and dropdown itself. */
+	--dial-glass-bg: --theme(--color-white-20);
+	--dial-surface: --theme(--color-white-40 / 70%);
+	--dial-surface-hover: --theme(--color-white-40);
+	--dial-surface-active: --theme(--color-white-50);
+	--dial-surface-subtle: --theme(--color-white-30);
+	--dial-border: --theme(--color-white-40);
+	--dial-border-hover: --theme(--color-white-50);
+	--dial-focus-ring: var(--theme-2);
+	--dial-icon: --theme(--color-black-50);
+	--dial-text-root: --theme(--color-black-80);
+	--dial-text-section: --theme(--color-black-60);
+	--dial-text-label: --theme(--color-black-60);
+	--dial-text-focus: --theme(--color-black-80);
+	--dial-text-primary: --theme(--color-black-80);
+	--dial-text-secondary: --theme(--color-black-60);
+	--dial-text-tertiary: --theme(--color-black-30);
+
+	@variant dark {
+		--dial-glass-bg: --theme(--color-black-70);
+		--dial-surface: --theme(--color-black-60 / 70%);
+		--dial-surface-hover: --theme(--color-black-50);
+		--dial-surface-active: --theme(--color-black-40);
+		--dial-surface-subtle: --theme(--color-black-60);
+		--dial-border: --theme(--color-black-50);
+		--dial-border-hover: --theme(--color-black-40);
+		--dial-icon: --theme(--color-white-40);
+		--dial-text-root: --theme(--color-white-20);
+		--dial-text-section: --theme(--color-white-40);
+		--dial-text-label: --theme(--color-white-40);
+		--dial-text-focus: --theme(--color-white-20);
+		--dial-text-primary: --theme(--color-white-20);
+		--dial-text-secondary: --theme(--color-white-40);
+		--dial-text-tertiary: --theme(--color-black-10);
+	}
+
+	.dialkit-button {
+		@apply h-9 flex-none p-0;
+	}
+
+	.dialkit-select-dropdown {
+		@apply shadow-brand-1;
+	}
+
+	/* Lines rows up with the ones in fields.tsx. */
+	.dialkit-panel-controls {
+		--row-inset: --spacing(3);
+	}
+
+	.dialkit-panel-controls .dialkit-vector-row {
+		padding-right: calc(var(--row-inset) - 3px);
+	}
+
+	:is(input, button, .dialkit-value-row, .dialkit-value-number, .dialkit-value-input) {
+		font-family: inherit;
+	}
+
+	/* As in InputSwitch. */
+	.dialkit-segmented-pill {
+		@apply bg-brand-gradient;
+	}
+
+	.dialkit-segmented-button[data-active="true"] {
+		@apply text-white-10;
+	}
+}
+
+/* A value that isn't its default, in every section: tinted like the matches list's likes row. */
+.debug-panels [data-changed="true"] {
+	@apply bg-linear-to-r from-theme-1/25 to-theme-2/25;
+
+	--dial-surface: transparent;
+	--dial-surface-hover: transparent;
+	--dial-surface-active: transparent;
+	--dial-text-label: var(--dial-text-primary);
+
+	background-color: transparent;
+
+	.dialkit-select-value {
+		@apply font-bold;
+	}
+}

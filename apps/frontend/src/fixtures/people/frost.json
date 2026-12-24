@@ -1,0 +1,30 @@
+{
+	"age": 26,
+	"display_name": "Frost",
+	"biography": "<p>Snowy worlds only, please.</p>",
+	"country": "ca",
+	"genders": [
+		"man"
+	],
+	"interests": [
+		"snowboarding",
+		"photography",
+		"dogs"
+	],
+	"games": [
+		"vrchat",
+		"phasmophobia"
+	],
+	"languages": [
+		"en"
+	],
+	"platforms": [
+		"meta_quest",
+		"pcvr"
+	],
+	"relationship_types": [
+		"serious",
+		"vr"
+	],
+	"monopoly": "monogamous"
+}

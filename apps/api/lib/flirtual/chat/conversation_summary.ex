@@ -44,7 +44,8 @@ defmodule Flirtual.Chat.ConversationSummary do
     action :list, :map do
       description """
       A page of the actor's conversations, latest message first, with whoever they're with
-      still readable to them; `next` is the cursor for the page after it.
+      still readable to them; `next` is the cursor for the page after it. A page can hold
+      fewer than the others, or none, with a `next`.
       """
 
       constraints fields: [
@@ -57,6 +58,9 @@ defmodule Flirtual.Chat.ConversationSummary do
                   ]
 
       argument :cursor, :string
+
+      argument :started, :boolean,
+        description: "Only those someone has written in, or only the matches no one has yet."
 
       run Summaries
     end

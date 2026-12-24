@@ -85,6 +85,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Sync native project
         run: pnpm cap sync ios
@@ -196,6 +197,7 @@ jobs:
         with:
           runtime: node@26.15.0
           cache: true
+          save-cache: false
 
       - name: Sync native project
         run: pnpm cap sync ios

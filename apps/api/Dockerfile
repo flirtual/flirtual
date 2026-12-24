@@ -11,7 +11,7 @@
 FROM elixir:1.20.5-otp-29-slim@sha256:26c1b699eeb46518c8782681d42d60464002f4f8edc103ae01c5321c1cf28831 AS builder
 
 # install build dependencies
-RUN apt-get update -y && apt-get install -y build-essential cmake git \
+RUN apt-get update -y && apt-get install -y --no-install-recommends build-essential ca-certificates cmake git \
     && apt-get clean && rm -f /var/lib/apt/lists/*_*
 
 # prepare build dir
@@ -24,39 +24,20 @@ RUN mix local.hex --force && \
 # set build ENV
 ENV MIX_ENV="prod"
 
-# install mix dependencies
-COPY apps/api/mix.exs apps/api/mix.lock ./
-COPY packages/data/mix.exs /build/packages/data/
-COPY packages/ash_rest/mix.exs /build/packages/ash_rest/
-COPY packages/ash_manticore/mix.exs /build/packages/ash_manticore/
-COPY packages/ash_shortuuid/mix.exs /build/packages/ash_shortuuid/
-RUN mix deps.get --only $MIX_ENV
-RUN mkdir config
+# compile dependencies, and their C code, on four cores at once
+ENV MIX_OS_DEPS_COMPILE_PARTITION_COUNT="4"
+ENV MAKEFLAGS="-j4"
 
-# copy compile-time config files before we compile dependencies
-# to ensure any relevant config change will trigger the dependencies
-# to be re-compiled.
-COPY apps/api/config/config.exs apps/api/config/${MIX_ENV}.exs config/
-RUN mix deps.compile --skip-local-deps
+COPY packages /build/packages
+COPY apps/api .
 
-COPY apps/api/priv priv
-
-COPY packages/data/lib /build/packages/data/lib
-COPY packages/data/content /build/packages/data/content
-COPY packages/ash_rest/lib /build/packages/ash_rest/lib
-COPY packages/ash_manticore/lib /build/packages/ash_manticore/lib
-COPY packages/ash_shortuuid/lib /build/packages/ash_shortuuid/lib
-COPY apps/api/lib lib
-
-# Compile the release
-RUN mix compile
-RUN mix sentry.package_source_code
-
-# Changes to config/runtime.exs don't require recompiling the code
-COPY apps/api/config/runtime.exs config/
-
-COPY apps/api/rel rel
-RUN mix release
+# The mounts keep what earlier builds compiled, so Mix only compiles what changed since.
+RUN --mount=type=cache,target=/build/apps/api/deps,sharing=locked \
+    --mount=type=cache,target=/build/apps/api/_build,sharing=locked \
+    mix deps.get --only $MIX_ENV && \
+    mix compile && \
+    mix sentry.package_source_code && \
+    mix release --path /release
 
 # start a new build stage so that the final image will only contain
 # the compiled release and other runtime necessities
@@ -81,7 +62,7 @@ ENV MIX_ENV="prod"
 COPY --from=cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254 /usr/local/bin/cloudflared /usr/local/bin/cloudflared
 
 # Only copy the final release from the build stage
-COPY --from=builder --chown=nobody:root /build/apps/api/_build/${MIX_ENV}/rel/flirtual ./
+COPY --from=builder --chown=nobody:root /release ./
 
 USER nobody
 

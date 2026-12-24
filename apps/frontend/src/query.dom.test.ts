@@ -97,3 +97,23 @@ it("loads a query again after its cached error is evicted", async () => {
 	await vi.waitFor(() => expect(container.textContent).toBe("loaded"));
 	expect(queryClient.getQueryData(["kept"])).toBe("kept");
 });
+
+it("throws the error of an already failed query a mounted component switches to", async () => {
+	const queryFunction = vi.fn(async ({ queryKey: [, id] }: { queryKey: ReadonlyArray<string> }) => {
+		if (id === "missing") throw new Error("unavailable");
+		return "loaded";
+	});
+	const container = document.createElement("div");
+	const root = createRoot(container);
+	const Child = ({ id }: { id: string }) => useQuery({ queryKey: ["switches", id], queryFn: queryFunction, retry: false });
+	const show = (id: string) => act(async () => root.render(
+		createElement(ErrorBoundary, null, createElement(Suspense, { fallback: "loading" }, createElement(Child, { id })))
+	));
+
+	await show("found");
+	await vi.waitFor(() => expect(container.textContent).toBe("loaded"));
+
+	await show("missing");
+	await vi.waitFor(() => expect(container.textContent).toBe("error: unavailable"));
+	expect(queryFunction).toHaveBeenCalledTimes(2);
+});
