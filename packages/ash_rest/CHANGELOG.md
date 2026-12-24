@@ -22,6 +22,8 @@
   does a read whose filter needs an actor (`Ash.Error.Query.ReadActionRequiresActor`).
 - The OpenAPI document is built from the routed actions alone, so a generic action's result type
   is documented even on a resource reached through another's relationship first.
+- An update or destroy refused by policy answers 403 `forbidden` (401 without an actor) even when
+  its input is invalid, not the input's errors, which Ash works out from the stored record.
 
 ## v0.1.0
 
