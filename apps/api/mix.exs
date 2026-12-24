@@ -97,7 +97,7 @@ defmodule Flirtual.MixProject do
       {:ex_aws, "~> 2.5"},
       {:ex_phone_number, "~> 0.4.12"},
       {:ex_aws_s3, "~> 2.5"},
-      {:chargebeex, "~> 0.10.0"},
+      {:chargebeex, "~> 0.11.0"},
       {:phoenix_html, "~> 4.1"},
       {:faker, "~> 0.19.0"},
       {:recase, "~> 0.9.0"},
