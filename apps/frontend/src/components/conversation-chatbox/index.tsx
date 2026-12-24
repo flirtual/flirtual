@@ -2,7 +2,7 @@ import { twemoji } from "@sableclient/twemoji-font/package.json";
 import type Picker from "emoji-picker-element/picker";
 import type { EmojiClickEvent } from "emoji-picker-element/shared";
 import type { FC } from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
@@ -11,7 +11,7 @@ import { customEmojis } from "~/components/chat/custom-emojis";
 import { useDevice } from "~/hooks/use-device";
 import { usePreferences } from "~/hooks/use-preferences";
 import { useOptionalSession } from "~/hooks/use-session";
-import { useTalkjs } from "~/hooks/use-talkjs";
+import { followLastMessage, useTalkjs } from "~/hooks/use-talkjs";
 import { useTheme } from "~/hooks/use-theme";
 import { lazy } from "~/lazy";
 import type { ProspectKind } from "~/matchmaking";
@@ -115,6 +115,10 @@ export const ConversationChatbox: FC<
 	const talkjs = useTalkjs();
 	const [firstConversationId] = useState(conversationId);
 
+	useEffect(() => {
+		if (talkjs && conversationId) return followLastMessage(talkjs, conversationId);
+	}, [talkjs, conversationId]);
+
 	const [theme] = useTheme();
 	const { native, vision } = useDevice();
 	const { t } = useTranslation();
@@ -143,6 +147,8 @@ export const ConversationChatbox: FC<
 			</div>
 			{talkjs && talkjsUserId && (
 				<Chatbox
+					// TalkJS keeps the last conversation up, and sends to it, until the next one loads.
+					key={conversationId}
 					colorScheme={vision ? "dark" : theme}
 					conversationId={conversationId}
 					enterSendsMessage={!native}

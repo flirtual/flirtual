@@ -81,7 +81,6 @@ defmodule Flirtual.Profiles.Profile do
       :interests,
       :games,
       :platforms,
-      :vrchat_name,
       :playlist,
       :color_1,
       :color_2
@@ -123,7 +122,7 @@ defmodule Flirtual.Profiles.Profile do
       authorize_if expr(kinks_visibility == :matches and matched)
     end
 
-    field_policy [:vrchat, :discord, :facetime] do
+    field_policy [:vrchat, :vrchat_name, :discord, :facetime] do
       description "the owner, matches and moderators"
       authorize_if expr(user_id == ^actor(:id))
       authorize_if expr(matched)

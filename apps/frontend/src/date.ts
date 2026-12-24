@@ -31,6 +31,19 @@ export function toLocalDateString(date: Date): string {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+// The start of the day `toLocalDateString` names, in the device's timezone.
+export function fromLocalDateString(value: string): Date | null {
+	const match = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+	if (!match) return null;
+
+	const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+	const date = new Date(year, month - 1, day);
+	// The constructor reads a year under 100 as one in the 1900s.
+	date.setFullYear(year);
+
+	return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+}
+
 // Returns a Date whose UTC fields hold the wall-clock time in `timezone`, so it can be
 // formatted or shifted without relying on the device's own timezone.
 export function wallClockInTimezone(date: Date, timezone?: string | null): Date {

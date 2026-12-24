@@ -81,7 +81,7 @@ jobs:
             ${{ runner.os }}-mix-
 
       - name: Install dependencies
-        run: mix deps.get
+        run: MIX_OS_DEPS_COMPILE_PARTITION_COUNT=$(nproc) MAKEFLAGS=-j$(nproc) mix deps.get
 
       - name: Formatted
         run: mix format --check-formatted
@@ -141,7 +141,7 @@ jobs:
             ${{ runner.os }}-mix-
 
       - name: Install dependencies
-        run: mix deps.get
+        run: MIX_OS_DEPS_COMPILE_PARTITION_COUNT=$(nproc) MAKEFLAGS=-j$(nproc) mix deps.get
 
       - name: Retired packages
         run: mix hex.audit
@@ -199,7 +199,7 @@ jobs:
         shell: sh
 
       - name: Install dependencies
-        run: mix deps.get
+        run: MIX_OS_DEPS_COMPILE_PARTITION_COUNT=$(nproc) MAKEFLAGS=-j$(nproc) mix deps.get
 
       - name: Compiles without warnings
         run: mix compile

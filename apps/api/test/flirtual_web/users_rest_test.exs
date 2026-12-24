@@ -586,6 +586,31 @@ defmodule FlirtualWeb.UsersRestTest do
       assert Hash |> Ash.read!() |> Enum.map(& &1.hash) == ["hash-#{banned.id}"]
     end
 
+    # Bug: a banned account's images detached from it before their files were looked up, so
+    # the files stayed in storage for good.
+    test "a banned account's image files are deleted, though their hashes outlive it" do
+      [banned, admin] = [user!([]), user!(tags: [:admin, :moderator])]
+      ban!(banned)
+      image = Flirtual.Test.Media.image(profile_id: banned.id, hash: 123_456)
+
+      status =
+        Oban.Testing.with_testing_mode(:manual, fn ->
+          delete_as(admin, "/v2/users/#{banned.id}", %{}).status
+        end)
+
+      assert [%{args: %{"objects" => objects}}] =
+               all_enqueued(worker: Flirtual.ObanWorkers.DeleteImageObjects)
+
+      kept = Ash.get!(Flirtual.Media.Image, image.id, authorize?: false)
+
+      assert {status, Enum.sort(objects), kept.hash, kept.profile_id} ==
+               {204,
+                image
+                |> Flirtual.Media.Storage.objects()
+                |> Enum.map(&Tuple.to_list/1)
+                |> Enum.sort(), 123_456, nil}
+    end
+
     # Catches: anyone able to delete someone else, an admin's deletion going unrecorded, or an
     # admin asked for the password of the account they're deleting.
     test "deletes someone else's account only for an admin, recording who" do

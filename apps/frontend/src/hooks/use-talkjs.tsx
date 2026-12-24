@@ -62,6 +62,21 @@ function talkSession(userId: string) {
 	return session;
 }
 
+// Someone's own messages leave what's unread as it was, so the lists follow the open conversation too.
+export function followLastMessage(session: TalkSession, conversationId: string) {
+	let previous: string | undefined;
+
+	const subscription = session.conversation(conversationId).subscribe((conversation) => {
+		const message = conversation?.lastMessage;
+		const current = message ? `${message.id} ${message.editedAt}` : "none";
+
+		if (previous !== undefined && previous !== current) void invalidate({ queryKey: conversationsKey() });
+		previous = current;
+	});
+
+	return () => subscription.unsubscribe();
+}
+
 const TalkjsProvider_: FC<PropsWithChildren> = ({ children }) => {
 	const authSession = useOptionalSession();
 	const talkjsUserId = authSession?.user.talkjs_id;

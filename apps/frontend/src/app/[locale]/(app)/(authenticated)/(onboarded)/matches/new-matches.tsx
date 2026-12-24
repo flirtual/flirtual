@@ -93,35 +93,30 @@ export const NewMatchesRow: FC<{
 			{failed
 				? <LoadFailed title={t("new_matches_failed")} onRetry={retry} />
 				: (
-						<ScrollRow.Root count={faces + (browses ? 1 : 0)}>
+						<ScrollRow.Root>
 							<ScrollRow.Items className="py-1.5">
 								{pending
-									? Array.from({ length: rowFits }, (_, index) => (
-											<ScrollRow.Item key={index} index={index}><MatchFaceSkeleton /></ScrollRow.Item>
-										))
-									: conversations.map((conversation, index) => (
-											<ScrollRow.Item key={conversation.id} className="empty:hidden" index={index}>
-												<Suspense fallback={<MatchFaceSkeleton />}>
-													<MatchFace {...conversation} active={activeConversationId === conversation.id} />
-												</Suspense>
-											</ScrollRow.Item>
+									? Array.from({ length: rowFits }, (_, index) => <MatchFaceSkeleton key={index} />)
+									: conversations.map((conversation) => (
+											<Suspense key={conversation.id} fallback={<MatchFaceSkeleton />}>
+												<MatchFace {...conversation} active={activeConversationId === conversation.id} />
+											</Suspense>
 										))}
 								{browses && (
-									<ScrollRow.Item className="split:hidden" index={faces}>
-										<Link
-											className="flex w-18 flex-col items-center gap-1.5 rounded-lg outline-offset-4 outline-theme-1 focus-visible:outline-2"
-											href={urls.discover("dates")}
-										>
-											<span className="flex size-18 items-center justify-center">
-												<span className="flex size-15.5 items-center justify-center rounded-full border-2 border-dashed border-black-90/30 dark:border-white-10/40">
-													<Search className="size-6" />
-												</span>
+									<Link
+										className="flex w-18 flex-col items-center gap-1.5 rounded-lg outline-offset-4 outline-theme-1 focus-visible:outline-2 split:hidden"
+										href={urls.discover("dates")}
+									>
+										<span className="flex size-18 items-center justify-center">
+											<span className="flex size-15.5 items-center justify-center rounded-full border-2 border-dashed border-black-90/30 dark:border-white-10/40">
+												<Search className="size-6" />
 											</span>
-											<span className="text-[0.8125rem] leading-4.5">{t("browse")}</span>
-										</Link>
-									</ScrollRow.Item>
+										</span>
+										<span className="text-[0.8125rem] leading-4.5">{t("browse")}</span>
+									</Link>
 								)}
-								{hasMore && <div className="w-px shrink-0" ref={loadMoreReference} />}
+								{/* A flick stops wherever the row ends, so the next page loads well before that. */}
+								{hasMore && <div className="pointer-events-none absolute inset-y-0 right-0 w-3xl" ref={loadMoreReference} />}
 							</ScrollRow.Items>
 							<ScrollRow.Previous className={arrow} label={t("previous_matches")} />
 							<ScrollRow.Next className={arrow} label={t("next_matches")} />

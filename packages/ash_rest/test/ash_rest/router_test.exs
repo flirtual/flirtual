@@ -216,6 +216,22 @@ defmodule AshRest.RouterTest do
       assert %Post{title: "Draft"} = Ash.get!(Post, draft.id, authorize?: false)
     end
 
+    # Catches: a refused actor answered with what was wrong with their input, which Ash works
+    # out from the stored record before it authorizes the write.
+    test "an update or destroy refuses an actor before it answers for their input",
+         %{ada: ada, bea: bea, published: published} do
+      assert {403, %{"errors" => [%{"code" => "forbidden"}]}} =
+               send_json(:patch, "/posts/#{published.id}", bea, %{"title" => nil})
+
+      assert {401, %{"errors" => [%{"code" => "unauthenticated"}]}} =
+               send_json(:patch, "/posts/#{published.id}", nil, %{"title" => nil})
+
+      assert {400, %{"errors" => [%{"code" => "title_required"}]}} =
+               send_json(:patch, "/posts/#{published.id}", ada, %{"title" => nil})
+
+      assert %Post{title: "Out"} = Ash.get!(Post, published.id, authorize?: false)
+    end
+
     # Catches: a base route's `param` read as an attribute of its own name, so no record is
     # found, or ignored, so any record is.
     test "a base route's param names a record by its primary key",

@@ -72,17 +72,27 @@ defmodule Flirtual.Profiles.PolicyTest do
     end
 
     # Catches contact details leaking to someone who isn't a match.
-    test "vrchat, discord and facetime reach the owner, matches and moderators" do
+    test "vrchat, its name, discord and facetime reach the owner, matches and moderators" do
+      contacts = %{
+        vrchat: "usr_someone",
+        vrchat_name: "Someone",
+        discord: "someone",
+        facetime: "someone"
+      }
+
       for {viewer_kind, expected} <- [
             {:stranger, false},
             {:match, true},
             {:moderator, true},
             {:owner, true}
           ] do
-        target = insert_user("connections#{viewer_kind}", profile: %{discord: "someone"})
-        viewer = viewer(viewer_kind, target)
+        target = insert_user("connections#{viewer_kind}", profile: contacts)
+        profile = read(target, viewer(viewer_kind, target))
 
-        assert {viewer_kind, visible(read(target, viewer).discord)} == {viewer_kind, expected}
+        for field <- Map.keys(contacts) do
+          assert {viewer_kind, field, visible(Map.fetch!(profile, field))} ==
+                   {viewer_kind, field, expected}
+        end
       end
     end
 
@@ -170,7 +180,8 @@ defmodule Flirtual.Profiles.PolicyTest do
     viewer
   end
 
-  defp viewer(:stranger, target, options), do: insert_user("#{target.profile.slug}stranger", options)
+  defp viewer(:stranger, target, options),
+    do: insert_user("#{target.profile.slug}stranger", options)
 
   defp viewer(tag, target, options) when tag in [:moderator, :admin],
     do: insert_user("#{target.profile.slug}#{tag}", Keyword.put(options, :tags, [tag]))

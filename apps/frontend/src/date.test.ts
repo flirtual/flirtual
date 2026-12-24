@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createOffsetTimeFormatter, millisecondsUntilNextMinute } from "./date";
+import { createOffsetTimeFormatter, fromLocalDateString, millisecondsUntilNextMinute, toLocalDateString } from "./date";
 
 const instant = Date.UTC(2026, 0, 1, 12, 34, 56, 250);
 
@@ -32,5 +32,22 @@ describe("millisecondsUntilNextMinute", () => {
 
 	it("waits a full minute when already on a minute boundary", () => {
 		expect(millisecondsUntilNextMinute(Date.UTC(2026, 0, 1, 12, 35))).toBe(60_000);
+	});
+});
+
+describe("fromLocalDateString", () => {
+	it("reads the day toLocalDateString names, at its start in the device's timezone", () => {
+		const date = fromLocalDateString("2000-01-15");
+
+		expect(date && [date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([2000, 0, 15, 0]);
+		expect(date && toLocalDateString(date)).toBe("2000-01-15");
+	});
+
+	it("keeps a year under 100", () => {
+		expect(fromLocalDateString("0099-12-31")?.getFullYear()).toBe(99);
+	});
+
+	it("refuses anything that isn't a calendar day", () => {
+		expect(["2001-02-30", "2000-13-01", "2000-01-15T23:00:00.000Z", "01/15/2000", ""].map(fromLocalDateString)).toEqual([null, null, null, null, null]);
 	});
 });

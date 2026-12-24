@@ -38,8 +38,8 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
   end
 
   defp clear(user) do
-    with :ok <- forget_identity(user),
-         {:ok, _} <- delete_files(user.id),
+    with {:ok, _} <- delete_files(user.id),
+         :ok <- forget_identity(user),
          {:ok, conversations} <- Chat.delete_user_conversations(user.id),
          :ok <- remove_connections(user.id),
          do: {:ok, conversations}
@@ -54,6 +54,8 @@ defmodule Flirtual.Accounts.Changes.DeleteAccount do
          do: Media.retain_user_hashes(user.id, suspension && suspension.suspended_url)
   end
 
+  # Before `forget_identity/1`, which detaches a banned user's images from them and clears the
+  # ids their files are stored under.
   defp delete_files(user_id) do
     Image
     |> Ash.Query.filter(profile_id == ^user_id)
