@@ -288,7 +288,7 @@ overrides:
   '@hey-api/json-schema-ref-parser>js-yaml': '>=4.3.2 <5'
 
 patchedDependencies:
-  '@talkjs/core': 5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547
+  '@talkjs/core': df9310a5f37c961b3d022a2b1d98a175fdeb471c2e2e10db1d82f84e0ef8800e
   attachments: 895f7d358b0f5d158051ba7ffe21299ae0c4bd94a95519f61c8dfe278d6616be
 
 importers:
@@ -462,10 +462,10 @@ importers:
         version: 0.8.7
       '@talkjs/core':
         specifier: 1.13.0
-        version: 1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547)
+        version: 1.13.0(patch_hash=df9310a5f37c961b3d022a2b1d98a175fdeb471c2e2e10db1d82f84e0ef8800e)
       '@talkjs/react-components':
         specifier: 0.3.19
-        version: 0.3.19(@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.3.19(@talkjs/core@1.13.0(patch_hash=df9310a5f37c961b3d022a2b1d98a175fdeb471c2e2e10db1d82f84e0ef8800e))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-query':
         specifier: ^5.101.2
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
@@ -12405,11 +12405,11 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
-  '@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547)': {}
+  '@talkjs/core@1.13.0(patch_hash=df9310a5f37c961b3d022a2b1d98a175fdeb471c2e2e10db1d82f84e0ef8800e)': {}
 
-  '@talkjs/react-components@0.3.19(@talkjs/core@1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@talkjs/react-components@0.3.19(@talkjs/core@1.13.0(patch_hash=df9310a5f37c961b3d022a2b1d98a175fdeb471c2e2e10db1d82f84e0ef8800e))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@talkjs/core': 1.13.0(patch_hash=5fc5d2a3fd01fc1f62fcd96f5853e75ed4c05cac59a96a2c17795845ae0c2547)
+      '@talkjs/core': 1.13.0(patch_hash=df9310a5f37c961b3d022a2b1d98a175fdeb471c2e2e10db1d82f84e0ef8800e)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
