@@ -1,26 +1,101 @@
 diff --git a/dist/talkSession.js b/dist/talkSession.js
-index c78049e..06c9215 100644
+index c78049e..ac30aa8 100644
 --- a/dist/talkSession.js
 +++ b/dist/talkSession.js
-@@ -1844,10 +1844,17 @@ class He {
+@@ -1833,21 +1833,42 @@ class He {
+         this.socket === e3 && this.handlers.onMessage(t3);
+       } });
+       this.socket = e3;
++      // Flirtual: TalkJS never gives up on a connection attempt, and one begun without a network
++      // can hang for minutes.
++      this.connectingSince = Date.now();
++      this.connectTimeout = setTimeout(() => this.socket === e3 && "CONNECTING" === this.stateMachine.state && this.terminate(), 1e4);
+     } }, onOpen: { from: ["CONNECTING"], to: "READY", afterTransition: () => {
++      clearTimeout(this.connectTimeout);
+       this.handlers.onOpen();
+     } }, onClose: { from: ["CONNECTING", "READY"], to: "DISCONNECTED", afterTransition: ({ from: e3 }) => {
++      clearTimeout(this.connectTimeout);
+       this.socket = null, this.reconnectTimeout = setTimeout(() => {
+         this.stateMachine.transition("startWs");
+       }, o(1e4, 0.5)), "READY" === e3 && this.handlers.onClose();
+     } }, stopWs: { from: ["CONNECTING", "DISCONNECTED", "READY"], to: "STOPPED", afterTransition: ({ from: e3 }) => {
++      clearTimeout(this.connectTimeout);
+       clearTimeout(this.reconnectTimeout);
        const t3 = this.socket;
        this.socket = null, t3 == null ? void 0 : t3.close(1e3), "READY" === e3 && this.handlers.onClose();
      } }, destroy: { from: "ANY", to: "TERMINATED", afterTransition: () => {
 +      "undefined" != typeof document && document.removeEventListener("visibilitychange", this.reconnectWhenVisible);
++      "undefined" != typeof window && window.removeEventListener("online", this.reconnectWhenVisible);
++      clearTimeout(this.connectTimeout);
        clearTimeout(this.reconnectTimeout);
        const e3 = this.socket;
        this.socket = null, e3 == null ? void 0 : e3.close(1e3);
      } } });
-+    // Flirtual: after a disconnect, TalkJS waits 5-15s to reconnect,
-+    // even once the app is back. Reconnect as soon as the page is visible.
++    // Flirtual: after a disconnect, TalkJS waits 5-15s to reconnect, even once the app is back.
++    // Reconnect as soon as the page is visible or the network returns. A connection lost while the
++    // app was suspended still looks open or connecting, so replace or check it too.
 +    this.reconnectWhenVisible = () => {
-+      "visible" === document.visibilityState && "DISCONNECTED" === this.stateMachine.state && this.stateMachine.transition("startWs");
++      if ("visible" !== document.visibilityState) return;
++      if ("READY" === this.stateMachine.state) return void this.handlers.onResume();
++      if ("CONNECTING" === this.stateMachine.state && Date.now() - this.connectingSince > 3e3) this.terminate();
++      "DISCONNECTED" === this.stateMachine.state && this.stateMachine.transition("startWs");
 +    };
 +    "undefined" != typeof document && document.addEventListener("visibilitychange", this.reconnectWhenVisible);
++    "undefined" != typeof window && window.addEventListener("online", this.reconnectWhenVisible);
    }
    stopWs() {
      this.stateMachine.transition("stopWs");
-@@ -2202,7 +2209,9 @@ class Xe {
+@@ -1868,7 +1889,7 @@ class He {
+ }
+ class ze {
+   constructor(e2, t2) {
+-    this.handlers = t2, this.socket = new He(e2, { onOpen: () => this.handlers.onOpen(), onClose: () => this.handlers.onClose(), onMessage: (e3) => this.onWebSocketMessage(e3) });
++    this.handlers = t2, this.socket = new He(e2, { onOpen: () => this.handlers.onOpen(), onClose: () => this.handlers.onClose(), onResume: () => this.handlers.onResume(), onMessage: (e3) => this.onWebSocketMessage(e3) });
+   }
+   call(e2, t2) {
+     const s2 = `/${t2.path.map((e3) => encodeURIComponent(e3)).join("/")}`, n2 = JSON.stringify([e2, t2.method, s2, t2.data, t2.headers]);
+@@ -1938,6 +1959,8 @@ class Ve {
+       this.heartbeats.stop(), Object.values(this.responseHandlers).forEach((e3) => {
+         e3.clientErr("WEBSOCKET_DISCONNECTED");
+       }), this.responseHandlers = {}, this.seqCounter.reset(), this.handlers.onNotReady();
++    }, onResume: () => {
++      this.heartbeats.probe();
+     }, onResponse: (e3, t3, s2) => {
+       this.heartbeats.serverActive(), this.onResponse(e3, t3, s2);
+     }, onPublish: (e3, t3) => {
+@@ -1983,22 +2006,28 @@ class Ve {
+ }
+ class Qe {
+   constructor(e2) {
+-    this.connection = e2, this.clientInactivityTimer = new Je(25e3), this.serverInactivityTimer = new Je(1e4), this.serverTimeoutTimer = new Je(5e3);
++    this.connection = e2, this.clientInactivityTimer = new Je(25e3), this.serverInactivityTimer = new Je(1e4), this.serverTimeoutTimer = new Je(5e3), this.probeTimer = new Je(3e3);
+   }
+   clientActive() {
+     this.clientInactivityTimer.schedule(() => {
+       this.sendHeartbeat();
+     });
+   }
++  // Flirtual: ask the server for a sign of life now, and reconnect at once without one.
++  probe() {
++    this.sendHeartbeat(), this.probeTimer.schedule(() => {
++      this.connection.terminate(), this.connection.startWs();
++    });
++  }
+   serverActive() {
+-    this.serverTimeoutTimer.stop(), this.serverInactivityTimer.schedule(() => {
++    this.probeTimer.stop(), this.serverTimeoutTimer.stop(), this.serverInactivityTimer.schedule(() => {
+       this.sendHeartbeat(), this.serverTimeoutTimer.schedule(() => {
+         this.connection.terminate();
+       });
+     });
+   }
+   stop() {
+-    this.clientInactivityTimer.stop(), this.serverInactivityTimer.stop(), this.serverTimeoutTimer.stop();
++    this.clientInactivityTimer.stop(), this.serverInactivityTimer.stop(), this.serverTimeoutTimer.stop(), this.probeTimer.stop();
+   }
+   sendHeartbeat() {
+     this.connection.call({ method: "GET", path: ["ping"], data: {}, headers: {} }).catch(() => {
+@@ -2202,7 +2231,9 @@ class Xe {
          if (!t2) return void this.stateMachine.transition("ready");
          this.connection.call(t2.params).then((e3) => {
            t2.deferred.resolve(e3);
@@ -31,3 +106,14 @@ index c78049e..06c9215 100644
        }
      });
    }
+@@ -2917,7 +2948,9 @@ class bt {
+ class kt {
+   constructor(e2, t2, s2) {
+     this.realtimeClient = s2, this.storeRegistry = new bt(), this.destroyed = false, this.emitMutex = new V(), this.virtualSeqOffset = 0, this.realPublishSeq = 0, this.refetchOnNextNetworkLoss = true, this.connection = new ut(e2, t2, { onUpstreamRestarting: () => {
+-      this.refetchOnNextNetworkLoss = false;
++      // Flirtual: TalkJS skips the refetch after its server restarts, which loses every message
++      // sent before a suspended app reconnects. Always refetch.
++      this.refetchOnNextNetworkLoss = true;
+     }, onReady: () => {
+       this.refetchOnNextNetworkLoss = true;
+     }, onResubscribeSent: () => {
