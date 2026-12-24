@@ -1,7 +1,7 @@
 import { DatetimePicker, ErrorCode } from "@capawesome-team/capacitor-datetime-picker";
 import { useCallback, useRef, useState } from "react";
 
-import { toAsciiDigits } from "~/date";
+import { fromLocalDateString, toAsciiDigits, toLocalDateString } from "~/date";
 import { useBreakpoint } from "~/hooks/use-breakpoint";
 import { useDevice } from "~/hooks/use-device";
 import { useTheme } from "~/hooks/use-theme";
@@ -264,6 +264,12 @@ interface InputDateSelectNativeProps {
 	onDisabledClick?: () => void;
 }
 
+// The plugin reads and writes its values in the device's timezone, so they name the local
+// calendar day and nothing else: a UTC timestamp names the day before or after it wherever
+// the two differ.
+const nativeDateFormat = "yyyy-MM-dd";
+const toNativeDate = (date: MinmaxDate) => toLocalDateString(date === "now" ? new Date() : date);
+
 const InputDateSelectNative: React.FC<InputDateSelectNativeProps> = ({
 	value,
 	onChange,
@@ -282,18 +288,16 @@ const InputDateSelectNative: React.FC<InputDateSelectNativeProps> = ({
 		mutationFn: async () => DatetimePicker.present({
 			mode: "date",
 			locale: "en-US",
-			value: selectedDate.toISOString(),
+			format: nativeDateFormat,
+			value: toLocalDateString(selectedDate),
 			theme,
-			min:
-					min && (min === "now" ? new Date().toISOString() : min.toISOString()),
-			max:
-					max && (max === "now" ? new Date().toISOString() : max.toISOString())
+			min: min && toNativeDate(min),
+			max: max && toNativeDate(max)
 		}),
 		onSuccess: ({ value }) => {
 			// The Android plugin formats the value with the device locale's digits.
-			// Date() can only parse ASCII/latin numerals.
-			const newDate = new Date(toAsciiDigits(value));
-			if (Number.isNaN(newDate.getTime())) return;
+			const newDate = fromLocalDateString(toAsciiDigits(value));
+			if (!newDate) return;
 
 			setSelectedDate(newDate);
 			onChange(newDate);
