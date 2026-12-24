@@ -291,6 +291,11 @@ Cross-app pipeline (frontend Worker + API + image-classification):
 
 R2 layout: originals at `uploads.flirtual.com/[key]`, variants at `[key]/[variant].jpg` (`thumb`, `icon`, `avatar`).
 
+An upload's `filetype` becomes its object's Content-Type on that public host, where moderators
+also open report attachments. `apps/tus-server` keeps only image and video types and stores
+anything else as `application/octet-stream`, a download: never let it store a type a browser
+runs, such as HTML or SVG.
+
 ## Branding and feature flags
 
 Flirtual is also the upstream for other apps, so brand values and some features come from env
