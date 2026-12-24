@@ -83,9 +83,9 @@ function forgetAfter(index: number) {
 	for (const key of tabStarts) if (key > index) tabStarts.delete(key);
 }
 
-// Replaces the entry with `to` followed by the current page, then goes back, so forward returns to
-// the page.
-export function goUp(to: string) {
+// Replaces the entry with `to` followed by the current page, so going back leads up and forward
+// returns to the page.
+export function prepareUp(to: string) {
 	const index = historyIndex();
 	const page = { state: history.state as object, path: createPath(location) };
 	const parent = createPath(replaceLanguage(to, getLocale(location.pathname) ?? defaultLocale));
@@ -95,6 +95,10 @@ export function goUp(to: string) {
 
 	forgetAfter(index);
 	entryTabs.set(index + 1, entryTabs.get(index));
+}
+
+export function goUp(to: string) {
+	prepareUp(to);
 	history.back();
 }
 

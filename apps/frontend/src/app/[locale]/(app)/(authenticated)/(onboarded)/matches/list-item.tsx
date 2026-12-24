@@ -8,16 +8,18 @@ import { isKlipyMedia } from "~/api/embed";
 import { Badge } from "~/components/badge";
 import { customEmojis } from "~/components/chat/custom-emojis";
 import { Image } from "~/components/image";
-import { Link } from "~/components/link";
 import { TimeRelative } from "~/components/time-relative";
 import { UserAvatar } from "~/components/user-avatar";
 import { useRelationship, useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
 
+import { ChatLink, ChatTransitionPart } from "./chat-transition";
 import { KindIcon } from "./kind-icon";
 
 export type ConversationListItemProps = {
 	active?: boolean;
+	// Whether opening it replaces the list, rather than showing beside it.
+	morphs?: boolean;
 } & Conversation;
 
 function replaceEmojis(message: string) {
@@ -43,6 +45,7 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 		id,
 		kind,
 		active = false,
+		morphs = false,
 		userId,
 		lastMessage,
 		isUnread,
@@ -57,69 +60,76 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 
 	const official = user.tags?.includes("official");
 	const unread = isUnread && !active;
+	const morphing = morphs ? id : undefined;
 
 	return (
-		<Link
-			className={twMerge(
-				"flex h-19 w-full shrink-0 items-center gap-3.5 border-b border-black-90/10 px-4 outline-none last:border-transparent focus-visible:ring-2 focus-visible:ring-theme-1 focus-visible:ring-inset dark:border-white-10/15 dark:last:border-transparent",
-				active
-					? "bg-linear-to-r from-theme-1/25 to-theme-2/25"
-					: "hover:bg-black-90/5 dark:hover:bg-white-10/5"
-			)}
-			aria-current={active ? "page" : undefined}
-			href={urls.conversations.of(id)}
-		>
-			<div className="relative shrink-0">
-				<UserAvatar
-					className={twMerge(
-						"size-14 rounded-full",
-						!official && "mask-[radial-gradient(circle_at_3rem_3rem,transparent_0.75rem,black_0.78125rem)]"
-					)}
-					height={56}
-					user={user}
-					variant="thumb"
-					width={56}
-				/>
-				{!official && <KindIcon className="-right-1 -bottom-1" kind={kind} />}
-			</div>
-			<div className="flex min-w-0 grow flex-col gap-0.5">
-				<div className="flex items-baseline gap-3">
-					<div className="flex min-w-0 grow items-center gap-2">
-						<span data-mask className="truncate font-montserrat text-[1.0625rem] leading-5.5 font-semibold">
-							{user.profile.display_name || t("unnamed_user")}
-						</span>
-						{official && (
-							<Badge small className="gap-1 py-0.5 shadow-none">
-								<Check className="size-3" strokeWidth={3} />
-								{t("official")}
-							</Badge>
+		<ChatTransitionPart conversationId={morphing} part="surface">
+			<ChatLink
+				className={twMerge(
+					"flex h-19 w-full shrink-0 items-center gap-3.5 border-b border-black-90/10 px-4 outline-none last:border-transparent focus-visible:ring-2 focus-visible:ring-theme-1 focus-visible:ring-inset dark:border-white-10/15 dark:last:border-transparent",
+					active
+						? "bg-linear-to-r from-theme-1/25 to-theme-2/25"
+						: "hover:bg-black-90/5 dark:hover:bg-white-10/5"
+				)}
+				aria-current={active ? "page" : undefined}
+				href={urls.conversations.of(id)}
+			>
+				<div className="relative shrink-0">
+					<ChatTransitionPart conversationId={morphing} part="avatar">
+						<UserAvatar
+							className={twMerge(
+								"size-14 rounded-full",
+								!official && "mask-[radial-gradient(circle_at_3rem_3rem,transparent_0.75rem,black_0.78125rem)]"
+							)}
+							height={56}
+							user={user}
+							variant="thumb"
+							width={56}
+						/>
+					</ChatTransitionPart>
+					{!official && <KindIcon className="-right-1 -bottom-1" kind={kind} />}
+				</div>
+				<div className="flex min-w-0 grow flex-col gap-0.5">
+					<div className="flex items-baseline gap-3">
+						<div className="flex min-w-0 grow items-center gap-2">
+							<ChatTransitionPart conversationId={morphing} part="name">
+								<span data-mask className="truncate font-montserrat text-[1.0625rem] leading-5.5 font-semibold">
+									{user.profile.display_name || t("unnamed_user")}
+								</span>
+							</ChatTransitionPart>
+							{official && (
+								<Badge small className="gap-1 py-0.5 shadow-none">
+									<Check className="size-3" strokeWidth={3} />
+									{t("official")}
+								</Badge>
+							)}
+						</div>
+						{lastMessage && (
+							<TimeRelative
+								elementProps={{ className: "shrink-0 text-[0.8125rem] text-black-50 dark:text-white-50" }}
+								value={lastMessage.createdAt}
+							/>
 						)}
 					</div>
-					{lastMessage && (
-						<TimeRelative
-							elementProps={{ className: "shrink-0 text-[0.8125rem] text-black-50 dark:text-white-50" }}
-							value={lastMessage.createdAt}
-						/>
-					)}
+					<div className="flex items-center gap-3">
+						<span
+							data-mask
+							className={twMerge(
+								"min-w-0 grow truncate leading-5.5 text-black-60 dark:text-white-40",
+								unread && "font-bold"
+							)}
+						>
+							{lastMessage && lastMessage.kind !== "match"
+								? replaceEmojis((lastMessage.senderId !== userId && !lastMessage.system)
+										? t("last_message_from_you", { message: preview(lastMessage.content) })
+										: preview(lastMessage.content))
+								: t("talkjs_match_message")}
+						</span>
+						{unread && <div className="size-3 shrink-0 rounded-full bg-theme-2" />}
+					</div>
 				</div>
-				<div className="flex items-center gap-3">
-					<span
-						data-mask
-						className={twMerge(
-							"min-w-0 grow truncate leading-5.5 text-black-60 dark:text-white-40",
-							unread && "font-bold"
-						)}
-					>
-						{lastMessage && lastMessage.kind !== "match"
-							? replaceEmojis((lastMessage.senderId !== userId && !lastMessage.system)
-									? t("last_message_from_you", { message: preview(lastMessage.content) })
-									: preview(lastMessage.content))
-							: t("talkjs_match_message")}
-					</span>
-					{unread && <div className="size-3 shrink-0 rounded-full bg-theme-2" />}
-				</div>
-			</div>
-		</Link>
+			</ChatLink>
+		</ChatTransitionPart>
 	);
 };
 

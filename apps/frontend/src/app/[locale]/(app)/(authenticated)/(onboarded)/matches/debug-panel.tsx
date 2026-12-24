@@ -13,6 +13,8 @@ import type { ConversationFilters } from "~/hooks/use-conversations";
 import { useOptionalSession } from "~/hooks/use-session";
 import { conversationsKey, relationshipKey } from "~/query";
 
+import { chatTransitionStyles, setChatTransition } from "./chat-transition";
+import type { ChatTransitionStyle } from "./chat-transition";
 import * as fixtures from "./fixtures";
 
 const conversationCounts: Record<string, number> = { None: 0, One: 1, Many: fixtures.conversations.length };
@@ -41,11 +43,17 @@ function holdConversations(filters: ConversationFilters, data: Array<Conversatio
 
 const MatchesPanel: FC = () => {
 	const premium = !!useOptionalSession()?.user.premium;
-	const { newMatches, conversations, likes } = useDialKit("Matches", {
+	const { newMatches, conversations, likes, openingChat: { style, duration } } = useDialKit("Matches", {
 		newMatches: select(...Object.keys(matchCounts)),
 		conversations: select(...Object.keys(conversationCounts)),
-		likes: select(...Object.keys(likeCounts))
+		likes: select(...Object.keys(likeCounts)),
+		openingChat: {
+			style: { type: "select" as const, options: [...chatTransitionStyles, "Off"], default: chatTransitionStyles[0] },
+			duration: [350, 100, 2000, 50]
+		}
 	}, panel("matches"));
+
+	useEffect(() => setChatTransition({ style: style as ChatTransitionStyle, duration }), [style, duration]);
 
 	useEffect(() => {
 		if (newMatches === unchanged) return;

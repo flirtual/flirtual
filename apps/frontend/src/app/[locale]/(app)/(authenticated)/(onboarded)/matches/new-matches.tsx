@@ -13,6 +13,7 @@ import { useLoadMore } from "~/hooks/use-conversations";
 import { useRelationship, useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
 
+import { ChatLink, ChatTransitionPart } from "./chat-transition";
 import { KindIcon } from "./kind-icon";
 import { LoadFailed } from "./load-failed";
 
@@ -22,46 +23,53 @@ const rowFits = 4;
 // Centred on the photos rather than their names, and only for a mouse: touch swipes the row.
 const arrow = "top-10.5 pointer-coarse:hidden";
 
-const MatchFace: FC<{ active: boolean } & Conversation> = ({ id, kind, userId, isUnread, active }) => {
+const MatchFace: FC<{ active: boolean; morphs: boolean } & Conversation> = ({ id, kind, userId, isUnread, active, morphs }) => {
 	const { t } = useTranslation();
 	const user = useUser(userId);
 	const relationship = useRelationship(userId);
 	if (!user || !relationship?.matched) return null;
 
 	const unopened = isUnread && !active;
+	const morphing = morphs ? id : undefined;
 
 	return (
-		<Link
-			aria-current={active ? "page" : undefined}
-			className="flex w-18 flex-col items-center gap-1.5 rounded-lg outline-offset-4 outline-theme-1 focus-visible:outline-2"
-			href={urls.conversations.of(id)}
-		>
-			<div className="relative size-18">
-				<div className="size-full mask-[radial-gradient(circle_at_3.875rem_3.875rem,transparent_0.75rem,black_0.78125rem)]">
-					{unopened && (
-						<div className={twMerge(
-							"absolute inset-0 rounded-full mask-[radial-gradient(closest-side,transparent_calc(100%-3.5px),black_calc(100%-3px))]",
-							kind === "love" ? "bg-brand-gradient" : "bg-brand-gradient-green"
-						)}
-						/>
-					)}
-					<UserAvatar
-						className="absolute inset-1.25 size-15.5 rounded-full"
-						height={62}
-						user={user}
-						variant="thumb"
-						width={62}
-					/>
-				</div>
-				<KindIcon className="-right-0.5 -bottom-0.5" kind={kind} />
-			</div>
-			<span
-				data-mask
-				className={twMerge("max-w-full truncate text-[0.8125rem] leading-4.5", unopened && "font-bold", active && "text-theme-2")}
+		<ChatTransitionPart conversationId={morphing} part="surface">
+			<ChatLink
+				aria-current={active ? "page" : undefined}
+				className="flex w-18 flex-col items-center gap-1.5 rounded-lg outline-offset-4 outline-theme-1 focus-visible:outline-2"
+				href={urls.conversations.of(id)}
 			>
-				{user.profile.display_name || t("unnamed_user")}
-			</span>
-		</Link>
+				<div className="relative size-18">
+					<div className="size-full mask-[radial-gradient(circle_at_3.875rem_3.875rem,transparent_0.75rem,black_0.78125rem)]">
+						{unopened && (
+							<div className={twMerge(
+								"absolute inset-0 rounded-full mask-[radial-gradient(closest-side,transparent_calc(100%-3.5px),black_calc(100%-3px))]",
+								kind === "love" ? "bg-brand-gradient" : "bg-brand-gradient-green"
+							)}
+							/>
+						)}
+						<ChatTransitionPart conversationId={morphing} part="avatar">
+							<UserAvatar
+								className="absolute inset-1.25 size-15.5 rounded-full"
+								height={62}
+								user={user}
+								variant="thumb"
+								width={62}
+							/>
+						</ChatTransitionPart>
+					</div>
+					<KindIcon className="-right-0.5 -bottom-0.5" kind={kind} />
+				</div>
+				<ChatTransitionPart conversationId={morphing} part="name">
+					<span
+						data-mask
+						className={twMerge("max-w-full truncate text-[0.8125rem] leading-4.5", unopened && "font-bold", active && "text-theme-2")}
+					>
+						{user.profile.display_name || t("unnamed_user")}
+					</span>
+				</ChatTransitionPart>
+			</ChatLink>
+		</ChatTransitionPart>
 	);
 };
 
@@ -102,7 +110,7 @@ export const NewMatchesRow: FC<{
 									: conversations.map((conversation, index) => (
 											<ScrollRow.Item key={conversation.id} className="empty:hidden" index={index}>
 												<Suspense fallback={<MatchFaceSkeleton />}>
-													<MatchFace {...conversation} active={activeConversationId === conversation.id} />
+													<MatchFace {...conversation} active={activeConversationId === conversation.id} morphs={!activeConversationId} />
 												</Suspense>
 											</ScrollRow.Item>
 										))}

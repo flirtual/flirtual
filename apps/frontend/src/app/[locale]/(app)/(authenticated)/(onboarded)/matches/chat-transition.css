@@ -1,0 +1,137 @@
+/*
+  Opening a chat from the matches list, and going back. React puts these classes on the elements
+  wrapped in chat-transition.tsx, only while one of those navigations runs. The header, photo and name
+  move from one page to the other over the pages themselves.
+*/
+:root {
+  --chat-transition-duration: 350ms;
+  --chat-transition-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/*
+  React runs a view transition for every navigation to these pages, even with nothing to animate, and
+  it would hold the page still and block taps for the browser's default 250ms.
+*/
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0s;
+}
+
+::view-transition-group(.chat-bar),
+::view-transition-group(.chat-avatar),
+::view-transition-group(.chat-name),
+::view-transition-group(.chat-surface),
+::view-transition-image-pair(.chat-bar),
+::view-transition-image-pair(.chat-avatar),
+::view-transition-image-pair(.chat-name),
+::view-transition-image-pair(.chat-surface),
+::view-transition-old(.chat-bar),
+::view-transition-old(.chat-avatar),
+::view-transition-old(.chat-name),
+::view-transition-new(.chat-bar),
+::view-transition-new(.chat-avatar),
+::view-transition-new(.chat-name),
+::view-transition-old(.chat-page),
+::view-transition-new(.chat-page),
+::view-transition-old(.chat-list),
+::view-transition-new(.chat-list) {
+  animation-duration: var(--chat-transition-duration);
+  animation-timing-function: var(--chat-transition-ease);
+}
+
+/* Pages pass under the tabs. Named only for these, so no other view transition waits on them. */
+:root:active-view-transition-type(chat-open, chat-close) [data-navigation] {
+  view-transition-name: navigation;
+}
+
+::view-transition-group(.chat-page) {
+  z-index: 1;
+}
+
+::view-transition-group(.chat-surface) {
+  z-index: 2;
+  overflow: clip;
+}
+
+::view-transition-group(.chat-bar) {
+  z-index: 3;
+}
+
+::view-transition-group(.chat-avatar),
+::view-transition-group(.chat-name) {
+  z-index: 4;
+}
+
+::view-transition-group(navigation) {
+  z-index: 5;
+}
+
+/* The two names differ in size, so each keeps its shape. */
+::view-transition-old(.chat-name),
+::view-transition-new(.chat-name) {
+  width: auto;
+  height: 100%;
+}
+
+/* Slide: the chat comes in over the list from the side it swipes back to. */
+::view-transition-new(.chat-page) {
+  animation-name: chat-page-slide;
+}
+
+::view-transition-old(.chat-page) {
+  animation-name: chat-page-slide;
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(1, 0, 0.68, 0.28);
+}
+
+::view-transition-old(.chat-list) {
+  animation-name: chat-list-slide;
+}
+
+::view-transition-new(.chat-list) {
+  animation-name: chat-list-slide;
+  animation-direction: reverse;
+  animation-timing-function: cubic-bezier(1, 0, 0.68, 0.28);
+}
+
+@keyframes chat-page-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes chat-list-slide {
+  to {
+    transform: translateX(-30%);
+    opacity: 0.6;
+  }
+}
+
+/* Expand: the tapped conversation grows into the chat, over the fading list. */
+:root[data-chat-transition="Expand"] {
+  &::view-transition-old(.chat-list),
+  &::view-transition-new(.chat-list) {
+    animation-name: chat-fade-out;
+  }
+
+  /* Only the frame around the header and messages, which move on their own. */
+  &::view-transition-old(.chat-page),
+  &::view-transition-new(.chat-page) {
+    animation: none;
+    opacity: 0;
+  }
+
+  &::view-transition-old(.chat-surface),
+  &::view-transition-new(.chat-surface) {
+    height: auto;
+    animation-duration: calc(var(--chat-transition-duration) * 0.6);
+  }
+}
+
+@keyframes chat-fade-out {
+  to {
+    opacity: 0;
+  }
+}

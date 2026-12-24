@@ -118,7 +118,7 @@ export function Navigation() {
 			: <GuestNativeNavigation />;
 
 	return (
-		<header data-dark-backdrop className="sticky bottom-0 z-30 order-last flex w-screen flex-col items-center justify-center bg-brand-gradient text-white-20 shadow-brand-1 [overflow-anchor:none] vision:hidden desktop:top-0 desktop:bottom-auto desktop:order-0">
+		<header data-dark-backdrop data-navigation className="sticky bottom-0 z-30 order-last flex w-screen flex-col items-center justify-center bg-brand-gradient text-white-20 shadow-brand-1 [overflow-anchor:none] vision:hidden desktop:top-0 desktop:bottom-auto desktop:order-0">
 			<div className="flex size-full items-center justify-evenly gap-4 pt-2 pr-[calc(1.25rem+var(--content-inset-right,0rem))] pb-[max(calc(var(--safe-area-inset-bottom,0rem)-0.25rem),0.5rem)] pl-[calc(1.25rem+var(--content-inset-left,0rem))] font-nunito text-white-20 desktop:w-auto desktop:pb-2">
 				<NavigationContent />
 			</div>

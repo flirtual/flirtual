@@ -2,7 +2,7 @@ import { useCallback, useEffect } from "react";
 
 import { useNavigate } from "~/i18n";
 
-import { addUpTarget, goUp, previousInTab } from "./use-history-tabs";
+import { addUpTarget, prepareUp, previousInTab } from "./use-history-tabs";
 
 // Back within the tab, or up to `fallback` if the page was opened from another tab.
 export function useBack(fallback: string) {
@@ -11,7 +11,7 @@ export function useBack(fallback: string) {
 	useEffect(() => addUpTarget(fallback), [fallback]);
 
 	return useCallback(() => {
-		if (previousInTab()) void navigate(-1);
-		else goUp(fallback);
+		if (!previousInTab()) prepareUp(fallback);
+		return navigate(-1);
 	}, [navigate, fallback]);
 }

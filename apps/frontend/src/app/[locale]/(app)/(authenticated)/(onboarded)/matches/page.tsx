@@ -10,6 +10,7 @@ import { urls } from "~/urls";
 
 import type { Route } from "./+types/page";
 import { ConversationAside } from "./aside";
+import { ChatTransitionPage } from "./chat-transition";
 
 const MatchesPanel = debugPanel(() => import("./debug-panel"));
 
@@ -34,7 +35,9 @@ export default function ConversationListPage() {
 	return (
 		<>
 			<MatchesPanel />
-			<ConversationAside />
+			<ChatTransitionPage page="chat-list">
+				<ConversationAside />
+			</ChatTransitionPage>
 		</>
 	);
 }

@@ -19,6 +19,8 @@ export function useUser(userId?: string | null): User | null {
 
 	const user = useQuery({
 		queryKey: userKey(userId),
+		// No one is null without waiting, which would show a loading state for them.
+		initialData: userId ? undefined : null,
 		queryFn: (context) => {
 			if (userId && (isUid(userId) ? me.id === userId : me.profile.slug === userId))
 				return me;

@@ -20,6 +20,7 @@ import { useSession } from "~/hooks/use-session";
 import { useUser } from "~/hooks/use-user";
 import { urls } from "~/urls";
 
+import { ChatTransitionBar, ChatTransitionPart, withChatTransition } from "../chat-transition";
 import { LeaveButton } from "./leave-button";
 import { VRChatButton } from "./vrchat-button";
 
@@ -36,7 +37,7 @@ const BackButton: FC = () => {
 			aria-label={t("back_to_matches")}
 			className="mr-3 flex shrink-0 text-white-20 split:hidden desktop:hidden"
 			type="button"
-			onClick={back}
+			onClick={() => withChatTransition("chat-close", back)}
 		>
 			<ChevronLeft className="w-6" />
 		</button>
@@ -74,50 +75,62 @@ export const Conversation = withSuspense<{ id: string }>(({ id: conversationId }
 
 	return (
 		<div className="mt-0 h-fit w-full shrink-0 bg-brand-gradient vision:bg-none desktop:max-w-152 desktop:shrink desktop:rounded-2xl desktop:p-1 desktop:pt-0 desktop:shadow-brand-1">
-			<div data-dark-backdrop className={headerClassName}>
-				<BackButton />
-				<InlineLink
-					className="flex items-center gap-4 hocus:no-underline"
-					href={urls.profile(user)}
-					state={{ conversationId }}
-				>
-					<UserAvatar
-						className="mb-0.25 size-10 rounded-full data-fallback:bg-none"
-						height={40}
-						user={user}
-						variant="icon"
-						width={40}
-					/>
-					<span data-mask className={nameClassName}>
-						{user.profile.display_name || t("unnamed_user")}
-					</span>
-				</InlineLink>
-				<div className="ml-auto flex items-center gap-4 text-white-20">
-					{(me.tags?.includes("moderator") || me.tags?.includes("admin")) && <ProfileDropdown userId={user.id} />}
-					{user.tags?.includes("official")
-						? (
-								<LeaveButton userId={user.id} />
-							)
-						: vrchat && me.tags?.includes("debugger") && (
-							<VRChatButton conversationId={conversationId} user={user} />
-						)}
+			<ChatTransitionBar>
+				<div data-dark-backdrop className={headerClassName}>
+					<BackButton />
+					<InlineLink
+						className="flex items-center gap-4 hocus:no-underline"
+						href={urls.profile(user)}
+						state={{ conversationId }}
+					>
+						<ChatTransitionPart conversationId={conversationId} part="avatar">
+							{/* The size the list has already loaded, so it is there to move into place. */}
+							<UserAvatar
+								priority
+								className="mb-0.25 size-10 rounded-full data-fallback:bg-none"
+								height={40}
+								user={user}
+								variant="thumb"
+								width={40}
+							/>
+						</ChatTransitionPart>
+						<ChatTransitionPart conversationId={conversationId} part="name">
+							<span data-mask className={nameClassName}>
+								{user.profile.display_name || t("unnamed_user")}
+							</span>
+						</ChatTransitionPart>
+					</InlineLink>
+					<div className="ml-auto flex items-center gap-4 text-white-20">
+						{(me.tags?.includes("moderator") || me.tags?.includes("admin")) && <ProfileDropdown userId={user.id} />}
+						{user.tags?.includes("official")
+							? (
+									<LeaveButton userId={user.id} />
+								)
+							: vrchat && me.tags?.includes("debugger") && (
+								<VRChatButton conversationId={conversationId} user={user} />
+							)}
+					</div>
 				</div>
-			</div>
-			{talkjsAppId
-				? <ConversationChatbox conversationId={conversationId} kind={conversation.kind} participant={user} />
-				: <Chat conversationId={conversationId} kind={conversation.kind} participants={other ? [user, other] : [user]} />}
+			</ChatTransitionBar>
+			<ChatTransitionPart conversationId={conversationId} part="surface">
+				{talkjsAppId
+					? <ConversationChatbox conversationId={conversationId} kind={conversation.kind} participant={user} />
+					: <Chat conversationId={conversationId} kind={conversation.kind} participants={other ? [user, other] : [user]} />}
+			</ChatTransitionPart>
 		</div>
 	);
 }, {
 	fallback: (
 		<div className="mt-0 h-fit w-full shrink-0 bg-brand-gradient vision:bg-none desktop:max-w-152 desktop:shrink desktop:rounded-2xl desktop:p-1 desktop:pt-0 desktop:shadow-brand-1">
-			<div data-dark-backdrop className={headerClassName}>
-				<BackButton />
-				<div className="mb-0.25 size-10 animate-pulse rounded-full bg-white-20/40" />
-				<span aria-hidden className={twMerge("ml-4", nameClassName)}>
-					<span className="ml-[0.08em] inline-block h-[0.7em] w-32 animate-pulse rounded-md bg-white-20/40" />
-				</span>
-			</div>
+			<ChatTransitionBar>
+				<div data-dark-backdrop className={headerClassName}>
+					<BackButton />
+					<div className="mb-0.25 size-10 animate-pulse rounded-full bg-white-20/40" />
+					<span aria-hidden className={twMerge("ml-4", nameClassName)}>
+						<span className="ml-[0.08em] inline-block h-[0.7em] w-32 animate-pulse rounded-md bg-white-20/40" />
+					</span>
+				</div>
+			</ChatTransitionBar>
 			<div className={frame}>
 				<ChatSkeleton />
 			</div>

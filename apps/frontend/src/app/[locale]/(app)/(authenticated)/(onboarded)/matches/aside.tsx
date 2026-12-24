@@ -1,5 +1,5 @@
 import { CheckCheck, Loader2 } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import { Fragment, Suspense, useEffect, useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
@@ -12,6 +12,7 @@ import { useToast } from "~/hooks/use-toast";
 import { useUnreadConversations } from "~/hooks/use-unread-conversations";
 import { conversationsKey, invalidate, useMutation } from "~/query";
 
+import { ChatTransitionBar } from "./chat-transition";
 import { LikesYouButton } from "./likes-you-button";
 import {
 	ConversationListItem,
@@ -30,6 +31,7 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 	const { t } = useTranslation();
 
 	const { activeConversationId } = props;
+	const Bar = activeConversationId ? Fragment : ChatTransitionBar;
 
 	const { unreadConversations } = useUnreadConversations();
 	const [markingRead, setMarkingRead] = useState(false);
@@ -49,31 +51,33 @@ export const ConversationAside: FC<ConversationAsideProps> = (props) => {
 					: "desktop:mx-auto desktop:w-full desktop:max-w-md"
 			)}
 		>
-			<div data-dark-backdrop className="relative full-bleed-x flex min-h-(--status-bar-height,0rem) w-full items-center justify-center bg-black-70 p-4 pt-[max(calc(var(--status-bar-inset-top,var(--safe-area-inset-top,0rem))+0.5rem),1rem)] pr-[calc(1rem+var(--top-clearance-right,0rem))] pl-[calc(1rem+var(--top-clearance-left,0rem))] text-white-20 split:shrink-0 split:border-r split:border-r-black-70 desktop:border-r-0 desktop:bg-transparent desktop:px-4 desktop:pt-4.5">
-				<span className="font-montserrat text-2xl font-extrabold">{t("matches")}</span>
-				{unreadConversations.length > 0 && (
-					<button
-						aria-label={t("mark_all_as_read")}
-						className="absolute right-[calc(0.625rem+var(--top-clearance-right,0rem))] bottom-2.5 flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-theme-1"
-						disabled={markingRead}
-						title={t("mark_all_as_read")}
-						type="button"
-						onClick={async () => {
-							setMarkingRead(true);
-							await markRead({})
-								.catch(toasts.addError)
-								.finally(() => {
-									setMarkingRead(false);
-									void invalidate({ queryKey: conversationsKey() });
-								});
-						}}
-					>
-						{markingRead
-							? <Loader2 className="size-5.5 animate-spin" />
-							: <CheckCheck className="size-5.5" />}
-					</button>
-				)}
-			</div>
+			<Bar>
+				<div data-dark-backdrop className="relative full-bleed-x flex min-h-(--status-bar-height,0rem) w-full items-center justify-center bg-black-70 p-4 pt-[max(calc(var(--status-bar-inset-top,var(--safe-area-inset-top,0rem))+0.5rem),1rem)] pr-[calc(1rem+var(--top-clearance-right,0rem))] pl-[calc(1rem+var(--top-clearance-left,0rem))] text-white-20 split:shrink-0 split:border-r split:border-r-black-70 desktop:border-r-0 desktop:bg-transparent desktop:px-4 desktop:pt-4.5">
+					<span className="font-montserrat text-2xl font-extrabold">{t("matches")}</span>
+					{unreadConversations.length > 0 && (
+						<button
+							aria-label={t("mark_all_as_read")}
+							className="absolute right-[calc(0.625rem+var(--top-clearance-right,0rem))] bottom-2.5 flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-theme-1"
+							disabled={markingRead}
+							title={t("mark_all_as_read")}
+							type="button"
+							onClick={async () => {
+								setMarkingRead(true);
+								await markRead({})
+									.catch(toasts.addError)
+									.finally(() => {
+										setMarkingRead(false);
+										void invalidate({ queryKey: conversationsKey() });
+									});
+							}}
+						>
+							{markingRead
+								? <Loader2 className="size-5.5 animate-spin" />
+								: <CheckCheck className="size-5.5" />}
+						</button>
+					)}
+				</div>
+			</Bar>
 			<div className="h-full split:flex split:min-h-0 split:flex-1 split:flex-col split:border-r split:border-r-black-90/10 dark:split:border-r-white-10/10 desktop:border-r-0 desktop:p-1 desktop:pt-0">
 				<div
 					className={twMerge(
@@ -124,6 +128,7 @@ const Lists: FC<{ activeConversationId?: string }> = ({ activeConversationId }) 
 					<ConversationListItem
 						{...conversation}
 						active={activeConversationId === conversation.id}
+						morphs={!activeConversationId}
 					/>
 				</Suspense>
 			))}
