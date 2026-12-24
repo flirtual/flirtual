@@ -624,7 +624,7 @@ importers:
         version: 15.3.0
       snowies:
         specifier: ^0.10.0
-        version: 0.10.0
+        version: 0.10.1
       tailwind-merge:
         specifier: ^3.6.0
         version: 3.7.3
@@ -8488,8 +8488,8 @@ packages:
     resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
     engines: {node: '>= 18'}
 
-  snowies@0.10.0:
-    resolution: {integrity: sha512-zeRuRsL0BYq5olk3kImk+U3BjsjL3rNYd5Ep3xPBqw6Af9Z8ey5C4mbCkpqVkGTEFf39uQrxqQVDshvJ38ks9Q==}
+  snowies@0.10.1:
+    resolution: {integrity: sha512-NAcpTMCvM4cPsb8hjtkQh0f1H+LqwuETb9pxb2YUOzVPkQey+FOGIMIjOrlAnuVKxsLqaQhED9nEkZ5MsEDcTw==}
 
   sonda@0.14.0:
     resolution: {integrity: sha512-NAneRzAkk8KTW1G/Z8n3kUIUjZ8u6B1yRGq1onkD+D93CSOq/aTRVkHHutD/9R6M72Jei3AIpCbkSr8tjzZVdw==}
@@ -16890,7 +16890,7 @@ snapshots:
 
   smol-toml@1.9.1: {}
 
-  snowies@0.10.0: {}
+  snowies@0.10.1: {}
 
   sonda@0.14.0:
     dependencies:
