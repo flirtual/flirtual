@@ -36,7 +36,7 @@ defmodule AshRest.MixProject do
       {:jason, "~> 1.4"},
       {:telemetry, "~> 1.1"},
       {:picosat_elixir, "== 0.2.3", only: :test},
-      {:sourceror, "== 1.13.0", only: [:dev, :test]},
+      {:sourceror, "== 1.13.1", only: [:dev, :test]},
       {:ex_doc, "== 0.40.5", only: :dev, runtime: false},
       {:igniter, "== 0.9.0", only: [:dev, :test]},
       {:credo, "== 1.7.19", only: [:dev, :test], runtime: false}
