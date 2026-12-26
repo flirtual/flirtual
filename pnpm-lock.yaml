@@ -458,8 +458,8 @@ importers:
         specifier: ^11.0.0
         version: 11.29.0(@react-router/node@8.5.5(@typescript/typescript6@6.0.2)(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(rollup@4.69.0)
       '@shgysk8zer0/polyfills':
-        specifier: 0.8.7
-        version: 0.8.7
+        specifier: 0.8.8
+        version: 0.8.8
       '@talkjs/core':
         specifier: 1.13.0
         version: 1.13.0(patch_hash=df9310a5f37c961b3d022a2b1d98a175fdeb471c2e2e10db1d82f84e0ef8800e)
@@ -4555,8 +4555,8 @@ packages:
     resolution: {integrity: sha512-U3n1AVS54s8a4OFXkK8A6XOxXQhm2OXRkxexTiKgZsWjkqUa/h0TFzxrRAC9smhVHYIqDCx5Oc7PYZWiQy3ROA==}
     engines: {node: '>=20.19.0 <22.0.0 || >=22.12.0 <23.0.0 || >=23.2.0'}
 
-  '@shgysk8zer0/polyfills@0.8.7':
-    resolution: {integrity: sha512-h5jmIV5BgHJVy5lrdtKp6Bjs1RBeBinvGqqTsYoxcxDhIbPD/Kw0hXdH0yOjmscSYu7ra0D1XsomcOo6oX1B9Q==}
+  '@shgysk8zer0/polyfills@0.8.8':
+    resolution: {integrity: sha512-S3O0hhMxRFVUe06uhIUlIEJ9mffRfHQosFGVCZiXnrBND5bfxmz+vOnben+e8EjTvy/rYekb4cqZzJ7uYLzIgw==}
 
   '@sindresorhus/is@7.2.0':
     resolution: {integrity: sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw==}
@@ -12226,7 +12226,7 @@ snapshots:
       '@sentry/conventions': 0.38.0
       '@sentry/core': 11.29.0
 
-  '@shgysk8zer0/polyfills@0.8.7':
+  '@shgysk8zer0/polyfills@0.8.8':
     dependencies:
       '@aegisjsproject/sanitizer': 0.3.0
       '@aegisjsproject/trusted-types': 1.1.0
