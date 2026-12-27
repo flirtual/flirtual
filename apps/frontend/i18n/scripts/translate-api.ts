@@ -145,7 +145,10 @@ async function ask(locale: TargetLocale, label: string, system: Array<Anthropic.
 	spent += spend;
 	appendFileSync(join(runDirectory(name, locale), "usage.jsonl"), `${JSON.stringify({ at: new Date().toISOString(), label, model: message.model, effort, usage: message.usage, cost: spend })}\n`);
 	if (!message.model.startsWith(model)) console.warn(`${label}: served by ${message.model}`);
-	if (message.stop_reason === "refusal") throw new Error(`${label}: refused (${message.stop_details?.category ?? "no category"})`);
+	if (message.stop_reason === "refusal") {
+		const category = message.stop_details?.type === "refusal" ? message.stop_details.category : null;
+		throw new Error(`${label}: refused (${category ?? "no category"})`);
+	}
 	if (message.stop_reason === "max_tokens") throw new Error(`${label}: hit max_tokens`);
 	return { message, spend };
 }
