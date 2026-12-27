@@ -166,7 +166,7 @@
 		"tailwindcss": "4.3.5",
 		"tailwindcss-motion": "1.1.1",
 		"typescript": "catalog:",
-		"unplugin-macros": "0.23.5",
+		"unplugin-macros": "0.23.6",
 		"vite": "8.4.5",
 		"vite-imagetools": "12.0.2",
 		"vite-plugin-checker": "1.1.0",
