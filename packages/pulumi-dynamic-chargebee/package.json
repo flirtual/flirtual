@@ -6,7 +6,7 @@
 	"type": "module",
 	"exports": "./src/index.ts",
 	"scripts": {
-		"generate:api": "typed-openapi https://raw.githubusercontent.com/chargebee/openapi/68c854b9dca3f4e4a96bc6c27caea49cab68d2b2/spec/chargebee_api_v2_pc_v2_spec.json --no-include-client -o src/generated/index.ts",
+		"generate:api": "typed-openapi https://raw.githubusercontent.com/chargebee/openapi/c839114bd09dcbe907c62e914059a2015442ad9b/spec/chargebee_api_v2_pc_v2_spec.json --no-include-client -o src/generated/index.ts",
 		"postinstall": "pnpm generate:api",
 		"test": "vitest run",
 		"build": "tsc",

@@ -6,12 +6,14 @@ defmodule FlirtualWeb.V1WebhooksTest do
   """
   use ExUnit.Case, async: false
 
-  import Flirtual.Test.Accounts, only: [user!: 1]
+  import Flirtual.Test.Accounts, only: [user!: 0, user!: 1]
   import Phoenix.ConnTest
   import Plug.Conn
 
   alias Ecto.Adapters.SQL.Sandbox
   alias Flirtual.Media.Image
+  alias Flirtual.Moderation
+  alias Flirtual.Moderation.AgeVerification
   alias Flirtual.Test.Media
   alias Flirtual.Repo
 
@@ -38,35 +40,95 @@ defmodule FlirtualWeb.V1WebhooksTest do
 
       yoti = Application.get_env(:flirtual, Flirtual.Yoti, [])
       on_exit(fn -> Application.put_env(:flirtual, Flirtual.Yoti, yoti) end)
-      Application.put_env(:flirtual, Flirtual.Yoti, Keyword.put(yoti, :notification_public_key, public))
+
+      Application.put_env(
+        :flirtual,
+        Flirtual.Yoti,
+        Keyword.merge(yoti,
+          sdk_id: "sdk",
+          api_key: "key",
+          sandbox?: false,
+          notification_public_key: public,
+          req_options: [plug: {Req.Test, Flirtual.Yoti}]
+        )
+      )
 
       %{key: key}
     end
 
-    defp notify(signature) do
-      body =
-        ~s({"session_key":"unknown","topic":"session_completion","signature":"#{signature}"})
+    defp sign(payload, key) do
+      payload
+      |> :public_key.sign(:sha256, key,
+        rsa_padding: :rsa_pkcs1_pss_padding,
+        rsa_pss_saltlen: 256 - 32 - 2,
+        rsa_mgf1_md: :sha256
+      )
+      |> Base.encode64()
+    end
 
+    defp notify(payload, signature) do
       build_conn()
       |> put_req_header("content-type", "application/json")
-      |> post("/v1/age-verification/notification", body)
+      |> post(
+        "/v1/age-verification/notification",
+        String.replace_suffix(payload, "}", ~s(,"signature":"#{signature}"}))
+      )
       |> Map.fetch!(:status)
     end
 
     # Catches: the notification URL Yoti sessions were opened with no longer reaching the
     # receipt, or reaching it without its signature checked.
     test "is accepted at its old path when Yoti signed it", %{key: key} do
-      signature =
-        ~s({"session_key":"unknown","topic":"session_completion"})
-        |> :public_key.sign(:sha256, key,
-          rsa_padding: :rsa_pkcs1_pss_padding,
-          rsa_pss_saltlen: 256 - 32 - 2,
-          rsa_mgf1_md: :sha256
-        )
-        |> Base.encode64()
+      payload = ~s({"session_key":"unknown","topic":"session_completion"})
 
-      assert {notify(signature), notify(Base.encode64("forged"))} == {200, 400}
+      assert {notify(payload, sign(payload, key)), notify(payload, Base.encode64("forged"))} ==
+               {200, 400}
     end
+
+    # Catches: a check that errored closed to what Yoti says next, though Yoti lets the user try
+    # again in the same session.
+    test "lifts the ban when a retry passes after an error", %{key: key} do
+      user = user!()
+      moderator = user!(tags: [:moderator])
+
+      Oban.Testing.with_testing_mode(:manual, fn ->
+        {:ok, _} = Moderation.ban_user(standing(user), "underage", actor: moderator)
+
+        check =
+          Ash.Seed.seed!(AgeVerification, %{
+            user_id: user.id,
+            provider: :yoti,
+            status: :pending,
+            threshold: 18,
+            session_id: "session",
+            created_at: DateTime.utc_now() |> DateTime.add(1, :second) |> DateTime.truncate(:second)
+          })
+
+        report = fn state, result ->
+          Req.Test.stub(Flirtual.Yoti, fn
+            %{request_path: "/api/v1/sessions/session/result"} = conn ->
+              Req.Test.json(conn, result)
+
+            %{request_path: "/api/v1/report/search"} = conn ->
+              Req.Test.json(conn, %{"results" => [%{"error_code" => "E700006"}]})
+          end)
+
+          payload = ~s({"session_key":"session","state":"#{state}"})
+          200 = notify(payload, sign(payload, key))
+
+          {Ash.reload!(check, authorize?: false) |> Map.take([:status, :error_code]),
+           standing(user).moderation_status}
+        end
+
+        assert report.("ERROR", %{"status" => "ERROR", "type" => "OVER"}) ==
+                 {%{status: :error, error_code: "E700006"}, :banned}
+
+        assert report.("COMPLETE", %{"status" => "COMPLETE", "type" => "OVER", "age" => 18}) ==
+                 {%{status: :complete, error_code: nil}, :active}
+      end)
+    end
+
+    defp standing(user), do: Ash.get!(Moderation.Standing, user.id, authorize?: false)
   end
 
   # Catches: the variants the upload worker reports at its old path not recorded, or recorded

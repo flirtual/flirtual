@@ -404,6 +404,105 @@ defmodule Flirtual.MatchmakingTest do
     end
   end
 
+  describe "the gender filter" do
+    defp newcomer!(looking_for),
+      do: user!("newcomer", age: 30, genders: ["woman"], looking_for: looking_for)
+
+    defp everyone! do
+      wants_all = ["man", "woman", "other"]
+
+      for {name, genders} <- [
+            {"man", ["man"]},
+            {"transman", ["trans_man"]},
+            {"pronounman", ["man", "he_him"]},
+            {"woman", ["woman"]},
+            {"nonbinary", ["nonbinary"]},
+            {"nonbinaryman", ["man", "nonbinary"]}
+          ],
+          into: %{},
+          do: {name, user!(name, age: 31, genders: genders, looking_for: wants_all)}
+    end
+
+    defp queued(viewer, people) do
+      ids = viewer |> prospect_ids(:love) |> Enum.map(&elem(&1, 0))
+      for {name, %{id: id}} <- people, id in ids, into: MapSet.new(), do: name
+    end
+
+    # Catches men reaching someone looking for women and others. Someone who's both a man and
+    # nonbinary counts as other too.
+    test "keeps men from someone looking for women and others" do
+      viewer = newcomer!(["woman", "other"])
+      people = everyone!()
+
+      index_all()
+      compute(viewer, :love)
+
+      assert queued(viewer, people) == MapSet.new(["woman", "nonbinary", "nonbinaryman"])
+    end
+
+    # Catches signup queueing people of every gender before asking whom they want to meet, the
+    # first of whom then stays at the head of their queue.
+    test "holds for a queue first computed during signup" do
+      viewer = newcomer!([])
+      people = everyone!() |> Map.take(["man", "transman", "pronounman"])
+
+      index_all()
+      :ok = Flirtual.Profiles.matching_changed(viewer.id, authorize?: false)
+      assert queued(viewer, people) == MapSet.new()
+
+      looking_for!(viewer, ["woman", "other"])
+      assert queued(viewer, people) == MapSet.new()
+    end
+
+    # Catches a recompute that searched while the preference changed trying again with the old
+    # one, and so queueing the people it no longer allows.
+    test "holds when the preference changes during a recompute" do
+      viewer = newcomer!(["man"])
+      people = everyone!()
+      index_all()
+
+      test = self()
+      handler = "change-preference-#{System.unique_integer()}"
+
+      # As the search comes back, once; its score adds a random factor.
+      :telemetry.attach(
+        handler,
+        Search.Repo.config()[:telemetry_prefix] ++ [:query],
+        fn _event, _measurements, %{query: query}, _config ->
+          if self() == test and String.downcase(query) =~ "rand()" do
+            :telemetry.detach(handler)
+            Ash.Seed.update!(preferences(viewer), %{genders: ["woman", "other"]})
+
+            viewer.id
+            |> Matchmaking.open_queue!(:love)
+            |> Ash.update!(%{filters_updated_at: DateTime.utc_now()},
+              action: :set,
+              authorize?: false
+            )
+
+            send(test, :preference_changed)
+          end
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+      compute(viewer, :love)
+
+      assert_received :preference_changed
+      assert queued(viewer, people) == MapSet.new(["woman", "nonbinary", "nonbinaryman"])
+    end
+
+    defp preferences(viewer),
+      do: Ash.load!(load(viewer).profile, :preferences, authorize?: false).preferences
+
+    defp looking_for!(viewer, genders) do
+      viewer
+      |> preferences()
+      |> Flirtual.Profiles.update_preferences!(%{genders: genders}, actor: load(viewer))
+    end
+  end
+
   describe "responding" do
     # Catches a match missed when the other person already liked back.
     test "a like back makes a match" do

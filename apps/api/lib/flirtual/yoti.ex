@@ -37,14 +37,11 @@ defmodule Flirtual.Yoti do
   def create_session(body) when is_map(body) do
     with {:ok, headers} <- headers(),
          {:ok, %Req.Response{status: 200, body: %{"id" => id} = response}} <-
-           Req.request(
+           request(
              method: :post,
              url: api_url("/sessions"),
              json: body,
-             headers: headers,
-             receive_timeout: 15_000,
-             retry: false,
-             finch: [name: Flirtual.Finch]
+             headers: headers
            ) do
       {:ok,
        %{
@@ -62,13 +59,10 @@ defmodule Flirtual.Yoti do
   def get_session_result(session_id) when is_binary(session_id) do
     with {:ok, headers} <- headers(),
          {:ok, %Req.Response{status: 200, body: body}} when is_map(body) <-
-           Req.request(
+           request(
              method: :get,
              url: api_url("/sessions/#{session_id}/result"),
-             headers: headers,
-             receive_timeout: 15_000,
-             retry: false,
-             finch: [name: Flirtual.Finch]
+             headers: headers
            ) do
       {:ok, body}
     else
@@ -81,14 +75,11 @@ defmodule Flirtual.Yoti do
   def get_session_report(session_id) when is_binary(session_id) do
     with {:ok, headers} <- headers(),
          {:ok, %Req.Response{status: 200, body: %{"results" => results}}} <-
-           Req.request(
+           request(
              method: :get,
              url: api_url("/report/search"),
              params: [checkId: session_id],
-             headers: headers,
-             receive_timeout: 15_000,
-             retry: false,
-             finch: [name: Flirtual.Finch]
+             headers: headers
            ) do
       {:ok, List.first(results)}
     else
@@ -96,6 +87,13 @@ defmodule Flirtual.Yoti do
         log(:error, ["get_session_report", session_id], reason)
         {:error, :yoti_unavailable}
     end
+  end
+
+  defp request(options) do
+    [receive_timeout: 15_000, retry: false, finch: [name: Flirtual.Finch]]
+    |> Keyword.merge(options)
+    |> Keyword.merge(config(:req_options) || [])
+    |> Req.request()
   end
 
   defp headers do
@@ -119,7 +117,7 @@ defmodule Flirtual.Yoti do
   def request_access_token(sdk_id, private_key) do
     with {:ok, assertion} <- client_assertion(sdk_id, private_key),
          {:ok, %Req.Response{status: 200, body: %{"access_token" => access_token} = body}} <-
-           Req.request(
+           request(
              method: :post,
              url: @auth_url,
              form: [
@@ -127,10 +125,7 @@ defmodule Flirtual.Yoti do
                scope: @scope,
                client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
                client_assertion: assertion
-             ],
-             receive_timeout: 15_000,
-             retry: false,
-             finch: [name: Flirtual.Finch]
+             ]
            ) do
       {:ok, access_token, body["expires_in"] || 1800}
     else

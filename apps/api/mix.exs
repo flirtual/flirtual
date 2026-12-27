@@ -55,7 +55,7 @@ defmodule Flirtual.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:sourceror, "== 1.13.0", only: [:dev, :test]},
+      {:sourceror, "== 1.13.1", only: [:dev, :test]},
       {:open_api_spex, "~> 3.0"},
       # 5.0 for its WebAuthn and OTP strategies; an exact pin, as release candidates break.
       {:ash_authentication, "== 5.0.0-rc.22"},
@@ -97,7 +97,7 @@ defmodule Flirtual.MixProject do
       {:ex_aws, "~> 2.5"},
       {:ex_phone_number, "~> 0.4.12"},
       {:ex_aws_s3, "~> 2.5"},
-      {:chargebeex, "~> 0.10.0"},
+      {:chargebeex, "~> 0.11.0"},
       {:phoenix_html, "~> 4.1"},
       {:faker, "~> 0.19.0"},
       {:recase, "~> 0.9.0"},
@@ -145,7 +145,7 @@ defmodule Flirtual.MixProject do
       {:credo, "== 1.7.19", only: [:dev, :test], runtime: false},
       {:ash_credo, "== 0.20.0", only: [:dev, :test], runtime: false},
       {:mix_audit, "== 2.1.5", only: [:dev, :test], runtime: false},
-      {:sobelow, "== 0.19.0", only: [:dev, :test], runtime: false},
+      {:sobelow, "== 0.20.0", only: [:dev, :test], runtime: false},
       {:tidewave, "== 0.9.2", only: :dev},
       {:igniter, "== 0.9.0", only: [:dev, :test]},
       {:usage_rules, "== 1.3.1", only: :dev},

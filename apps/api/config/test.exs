@@ -51,6 +51,7 @@ config :flirtual, Flirtual.Popularity, refresh: false
 
 # In test we don't send emails.
 config :flirtual, Flirtual.Mailer, adapter: Swoosh.Adapters.Test
+config :swoosh, :api_client, false
 
 # Print only warnings and errors during test
 config :logger, level: :warn

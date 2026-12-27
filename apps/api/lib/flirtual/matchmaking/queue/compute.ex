@@ -23,24 +23,42 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
   def update(changeset, _opts, _context) do
     %Queue{profile_id: user_id, kind: kind} = changeset.data
 
+    if Matchmaking.kind?(kind) do
+      # Pickiness is reweighed with each recompute.
+      :ok = Search.refresh_like_multiplier(user_id)
+      compute(changeset.data, @attempts)
+    else
+      {:ok, changeset.data}
+    end
+  end
+
+  # The user is read again on every attempt, and after the snapshot: a filter change since then
+  # either is in what we read or makes the write stale.
+  defp compute(%Queue{profile_id: user_id, kind: kind} = queue, attempts) do
+    snapshot = Matchmaking.queue(user_id, kind).filters_updated_at
+
     with {:ok, %User{} = user} <-
            Accounts.get_user(user_id,
              load: Matchmaking.Query.load(),
              not_found_error?: false,
              authorize?: false
            ),
-         true <- Matchmaking.kind?(kind) do
-      # Pickiness is reweighed with each recompute.
-      :ok = Search.refresh_like_multiplier(user.id)
-      compute(user, kind, @attempts)
+         true <- searchable?(user, kind) do
+      case fill(user, kind, snapshot) do
+        {:error, :stale_filters} when attempts > 1 -> compute(queue, attempts - 1)
+        other -> other
+      end
     else
-      _ -> {:ok, changeset.data}
+      _ -> {:ok, queue}
     end
   end
 
-  defp compute(user, kind, attempts) do
-    snapshot = Matchmaking.queue(user.id, kind).filters_updated_at
+  # Signup saves the profile before asking whom they want to meet, and without an answer Date
+  # Mode would queue everyone. Saving the answer computes the queue.
+  defp searchable?(%User{profile: %{preferences: %{genders: []}}}, :love), do: false
+  defp searchable?(_user, _kind), do: true
 
+  defp fill(user, kind, snapshot) do
     protected =
       Enum.uniq_by(
         Matchmaking.uncompleted(user.id, kind, @foresight) ++
@@ -52,10 +70,7 @@ defmodule Flirtual.Matchmaking.Queue.Compute do
 
     with {:ok, primary} <- search(user, kind, exclude_ids, false, @size),
          {:ok, fallback} <- search_fallback(user, kind, exclude_ids, primary) do
-      case write(user, kind, protected, primary, fallback, snapshot) do
-        {:error, :stale_filters} when attempts > 1 -> compute(user, kind, attempts - 1)
-        other -> other
-      end
+      write(user, kind, protected, primary, fallback, snapshot)
     end
   end
 
