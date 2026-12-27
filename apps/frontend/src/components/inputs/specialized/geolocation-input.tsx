@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import { updateProfileGeolocation } from "@flirtual/api-client";
 import { Button } from "~/components/button";
+import { ExpectedError } from "~/expected-error";
 import { useDevice } from "~/hooks/use-device";
 import { profileChanged, useOwnProfile } from "~/hooks/use-profile";
 import { useSession } from "~/hooks/use-session";
@@ -24,19 +25,30 @@ async function setGeolocation(userId: string, coordinates: { longitude: number; 
 // https://capacitorjs.com/docs/apis/geolocation#errors, and `GeolocationPositionError.code` on the web.
 const permissionDeniedCodes: Array<unknown> = [1, "OS-PLUG-GLOC-0003", "OS-PLUG-GLOC-0008"];
 
+// Location is switched off on the device, or the prompt to switch it on was declined.
+const locationOffCodes: Array<unknown> = ["OS-PLUG-GLOC-0007", "OS-PLUG-GLOC-0009", "OS-PLUG-GLOC-0017"];
+
 async function currentCoordinates(t: TFunction, native: boolean) {
 	try {
 		if (native)
 			await Geolocation.requestPermissions({ permissions: ["coarseLocation"] });
 
-		const { coords: { longitude, latitude } } = await Geolocation.getCurrentPosition();
+		const { coords: { longitude, latitude } } = await Geolocation.getCurrentPosition({
+			// A first fix indoors can take longer than the default 10 seconds, and matching needs
+			// neither a fresh nor a precise one.
+			timeout: 30_000,
+			maximumAge: 10 * 60_000
+		});
 		return { longitude, latitude };
 	}
 	catch (reason) {
 		const { code } = reason as { code?: unknown };
 
-		throw new Error(t(
-			permissionDeniedCodes.includes(code)
+		const denied = permissionDeniedCodes.includes(code);
+		const GeolocationError = denied || locationOffCodes.includes(code) ? ExpectedError : Error;
+
+		throw new GeolocationError(t(
+			denied
 				? "errors.geolocation_permission_denied"
 				: code === "UNAVAILABLE"
 					? "errors.geolocation_not_supported"

@@ -17,6 +17,7 @@ import { createCheckoutMutation, createPortalSessionMutation, listEntitlementsQu
 import { getChargebee } from "~/api/chargebee";
 import { errorText } from "~/api/error-text";
 import { rcAppleKey, rcGoogleKey } from "~/const";
+import { ExpectedError } from "~/expected-error";
 import { useLocale, useNavigate } from "~/i18n";
 import { invalidate, queryClient, sessionKey } from "~/query";
 import { urls } from "~/urls";
@@ -239,7 +240,7 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 			await ensureConfigured(platform, revenuecatId);
 			await ensureIdentified(revenuecatId);
 
-			const { Purchases } = await getPurchaseModule();
+			const { Purchases, PURCHASES_ERROR_CODE } = await getPurchaseModule();
 
 			const { appUserID } = await Purchases.getAppUserID();
 			if (appUserID !== revenuecatId) throw fail("plan_not_available", new Error("Identity mismatch"));
@@ -276,8 +277,12 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 					await invalidatePurchases();
 					await navigate(urls.subscription.success);
 				})
-				.catch((reason) => {
-					toasts.addError(reason);
+				.catch((reason: { code?: string } & Error) => {
+					// Backed out of, or not allowed on this device, such as by parental controls.
+					const declined = reason.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR
+						|| reason.code === PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR;
+
+					toasts.addError(declined ? new ExpectedError(reason.message, { cause: reason }) : reason);
 				});
 		},
 		[native, locale, apple, platform, toasts, navigate, revenuecatId, t, checkout, portalSession]

@@ -17,6 +17,7 @@ import { apiErrorCode } from "@flirtual/api-client";
 import { errorText } from "~/api/error-text";
 import { isPluginUnsupported, reportAppOutdated } from "~/capacitor";
 import type { IconComponent } from "~/components/icons";
+import { ExpectedError } from "~/expected-error";
 import { NativeNavigationPlugin } from "~/native-navigation";
 
 import { device } from "./use-device";
@@ -77,10 +78,6 @@ const ToastItem: React.FC<Omit<Toast, "key">> = ({ type, icon: Icon, children, r
 		</button>
 	);
 };
-
-export interface AddErrorOptions {
-	expected?: boolean;
-}
 
 const Snackbar = registerPlugin<{
 	// In milliseconds, and CSS pixels kept clear at the bottom.
@@ -165,11 +162,16 @@ export const ToastProvider: React.FC<PropsWithChildren> = ({ children }) => {
 	);
 
 	const addError = useCallback(
-		async (reason: unknown, { expected = false }: AddErrorOptions = {}) => {
+		async (reason: unknown) => {
 			if (reportAppOutdated(reason)) return;
 
+			// The browser's own wording for these, such as "signal timed out", means little to people.
+			const technical = reason instanceof TypeError
+				|| (reason instanceof DOMException && reason.name === "TimeoutError");
+
 			const message
-				= (typeof reason === "object"
+				= (!technical
+					&& typeof reason === "object"
 					&& reason !== null
 					&& "message" in reason
 					&& typeof reason.message === "string"
@@ -177,7 +179,7 @@ export const ToastProvider: React.FC<PropsWithChildren> = ({ children }) => {
 				|| (typeof reason === "string" && reason)
 				|| errorText(t, apiErrorCode(reason) ?? "internal_server_error");
 
-			if (!expected && !isPluginUnsupported(reason)) captureException(reason);
+			if (!(reason instanceof ExpectedError) && !isPluginUnsupported(reason)) captureException(reason);
 
 			return add({
 				type: "error",
