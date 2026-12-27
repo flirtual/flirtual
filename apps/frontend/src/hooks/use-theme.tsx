@@ -1,3 +1,5 @@
+import { captureException } from "@sentry/react-router";
+
 import type { Preferences } from "@flirtual/api-client";
 import { updatePreferences } from "@flirtual/api-client";
 import type { Session } from "~/api/user";
@@ -46,7 +48,7 @@ export function useTheme() {
 			: "light"
 		: localTheme;
 
-	const { mutateAsync } = useMutation({
+	const { mutate: setTheme } = useMutation({
 		mutationKey: sessionKey(),
 		onMutate: async (theme: PreferenceTheme) => {
 			await Promise.all([
@@ -68,15 +70,17 @@ export function useTheme() {
 		},
 		mutationFn: async (theme) => {
 			const session = await getSession();
-			if (!session) return;
+			// The API refuses changes from a banned account; the theme still applies on this device.
+			if (!session || session.user.banned_at) return;
 
 			await updatePreferences({ path: { user_id: session.user.id }, body: { theme } });
 		},
+		onError: (reason) => void captureException(reason)
 	});
 
 	return [
 		theme,
-		mutateAsync,
+		setTheme,
 		{
 			prefersDark,
 			localTheme

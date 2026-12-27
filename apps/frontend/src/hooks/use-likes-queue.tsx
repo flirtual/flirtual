@@ -24,6 +24,7 @@ import { useDialog } from "./use-dialog";
 import { useLikesYou } from "./use-likes-you";
 import type { LikesYouPage } from "./use-likes-you";
 import { invalidateQueues } from "./use-queue";
+import { useToast } from "./use-toast";
 
 function invalidateMatch(userId: string) {
 	return Promise.all([
@@ -44,6 +45,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 	const { filters, initialUserId } = options;
 
 	const dialogs = useDialog();
+	const toasts = useToast();
 	const navigate = useNavigate();
 
 	const queryKey = useMemo(() => likesYouKey(filters), [filters]);
@@ -116,7 +118,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 		);
 	}, [profileIds, currentIndex]);
 
-	const { mutateAsync, isPending: mutating } = useMutation<void, {
+	const { mutate: respond, isPending: mutating } = useMutation<void, {
 		action: "like" | "pass" | "undo";
 		userId: string;
 		kind: ProspectKind;
@@ -163,6 +165,11 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 				throw reason;
 			}
 		},
+		onError: (reason) => {
+			// The card has already moved on; bring back what the server has.
+			void invalidate({ queryKey });
+			void toasts.addError(reason);
+		},
 		onSettled: () => {
 			void invalidateQueues();
 		}
@@ -171,9 +178,9 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 	return {
 		previous,
 		current,
-		like: (kind: ProspectKind = mode, userId: string = current!) => mutateAsync({ action: "like", userId, kind }),
-		pass: (kind: ProspectKind = mode, userId: string = current!) => mutateAsync({ action: "pass", userId, kind }),
-		undo: (kind: ProspectKind = mode) => mutateAsync({ action: "undo", userId: previous!.profile_id, kind }),
+		like: (kind: ProspectKind = mode, userId: string = current!) => respond({ action: "like", userId, kind }),
+		pass: (kind: ProspectKind = mode, userId: string = current!) => respond({ action: "pass", userId, kind }),
+		undo: (kind: ProspectKind = mode) => respond({ action: "undo", userId: previous!.profile_id, kind }),
 		mutating
 	};
 }

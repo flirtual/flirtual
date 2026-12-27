@@ -24,6 +24,7 @@ import {
 import { emptyArray } from "~/utilities";
 
 import { useDialog } from "./use-dialog";
+import { useToast } from "./use-toast";
 import { useUnreadConversations } from "./use-unread-conversations";
 
 export const invalidateQueue = (mode: ProspectKind = "love") => invalidate({ queryKey: queueKey(mode) });
@@ -69,6 +70,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 	const { setUnreadConversations } = useUnreadConversations();
 	const queryKey = useMemo(() => queueKey(mode), [mode]);
 	const dialogs = useDialog();
+	const toasts = useToast();
 
 	const likeStreak = useLikeStreak(mode);
 
@@ -148,7 +150,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 		await Promise.all(prospectKinds.map((kind) => remove(userId, kind)));
 	}, [remove]);
 
-	const { mutateAsync, isPending: mutating } = useMutation<QueueResponse | undefined, {
+	const { mutate: respond, isPending: mutating } = useMutation<QueueResponse | undefined, {
 		action: "like" | "pass" | "undo";
 		userId: string;
 	}>({
@@ -251,6 +253,11 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				dialogs.add(dialog);
 			}
 		},
+		onError: (reason) => {
+			// The card has already moved on; bring back what the server has.
+			void invalidateQueue(mode);
+			void toasts.addError(reason);
+		},
 		onSettled: () => {
 			const other = ({ love: "friend", friend: "love" } as const)[mode];
 			if (prospectKinds.includes(other)) invalidateQueue(other);
@@ -265,9 +272,9 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 		notice,
 		pending,
 		likeStreak,
-		like: (userId: string = current!) => mutateAsync({ action: "like", userId }),
-		pass: (userId: string = current!) => mutateAsync({ action: "pass", userId }),
-		undo: () => mutateAsync({ action: "undo", userId: previous! }),
+		like: (userId: string = current!) => respond({ action: "like", userId }),
+		pass: (userId: string = current!) => respond({ action: "pass", userId }),
+		undo: () => respond({ action: "undo", userId: previous! }),
 		invalidate: () => invalidateQueue(mode),
 		mutating,
 		forward,

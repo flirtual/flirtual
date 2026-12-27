@@ -86,7 +86,7 @@ const ProfileColorSelect: FC = () => {
 	const [grassTouched, setGrassTouched] = useState(0);
 	const [touchingGrass, setTouchingGrass] = useState(false);
 
-	const { mutateAsync } = useMutation({
+	const { mutate: saveColors } = useMutation({
 		mutationKey: sessionKey(),
 
 		onMutate: async (colors: ProfileColors) => {
@@ -117,7 +117,8 @@ const ProfileColorSelect: FC = () => {
 				path: { profile_id: user.id },
 				body: { color_1: colors.color1, color_2: colors.color2 }
 			});
-		}
+		},
+		onError: toast.addError
 	});
 
 	useEffect(() => () => {
@@ -173,11 +174,14 @@ const ProfileColorSelect: FC = () => {
 						<InputColor
 							value={selectedColor}
 							onChange={(newColor) => {
+								// Cleared; the API only takes whole colours.
+								newColor ||= selectedColorIndex === 0 ? defaultColors.color1 : defaultColors.color2;
+
 								const value = selectedColorIndex === 0
 									? { color1: newColor, color2: colors.color2 }
 									: { color1: colors.color1, color2: newColor };
 
-								mutateAsync(value);
+								saveColors(value);
 							}}
 						/>
 					</div>
@@ -210,7 +214,7 @@ const ProfileColorSelect: FC = () => {
 								setGrassTouched(0);
 							}
 
-							mutateAsync(theme);
+							saveColors(theme);
 						}}
 					>
 						<div className="flex w-fit items-baseline gap-2">
