@@ -1,15 +1,15 @@
 diff --git a/dist/talkSession.js b/dist/talkSession.js
-index c78049e..ac30aa8 100644
+index c78049e..83d58a4 100644
 --- a/dist/talkSession.js
 +++ b/dist/talkSession.js
-@@ -1833,21 +1833,42 @@ class He {
+@@ -1833,21 +1833,43 @@ class He {
          this.socket === e3 && this.handlers.onMessage(t3);
        } });
        this.socket = e3;
 +      // Flirtual: TalkJS never gives up on a connection attempt, and one begun without a network
 +      // can hang for minutes.
 +      this.connectingSince = Date.now();
-+      this.connectTimeout = setTimeout(() => this.socket === e3 && "CONNECTING" === this.stateMachine.state && this.terminate(), 1e4);
++      this.connectTimeout = setTimeout(() => this.socket === e3 && "CONNECTING" === this.stateMachine.state && this.reconnect(), 1e4);
      } }, onOpen: { from: ["CONNECTING"], to: "READY", afterTransition: () => {
 +      clearTimeout(this.connectTimeout);
        this.handlers.onOpen();
@@ -33,11 +33,12 @@ index c78049e..ac30aa8 100644
      } } });
 +    // Flirtual: after a disconnect, TalkJS waits 5-15s to reconnect, even once the app is back.
 +    // Reconnect as soon as the page is visible or the network returns. A connection lost while the
-+    // app was suspended still looks open or connecting, so replace or check it too.
-+    this.reconnectWhenVisible = () => {
++    // app was suspended still looks open or connecting, so replace or check it too. An attempt begun
++    // before the network returned may never finish, however recent.
++    this.reconnectWhenVisible = (event) => {
 +      if ("visible" !== document.visibilityState) return;
 +      if ("READY" === this.stateMachine.state) return void this.handlers.onResume();
-+      if ("CONNECTING" === this.stateMachine.state && Date.now() - this.connectingSince > 3e3) this.terminate();
++      if ("CONNECTING" === this.stateMachine.state && ("online" === event.type || Date.now() - this.connectingSince > 3e3)) this.terminate();
 +      "DISCONNECTED" === this.stateMachine.state && this.stateMachine.transition("startWs");
 +    };
 +    "undefined" != typeof document && document.addEventListener("visibilitychange", this.reconnectWhenVisible);
@@ -45,7 +46,17 @@ index c78049e..ac30aa8 100644
    }
    stopWs() {
      this.stateMachine.transition("stopWs");
-@@ -1868,7 +1889,7 @@ class He {
+@@ -1862,13 +1884,17 @@ class He {
+     const e2 = this.socket;
+     this.stateMachine.canTransition("onClose") && this.stateMachine.transition("onClose"), e2 && e2.terminate();
+   }
++  // Flirtual: while the page is visible, replace the connection without TalkJS's 5-15s wait.
++  reconnect() {
++    this.terminate(), "undefined" != typeof document && "visible" === document.visibilityState && this.stateMachine.canTransition("startWs") && this.stateMachine.transition("startWs");
++  }
+   destroy() {
+     this.stateMachine.transition("destroy");
+   }
  }
  class ze {
    constructor(e2, t2) {
@@ -54,7 +65,17 @@ index c78049e..ac30aa8 100644
    }
    call(e2, t2) {
      const s2 = `/${t2.path.map((e3) => encodeURIComponent(e3)).join("/")}`, n2 = JSON.stringify([e2, t2.method, s2, t2.data, t2.headers]);
-@@ -1938,6 +1959,8 @@ class Ve {
+@@ -1886,6 +1912,9 @@ class ze {
+   terminate() {
+     this.socket.terminate();
+   }
++  reconnect() {
++    this.socket.reconnect();
++  }
+   onWebSocketMessage(e2) {
+     try {
+       const t2 = JSON.parse(e2.data);
+@@ -1938,6 +1967,8 @@ class Ve {
        this.heartbeats.stop(), Object.values(this.responseHandlers).forEach((e3) => {
          e3.clientErr("WEBSOCKET_DISCONNECTED");
        }), this.responseHandlers = {}, this.seqCounter.reset(), this.handlers.onNotReady();
@@ -63,7 +84,13 @@ index c78049e..ac30aa8 100644
      }, onResponse: (e3, t3, s2) => {
        this.heartbeats.serverActive(), this.onResponse(e3, t3, s2);
      }, onPublish: (e3, t3) => {
-@@ -1983,22 +2006,28 @@ class Ve {
+@@ -1980,25 +2011,34 @@ class Ve {
+   terminate() {
+     this.socket.terminate();
+   }
++  reconnect() {
++    this.socket.reconnect();
++  }
  }
  class Qe {
    constructor(e2) {
@@ -78,14 +105,15 @@ index c78049e..ac30aa8 100644
 +  // Flirtual: ask the server for a sign of life now, and reconnect at once without one.
 +  probe() {
 +    this.sendHeartbeat(), this.probeTimer.schedule(() => {
-+      this.connection.terminate(), this.connection.startWs();
++      this.connection.reconnect();
 +    });
 +  }
    serverActive() {
 -    this.serverTimeoutTimer.stop(), this.serverInactivityTimer.schedule(() => {
 +    this.probeTimer.stop(), this.serverTimeoutTimer.stop(), this.serverInactivityTimer.schedule(() => {
        this.sendHeartbeat(), this.serverTimeoutTimer.schedule(() => {
-         this.connection.terminate();
+-        this.connection.terminate();
++        this.connection.reconnect();
        });
      });
    }
@@ -95,7 +123,7 @@ index c78049e..ac30aa8 100644
    }
    sendHeartbeat() {
      this.connection.call({ method: "GET", path: ["ping"], data: {}, headers: {} }).catch(() => {
-@@ -2202,7 +2231,9 @@ class Xe {
+@@ -2202,7 +2242,9 @@ class Xe {
          if (!t2) return void this.stateMachine.transition("ready");
          this.connection.call(t2.params).then((e3) => {
            t2.deferred.resolve(e3);
@@ -106,7 +134,7 @@ index c78049e..ac30aa8 100644
        }
      });
    }
-@@ -2917,7 +2948,9 @@ class bt {
+@@ -2917,7 +2959,9 @@ class bt {
  class kt {
    constructor(e2, t2, s2) {
      this.realtimeClient = s2, this.storeRegistry = new bt(), this.destroyed = false, this.emitMutex = new V(), this.virtualSeqOffset = 0, this.realPublishSeq = 0, this.refetchOnNextNetworkLoss = true, this.connection = new ut(e2, t2, { onUpstreamRestarting: () => {
