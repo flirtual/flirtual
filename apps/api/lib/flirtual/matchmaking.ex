@@ -215,6 +215,17 @@ defmodule Flirtual.Matchmaking do
   undo anchor, so free users can't farm profiles by changing them, then recomputes.
   """
   def refresh_queues(user_id, opts \\ []) do
+    # Before pruning, so a recompute still searching with the old filters can't write after it.
+    if Keyword.get(opts, :filters_updated, false) do
+      now = DateTime.utc_now()
+
+      for kind <- @kinds,
+          do:
+            user_id
+            |> open_queue!(kind)
+            |> Ash.update!(%{filters_updated_at: now}, action: :set, authorize?: false)
+    end
+
     for kind <- @kinds do
       protected =
         Enum.reject(
@@ -230,16 +241,6 @@ defmodule Flirtual.Matchmaking do
         profile_id == ^user_id and kind == ^kind and id not in ^Enum.map(protected, & &1.id)
       )
       |> Ash.bulk_destroy!(:destroy, %{}, strategy: :atomic, authorize?: false)
-    end
-
-    if Keyword.get(opts, :filters_updated, false) do
-      now = DateTime.utc_now()
-
-      for kind <- @kinds,
-          do:
-            user_id
-            |> open_queue!(kind)
-            |> Ash.update!(%{filters_updated_at: now}, action: :set, authorize?: false)
     end
 
     Enum.each(kinds(), &enqueue_compute(user_id, &1))
