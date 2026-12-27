@@ -504,7 +504,7 @@ importers:
         version: 3.4.2(@uppy/core@4.5.3)
       '@uppy/locales':
         specifier: ^5.1.1
-        version: 5.3.3
+        version: 5.3.4
       '@uppy/progress-bar':
         specifier: ^4.3.2
         version: 4.3.2(@uppy/core@4.5.3)
@@ -5116,8 +5116,8 @@ packages:
   '@uppy/core@4.5.3':
     resolution: {integrity: sha512-52VLeBUY/j904h48lpPGykuWikkOOS4Lz/qkmalDiBQfNALb6iB1MOZs079IM3o/uMLYxzZRL80C3sKpkBUYcw==}
 
-  '@uppy/core@6.4.0':
-    resolution: {integrity: sha512-ciXJoStThdZYm27uzSwLZJGtgIYu0UOQtWIheWrEB4wqtPW2mvbI5LjFCCKLInaaWJS3zZl0tD6d9ilewu+w5Q==}
+  '@uppy/core@6.5.0':
+    resolution: {integrity: sha512-4uQ9kIQ/tqnBB0Zi8V2Hw8n+mPF0WZo691RfFN2jmsvD9aRnWpaF71DpAp34H+kpQrEMfvUAgb7HJkXRb2Tkkg==}
 
   '@uppy/dashboard@4.4.3':
     resolution: {integrity: sha512-IwgDDTbk9p4OoAJvvvx6sQSemKTIJq9IDSryNVgbbC6NiR9HSyRcu0+WdOZLiR9DOhDg2oYcoNgv7DMlrktI6g==}
@@ -5174,8 +5174,8 @@ packages:
     peerDependencies:
       '@uppy/core': ^4.5.2
 
-  '@uppy/locales@5.3.3':
-    resolution: {integrity: sha512-Lo63PwJye5tcHxmVv+Mx3COY8+knp1NbOSTxuUn7s0qRdED6+/nqZFyYFxrL2RdfAVgUBcIRt+wJSOsqPs3dIA==}
+  '@uppy/locales@5.3.4':
+    resolution: {integrity: sha512-Zl2m6UzI5eyyUFOUwkUhFwSIC9UxZmi1YgFaY5DwU9sbsjsxqWjgFaStUHwrbi8DuGtNN1mafJbdun1LNs040w==}
 
   '@uppy/onedrive@4.3.2':
     resolution: {integrity: sha512-dfJAl9qsoQsL1LdIrDPKEKmAj82VNA63BInsJ80nF8bx3tf67AvlMz4O1I9fDW2zctfgOiFlGz47kamz01eSPQ==}
@@ -12787,7 +12787,7 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@uppy/core@6.4.0':
+  '@uppy/core@6.5.0':
     dependencies:
       '@transloadit/prettier-bytes': 2.0.0
       classnames: 2.5.1
@@ -12906,9 +12906,9 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@uppy/locales@5.3.3':
+  '@uppy/locales@5.3.4':
     dependencies:
-      '@uppy/core': 6.4.0
+      '@uppy/core': 6.5.0
     transitivePeerDependencies:
       - preact-render-to-string
 
