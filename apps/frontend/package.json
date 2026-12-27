@@ -149,7 +149,7 @@
 		"@types/react-dom": "19.3.0",
 		"@typescript/native": "catalog:",
 		"cf": "catalog:",
-		"dialkit": "3.0.1",
+		"dialkit": "3.0.2",
 		"emoji-picker-element": "1.30.2",
 		"eslint": "catalog:",
 		"eslint-plugin-react-hooks": "7.1.1",
