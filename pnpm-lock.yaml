@@ -261,7 +261,7 @@ catalogs:
       version: 3.283.0
     '@pulumi/random':
       specifier: ^4.21.0
-      version: 4.21.6
+      version: 4.21.7
     '@pulumi/tls':
       specifier: ^5.6.1
       version: 5.6.3
@@ -1261,7 +1261,7 @@ importers:
         version: 3.283.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       '@pulumi/random':
         specifier: catalog:pulumi
-        version: 4.21.6(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
+        version: 4.21.7(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       '@pulumi/sentry':
         specifier: file:sdks/sentry
         version: file:pulumi/sdks/sentry(supports-color@10.2.2)
@@ -3780,8 +3780,8 @@ packages:
       typescript:
         optional: true
 
-  '@pulumi/random@4.21.6':
-    resolution: {integrity: sha512-HsWUATAcKxceBcvNzPIdkC7sXyWWiGZmd/y4eZKF5nSAwCgpOPReZ+LLFbkl2bvKGHc3nNX5vIM84YU2dpSD1Q==}
+  '@pulumi/random@4.21.7':
+    resolution: {integrity: sha512-WbHoRxQZRmNSITPPMmwbIK/Iap7tYlISywQUWyoulVdaAn3l6P49iM1lpQsuhrJsJHSeQJ7J1+ofujTgqgDKIA==}
 
   '@pulumi/sentry@file:pulumi/sdks/sentry':
     resolution: {directory: pulumi/sdks/sentry, type: directory}
@@ -11446,7 +11446,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@pulumi/random@4.21.6(@typescript/typescript6@6.0.2)(supports-color@10.2.2)':
+  '@pulumi/random@4.21.7(@typescript/typescript6@6.0.2)(supports-color@10.2.2)':
     dependencies:
       '@pulumi/pulumi': 3.283.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
     transitivePeerDependencies:
