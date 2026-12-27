@@ -585,7 +585,7 @@ importers:
         version: 1.8.19
       posthog-js:
         specifier: ^1.413.3
-        version: 1.467.10(@types/react@19.3.4)(react@19.3.1)
+        version: 1.467.12(@types/react@19.3.4)(react@19.3.1)
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -7917,8 +7917,8 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
-  posthog-js@1.467.10:
-    resolution: {integrity: sha512-bRMeaCEQo302O8JBbPz1V/WeaKrXKD1GKzoRTNs4pEr727ZqksbRhxhTdVAiIhB1x+TWaVLwo57LhbEYlYKyfg==}
+  posthog-js@1.467.12:
+    resolution: {integrity: sha512-9mQV92wNidPpDImLSgpt1fNdhEkAJrq+oWsZV8XzCKLXGpgSkSh/IrNSFqTwXbo2NWidcczRN7ZuiJsIzXB5YA==}
     peerDependencies:
       '@types/react': '>=16.8.0'
       react: '>=16.8.0'
@@ -16125,7 +16125,7 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  posthog-js@1.467.10(@types/react@19.3.4)(react@19.3.1):
+  posthog-js@1.467.12(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       '@posthog/browser-common': 0.16.18
       '@posthog/core': 1.74.4
