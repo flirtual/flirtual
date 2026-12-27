@@ -3,10 +3,8 @@ import Compressor from "@uppy/compressor";
 import Uppy from "@uppy/core";
 import type { UppyFile } from "@uppy/core";
 import DropTarget from "@uppy/drop-target";
-import GoldenRetriever from "@uppy/golden-retriever";
 import ImageEditor from "@uppy/image-editor";
 import { Dashboard, DragDrop, StatusBar } from "@uppy/react";
-import Tus from "@uppy/tus";
 import { ImagePlus } from "lucide-react";
 import {
 	useCallback,
@@ -40,6 +38,8 @@ import {
 } from "../../dialog/dialog";
 import { UserImage } from "../../user-avatar";
 import { SortableGrid, SortableItem } from "../sortable";
+import Recovery from "./recovery";
+import ResumableUpload from "./resumable-upload";
 import StereoMetadata from "./stereo-metadata";
 import StripMetadata from "./strip-metadata";
 import VRChatMetadata from "./vrchat-metadata";
@@ -226,8 +226,15 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 					uppyInstance.setFileState(fileId, { data, size: data.size });
 			}
 			catch (reason) {
-				// Reading can fail the same way; report it rather than skipping silently.
-				captureException(reason, { tags: { stage: "detachFromDisk" } });
+				captureException(reason, {
+					tags: { stage: "detachFromDisk" },
+					extra: { type: file.type, size: file.size }
+				});
+
+				// Every later step reads it again and would fail the same way.
+				if (!uppyInstance.getFile(fileId)) return;
+				uppyInstance.removeFile(fileId);
+				uppyInstance.info(t("upload_failed"), "error", 5000);
 			}
 		};
 
@@ -254,6 +261,13 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 					}
 				})
 				.catch(() => void 0);
+		});
+
+		// Picking the same picture again gives it the same id, and it needs a new upload.
+		uppyInstance.on("file-removed", ({ id }) => {
+			detachedFiles.delete(id);
+			uploadTokens.delete(id);
+			uploadErrors.delete(id);
 		});
 
 		const reportProgress = (process: (fileIds: Array<string>) => Promise<void>) =>
@@ -324,7 +338,7 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 			.use(StripMetadata, {});
 
 		if (!(native && apple)) {
-			uppyInstance.use(GoldenRetriever, {});
+			uppyInstance.use(Recovery, {});
 		}
 
 		// Correct content types.
@@ -366,6 +380,9 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 
 					try {
 						const { data: { id, upload_url: uploadUrl, upload_token: uploadToken } } = await createImageUpload();
+
+						// Removed while we waited.
+						if (!uppyInstance.getFile(fileId)) return;
 
 						uploadTokens.set(fileId, uploadToken);
 						uppyInstance.setFileState(fileId, {
@@ -416,7 +433,7 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 			}
 		}));
 
-		uppyInstance.use(Tus, {
+		uppyInstance.use(ResumableUpload, {
 			limit: 15,
 			chunkSize: uploadChunkSize,
 			// Only what the server reads; the rest of our meta stays off the wire.
