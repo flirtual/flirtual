@@ -45,6 +45,7 @@ export default {
 
 		"/manifest.json",
 		"/robots.txt",
+		"/sitemap.xml",
 		"/pico_authentication.json",
 		"/.well-known/security.txt",
 		"/.well-known/assetlinks.json",
