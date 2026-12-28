@@ -3,7 +3,7 @@ import type { FC } from "react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { CreateSupportTicketData } from "@flirtual/api-client";
+import type { CreateSupportTicketData, Errors } from "@flirtual/api-client";
 import { createSupportTicket } from "@flirtual/api-client";
 import { Form, FormButton } from "~/components/forms";
 import { InputLabel, InputLabelHint, InputText, InputTextArea } from "~/components/inputs";
@@ -14,6 +14,10 @@ export type SupportGroup = NonNullable<CreateSupportTicketData["body"]["group"]>
 // What the API takes: five files, 15 MB in all.
 const maxSupportAttachments = 5;
 const maxSupportAttachmentsSize = 15_000_000;
+
+const attachmentsTooLarge: Errors = {
+	errors: [{ code: "attachments_too_large", fields: ["attachments"] }]
+};
 
 const AttachmentsInput: FC<{
 	id: string;
@@ -103,14 +107,9 @@ export const SupportContactForm: FC<SupportContactFormProps> = ({ subject = "", 
 			renderCaptcha={false}
 			requireChange={false}
 			withCaptcha={!user}
-			onSubmit={async (values, { captcha, setFieldErrors }) => {
+			onSubmit={async (values, { captcha }) => {
 				const size = values.attachments.reduce((total, file) => total + file.size, 0);
-				if (size > maxSupportAttachmentsSize) {
-					setFieldErrors({
-						attachments: [t("errors.attachments_too_large")]
-					});
-					return;
-				}
+				if (size > maxSupportAttachmentsSize) throw attachmentsTooLarge;
 
 				await createSupportTicket({ body: { ...values, group, captcha: captcha || undefined } });
 				onSent(values.email);
