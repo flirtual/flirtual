@@ -255,7 +255,7 @@ catalogs:
       version: 10.6.0
     '@pulumi/postgresql':
       specifier: ^3.18.0
-      version: 3.18.3
+      version: 3.18.4
     '@pulumi/pulumi':
       specifier: 3.283.0
       version: 3.283.0
@@ -1255,7 +1255,7 @@ importers:
         version: 10.6.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       '@pulumi/postgresql':
         specifier: catalog:pulumi
-        version: 3.18.3(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
+        version: 3.18.4(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
       '@pulumi/pulumi':
         specifier: catalog:pulumi
         version: 3.283.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
@@ -3768,8 +3768,8 @@ packages:
   '@pulumi/gcp@10.6.0':
     resolution: {integrity: sha512-MvNKv+Mjz2J8viEeXJ15xDJ/XMQoQV00/rU7B4yx6eBYQfh8VqkONmiUz4U4STiW2Tsd+i2g7VEubimoSpDA8g==}
 
-  '@pulumi/postgresql@3.18.3':
-    resolution: {integrity: sha512-RJmkzR2MZ6826DuqnVG27WKGi9oUcLfWOnoDuAUnxPIHo6sYTt2/oRN4myjt5byeR4iM7TgkNG6/SpWM5uoWyQ==}
+  '@pulumi/postgresql@3.18.4':
+    resolution: {integrity: sha512-/seKU4uEfMbWQAHBnyuWks3j7vHVBA4xMii86YuRW2l08N+ds+dF8I9JJAkECkJQ7oDtQahs4dGHccGz4QRiBg==}
 
   '@pulumi/pulumi@3.283.0':
     resolution: {integrity: sha512-AZZvc4MjSS2YoMpROdXl8nt5qYaFzZ39IMLMXMD5srLivckuS2LgQUIysgfqDs1t1scgtDRHGaAjLfvt3ZslXw==}
@@ -11381,7 +11381,7 @@ snapshots:
       - ts-node
       - typescript
 
-  '@pulumi/postgresql@3.18.3(@typescript/typescript6@6.0.2)(supports-color@10.2.2)':
+  '@pulumi/postgresql@3.18.4(@typescript/typescript6@6.0.2)(supports-color@10.2.2)':
     dependencies:
       '@pulumi/pulumi': 3.283.0(@typescript/typescript6@6.0.2)(supports-color@10.2.2)
     transitivePeerDependencies:
