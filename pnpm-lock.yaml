@@ -620,8 +620,8 @@ importers:
         specifier: ^2.39.0
         version: 2.62.4
       shepherd.js:
-        specifier: ^15.2.3
-        version: 15.3.0
+        specifier: ^16.0.0
+        version: 16.0.0
       snowies:
         specifier: ^0.10.0
         version: 0.10.1
@@ -5798,10 +5798,6 @@ packages:
   deep-is@0.1.4:
     resolution: {integrity: sha512-oIPzksmTg4/MriiaYGO+okXDT7ztn/w3Eptv/+gSIdMdKsJo0u4CfYNFJPy+4SKMuCqGw2wxnA+URMg3t8a/bQ==}
 
-  deepmerge-ts@8.0.3:
-    resolution: {integrity: sha512-akKjGyLp+T+3Qri8/wwvjtQl6AeQFd2Md9+N0l3Qn0Mf1YjM4GtruoE8ZuF8/KEH1dQJN905XhEFTDd9yAuF/Q==}
-    engines: {node: '>=16.9.0'}
-
   deepmerge@4.3.1:
     resolution: {integrity: sha512-3sUqbMEc77XqpdNO7FRyRog+eW3ph+GYCbj+rK+uYyRMuwsVy0rMiVtPn+QJlKFvWP/1PYpapqYn0Me2knFn+A==}
     engines: {node: '>=0.10.0'}
@@ -8251,8 +8247,8 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
-  shepherd.js@15.3.0:
-    resolution: {integrity: sha512-A9plZQ1qGX1aDLTrX0cbVowdnE0mOc1pjRie7O9c2cQHiDHI1zaxH2fVe65WH/2ch5nbK0JPu+vQecD7WYw5zw==}
+  shepherd.js@16.0.0:
+    resolution: {integrity: sha512-UvOpWdO57KBAKa5WoNsgpTBKDQNcbeSuMrSOrHgbMIhF7V/10t19aBidewUqpLukm9KQDbcAP9zReMvDlAvWlg==}
     engines: {node: '>= 20'}
 
   side-channel-list@1.0.1:
@@ -13467,8 +13463,6 @@ snapshots:
 
   deep-is@0.1.4: {}
 
-  deepmerge-ts@8.0.3: {}
-
   deepmerge@4.3.1: {}
 
   default-browser-id@5.0.1: {}
@@ -16431,10 +16425,7 @@ snapshots:
 
   shebang-regex@3.0.0: {}
 
-  shepherd.js@15.3.0:
-    dependencies:
-      '@floating-ui/dom': 1.8.1
-      deepmerge-ts: 8.0.3
+  shepherd.js@16.0.0: {}
 
   side-channel-list@1.0.1:
     dependencies:
