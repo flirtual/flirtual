@@ -22,7 +22,7 @@ import { twMerge } from "tailwind-merge";
 import { withSuspense } from "with-suspense";
 
 import type { ListReportsData, Report } from "@flirtual/api-client";
-import { reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
+import { apiErrorCode, reviewReport, reviewReportsAgainst } from "@flirtual/api-client";
 import { listReportsOptions, listReportsQueryKey, observeConversationMutation } from "@flirtual/api-client/react-query";
 import { Chat } from "~/components/chat";
 import { ConversationChatbox } from "~/components/conversation-chatbox";
@@ -36,6 +36,7 @@ import { TimeRelative } from "~/components/time-relative";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
 import { talkjsAppId } from "~/const";
 import { byId, reportReasonsOptions } from "~/data";
+import { ExpectedError } from "~/expected-error";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useUser } from "~/hooks/use-user";
@@ -140,7 +141,13 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 		onSettled: () => invalidate({ queryKey: listReportsQueryKey() })
 	});
 
-	const { mutateAsync: observeConversation } = useMutation(observeConversationMutation());
+	const { mutate: observeConversation } = useMutation({
+		...observeConversationMutation(),
+		// People can report someone they never matched, so there may be no conversation.
+		onError: (reason) => toasts.addError(apiErrorCode(reason) === "not_found"
+			? new ExpectedError(t("errors.not_found"), { cause: reason })
+			: reason)
+	});
 
 	const { mutateAsync: clear } = useMutation({
 		mutationFn: (reportId: string) => reviewReport({ path: { report_id: reportId } }),
@@ -298,10 +305,9 @@ const ProfileReportView: React.FC<ProfileReportViewProps> = ({
 																<TooltipTrigger asChild>
 																	<button
 																		type="button"
-																		onClick={async () => {
-																			await observeConversation({ path: { report_id: report.id } });
-																			setObservedConversation({ id: report.conversation_id!, userIds: [report.user_id!, report.target_id!] });
-																		}}
+																		onClick={() => observeConversation({ path: { report_id: report.id } }, {
+																			onSuccess: () => setObservedConversation({ id: report.conversation_id!, userIds: [report.user_id!, report.target_id!] })
+																		})}
 																	>
 																		<MessagesSquare className="size-5" />
 																	</button>

@@ -365,6 +365,10 @@ defmodule Flirtual.Talkjs do
       {:ok, %Req.Response{status: 200, body: body}} ->
         {:ok, Jason.decode!(body)}
 
+      # Two people who never matched have no conversation to join.
+      {:ok, %Req.Response{status: 404}} ->
+        {:error, :not_found}
+
       {:error, :not_configured} ->
         {:ok, nil}
     end
