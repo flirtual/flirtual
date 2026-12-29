@@ -3,6 +3,8 @@ import ms from "ms" with { type: "macro" };
 import type { GetConfigResponse } from "@flirtual/api-client";
 import { configOptions, useQuery } from "~/query";
 
+import { useHydrated } from "./use-hydrated";
+
 export type Config = GetConfigResponse;
 
 const refreshed = {
@@ -16,7 +18,9 @@ export function useConfig(): Config {
 }
 
 export function useOptionalConfig(): Config | null {
-	return useQuery({ ...configOptions(), ...refreshed, placeholderData: null });
+	const config = useQuery({ ...configOptions(), ...refreshed, placeholderData: null });
+	// Often here before the page hydrates, and a prerendered page was rendered without it.
+	return useHydrated() ? config : null;
 }
 
 export function ConfigSubscriber() {
