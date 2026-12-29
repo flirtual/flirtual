@@ -1,4 +1,5 @@
 import type { CustomerInfo, PurchasesPackage } from "@revenuecat/purchases-capacitor";
+import { captureException } from "@sentry/react-router";
 import { useMutation } from "@tanstack/react-query";
 import {
 	createContext,
@@ -99,6 +100,29 @@ async function reconcileUnseen(customerInfo: CustomerInfo) {
 	await invalidatePurchases();
 }
 
+interface RevenueCatError extends Error {
+	code?: string;
+	// What the App Store or Google Play answered, when they did.
+	storeError?: { code: number; domain: string; message: string };
+	underlyingErrorMessage?: string;
+}
+
+// RevenueCat's own message is the same whatever went wrong, so attach what the App Store or
+// Google Play said as the cause, for Sentry.
+function withPurchaseErrorDetails(reason: RevenueCatError): RevenueCatError {
+	const { storeError, underlyingErrorMessage } = reason;
+	// Not from RevenueCat, such as our own page failing to load after a purchase.
+	if (underlyingErrorMessage === undefined) return reason;
+
+	const cause = new Error(storeError
+		? `${storeError.domain} ${storeError.code}: ${storeError.message}`
+		: ["No error from the App Store or Google Play", underlyingErrorMessage].filter(Boolean).join(": "));
+	cause.name = "AppStoreOrGooglePlayError";
+
+	reason.cause ??= cause;
+	return reason;
+}
+
 async function getPackage(revenuecatId: string) {
 	const { Purchases } = await getPurchaseModule();
 	return (await Purchases.getOfferings()).current?.availablePackages.find(
@@ -134,10 +158,16 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 			if (cancelled) return;
 			await ensureIdentified(revenuecatId);
 			if (cancelled) return;
-			const { Purchases } = await getPurchaseModule();
-			const offerings = await Purchases.getOfferings();
+			const { Purchases, PURCHASES_ERROR_CODE } = await getPurchaseModule();
+			const offerings = await Purchases.getOfferings().catch((reason: RevenueCatError) => {
+				if (reason.code !== PURCHASES_ERROR_CODE.CONFIGURATION_ERROR) throw reason;
+
+				// The plans page falls back to our own prices, so this isn't an error for them yet.
+				captureException(withPurchaseErrorDetails(reason), { level: "info", tags: { stage: "offerings" } });
+				return null;
+			});
 			if (cancelled) return;
-			setPackages(offerings.current?.availablePackages ?? []);
+			setPackages(offerings?.current?.availablePackages ?? []);
 		})();
 
 		return () => {
@@ -268,7 +298,9 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 				return;
 			}
 
-			const aPackage = await getPackage(plan.revenuecat_id);
+			const aPackage = await getPackage(plan.revenuecat_id).catch((reason: RevenueCatError) => {
+				throw fail("plan_not_available", withPurchaseErrorDetails(reason));
+			});
 
 			if (!aPackage) throw fail("plan_not_available", new Error("Package not available"));
 
@@ -277,12 +309,12 @@ export const PurchaseProvider: FC<PropsWithChildren> = ({ children }) => {
 					await invalidatePurchases();
 					await navigate(urls.subscription.success);
 				})
-				.catch((reason: { code?: string } & Error) => {
+				.catch((reason: RevenueCatError) => {
 					// Backed out of, or not allowed on this device, such as by parental controls.
 					const declined = reason.code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR
 						|| reason.code === PURCHASES_ERROR_CODE.PURCHASE_NOT_ALLOWED_ERROR;
 
-					toasts.addError(declined ? new ExpectedError(reason.message, { cause: reason }) : reason);
+					toasts.addError(declined ? new ExpectedError(reason.message, { cause: reason }) : withPurchaseErrorDetails(reason));
 				});
 		},
 		[native, locale, apple, platform, toasts, navigate, revenuecatId, t, checkout, portalSession]
