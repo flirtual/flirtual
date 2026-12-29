@@ -129,7 +129,7 @@
 		"wretch": "^3.0.9"
 	},
 	"devDependencies": {
-		"@acusti/vite-plugin-react-compiler": "0.12.0",
+		"@acusti/vite-plugin-react-compiler": "0.13.0",
 		"@anthropic-ai/sdk": "1.25.0",
 		"@ariesclark/eslint-config": "catalog:",
 		"@capacitor/cli": "8.6.3",
