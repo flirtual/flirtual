@@ -1,7 +1,8 @@
+import { useMutation } from "@tanstack/react-query";
 import type { FC, PropsWithChildren } from "react";
 import { useTranslation } from "react-i18next";
 
-import { blockUser } from "@flirtual/api-client";
+import { blockUserMutation } from "@flirtual/api-client/react-query";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import { DialogFooter } from "~/components/dialog/dialog";
@@ -25,6 +26,20 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 	const { t } = useTranslation();
 	const toasts = useToast();
 
+	const { isPending, mutate: block } = useMutation({
+		...blockUserMutation(),
+		onSuccess: () => toasts.add(t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })),
+		onError: toasts.addError,
+		onSettled: () => {
+			window.scrollTo({ top: 0, behavior: "smooth" });
+
+			return Promise.all([
+				invalidateMatch(user.id),
+				invalidateQueues()
+			]);
+		}
+	});
+
 	return (
 		<AlertDialog>
 			{children}
@@ -45,19 +60,10 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 					</AlertDialogCancel>
 					<AlertDialogAction asChild>
 						<Button
+							// Still takes taps while the dialog closes, and a second block is refused.
+							disabled={isPending}
 							size="sm"
-							onClick={async () => {
-								await blockUser({ path: { user_id: user.id } })
-									.then(() => toasts.add(t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })))
-									.catch(toasts.addError);
-
-								window.scrollTo({ top: 0, behavior: "smooth" });
-
-								await Promise.all([
-									invalidateMatch(user.id),
-									invalidateQueues()
-								]);
-							}}
+							onClick={() => block({ path: { user_id: user.id } })}
 						>
 							{t("block")}
 						</Button>
