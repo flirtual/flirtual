@@ -24,6 +24,7 @@ import type {
 import { relationshipKey, useQueryState } from "~/query";
 
 import { HomieInstead } from "./homie-instead";
+import { steadyScale } from "./steady-scale";
 
 export function Key({ label }: { label: string }) {
 	return (
@@ -156,8 +157,9 @@ export const QueueActions: FC<{
 						<TooltipTrigger asChild>
 							<m.button
 								id="undo-button"
-								className="flex h-fit items-center rounded-full border border-black-50/25 bg-white-30 p-3 text-black-50 shadow-brand-1 transition-all disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
+								className="flex h-fit items-center rounded-full border border-black-50/25 bg-white-30 p-3 text-black-50 shadow-brand-1 disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
 								disabled={!!explicitUserId || !canUndo || tooFast}
+								style={steadyScale}
 								type="button"
 								whileHover={{ scale: 1.05 }}
 								whileTap={{ scale: 0.95 }}
@@ -177,10 +179,11 @@ export const QueueActions: FC<{
 								<m.button
 									id="like-button"
 									className={twMerge(
-										"flex items-center justify-center rounded-full border border-black-50/25 bg-brand-gradient p-4 shadow-brand-1 transition-all disabled:brightness-90 dark:disabled:brightness-80",
+										"flex items-center justify-center rounded-full border border-black-50/25 bg-brand-gradient p-4 shadow-brand-1 disabled:brightness-90 dark:disabled:brightness-80",
 										(blocked || genderMismatch) && "brightness-90 grayscale-75 dark:brightness-80"
 									)}
 									disabled={tooFast || blocked}
+									style={steadyScale}
 									type="button"
 									whileHover={genderMismatch ? undefined : { scale: 1.05 }}
 									whileTap={genderMismatch ? undefined : { scale: 0.95 }}
@@ -204,10 +207,11 @@ export const QueueActions: FC<{
 								<m.button
 									id="friend-button"
 									className={twMerge(
-										"flex items-center justify-center rounded-full border border-black-50/25 bg-linear-to-tr from-theme-friend-1 to-theme-friend-2 p-4 shadow-brand-1 transition-all disabled:brightness-90 dark:disabled:brightness-80",
+										"flex items-center justify-center rounded-full border border-black-50/25 bg-linear-to-tr from-theme-friend-1 to-theme-friend-2 p-4 shadow-brand-1 disabled:brightness-90 dark:disabled:brightness-80",
 										blocked && "grayscale-75"
 									)}
 									disabled={tooFast || blocked}
+									style={steadyScale}
 									type="button"
 									whileHover={{ scale: 1.05 }}
 									whileTap={{ scale: 0.95 }}
@@ -229,8 +233,9 @@ export const QueueActions: FC<{
 						<TooltipTrigger asChild>
 							<m.button
 								id="pass-button"
-								className="flex h-fit items-center rounded-full border border-black-90/25 bg-white-30 p-3 text-black-50 shadow-brand-1 transition-all disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
+								className="flex h-fit items-center rounded-full border border-black-90/25 bg-white-30 p-3 text-black-50 shadow-brand-1 disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
 								disabled={tooFast}
+								style={steadyScale}
 								type="button"
 								whileHover={{ scale: 1.05 }}
 								whileTap={{ scale: 0.95 }}
