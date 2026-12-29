@@ -454,7 +454,8 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 
 				// tus already retried from the server's offset, so this is terminal.
 				settledFiles.add(file.id);
-				uploadErrors.set(file.id, error.message || t("upload_failed"));
+				// Ours are translated; tus describes the request and response, down to a whole page of HTML.
+				uploadErrors.set(file.id, error.expected ? error.message : t("upload_failed"));
 
 				if (!error.expected) captureException(error);
 			})
