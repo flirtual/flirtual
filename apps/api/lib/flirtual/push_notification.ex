@@ -21,8 +21,9 @@ defmodule Flirtual.PushNotification do
   defp handle_response(%FCMNotification{response: :unregistered}, user, token),
     do: Accounts.remove_push_token(user, :fcm, token)
 
-  defp handle_response(%FCMNotification{response: error}, _, _),
-    do: log(:error, [:fcm], error)
+  # The code alone doesn't say what was refused, so log Google's message too.
+  defp handle_response(%FCMNotification{response: response} = notification, _, _),
+    do: log(:error, [:fcm], {response, get_in(notification.error, ["message"])})
 
   defp finish_span(span, response) do
     OpenTelemetry.Span.set_attribute(span, :"messaging.response", to_string(response))
