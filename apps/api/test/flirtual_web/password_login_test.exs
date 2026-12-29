@@ -239,6 +239,26 @@ defmodule FlirtualWeb.PasswordLoginTest do
               Ash.get!(Accounts.User, seen.id, authorize?: false).regions}
   end
 
+  # Catches: the attempt recorded as whoever is still signed in, which the login's policy refuses,
+  # so a wrong password, or one from somewhere new, is an error.
+  test "someone still signed in can sign in again" do
+    user = user!(password: @password)
+
+    [wrong, new_place] =
+      for password <- ["wrong", @password] do
+        build_conn()
+        |> init_test_session(user_token: session!(user).token)
+        |> post_json(
+          "/v2/auth/password",
+          %{login: user.email, password: password, captcha: "human"},
+          "203.0.113.61"
+        )
+      end
+
+    assert {wrong.status, error(wrong)} == {401, "invalid_credentials"}
+    assert %{"login_id" => _} = json_response(new_place, 200)
+  end
+
   # Catches: Turnstile not asked, so a bot can guess at its own pace.
   test "a sign-in that fails Turnstile is refused", %{ip: ip} do
     user = user!(password: @password)
