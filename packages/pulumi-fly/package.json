@@ -18,7 +18,7 @@
 		"@types/node": "catalog:",
 		"@typescript/native": "catalog:",
 		"execa": "catalog:",
-		"json-schema-to-typescript": "16.0.0",
+		"json-schema-to-typescript": "17.0.2",
 		"oxfmt": "catalog:",
 		"oxlint": "catalog:",
 		"typescript": "catalog:",

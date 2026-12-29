@@ -1160,8 +1160,8 @@ importers:
         specifier: 'catalog:'
         version: 10.2.1
       json-schema-to-typescript:
-        specifier: 16.0.0
-        version: 16.0.0
+        specifier: 17.0.2
+        version: 17.0.2
       oxfmt:
         specifier: 'catalog:'
         version: 0.84.0
@@ -1388,13 +1388,15 @@ packages:
       zod:
         optional: true
 
-  '@apidevtools/json-schema-ref-parser@11.9.3':
-    resolution: {integrity: sha512-60vepv88RwcJtSHrD6MjIL6Ta3SOYbgfnkHb+ppAVK+o9mXprRtulx7VlRl3lN3bbvysAfCS7WMVfhUYemB0IQ==}
-    engines: {node: '>= 16'}
-
   '@apidevtools/json-schema-ref-parser@14.0.1':
     resolution: {integrity: sha512-Oc96zvmxx1fqoSEdUmfmvvb59/KDOnUoJ7s2t7bISyAn0XEz57LCCw8k2Y4Pf3mwKaZLMciESALORLgfe2frCw==}
     engines: {node: '>= 16'}
+
+  '@apidevtools/json-schema-ref-parser@16.1.8':
+    resolution: {integrity: sha512-HkDSHhDEe09zbW4nFr+Aky/6M0F20k9233yWRv3tfs+F4DJq/FwVyvVzVAcrHnpq5Np511fTLafUCy7gyf+p2Q==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      '@types/json-schema': ^7.0.15
 
   '@apidevtools/openapi-schemas@2.1.0':
     resolution: {integrity: sha512-Zc1AlqrJlX3SlpupFGpiLi2EbteyP7fXmUOGup6/DnkRgjP9bgMM/ag+n91rsv0U1Gpz0H3VILA/o3bW7Ua6BQ==}
@@ -6928,9 +6930,9 @@ packages:
     resolution: {integrity: sha512-+DWg8jCJG2TEnpy7kOm/7/AxaYoaRbjVB4LFZLySZlWn8exGs3A4OLJR966cVvU26N7X9TWxl+Jsw7dzAqKT6g==}
     engines: {node: '>=16'}
 
-  json-schema-to-typescript@16.0.0:
-    resolution: {integrity: sha512-Ah6kK4q6SjlMzWBH1eNOQkdRh5Qhr5T/RCFwfjQqWZA7UDW+N47A8wfyoiN0L884s4L4bAEI54IjIuN3/u0B/A==}
-    engines: {node: '>=16.0.0'}
+  json-schema-to-typescript@17.0.2:
+    resolution: {integrity: sha512-qFGDQBaOLB+/gcCrtG4NkNHRYlbSZxtQFE80wDQMuqhRn/wI/B7oXGvKAFSbdRdQM3hIlRRiCzXj1wJz4ZHRWg==}
+    engines: {node: '>=22.19.0'}
     hasBin: true
 
   json-schema-traverse@0.4.1:
@@ -9285,16 +9287,15 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@apidevtools/json-schema-ref-parser@11.9.3':
-    dependencies:
-      '@jsdevtools/ono': 7.1.3
-      '@types/json-schema': 7.0.15
-      js-yaml: 4.3.3
-
   '@apidevtools/json-schema-ref-parser@14.0.1':
     dependencies:
       '@types/json-schema': 7.0.15
       js-yaml: 4.3.3
+
+  '@apidevtools/json-schema-ref-parser@16.1.8(@types/json-schema@7.0.15)':
+    dependencies:
+      '@types/json-schema': 7.0.15
+      js-yaml: 5.6.1
 
   '@apidevtools/openapi-schemas@2.1.0': {}
 
@@ -14789,9 +14790,9 @@ snapshots:
       '@babel/runtime': 7.29.20
       ts-algebra: 2.0.0
 
-  json-schema-to-typescript@16.0.0:
+  json-schema-to-typescript@17.0.2:
     dependencies:
-      '@apidevtools/json-schema-ref-parser': 11.9.3
+      '@apidevtools/json-schema-ref-parser': 16.1.8(@types/json-schema@7.0.15)
       '@types/json-schema': 7.0.15
       '@types/lodash': 4.17.28
       js-yaml: 5.6.1
