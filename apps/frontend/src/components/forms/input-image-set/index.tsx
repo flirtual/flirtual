@@ -1,4 +1,6 @@
 import { lazy } from "react";
 
-export const InputImageSet = lazy(() => import("./component"));
+import { loadWithRetry } from "~/lazy";
+
+export const InputImageSet = lazy(() => loadWithRetry(() => import("./component")));
 export type * from "./component";
