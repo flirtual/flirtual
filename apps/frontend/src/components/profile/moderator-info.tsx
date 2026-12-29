@@ -1,6 +1,6 @@
 import { queryOptions, useSuspenseQueries } from "@tanstack/react-query";
 import { Eye, EyeOff, Headset } from "lucide-react";
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import type { FC } from "react";
 import { capitalize } from "remeda";
 import { twMerge } from "tailwind-merge";
@@ -490,7 +490,10 @@ export const ProfileModeratorInfo: FC<{
 							{user.premium
 								? (
 										<span className="text-green-600">
-											<PremiumPlans userId={user.id} />
+											{/* Its own boundary, so loading the plans doesn't put the whole profile back to its skeleton. */}
+											<Suspense fallback="Yes">
+												<PremiumPlans userId={user.id} />
+											</Suspense>
 										</span>
 									)
 								: (
