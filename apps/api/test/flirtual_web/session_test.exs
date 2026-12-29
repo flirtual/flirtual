@@ -51,6 +51,19 @@ defmodule FlirtualWeb.SessionTest do
     assert request(session.token, :get, "/v2/session").status == 404
   end
 
+  # Catches: a database that can't be read answering as signed out, which sends everyone to the
+  # login page whenever it restarts.
+  test "a session that can't be checked is an error, not signed out" do
+    session = session!(user!())
+    table = AshPostgres.DataLayer.Info.table(Token)
+    Repo.query!("ALTER TABLE #{table} RENAME TO unreachable")
+
+    assert_raise Ash.Error.Unknown, fn -> request(session.token, :get, "/v2/session") end
+
+    Repo.query!("ALTER TABLE unreachable RENAME TO #{table}")
+    assert request(session.token, :get, "/v2/session").status == 200
+  end
+
   # As the session transfer worker mints one: the cookie alone, no body or content type.
   defp transfer(token, path \\ "/v2/session/transfer") do
     build_conn()
