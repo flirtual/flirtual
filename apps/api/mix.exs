@@ -149,7 +149,6 @@ defmodule Flirtual.MixProject do
       {:tidewave, "== 0.9.2", only: :dev},
       {:igniter, "== 0.9.0", only: [:dev, :test]},
       {:usage_rules, "== 1.3.1", only: :dev},
-      {:kadabra, "~> 0.6.3"},
       {:vrchat, "~> 1.20.0"}
     ]
   end
