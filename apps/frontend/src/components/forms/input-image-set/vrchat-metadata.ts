@@ -1,8 +1,8 @@
 import { BasePlugin } from "@uppy/core";
 import type { Body, DefinePluginOpts, Meta, PluginOpts, Uppy } from "@uppy/core";
-import * as ExifReader from "exifreader";
 
 import type { ProfileImageMetadata } from "~/api/user/profile/images";
+import { loadWithRetry } from "~/lazy";
 
 // Fix for stray null byte in legacy VRChat images
 class CleanDOMParser {
@@ -37,7 +37,10 @@ export default class VRChatMetadata<M extends Meta, B extends Body> extends Base
 
 	private async extractMetadata(blob: Blob): Promise<Partial<ProfileImageMetadata> | null> {
 		try {
-			const buffer = await blob.arrayBuffer();
+			const [buffer, ExifReader] = await Promise.all([
+				blob.arrayBuffer(),
+				loadWithRetry(() => import("exifreader"))
+			]);
 			const tags = ExifReader.load(buffer, {
 				expanded: true,
 				domParser: new CleanDOMParser()

@@ -15,10 +15,6 @@ import {
 	DialogTitle
 } from "~/components/dialog/dialog";
 import { Form, FormButton } from "~/components/forms";
-import {
-
-	InputImageSet
-} from "~/components/forms/input-image-set";
 import type { ImageSetValue } from "~/components/forms/input-image-set";
 import { InputLabel, InputLabelHint, InputSelect, InputTextArea } from "~/components/inputs";
 import { UserThumbnail } from "~/components/user-avatar";
@@ -27,6 +23,10 @@ import { invalidateMatch, useQueue } from "~/hooks/use-queue";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
 import { useLocale } from "~/i18n";
+import { lazy } from "~/lazy";
+
+// Profiles carry this dialog, but few people open it.
+const InputImageSet = lazy(() => import("~/components/forms/input-image-set").then(({ InputImageSet }) => InputImageSet));
 
 export const ReportDialog: FC<PropsWithChildren<{ user: User }>> = ({
 	user,
