@@ -6,6 +6,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 import { updateProfileGeolocation } from "@flirtual/api-client";
+import { isPluginUnsupported } from "~/capacitor";
 import { Button } from "~/components/button";
 import { ExpectedError } from "~/expected-error";
 import { useDevice } from "~/hooks/use-device";
@@ -42,6 +43,9 @@ async function currentCoordinates(t: TFunction, native: boolean) {
 		return { longitude, latitude };
 	}
 	catch (reason) {
+		// An app too old to have the plugin asks to be updated.
+		if (isPluginUnsupported(reason)) throw reason;
+
 		const { code } = reason as { code?: unknown };
 
 		const denied = permissionDeniedCodes.includes(code);
