@@ -15,6 +15,7 @@ import { clearNativeActions } from "./native-navigation";
 import { preloadAll } from "./query";
 import { isRedirectError } from "./redirect";
 import { initializeSocialLogin } from "./social-login";
+import { tolerateTranslation } from "./translated-dom";
 
 import "./double-tap";
 import "./hooks/use-back-button";
@@ -25,6 +26,7 @@ configureApiClient({
 	onError: handleAccountErrors
 });
 
+tolerateTranslation();
 void setupMonitoring();
 void setupAnalytics();
 
