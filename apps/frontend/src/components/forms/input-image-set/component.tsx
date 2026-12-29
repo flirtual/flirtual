@@ -162,10 +162,12 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 				if (!uncompressedFileId) return;
 				const file = uppyInstance.getFile(uncompressedFileId);
 				uncompressedFileId = undefined;
+				// Removed while it was being compressed, so there is nothing left to compress.
+				if (!file) return;
 
 				captureException(message, {
 					tags: { stage: "compress" },
-					extra: { type: file?.type, size: file?.size }
+					extra: { type: file.type, size: file.size }
 				});
 			},
 			error: (...messages: Array<unknown>) => console.error("[Uppy]", ...messages)
