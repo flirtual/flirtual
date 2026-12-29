@@ -18,6 +18,7 @@ import type { LikesYouFilters, ProspectKind } from "~/matchmaking";
 import { relationshipKey, useQueryState } from "~/query";
 
 import { Key } from "../discover/queue-actions";
+import { steadyScale } from "../discover/steady-scale";
 
 export const LikesQueueActions: FC<{
 	kind: ProspectKind;
@@ -70,8 +71,9 @@ export const LikesQueueActions: FC<{
 						<TooltipTrigger asChild>
 							<m.button
 								id="undo-button"
-								className="flex h-fit items-center rounded-full border border-black-50/25 bg-white-30 p-3 text-black-50 shadow-brand-1 transition-all disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
+								className="flex h-fit items-center rounded-full border border-black-50/25 bg-white-30 p-3 text-black-50 shadow-brand-1 disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
 								disabled={!previous || tooFast}
+								style={steadyScale}
 								type="button"
 								whileHover={{ scale: 1.05 }}
 								whileTap={{ scale: 0.95 }}
@@ -91,10 +93,11 @@ export const LikesQueueActions: FC<{
 								<m.button
 									id="like-button"
 									className={twMerge(
-										"flex items-center justify-center rounded-full border border-black-50/25 bg-brand-gradient p-4 shadow-brand-1 transition-all disabled:brightness-90 dark:disabled:brightness-80",
+										"flex items-center justify-center rounded-full border border-black-50/25 bg-brand-gradient p-4 shadow-brand-1 disabled:brightness-90 dark:disabled:brightness-80",
 										blocked && "grayscale-75"
 									)}
 									disabled={tooFast || blocked}
+									style={steadyScale}
 									type="button"
 									whileHover={{ scale: 1.05 }}
 									whileTap={{ scale: 0.95 }}
@@ -118,10 +121,11 @@ export const LikesQueueActions: FC<{
 								<m.button
 									id="friend-button"
 									className={twMerge(
-										"flex items-center justify-center rounded-full border border-black-50/25 bg-linear-to-tr from-theme-friend-1 to-theme-friend-2 p-4 shadow-brand-1 transition-all disabled:brightness-90 dark:disabled:brightness-80",
+										"flex items-center justify-center rounded-full border border-black-50/25 bg-linear-to-tr from-theme-friend-1 to-theme-friend-2 p-4 shadow-brand-1 disabled:brightness-90 dark:disabled:brightness-80",
 										blocked && "grayscale-75"
 									)}
 									disabled={tooFast || blocked}
+									style={steadyScale}
 									type="button"
 									whileHover={{ scale: 1.05 }}
 									whileTap={{ scale: 0.95 }}
@@ -143,8 +147,9 @@ export const LikesQueueActions: FC<{
 						<TooltipTrigger asChild>
 							<m.button
 								id="pass-button"
-								className="flex h-fit items-center rounded-full border border-black-90/25 bg-white-30 p-3 text-black-50 shadow-brand-1 transition-all disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
+								className="flex h-fit items-center rounded-full border border-black-90/25 bg-white-30 p-3 text-black-50 shadow-brand-1 disabled:scale-100! disabled:text-black-10 dark:bg-black-50 dark:text-white-10 dark:disabled:text-black-10"
 								disabled={tooFast}
+								style={steadyScale}
 								type="button"
 								whileHover={{ scale: 1.05 }}
 								whileTap={{ scale: 0.95 }}

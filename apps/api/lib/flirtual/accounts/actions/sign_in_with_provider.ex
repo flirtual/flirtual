@@ -16,8 +16,10 @@ defmodule Flirtual.Accounts.Actions.SignInWithProvider do
   def run(input, _options, _context) do
     argument = &Ash.ActionInput.get_argument(input, &1)
     type = argument.(:provider)
+    # Not the whole context, which would record the login as whoever is still signed in.
+    origin = Map.take(input.context, [:ip, :region, :platform])
 
-    with {:ok, account} <- verify(type, argument, input.context),
+    with {:ok, account} <- verify(type, argument, origin),
          {:ok, {_signed_in_or_up, user}} <-
            resolve(account, type, argument.(:signup), argument.(:notifications)),
          {:ok, token, _claims} <- Sessions.start(user.id),

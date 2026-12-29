@@ -85,6 +85,17 @@ defmodule FlirtualWeb.LegacySessionTest do
     assert id == user.id
   end
 
+  # Catches: a database that can't be read taken for a session that ended, which drops the cookie
+  # and signs its user out for good.
+  test "an old session that can't be looked up is an error, not signed out" do
+    user = user!()
+    legacy_session!(user)
+    table = AshPostgres.DataLayer.Info.table(LegacySession)
+    Repo.query!("ALTER TABLE #{table} RENAME TO unreachable")
+
+    assert_raise Ash.Error.Unknown, fn -> read_session(@fixture["cookie"]) end
+  end
+
   # Catches: a converted session given a fresh year, outliving the old one's limit.
   test "a converted session ends when the old one would have" do
     started_at = DateTime.utc_now() |> DateTime.add(-300, :day) |> DateTime.truncate(:second)

@@ -129,7 +129,7 @@
 		"wretch": "^3.0.9"
 	},
 	"devDependencies": {
-		"@acusti/vite-plugin-react-compiler": "0.12.0",
+		"@acusti/vite-plugin-react-compiler": "0.13.0",
 		"@anthropic-ai/sdk": "1.25.0",
 		"@ariesclark/eslint-config": "catalog:",
 		"@capacitor/cli": "8.6.3",
@@ -167,9 +167,9 @@
 		"tailwindcss-motion": "1.1.1",
 		"typescript": "catalog:",
 		"unplugin-macros": "0.23.6",
-		"vite": "8.4.5",
+		"vite": "8.4.6",
 		"vite-imagetools": "12.0.2",
-		"vite-plugin-checker": "1.1.0",
+		"vite-plugin-checker": "1.2.0",
 		"vite-plugin-image-optimizer": "2.0.3",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"

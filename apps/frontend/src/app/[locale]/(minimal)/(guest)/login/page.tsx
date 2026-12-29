@@ -23,6 +23,7 @@ export const meta: Route.MetaFunction = (options) => {
 	return metaMerge([
 		...rootMeta(options),
 		{ title: t("page_title", { name: t("login") }) },
+		{ name: "description", content: t("login_meta_description") }
 	]);
 };
 

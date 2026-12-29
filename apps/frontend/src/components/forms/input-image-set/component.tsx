@@ -1,32 +1,22 @@
-import { captureException } from "@sentry/react-router";
-import Compressor from "@uppy/compressor";
-import Uppy from "@uppy/core";
-import type { UppyFile } from "@uppy/core";
-import DropTarget from "@uppy/drop-target";
-import GoldenRetriever from "@uppy/golden-retriever";
-import ImageEditor from "@uppy/image-editor";
-import { Dashboard, DragDrop, StatusBar } from "@uppy/react";
-import Tus from "@uppy/tus";
+import type * as UppyReact from "@uppy/react";
 import { ImagePlus } from "lucide-react";
 import {
 	useCallback,
 	useEffect,
-	useMemo,
 	useRef,
 	useState
 } from "react";
-import type { Dispatch, FC } from "react";
+import type { ComponentProps, Dispatch, FC } from "react";
 import { useTranslation } from "react-i18next";
 import { groupBy } from "remeda";
 import { twMerge } from "tailwind-merge";
 
-import { apiErrorCode, createImageUpload } from "@flirtual/api-client";
 import type { ProfileImageMetadata } from "~/api/user/profile/images";
-import { vrchat } from "~/features";
 import { useDevice } from "~/hooks/use-device";
 import { useOptionalSession } from "~/hooks/use-session";
 import { useTheme } from "~/hooks/use-theme";
 import { useToast } from "~/hooks/use-toast";
+import { lazy, loadWithRetry } from "~/lazy";
 import { urls } from "~/urls";
 
 import { ArrangeableImage } from "../../arrangeable-image";
@@ -40,16 +30,15 @@ import {
 } from "../../dialog/dialog";
 import { UserImage } from "../../user-avatar";
 import { SortableGrid, SortableItem } from "../sortable";
-import StereoMetadata from "./stereo-metadata";
-import StripMetadata from "./strip-metadata";
-import VRChatMetadata from "./vrchat-metadata";
+import { allowedFileTypes } from "./file-types";
+import type { createUploader, UppyfileData, UppyfileMeta } from "./uploader";
 
-import "@uppy/core/dist/style.min.css";
-import "@uppy/dashboard/dist/style.min.css";
-import "@uppy/image-editor/dist/style.min.css";
-import "@uppy/drag-drop/dist/style.min.css";
-import "@uppy/status-bar/dist/style.min.css";
-import "./index.css";
+type Uploader = ReturnType<typeof createUploader>;
+
+// Uppy is several times larger than the rest of this, and only adding photos needs it.
+const Dashboard = lazy<ComponentProps<typeof UppyReact.Dashboard<UppyfileMeta, UppyfileData>>>(() => import("./uploader").then(({ Dashboard }) => Dashboard));
+const DragDrop = lazy<ComponentProps<typeof UppyReact.DragDrop<UppyfileMeta, UppyfileData>>>(() => import("./uploader").then(({ DragDrop }) => DragDrop));
+const StatusBar = lazy<ComponentProps<typeof UppyReact.StatusBar<UppyfileMeta, UppyfileData>>>(() => import("./uploader").then(({ StatusBar }) => StatusBar));
 
 export type ImageSetValue = {
 	// An image's id, or for a new upload (`uploaded`), its object key.
@@ -70,45 +59,18 @@ export interface InputImageSetProps {
 	max?: number;
 }
 
-type UppyfileMeta = { id: string; stereo?: boolean; sbs?: boolean; stereoLayout?: string } & Partial<ProfileImageMetadata>;
-type UppyfileData = Record<string, unknown>;
-
-type UploadError = { expected?: boolean } & Error;
-
-// Cloudflare Image Resizing rejects images over 100MP.
-const maxImagePixels = 100_000_000;
-
-// Images are resized clientside to fit within 2048x2048.
-const maxImageDimension = 2048;
-
-const allowedFileTypes = ["image/jpeg", "image/png", "image/gif", "image/webp", "image/heic", "image/heif", ".heic", ".heif", ".mpo", ".jps", ".pns"];
-
-// Browsers don't report MIME types for formats they don't support.
-const extensionContentTypes: Record<string, string> = {
-	mpo: "image/jpeg",
-	jps: "image/jpeg",
-	pns: "image/png",
-	heic: "image/heic",
-	heif: "image/heif"
-};
-
-// Smaller resumes better but costs requests, and the server restages its partial
-// buffer on each one, so halving this quadruples that traffic.
-const uploadChunkSize = 512 * 1024;
-
 export const InputImageSet: FC<InputImageSetProps> = (props) => {
 	const { value, onChange, type = "profile", max } = props;
 
 	const authenticated = !!useOptionalSession();
 	const [theme] = useTheme();
 	const { native, apple } = useDevice();
-	const [uppy, setUppy] = useState<Uppy<UppyfileMeta, UppyfileData> | null>(null);
+	const [uppy, setUppy] = useState<Uploader | null>(null);
 	const [uppyVisible, setUppyVisible] = useState(false);
 	const [dragging, setDragging] = useState(false);
 	const [fullPreviewId, setFullPreviewId] = useState<string | null>(null);
 	const toast = useToast();
 	const { t } = useTranslation();
-	const uppyLocale = useMemo(() => t("uppy", { returnObjects: true }), [t]);
 
 	const fullPreviewImage = value.find(({ id }) => id === fullPreviewId);
 
@@ -150,303 +112,34 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 	useEffect(() => {
 		if (!authenticated) return;
 
-		let uncompressedFileId: string | undefined;
-		const logger = {
-			debug: () => {},
-			warn: (message: unknown) => {
-				if (typeof message === "string") {
-					uncompressedFileId = /^\[Image Compressor\] Failed to compress (.+):$/.exec(message)?.[1];
-					return;
-				}
+		let cancelled = false;
+		let instance: Uploader | undefined;
 
-				if (!uncompressedFileId) return;
-				const file = uppyInstance.getFile(uncompressedFileId);
-				uncompressedFileId = undefined;
+		void loadWithRetry(() => import("./uploader"))
+			.then(({ createUploader }) => {
+				if (cancelled) return;
 
-				captureException(message, {
-					tags: { stage: "compress" },
-					extra: { type: file?.type, size: file?.size }
+				instance = createUploader({
+					type,
+					native,
+					apple,
+					t,
+					onUpload: handleUploadSuccess,
+					onError: (message) => toastReference.current.add({ type: "error", value: message }),
+					onVisible: setUppyVisible,
+					onDragging: setDragging
 				});
-			},
-			error: (...messages: Array<unknown>) => console.error("[Uppy]", ...messages)
+				setUppy(instance);
+			})
+			.catch((reason) => {
+				if (!cancelled) toastReference.current.addError(reason);
+			});
+
+		return () => {
+			cancelled = true;
+			instance?.destroy();
 		};
-
-		const uppyInstance = new Uppy<UppyfileMeta, UppyfileData>({
-			logger,
-			autoProceed: type === "report",
-			restrictions: {
-				maxNumberOfFiles: 15,
-				maxFileSize: 64_000_000,
-				allowedFileTypes: type === "profile" ? allowedFileTypes : undefined
-			},
-			locale: {
-				strings: {
-					...uppyLocale,
-					save: t("save"),
-					rotate: t("rotate_90"),
-					dropHereOr: native ? t("select_files") : t("report_drop_or_browse"),
-					dropPasteFiles: native
-						? "%{browseFiles}"
-						: t("upload_drop_or_browse", { browseFiles: "%{browseFiles}" }),
-					dropPasteImportFiles: native
-						? ""
-						: t("upload_drop_browse_or_import", { browseFiles: "%{browseFiles}" }),
-					browseFiles: native
-						? type === "report"
-							? t("select_files")
-							: t("select_pictures")
-						: uppyLocale.browse!
-				},
-				pluralize: (n) => n === 1 ? 0 : 1
-			}
-		});
-
-		const uploadTokens = new Map<string, string>();
-		const uploadErrors = new Map<string, string>();
-		const detachedFiles = new Map<string, Promise<void>>();
-		const settledFiles = new Set<string>();
-
-		// Android's photo picker reports a different mtime each read, so Chromium fails
-		// the send with ERR_UPLOAD_FILE_CHANGED. An in-memory copy has no mtime.
-		const detachFromDisk = async (fileId: string) => {
-			const file = uppyInstance.getFile(fileId);
-			if (!file || file.data instanceof Blob === false) return;
-
-			try {
-				const source = file.data;
-				const buffer = await source.arrayBuffer();
-
-				// Stays a File so Compressor can still read a name off it, which it uses
-				// to rebuild the extension.
-				const data = source instanceof File
-					? new File([buffer], source.name, { type: source.type, lastModified: source.lastModified })
-					: new Blob([buffer], { type: source.type });
-
-				if (uppyInstance.getFile(fileId))
-					uppyInstance.setFileState(fileId, { data, size: data.size });
-			}
-			catch (reason) {
-				// Reading can fail the same way; report it rather than skipping silently.
-				captureException(reason, { tags: { stage: "detachFromDisk" } });
-			}
-		};
-
-		uppyInstance.on("file-added", (file) => {
-			// Change HEIC and MPO content types so Compressor skips them and doesn't
-			// strip stereo metadata. The pre-upload processor restores the correct
-			// type.
-			const extension = file.extension?.toLowerCase() ?? "";
-			if (["heic", "heif", "mpo"].includes(extension))
-				uppyInstance.setFileState(file.id, { type: "application/octet-stream" });
-
-			detachedFiles.set(file.id, detachFromDisk(file.id));
-
-			if (!file.type?.startsWith("image/")) return;
-
-			void createImageBitmap(file.data)
-				.then((bitmap) => {
-					const pixels = bitmap.width * bitmap.height;
-					bitmap.close();
-
-					if (pixels > maxImagePixels) {
-						uppyInstance.removeFile(file.id);
-						uppyInstance.info(t("upload_failed"), "error", 5000);
-					}
-				})
-				.catch(() => void 0);
-		});
-
-		const reportProgress = (process: (fileIds: Array<string>) => Promise<void>) =>
-			async (fileIds: Array<string>) => {
-				const each = (emit: (file: UppyFile<UppyfileMeta, UppyfileData>) => void) => {
-					for (const fileId of fileIds) {
-						const file = uppyInstance.getFile(fileId);
-						if (file) emit(file);
-					}
-				};
-
-				each((file) => uppyInstance.emit("preprocess-progress", file, {
-					mode: "indeterminate",
-					message: uppyLocale.loading as string
-				}));
-
-				await process(fileIds).finally(() => each((file) => uppyInstance.emit("preprocess-complete", file)));
-			};
-
-		// First, so a late copy can't overwrite Compressor's output.
-		uppyInstance.addPreProcessor(reportProgress(async (fileIds) => {
-			await Promise.all(fileIds.map((fileId) => detachedFiles.get(fileId)));
-		}));
-
-		if (type === "profile") {
-			uppyInstance
-				.use(ImageEditor, {
-					actions: {
-						revert: false,
-						rotate: true,
-						granularRotate: false,
-						flip: false,
-						zoomIn: false,
-						zoomOut: false,
-						cropSquare: false,
-						cropWidescreen: false,
-						cropWidescreenVertical: false
-					},
-					cropperOptions: {
-						viewMode: 1,
-						dragMode: "none",
-						aspectRatio: 1,
-						guides: false,
-						center: false,
-						croppedCanvasOptions: {}
-					}
-				})
-				.use(StereoMetadata, {});
-
-			if (vrchat) uppyInstance.use(VRChatMetadata, {});
-		}
-
-		uppyInstance
-			.use(DropTarget, {
-				target: document.body,
-				onDrop: () => {
-					setUppyVisible(true);
-					setDragging(false);
-				},
-				onDragOver: () => setDragging(true),
-				onDragLeave: () => setDragging(false)
-			})
-			.use(Compressor, {
-				maxHeight: maxImageDimension,
-				maxWidth: maxImageDimension,
-				quality: 0.6
-			})
-			.use(StripMetadata, {});
-
-		if (!(native && apple)) {
-			uppyInstance.use(GoldenRetriever, {});
-		}
-
-		// Correct content types.
-		uppyInstance.addPreProcessor(reportProgress(async (fileIds) => {
-			for (const fileId of fileIds) {
-				const file = uppyInstance.getFile(fileId);
-				const type = file && (extensionContentTypes[file.extension?.toLowerCase() ?? ""]
-					?? (file.meta.stereo ? file.meta.type : undefined));
-				if (type && file.type !== type)
-					uppyInstance.setFileState(fileId, { type, meta: { ...file.meta, type } });
-			}
-		}));
-
-		const finishUpload = () => {
-			// Uppy reports completion even when a retry found nothing to retry.
-			if (settledFiles.size === 0) return;
-
-			const [message] = [...uploadErrors.values()];
-			if (message) toastReference.current.add({ type: "error", value: message });
-
-			uppyInstance.removeFiles([...settledFiles]);
-
-			for (const fileId of settledFiles) {
-				detachedFiles.delete(fileId);
-				uploadTokens.delete(fileId);
-				uploadErrors.delete(fileId);
-			}
-
-			settledFiles.clear();
-			setUppyVisible(false);
-		};
-
-		// Last, so the corrected content type is what tus sends as metadata.
-		uppyInstance.addPreProcessor(reportProgress(async (fileIds) => {
-			try {
-				await Promise.all(fileIds.map(async (fileId) => {
-					const file = uppyInstance.getFile(fileId);
-					if (!file || uploadTokens.has(fileId)) return;
-
-					try {
-						const { data: { id, upload_url: uploadUrl, upload_token: uploadToken } } = await createImageUpload();
-
-						uploadTokens.set(fileId, uploadToken);
-						uppyInstance.setFileState(fileId, {
-							// `id` becomes the object key, `stereoLayout` its metadata.
-							meta: {
-								...file.meta,
-								id,
-								...(file.meta.sbs === true ? { stereoLayout: "sbs" } : {})
-							},
-							tus: { endpoint: uploadUrl }
-						});
-					}
-					catch (reason) {
-						const code = apiErrorCode(reason);
-						if (code) {
-							const key = `errors.${code}` as any;
-							const translated = t(key);
-
-							if (translated !== key) {
-								const refusal: UploadError = new Error(translated);
-								refusal.expected = true;
-
-								throw refusal;
-							}
-						}
-
-						throw new Error(t("upload_failed"));
-					}
-				}));
-			}
-			catch (reason) {
-				const { message } = reason as Error;
-
-				// Uppy only reports "upload failed" here, keeping why behind an alert().
-				uppyInstance.info(message, "error", 5000);
-
-				// A failed hook marks nothing as errored: retry would then collect no
-				// files and report itself complete, and every attempt after the first
-				// skips the branch that records the failure, leaving no retry button.
-				uppyInstance.setState({ error: message });
-
-				for (const fileId of fileIds) {
-					if (uppyInstance.getFile(fileId))
-						uppyInstance.setFileState(fileId, { error: message });
-				}
-
-				throw reason;
-			}
-		}));
-
-		uppyInstance.use(Tus, {
-			limit: 15,
-			chunkSize: uploadChunkSize,
-			// Only what the server reads; the rest of our meta stays off the wire.
-			allowedMetaFields: ["id", "stereoLayout", "name", "type"],
-			removeFingerprintOnSuccess: true,
-			headers: (file) => ({ authorization: `Bearer ${uploadTokens.get(file.id) ?? ""}` })
-		})
-			.on("upload-success", (file) => {
-				if (!file) return;
-
-				settledFiles.add(file.id);
-				uploadErrors.delete(file.id);
-
-				handleUploadSuccess(file.meta);
-			})
-			.on("upload-error", (file, error: UploadError) => {
-				if (!file) return;
-
-				// tus already retried from the server's offset, so this is terminal.
-				settledFiles.add(file.id);
-				uploadErrors.set(file.id, error.message || t("upload_failed"));
-
-				if (!error.expected) captureException(error);
-			})
-			.on("complete", finishUpload);
-
-		setUppy(uppyInstance);
-
-		return () => uppyInstance.destroy();
-	}, [authenticated, handleUploadSuccess, type, native, apple, t, uppyLocale]);
+	}, [authenticated, handleUploadSuccess, type, native, apple, t]);
 
 	const sortableItems = value.map(({ id }, index) => id || index);
 
@@ -519,8 +212,9 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 									<Button
 										className={twMerge(
 											"flex aspect-square size-full cursor-pointer items-center justify-center rounded-xl bg-brand-gradient focusable",
-											dragging && "animate-pulse"
+											(dragging || !uppy) && "animate-pulse"
 										)}
+										disabled={!uppy}
 										tabIndex={0}
 										onClick={() => {
 											if (uppy?.getFiles().length) return setUppyVisible(true);

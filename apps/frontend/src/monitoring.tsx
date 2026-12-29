@@ -19,6 +19,7 @@ import {
 	siteOrigin
 } from "~/const";
 import { device } from "~/hooks/use-device";
+import { nameApiError } from "~/monitoring-event";
 import { queryClient, sessionKey } from "~/query";
 
 export function setupMonitoring() {
@@ -72,6 +73,7 @@ export function setupMonitoring() {
 			"Failed to fetch dynamically imported module",
 			"error loading dynamically imported module",
 		],
+		beforeSend: nameApiError,
 		integrations: [
 			spanStreamingIntegration(),
 			reactRouterTracingIntegration(),

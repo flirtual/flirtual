@@ -3,6 +3,7 @@ import { lazy } from "react";
 import { withSuspense } from "with-suspense";
 
 import { fun } from "~/features";
+import { useHydrated } from "~/hooks/use-hydrated";
 import { usePreferences } from "~/hooks/use-preferences";
 
 export const snowfallOptions = ["always", "auto", "never"] as const;
@@ -41,7 +42,9 @@ const SnowfallEffects = lazy(() => import("./effects"));
 
 export const ConditionalSnowfall = withSuspense(() => {
 	const { on } = useSnowfall();
-	if (!on) return null;
+	// A prerendered page knows neither the visitor's date nor their preference.
+	const hydrated = useHydrated();
+	if (!on || !hydrated) return null;
 
 	return <SnowfallEffects />;
 });

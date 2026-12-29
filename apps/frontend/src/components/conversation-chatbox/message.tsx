@@ -116,7 +116,8 @@ export function Message({ message, messageStatus, permissions, common }: Message
 					void frequentReactions(common.t.locale, frequentEmojiCount, { newestVersion: reactionEmojiVersion, fallback: pickerDefaults }).then((frequent) => setMenu({ container, frequent, link: pressedLink.current }));
 				}
 			: undefined,
-		onReply: canReply && !selecting ? reply : undefined
+		// A swipe can end after leaving the chat, when TalkJS has already let go of it.
+		onReply: canReply && !selecting ? () => void (root.current && reply()) : undefined
 	});
 
 	// Keeps the replied-to message in view as the reply bar and keyboard shrink the chat.

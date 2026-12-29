@@ -251,6 +251,33 @@ defmodule FlirtualWeb.ConversationsRestTest do
     assert added == ["/v1/app/conversations/#{conversation_id}/participants/#{talkjs_id(admin)}"]
   end
 
+  # Catches: a report between two people who never matched, so have no conversation, answered
+  # with a server error.
+  test "an open report without a conversation has none to observe", %{
+    friend: friend,
+    stranger: stranger
+  } do
+    report =
+      Ash.Seed.seed!(Flirtual.Moderation.Report, %{
+        user_id: friend.id,
+        target_id: stranger.id,
+        reason_id: "spam",
+        status: :open
+      })
+
+    Req.Test.stub(Talkjs, fn conn ->
+      Req.Test.json(%{conn | status: 404}, %{"errorCode" => "CONVERSATION_NOT_FOUND"})
+    end)
+
+    Oban.Testing.with_testing_mode(:manual, fn ->
+      assert request(
+               user!(tags: [:admin]),
+               :put,
+               "/v2/moderation/reports/#{report.id}/observer"
+             ).status == 404
+    end)
+  end
+
   # Catches: a notification reply refused because the built-in chat holds no conversation, or
   # posted somewhere other than TalkJS, as someone other than the actor.
   test "a reply goes to TalkJS from someone in the conversation, by either path", %{

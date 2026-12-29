@@ -72,7 +72,7 @@ defmodule Flirtual.Chat.Actions.Talkjs do
            %{"conversation_id" => conversation_id, "user_id" => actor.id}
            |> ObanWorkers.Unobserve.new(schedule_in: 300)
            |> Oban.insert(),
-         {:ok, _} <- Talkjs.add_participant(conversation_id, actor.id, true) do
+         {:ok, _} <- upstream(Talkjs.add_participant(conversation_id, actor.id, true)) do
       :ok
     else
       false -> {:error, Failed.exception(status: 403, code: :missing_permission)}

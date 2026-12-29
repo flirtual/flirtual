@@ -14,6 +14,7 @@ import {
 	SelectItem
 } from "~/components/inputs/select";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/tooltip";
+import { useHydrated } from "~/hooks/use-hydrated";
 import { themes, useTheme } from "~/hooks/use-theme";
 import type { PreferenceTheme } from "~/hooks/use-theme";
 
@@ -68,7 +69,9 @@ export const ThemePreview: React.FC<ThemePreviewProps> = ({ theme }) => {
 export const InlineThemeSelect: React.FC<{ className?: string }> = ({ className }) => {
 	const { t } = useTranslation();
 
-	const [, setTheme, { localTheme: theme }] = useTheme();
+	const [, setTheme, { localTheme }] = useTheme();
+	// Prerendered pages, which carry this in their footer, were rendered without a saved theme.
+	const theme = useHydrated() ? localTheme : "system";
 	const ThemeIcon = {
 		dark: Moon,
 		light: Sun,

@@ -130,6 +130,7 @@ export default [
 	// Keep in sync with react-router.config.ts.
 	file("manifest.json"),
 	file("robots.txt"),
+	file("sitemap.xml"),
 	file("pico_authentication.json"),
 	file(".well-known/security.txt"),
 	file(".well-known/assetlinks.json"),

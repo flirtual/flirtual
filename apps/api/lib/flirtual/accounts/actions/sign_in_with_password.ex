@@ -25,7 +25,8 @@ defmodule Flirtual.Accounts.Actions.SignInWithPassword do
   @impl true
   def run(input, _options, _context) do
     argument = &Ash.ActionInput.get_argument(input, &1)
-    origin = input.context
+    # Not the whole context, which would record the login as whoever is still signed in.
+    origin = Map.take(input.context, [:ip, :region, :platform])
     login = String.trim(argument.(:login))
     password = argument.(:password)
     device_id = argument.(:device_id)

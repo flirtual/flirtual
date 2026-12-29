@@ -93,6 +93,7 @@ Content-Signal: ai-train=no, search=yes, ai-input=yes
 Allow: /
 
 Host: ${siteOrigin}
+Sitemap: ${siteOrigin}/sitemap.xml
 `.trim()}`.trim();
 
 export const loader = () => data;

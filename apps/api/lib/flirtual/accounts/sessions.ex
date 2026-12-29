@@ -54,7 +54,8 @@ defmodule Flirtual.Accounts.Sessions do
   """
   def from_legacy(encoded_token) do
     with {:ok, raw} <- Base.url_decode64(encoded_token, padding: false),
-         {:ok, %LegacySession{} = legacy} <- Accounts.get_legacy_session(raw, authorize?: false) do
+         # Raises when it can't be looked up: an error would drop the cookie, signing them out.
+         %LegacySession{} = legacy <- Accounts.get_legacy_session!(raw, authorize?: false) do
       ends_at = DateTime.add(legacy.created_at, @lifetime)
 
       with {:ok, _token, _claims} = started <-
@@ -72,14 +73,17 @@ defmodule Flirtual.Accounts.Sessions do
 
   @doc """
   The user a session token signs in, and its claims, while that session lasts: its signature
-  and expiry hold, and it is stored, unrevoked and in use.
+  and expiry hold, and it is stored, unrevoked and in use. Raises when the database can't say:
+  `Jwt.verify/2` would call the token revoked, and the app would show them signed out.
   """
   def authenticate(token) do
-    with {:ok, %{"sub" => subject, "jti" => jti} = claims, User} <- Jwt.verify(token, User),
+    with {:ok, %{"sub" => subject, "jti" => jti} = claims, User} <-
+           Jwt.verify_reporting_check_errors(token, User),
          {:ok, user_id} <- Token.user_id(subject),
          true <- active?(jti, user_id) do
       {:ok, user_id, claims}
     else
+      {:error, error} -> raise Ash.Error.to_error_class(error)
       _ -> :error
     end
   end
