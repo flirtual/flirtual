@@ -744,8 +744,8 @@ importers:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
       sonda:
-        specifier: 0.14.0
-        version: 0.14.0
+        specifier: 0.15.0
+        version: 0.15.0
       svgo:
         specifier: 4.1.0
         version: 4.1.0
@@ -8293,8 +8293,8 @@ packages:
   snowies@0.10.1:
     resolution: {integrity: sha512-NAcpTMCvM4cPsb8hjtkQh0f1H+LqwuETb9pxb2YUOzVPkQey+FOGIMIjOrlAnuVKxsLqaQhED9nEkZ5MsEDcTw==}
 
-  sonda@0.14.0:
-    resolution: {integrity: sha512-NAneRzAkk8KTW1G/Z8n3kUIUjZ8u6B1yRGq1onkD+D93CSOq/aTRVkHHutD/9R6M72Jei3AIpCbkSr8tjzZVdw==}
+  sonda@0.15.0:
+    resolution: {integrity: sha512-z6jRDX19hk5iE11IT6qSsBN4m0Q6hhVV1hvfImFyTd6KUDyKxP7oI2qeMSDgV0PgYhsOyc69jedCpGsNm+Wxuw==}
     engines: {node: '>=22.12'}
     hasBin: true
 
@@ -16479,7 +16479,7 @@ snapshots:
 
   snowies@0.10.1: {}
 
-  sonda@0.14.0:
+  sonda@0.15.0:
     dependencies:
       '@jridgewell/remapping': 2.3.5
       tiny-open: 1.3.0
