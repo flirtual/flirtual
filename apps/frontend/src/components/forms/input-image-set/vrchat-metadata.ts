@@ -83,13 +83,14 @@ export default class VRChatMetadata<M extends Meta, B extends Body> extends Base
 		const promises = fileIDs.map(async (fileID) => {
 			const file = this.uppy.getFile(fileID);
 
-			if (file.type !== "image/png") {
+			if (file?.type !== "image/png") {
 				return;
 			}
 
 			const vrcMetadata = await this.extractMetadata(file.data);
 
-			if (vrcMetadata) {
+			// Removed while we read it; changing it would fail every photo in this upload.
+			if (vrcMetadata && this.uppy.getFile(fileID)) {
 				this.uppy.setFileState(fileID, {
 					meta: {
 						...file.meta,

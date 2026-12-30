@@ -103,8 +103,12 @@ defmodule FlirtualWeb.Endpoint do
   plug(Plug.Parsers,
     parsers: [
       :urlencoded,
-      {:multipart, length: 20_000_000, multipart_to_params: {AshRest.Multipart, :to_params, []}},
-      :json
+      {:multipart,
+       length: 1_000_000,
+       file_length: 20_000_000,
+       multipart_to_params: {AshRest.Multipart, :to_params, []}},
+      # A moderator's image search sends a picture of up to 10 MB as base64.
+      {:json, length: 15_000_000}
     ],
     pass: ["*/*"],
     body_reader:

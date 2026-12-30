@@ -29,7 +29,6 @@ defmodule Flirtual.Application do
 
   defp setup_observability() do
     Oban.Telemetry.attach_default_logger()
-    Flirtual.ObanReporter.attach()
 
     OpentelemetryBandit.setup()
     OpentelemetryPhoenix.setup(adapter: :bandit)

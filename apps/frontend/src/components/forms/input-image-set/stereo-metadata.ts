@@ -67,10 +67,12 @@ export default class StereoMetadata<M extends Meta, B extends Body> extends Base
 	public processFiles = async (fileIDs: Array<string>): Promise<void> => {
 		await Promise.all(fileIDs.map(async (fileID) => {
 			const file = this.uppy.getFile(fileID);
+			if (!file) return;
 
 			const layout = await this.detect(file);
 
-			if (layout) {
+			// Removed while we read it; changing it would fail every photo in this upload.
+			if (layout && this.uppy.getFile(fileID)) {
 				this.uppy.setFileState(fileID, {
 					type: "application/octet-stream",
 					meta: { ...file.meta, stereo: true, sbs: layout === "sbs" }
