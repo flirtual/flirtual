@@ -161,7 +161,7 @@
 		"playwright-core": "1.66.1",
 		"postcss": "8.5.35",
 		"sharp": "catalog:",
-		"sonda": "0.14.0",
+		"sonda": "0.15.0",
 		"svgo": "4.1.0",
 		"tailwindcss": "4.3.5",
 		"tailwindcss-motion": "1.1.1",
