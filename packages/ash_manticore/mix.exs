@@ -28,7 +28,7 @@ defmodule AshManticore.MixProject do
   defp deps do
     [
       {:ash, "~> 3.0"},
-      {:ash_sql, "~> 0.8"},
+      {:ash_sql, "~> 0.9"},
       {:ecto_sql, "~> 3.13"},
       {:myxql, "~> 0.8"},
       {:ex_doc, "== 0.40.5", only: :dev, runtime: false}
