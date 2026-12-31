@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
 import { ButtonLink } from "~/components/button";
+import { useHydrated } from "~/hooks/use-hydrated";
 import { useOptionalSession } from "~/hooks/use-session";
 import { urls } from "~/urls";
 
@@ -25,8 +26,10 @@ export const CallToActionGuest: FC<{ className?: string }> = ({ className }) => 
 export const CallToAction: FC<{ className?: string }> = ({ className }) => {
 	const { t } = useTranslation();
 	const session = useOptionalSession();
+	// Often here before the page hydrates, and this page was prerendered for a guest.
+	const hydrated = useHydrated();
 
-	if (session) return (
+	if (session && hydrated) return (
 		<div className={twMerge("gap-2", className)}>
 			<SqueakyFlitty>
 				<ButtonLink className="isolate" href={urls.discover("dates")}>
