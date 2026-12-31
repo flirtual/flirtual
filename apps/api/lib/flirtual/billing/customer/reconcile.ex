@@ -7,7 +7,9 @@ defmodule Flirtual.Billing.Customer.Reconcile do
   """
   use Ash.Resource.ManualUpdate
 
-  alias Flirtual.Billing.{Chargebee, Entitlement, Reconciliation, RevenueCat}
+  require Ash.Query
+
+  alias Flirtual.Billing.{Chargebee, Customer, Entitlement, Reconciliation, RevenueCat}
 
   @backoff [30, 90, 300, 900, 1800, 3600, 7200]
 
@@ -26,6 +28,13 @@ defmodule Flirtual.Billing.Customer.Reconcile do
   end
 
   defp write(customer, stores, reported, reconciled_at) do
+    # The customer, because before a first purchase there is no entitlement to lock. Unlike
+    # `:for_update`, this lets rows that reference the user be added meanwhile.
+    Customer
+    |> Ash.Query.filter(id == ^customer.id)
+    |> Ash.Query.lock("FOR NO KEY UPDATE")
+    |> Ash.read_one!(authorize?: false)
+
     entitlements =
       Entitlement
       |> Ash.Query.for_read(:by_user, %{user_id: customer.id})
