@@ -42,6 +42,43 @@ describe("recovery", () => {
 	});
 });
 
+describe("recovering an interrupted upload", () => {
+	const picture = {
+		id: "a",
+		name: "a.png",
+		type: "image/png",
+		size: 4,
+		data: null,
+		isRestored: true,
+		meta: { name: "a.png" },
+		progress: { uploadStarted: 1, uploadComplete: false, percentage: 50, bytesUploaded: 2, bytesTotal: 4 },
+		tus: { uploadUrl: "https://uploads.test/old" }
+	};
+
+	it("prepares the picture again before sending it", async () => {
+		localStorage.setItem("uppyState:interrupted", JSON.stringify({
+			expires: Date.now() + 60_000,
+			metadata: { currentUploads: { old: { fileIDs: ["a"], step: 1, result: {} } }, files: { a: picture } }
+		}));
+
+		const steps: Array<string> = [];
+		const uppy = new Uppy({ id: "interrupted" });
+		uppy.addPreProcessor(async (ids) => void steps.push(...ids.map((id) => `prepare ${id}`)));
+		uppy.addUploader(async (ids) => void steps.push(...ids.map((id) => `send ${id}`)));
+		uppy.use(Recovery, {});
+		// Uppy's status bar does this.
+		uppy.on("upload", () => {
+			if (uppy.getState().recoveredState) uppy.emit("restore-confirmed");
+		});
+
+		await uppy.upload();
+
+		expect(steps).toEqual(["prepare a", "send a"]);
+		expect(uppy.getFile("a").tus).toBeUndefined();
+		uppy.destroy();
+	});
+});
+
 describe("resumable upload", () => {
 	it("stops an upload without asking the server to delete it", () => {
 		const uppy = new Uppy().use(ResumableUpload, { endpoint: "https://uploads.test" });
