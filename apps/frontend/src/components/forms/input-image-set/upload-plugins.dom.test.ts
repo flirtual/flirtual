@@ -55,4 +55,70 @@ describe("resumable upload", () => {
 		expect(plugin.uploaders.a).toBeNull();
 		uppy.destroy();
 	});
+
+	// Answers like our upload server: once it has a whole file, it only remembers its size.
+	function uploadServer({ forget }: { forget: "finished" | "unfinished" }) {
+		const requests: Array<string> = [];
+		let finished = false;
+
+		const answer = (method: string): [number, Record<string, string>] => {
+			if (method === "POST") return [201, { Location: "https://uploads.test/a" }];
+			if (method === "HEAD") return finished ? [200, { "Upload-Offset": "1", "Upload-Length": "1" }] : [404, {}];
+			if (requests.filter((sent) => sent === "PATCH").length === 1) {
+				finished = forget === "finished";
+				return [404, {}];
+			}
+			return [204, { "Upload-Offset": "1" }];
+		};
+
+		const httpStack = {
+			getName: () => "test",
+			createRequest: (method: string, url: string) => ({
+				getMethod: () => method,
+				getURL: () => url,
+				setHeader: () => {},
+				getHeader: () => null,
+				setProgressHandler: () => {},
+				getUnderlyingObject: () => ({}),
+				abort: async () => {},
+				send: async () => {
+					requests.push(method);
+					const [status, headers] = answer(method);
+					return {
+						getStatus: () => status,
+						getHeader: (name: string) => headers[name],
+						getBody: () => "",
+						getUnderlyingObject: () => ({})
+					};
+				}
+			})
+		};
+
+		// Without a browser, tus only reads Node's own files.
+		const fileReader = {
+			openFile: async () => ({ size: 1, slice: async () => ({ value: new Blob(["a"]), done: true }), close: () => {} })
+		};
+
+		return { requests, options: { httpStack, fileReader } };
+	}
+
+	it.each([
+		{ forget: "finished", requests: ["POST", "PATCH", "HEAD"] },
+		{ forget: "unfinished", requests: ["POST", "PATCH", "HEAD", "POST", "PATCH"] }
+	] as const)("recovers when the server forgets an upload that was $forget", async ({ forget, requests }) => {
+		const server = uploadServer({ forget });
+		const uppy = new Uppy().use(ResumableUpload, {
+			endpoint: "https://uploads.test",
+			retryDelays: [0],
+			...server.options
+		} as any);
+		const id = addPicture(uppy);
+
+		const result = await uppy.upload();
+
+		expect(result?.failed).toEqual([]);
+		expect(result?.successful?.map((file) => file.id)).toEqual([id]);
+		expect(server.requests).toEqual(requests);
+		uppy.destroy();
+	});
 });
