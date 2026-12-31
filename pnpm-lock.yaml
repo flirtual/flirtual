@@ -380,8 +380,8 @@ importers:
         specifier: ^8.2.0
         version: 8.2.0(@capacitor/core@8.7.2)
       '@capawesome/capacitor-age-signals':
-        specifier: ^0.5.1
-        version: 0.5.2(@capacitor/core@8.7.2)
+        specifier: ^0.6.0
+        version: 0.6.0(@capacitor/core@8.7.2)
       '@capawesome/capacitor-app-update':
         specifier: ^8.1.1
         version: 8.1.1(@capacitor/core@8.7.2)
@@ -449,8 +449,8 @@ importers:
         specifier: ^8.2.0
         version: 8.5.5(@typescript/typescript6@6.0.2)(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@10.2.2)
       '@revenuecat/purchases-capacitor':
-        specifier: 15.2.0
-        version: 15.2.0(@capacitor/core@8.7.2)
+        specifier: 15.5.2
+        version: 15.5.2(@capacitor/core@8.7.2)
       '@sableclient/twemoji-font':
         specifier: 1.0.4
         version: 1.0.4
@@ -537,7 +537,7 @@ importers:
         version: 2.0.5
       capacitor-native-settings:
         specifier: ^8.1.0
-        version: 8.2.0(@capacitor/core@8.7.2)
+        version: 8.2.1(@capacitor/core@8.7.2)
       core-js:
         specifier: ^3.49.0
         version: 3.52.0
@@ -657,8 +657,8 @@ importers:
         specifier: 'catalog:'
         version: 3.2.1-canary.1(aa9189626558815bb75f756b43f8c291)
       '@capacitor/cli':
-        specifier: 8.6.3
-        version: 8.6.3(supports-color@10.2.2)
+        specifier: 8.7.2
+        version: 8.7.2(supports-color@10.2.2)
       '@cloudflare/vitest-plugin':
         specifier: 'catalog:'
         version: 1.13.2(@types/node@26.6.12)(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))
@@ -1527,8 +1527,8 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capacitor/cli@8.6.3':
-    resolution: {integrity: sha512-HBZ5mb9CNv5TzEW+vjB3aWKi7JIZRb7ExxsVaH/OLd19qXlarWxc2vUXAKtM6Zl2LmTb/rX8hN1q1BvwO7gb7w==}
+  '@capacitor/cli@8.7.2':
+    resolution: {integrity: sha512-mLRyzNS5lCsg7IygoxKryRSHniGs77Uw2UurXc63cve95oNfmba6KlMAfxY847VhIB96XQfuEZ6TRFhD6izreg==}
     engines: {node: '>=22.0.0'}
     hasBin: true
 
@@ -1598,10 +1598,10 @@ packages:
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@capawesome/capacitor-age-signals@0.5.2':
-    resolution: {integrity: sha512-ZP3Yhg7x71p1pKE7Tl9aVOHkvV4cZssF7gNfYm/5Jj/9ULeWPrwpJbp3KbmmRRNlxaNb2JJkz8a3QyldOEGd7w==}
+  '@capawesome/capacitor-age-signals@0.6.0':
+    resolution: {integrity: sha512-kPCiQvHYmGmidwS3qyZf5pfvU3WRwBqLBC/psr24JScWgnrbEn8fVOVw/KsVouwZCaVyNrLtTqkuz+s7nRe7sA==}
     peerDependencies:
-      '@capacitor/core': '>=8.0.0'
+      '@capacitor/core': '>=9.0.0'
 
   '@capawesome/capacitor-app-update@8.1.1':
     resolution: {integrity: sha512-1TzM4hMN4wgCDu3O0UhaIIoVspUFNfNJ+q+K/EKSQRKkfCbG79S1Fn/sXwMdtMO1Me55LQxdjw1I9rctFtKBOQ==}
@@ -2466,10 +2466,6 @@ packages:
   '@ionic/utils-terminal@2.3.5':
     resolution: {integrity: sha512-3cKScz9Jx2/Pr9ijj1OzGlBDfcmx7OMVBt4+P1uRR0SSW4cm1/y3Mo4OY3lfkuaYifMNBW8Wz6lQHbs1bihr7A==}
     engines: {node: '>=16.0.0'}
-
-  '@isaacs/fs-minipass@4.0.1':
-    resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
-    engines: {node: '>=18.0.0'}
 
   '@isaacs/nonrecursive-glob-match@1.1.11':
     resolution: {integrity: sha512-sOusAQgGncjOTVw+B4F9fZOiyW4Azu+iMCg7zGOSCCUE6G3NgYL7FITkl2vb1sKbSTbZq+7vbd9OYqcGi4ls2g==}
@@ -4142,13 +4138,13 @@ packages:
   '@remix-run/route-pattern@0.22.1':
     resolution: {integrity: sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==}
 
-  '@revenuecat/purchases-capacitor@15.2.0':
-    resolution: {integrity: sha512-dX8WEbqPToxdHwsd4rBDokIg7w2odC9jXirdCCgRvtk8oVr19W1Iub+QCeDfrbcvpVfHoAGRJrl6TiZbjcGpNQ==}
+  '@revenuecat/purchases-capacitor@15.5.2':
+    resolution: {integrity: sha512-G8rlpc+KU23flwEJsi0E26YX8INSEe1pWz5VgHtMKVc9xBngQhNHzg/3v/hokPPO/ynLMH6Czxx3AJyv9dxKHg==}
     peerDependencies:
       '@capacitor/core': '>=8.0.0'
 
-  '@revenuecat/purchases-typescript-internal-esm@21.7.0':
-    resolution: {integrity: sha512-1FSefT7akQa1rn1RgWPVo3tW/YPHklzb3zoWS8L2ijm22hNBlVJPdzrnI23d2NIBNz49ELUFR+aRy0w3wwGadw==}
+  '@revenuecat/purchases-typescript-internal-esm@22.4.0':
+    resolution: {integrity: sha512-dmcyhpLNb48aoDHtGSUSdk0QFviY5G/xbPt/fGLidEZ6FO3g208JcvcDPl6hMBX8RpClT8Cm0e+G/kH30wJTaw==}
 
   '@rolldown/binding-android-arm-eabi@1.6.0':
     resolution: {integrity: sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w==}
@@ -5528,8 +5524,8 @@ packages:
   caniuse-lite@1.0.30001835:
     resolution: {integrity: sha512-IG9v1v4TDMba/t3JZ1D1z1N+t2WIkFg3OnHbYwKR0tgbFbDK86BjYKUF1tPV4AzSESzvrSEDCPHvNs6oL5oyww==}
 
-  capacitor-native-settings@8.2.0:
-    resolution: {integrity: sha512-jqklDll5YFvPpt2SI+wa+oMy0ykvWESSclDMhSI/t1TvJDnomATa7Iz0eE219DY/6pJxRhI7+8RYE0ePtAYxAw==}
+  capacitor-native-settings@8.2.1:
+    resolution: {integrity: sha512-3Gbgqixa+mgpN0+nUHQH/MqEYknBDQX5NitvrPCDZCP7AfCMcwWnp0b8LLbzch0TqGD6CjoF4RuEJmCUv5ehjA==}
     peerDependencies:
       '@capacitor/core': '>=8.0.2'
 
@@ -5566,10 +5562,6 @@ packages:
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
-
-  chownr@3.0.0:
-    resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
-    engines: {node: '>=18'}
 
   ci-info@4.5.0:
     resolution: {integrity: sha512-d1uM8k5UZEyPza1n/MG3ko8nKupKN0KJpFsipgPcgaCCvV+IqIfJ+NzTjetlLM+UcXZx3+cLrNr76+eAO7G1Mw==}
@@ -7366,10 +7358,6 @@ packages:
     resolution: {integrity: sha512-tEBHqDnIoM/1rXME1zgka9g6Q2lcoCkxHLuc7ODJ5BxbP5d4c2Z5cGgtXAku59200Cx7diuHTOYfSBD8n6mm8A==}
     engines: {node: '>=16 || 14 >=14.17'}
 
-  minizlib@3.1.0:
-    resolution: {integrity: sha512-KZxYo1BUkWD2TVFLr0MQoM8vUUigWD3LlD83a/75BqC+4qE0Hb1Vo5v1FgcfaNXvfXzr+5EhQ6ing/CaBijTlw==}
-    engines: {node: '>= 18'}
-
   mlly@1.8.2:
     resolution: {integrity: sha512-d+ObxMQFmbt10sretNDytwt85VrbkhhUA/JBGm1MPaWJ65Cl4wOgLaB1NYvJSZ0Ef03MMEU/0xpPMXUIQ29UfA==}
 
@@ -8441,9 +8429,9 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tar@7.5.24:
-    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
-    engines: {node: '>=18'}
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
+    engines: {node: '>=22'}
 
   thenify-all@1.6.0:
     resolution: {integrity: sha512-RNxQH/qI8/t3thXJDwcstUO4zeqo64+Uy/+sNVRBx4Xn2OX+OZ9oP+iJnNFqplFra2ZUVeKCSa2oVWi3T4uVmA==}
@@ -9083,10 +9071,6 @@ packages:
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
 
-  yallist@5.0.0:
-    resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
-    engines: {node: '>=18'}
-
   yaml-eslint-parser@1.3.2:
     resolution: {integrity: sha512-odxVsHAkZYYglR30aPYRY4nUGJnoJ2y1ww2HDvZALo0BDETv9kWbi16J52eHs+PWRNmF4ub6nZqfVOeesOvntg==}
     engines: {node: ^14.17.0 || >=16.0.0}
@@ -9518,7 +9502,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.7.2
 
-  '@capacitor/cli@8.6.3(supports-color@10.2.2)':
+  '@capacitor/cli@8.7.2(supports-color@10.2.2)':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8(supports-color@10.2.2)
       '@ionic/utils-subprocess': 3.0.1(supports-color@10.2.2)
@@ -9534,7 +9518,7 @@ snapshots:
       prompts: 2.4.2
       rimraf: 6.1.6
       semver: 7.8.6
-      tar: 7.5.24
+      tar: 8.2.3
       tslib: 2.9.1
       xcode: 4.0.0
       xml2js: 0.6.2
@@ -9596,7 +9580,7 @@ snapshots:
     dependencies:
       '@capacitor/core': 8.7.2
 
-  '@capawesome/capacitor-age-signals@0.5.2(@capacitor/core@8.7.2)':
+  '@capawesome/capacitor-age-signals@0.6.0(@capacitor/core@8.7.2)':
     dependencies:
       '@capacitor/core': 8.7.2
 
@@ -10436,10 +10420,6 @@ snapshots:
       wrap-ansi: 7.0.0
     transitivePeerDependencies:
       - supports-color
-
-  '@isaacs/fs-minipass@4.0.1':
-    dependencies:
-      minipass: 7.1.3
 
   '@isaacs/nonrecursive-glob-match@1.1.11': {}
 
@@ -11797,12 +11777,12 @@ snapshots:
 
   '@remix-run/route-pattern@0.22.1': {}
 
-  '@revenuecat/purchases-capacitor@15.2.0(@capacitor/core@8.7.2)':
+  '@revenuecat/purchases-capacitor@15.5.2(@capacitor/core@8.7.2)':
     dependencies:
       '@capacitor/core': 8.7.2
-      '@revenuecat/purchases-typescript-internal-esm': 21.7.0
+      '@revenuecat/purchases-typescript-internal-esm': 22.4.0
 
-  '@revenuecat/purchases-typescript-internal-esm@21.7.0': {}
+  '@revenuecat/purchases-typescript-internal-esm@22.4.0': {}
 
   '@rolldown/binding-android-arm-eabi@1.6.0':
     optional: true
@@ -13262,7 +13242,7 @@ snapshots:
 
   caniuse-lite@1.0.30001835: {}
 
-  capacitor-native-settings@8.2.0(@capacitor/core@8.7.2):
+  capacitor-native-settings@8.2.1(@capacitor/core@8.7.2):
     dependencies:
       '@capacitor/core': 8.7.2
 
@@ -13300,8 +13280,6 @@ snapshots:
   chokidar@5.0.0:
     dependencies:
       readdirp: 5.1.1
-
-  chownr@3.0.0: {}
 
   ci-info@4.5.0: {}
 
@@ -15409,10 +15387,6 @@ snapshots:
 
   minipass@7.1.3: {}
 
-  minizlib@3.1.0:
-    dependencies:
-      minipass: 7.1.3
-
   mlly@1.8.2:
     dependencies:
       acorn: 8.19.2
@@ -16643,13 +16617,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tar@7.5.24:
-    dependencies:
-      '@isaacs/fs-minipass': 4.0.1
-      chownr: 3.0.0
-      minipass: 7.1.3
-      minizlib: 3.1.0
-      yallist: 5.0.0
+  tar@8.2.3: {}
 
   thenify-all@1.6.0:
     dependencies:
@@ -17261,8 +17229,6 @@ snapshots:
   y18n@5.0.8: {}
 
   yallist@3.1.1: {}
-
-  yallist@5.0.0: {}
 
   yaml-eslint-parser@1.3.2:
     dependencies:
