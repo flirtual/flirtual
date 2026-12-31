@@ -10,6 +10,7 @@ vi.stubEnv("VITE_BRAND_ASSET_DOMAIN", "flirtual.test");
 vi.stubEnv("VITE_BRAND_REPOSITORY_URL", "https://github.com/flirtual/flirtual");
 
 const { conversationsKey, queryClient } = await import("~/query");
+const { conversationKey } = await import("./use-conversations");
 const { followLastMessage } = await import("./use-talkjs");
 
 const list = conversationsKey({ started: true });
@@ -18,7 +19,7 @@ const stale = () => queryClient.getQueryState(list)?.isInvalidated;
 type LastMessage = { id: string; editedAt: number | null } | null;
 
 function openConversation() {
-	let notify: (snapshot: ConversationSnapshot) => void;
+	let notify: (snapshot: ConversationSnapshot | null) => void;
 
 	followLastMessage({
 		conversation: () => ({
@@ -29,7 +30,8 @@ function openConversation() {
 		})
 	} as unknown as TalkSession, "conversation");
 
-	return (lastMessage: LastMessage, readUntil = 0) => notify({ lastMessage, readUntil } as ConversationSnapshot);
+	const update = (lastMessage: LastMessage, readUntil = 0) => notify({ lastMessage, readUntil } as ConversationSnapshot);
+	return Object.assign(update, { remove: () => notify(null) });
 }
 
 beforeEach(() => void queryClient.setQueryData(list, { pages: [], pageParams: [] }));
@@ -52,4 +54,17 @@ it("leaves the lists alone when only the read position moves", () => {
 	update({ id: "first", editedAt: null }, 1);
 	update({ id: "first", editedAt: null }, 2);
 	expect(stale()).toBe(false);
+});
+
+// Bug: an unmatch left the open chat loading forever.
+it("checks the open conversation again once they're no longer in it", () => {
+	const open = conversationKey("conversation");
+	queryClient.setQueryData(open, { id: "conversation" });
+
+	const update = openConversation();
+	update({ id: "first", editedAt: null });
+	expect(queryClient.getQueryState(open)?.isInvalidated).toBe(false);
+
+	update.remove();
+	expect(queryClient.getQueryState(open)?.isInvalidated).toBe(true);
 });

@@ -16,6 +16,7 @@ import { talkjsAppId } from "~/const";
 import { conversationsKey, invalidate, queryClient, sessionFetcher, sessionKey } from "~/query";
 import { emptyArray } from "~/utilities";
 
+import { conversationKey } from "./use-conversations";
 import { useOptionalSession } from "./use-session";
 import { UnreadConversationContext } from "./use-unread-conversations";
 import type { UnreadConversation } from "./use-unread-conversations";
@@ -67,6 +68,9 @@ export function followLastMessage(session: TalkSession, conversationId: string) 
 	let previous: string | undefined;
 
 	const subscription = session.conversation(conversationId).subscribe((conversation) => {
+		// They've left it, or the match is over, so the open chat has to close.
+		if (!conversation) void invalidate({ queryKey: conversationKey(conversationId) });
+
 		const message = conversation?.lastMessage;
 		const current = message ? `${message.id} ${message.editedAt}` : "none";
 
