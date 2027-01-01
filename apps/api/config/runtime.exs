@@ -537,7 +537,8 @@ if sentry_dsn do
     integrations: [
       oban: [
         capture_errors: true,
-        cron: [enabled: true]
+        # Anything else stops now and then, and Sentry would report its jobs as missed.
+        cron: [enabled: environment_name == :production]
       ]
     ]
 
