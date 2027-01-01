@@ -144,7 +144,11 @@ export function createUploader({ type, native, apple, t, onUpload, onError, onVi
 		catch (reason) {
 			captureException(reason, {
 				tags: { stage: "detachFromDisk" },
-				extra: { type: file.type, size: file.size }
+				extra: {
+					type: file.type,
+					size: file.size,
+					lastModified: file.data instanceof File ? new Date(file.data.lastModified).toISOString() : undefined
+				}
 			});
 
 			// Every later step reads it again and would fail the same way.
