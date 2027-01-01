@@ -158,7 +158,7 @@ config :logger, :console,
 
 config :logger,
   handle_otp_reports: true,
-  handle_sasl_reports: true
+  handle_sasl_reports: false
 
 config :phoenix,
   # Use Jason for JSON parsing in Phoenix
