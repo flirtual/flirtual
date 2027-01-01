@@ -1,5 +1,4 @@
 import { Search } from "lucide-react";
-import { Suspense } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
@@ -15,6 +14,7 @@ import { urls } from "~/urls";
 
 import { KindIcon } from "./kind-icon";
 import { LoadFailed } from "./load-failed";
+import { WhenNearby } from "./when-nearby";
 
 // As many as fit across a phone.
 const rowFits = 4;
@@ -98,9 +98,14 @@ export const NewMatchesRow: FC<{
 								{pending
 									? Array.from({ length: rowFits }, (_, index) => <MatchFaceSkeleton key={index} />)
 									: conversations.map((conversation) => (
-											<Suspense key={conversation.id} fallback={<MatchFaceSkeleton />}>
+											<WhenNearby
+												key={conversation.id}
+												fallback={<MatchFaceSkeleton />}
+												reach="inset-y-0 right-0 -left-40"
+												userId={conversation.userId}
+											>
 												<MatchFace {...conversation} active={activeConversationId === conversation.id} />
-											</Suspense>
+											</WhenNearby>
 										))}
 								{browses && (
 									<Link

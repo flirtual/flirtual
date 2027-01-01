@@ -1,5 +1,5 @@
 import { CheckCheck, Loader2 } from "lucide-react";
-import { Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
@@ -20,6 +20,7 @@ import {
 import { LoadFailed } from "./load-failed";
 import { NewMatchesRow } from "./new-matches";
 import { NoMatches } from "./no-matches";
+import { WhenNearby } from "./when-nearby";
 
 export interface ConversationAsideProps {
 	activeConversationId?: string;
@@ -117,15 +118,17 @@ const Lists: FC<{ activeConversationId?: string }> = ({ activeConversationId }) 
 				<p className="px-4 text-pretty text-black-60 dark:text-white-40">{t("no_conversations")}</p>
 			)}
 			{started.conversations.map((conversation) => (
-				<Suspense
+				<WhenNearby
 					key={conversation.id}
 					fallback={<ConversationListItemSkeleton />}
+					reach="inset-x-0 -top-76 bottom-0"
+					userId={conversation.userId}
 				>
 					<ConversationListItem
 						{...conversation}
 						active={activeConversationId === conversation.id}
 					/>
-				</Suspense>
+				</WhenNearby>
 			))}
 			{started.hasMore && <div className="h-px shrink-0" ref={loadMoreReference} />}
 		</>
