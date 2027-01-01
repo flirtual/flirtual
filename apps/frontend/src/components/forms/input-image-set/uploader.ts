@@ -3,7 +3,6 @@ import Compressor from "@uppy/compressor";
 import Uppy from "@uppy/core";
 import type { UppyFile } from "@uppy/core";
 import DropTarget from "@uppy/drop-target";
-import ImageEditor from "@uppy/image-editor";
 import type { TFunction } from "i18next";
 
 import { apiErrorCode, createImageUpload } from "@flirtual/api-client";
@@ -11,6 +10,7 @@ import type { ProfileImageMetadata } from "~/api/user/profile/images";
 import { vrchat } from "~/features";
 
 import { allowedFileTypes } from "./file-types";
+import PhotoEditor from "./photo-editor";
 import Recovery from "./recovery";
 import ResumableUpload from "./resumable-upload";
 import StereoMetadata from "./stereo-metadata";
@@ -144,7 +144,11 @@ export function createUploader({ type, native, apple, t, onUpload, onError, onVi
 		catch (reason) {
 			captureException(reason, {
 				tags: { stage: "detachFromDisk" },
-				extra: { type: file.type, size: file.size }
+				extra: {
+					type: file.type,
+					size: file.size,
+					lastModified: file.data instanceof File ? new Date(file.data.lastModified).toISOString() : undefined
+				}
 			});
 
 			// Every later step reads it again and would fail the same way.
@@ -203,14 +207,15 @@ export function createUploader({ type, native, apple, t, onUpload, onError, onVi
 			await process(fileIds).finally(() => each((file) => uppyInstance.emit("preprocess-complete", file)));
 		};
 
-	// First, so a late copy can't overwrite Compressor's output.
+	// First, so a late copy or crop can't overwrite Compressor's output.
 	uppyInstance.addPreProcessor(reportProgress(async (fileIds) => {
-		await Promise.all(fileIds.map((fileId) => detachedFiles.get(fileId)));
+		const crops = uppyInstance.getPlugin<PhotoEditor>("ImageEditor")?.saving;
+		await Promise.all(fileIds.flatMap((fileId) => [detachedFiles.get(fileId), crops?.get(fileId)]));
 	}));
 
 	if (type === "profile") {
 		uppyInstance
-			.use(ImageEditor, {
+			.use(PhotoEditor, {
 				actions: {
 					revert: false,
 					rotate: true,

@@ -57,9 +57,6 @@ export const Onboarding1Form: FC = () => {
 			className="flex flex-col gap-8"
 			requireChange={false}
 			onSubmit={async ({ bornAt, geolocation, ...values }) => {
-				// Not awaited: finding a location can take 30 seconds, and the browser's prompt has no time limit.
-				void applyGeolocation(geolocation).catch(toasts.addError);
-
 				await Promise.all([
 					updateUser({
 						path: { user_id: user.id },
@@ -75,6 +72,8 @@ export const Onboarding1Form: FC = () => {
 					})
 				])
 					.then(async () => {
+						void applyGeolocation(geolocation).catch(toasts.addError);
+
 						await invalidate({ queryKey: sessionKey() });
 						navigate(urls.onboarding(2));
 					})

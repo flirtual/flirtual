@@ -88,7 +88,7 @@ export function useGuest() {
 			? urls.onboarding(1)
 			: urls.discover("dates");
 
-	if (session) {
+	if (session && !searchParameters.has("token")) {
 		if (isInternalHref(next)) throwRedirect(next);
 		location.assign(next);
 	}
