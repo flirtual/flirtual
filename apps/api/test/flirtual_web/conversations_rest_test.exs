@@ -178,8 +178,11 @@ defmodule FlirtualWeb.ConversationsRestTest do
         |> put_in(["lastMessage", "createdAt"], @created_at + n)
       end
 
+    test = self()
+
     Req.Test.stub(Talkjs, fn conn ->
       query = fetch_query_params(conn).query_params
+      send(test, {:asked_for, query["limit"]})
       before = String.to_integer(query["lastMessageBefore"] || "#{@created_at + 1000}")
 
       Req.Test.json(conn, %{
@@ -201,10 +204,13 @@ defmodule FlirtualWeb.ConversationsRestTest do
 
     {first, next} = page.(%{started: true})
     assert first == ~w(c12 c11 c10 c9 c8 c7 c6 c5 c4 c3)
+    assert asked_for() == ["30", "100", "100"]
     assert page.(%{started: true, cursor: next}) == {["c2", "c1"], nil}
+    assert asked_for() == ["30"]
 
     {first, next} = page.(%{started: false})
     assert first == ~w(c162 c161 c160 c159 c158 c157 c156 c155 c154 c153)
+    assert asked_for() == ["30"]
     assert {["c152" | _], _} = page.(%{started: false, cursor: next})
   end
 
@@ -498,6 +504,8 @@ defmodule FlirtualWeb.ConversationsRestTest do
       assert request(actor, :get, "/v2/conversations?cursor=later").status == 400
     end
   end
+
+  defp asked_for, do: for({:asked_for, limit} <- drain(), do: limit)
 
   defp drain do
     receive do
