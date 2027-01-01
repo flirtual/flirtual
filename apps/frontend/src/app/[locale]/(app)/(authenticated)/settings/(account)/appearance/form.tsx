@@ -47,7 +47,14 @@ export const InputColor: FC<{ value: string; onChange: Dispatch<string> }> = ({ 
 				<HexColorInput
 					className="w-full border-none bg-transparent px-4 py-2 font-mono uppercase caret-theme-2 placeholder:text-black-20 focus:ring-0 focus:outline-hidden disabled:text-black-20 dark:placeholder:text-white-50 dark:disabled:text-white-50"
 					color={value}
-					onChange={onChange}
+					onBlur={({ currentTarget }) => {
+						const short = /^([\da-f])([\da-f])([\da-f])$/i.exec(currentTarget.value);
+						if (short) onChange(`#${short.slice(1).map((digit) => digit + digit).join("")}`);
+					}}
+					onChange={(newColor) => {
+						// Three digits are also a colour, but may be the start of a longer one: wait for blur.
+						if (newColor.length === 7) onChange(newColor);
+					}}
 				/>
 				{value && (
 					<button
