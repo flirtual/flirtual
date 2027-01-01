@@ -12,6 +12,17 @@ defmodule FlirtualWeb.Endpoint do
 
   use Sentry.PlugCapture
 
+  def report_once(%Sentry.Event{source: :plug} = event) do
+    Process.put(:crash_reported, true)
+    event
+  end
+
+  def report_once(%Sentry.Event{source: :logger} = event) do
+    if !Process.get(:crash_reported), do: event
+  end
+
+  def report_once(event), do: event
+
   plug FlirtualWeb.ClientIp
 
   if Code.ensure_loaded?(Tidewave) do
