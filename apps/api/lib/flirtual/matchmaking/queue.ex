@@ -223,8 +223,13 @@ defmodule Flirtual.Matchmaking.Queue do
     end
 
     from Flirtual.Profiles.Signals do
-      on :filters_changed, :refresh, batch?: true, delivery: {AshOban.Signals, queue: :default}
-      on :matching_changed, :recompute, batch?: true, delivery: {AshOban.Signals, queue: :default}
+      on :filters_changed, :refresh,
+        batch?: true,
+        delivery: {AshOban.Signals, queue: :default, unique: false}
+
+      on :matching_changed, :recompute,
+        batch?: true,
+        delivery: {AshOban.Signals, queue: :default, unique: false}
     end
   end
 end

@@ -184,12 +184,12 @@ defmodule Flirtual.Search.Profile do
     from Flirtual.Accounts.Signals do
       on :user_changed, :sync,
         batch?: true,
-        delivery: {AshOban.Signals, queue: :default}
+        delivery: {AshOban.Signals, queue: :default, unique: false}
 
       on :user_returned, :sync_activity,
         action: :sync,
         batch?: true,
-        delivery: {AshOban.Signals, queue: :default}
+        delivery: {AshOban.Signals, queue: :default, unique: false}
     end
   end
 

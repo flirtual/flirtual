@@ -45,8 +45,13 @@ defmodule Flirtual.Accounts.ThirdPartySync do
 
   signals_in do
     from Flirtual.Accounts.Signals do
-      on :user_changed, :sync_listmonk, batch?: true, delivery: {AshOban.Signals, queue: :default}
-      on :user_changed, :sync_talkjs, batch?: true, delivery: {AshOban.Signals, queue: :default}
+      on :user_changed, :sync_listmonk,
+        batch?: true,
+        delivery: {AshOban.Signals, queue: :default, unique: false}
+
+      on :user_changed, :sync_talkjs,
+        batch?: true,
+        delivery: {AshOban.Signals, queue: :default, unique: false}
     end
   end
 
