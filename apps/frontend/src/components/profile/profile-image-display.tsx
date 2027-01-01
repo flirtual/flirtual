@@ -48,6 +48,7 @@ export interface ProfileImageDisplayProps {
 
 interface SingleImageProps {
 	image: ProfileImage;
+	own: boolean;
 	className?: string;
 	priority?: boolean;
 	large?: boolean;
@@ -90,7 +91,7 @@ function reverseSearch(url: string) {
 }
 
 const SingleImage: React.FC<SingleImageProps> = (props) => {
-	const { className, image, large = false, priority = false } = props;
+	const { className, image, own, large = false, priority = false } = props;
 	const narrow = useBreakpoint("narrow");
 	const full = large || narrow;
 
@@ -99,6 +100,7 @@ const SingleImage: React.FC<SingleImageProps> = (props) => {
 			alt=""
 			blurHash={image.blur_hash ?? undefined}
 			className={twMerge(className, large && "bg-black-90 object-contain")}
+			data-sensitive={!own || undefined}
 			height={full ? undefined : 512}
 			priority={priority}
 			src={urls.image(image, full ? "full" : "profile")}
@@ -150,12 +152,12 @@ export const ImageToolbar: React.FC<{
 						<Trans
 							components={{
 								name: (
-									<InlineLink className="text-white-10 underline" href={urls.vrchatProfile(image.author_id)}>
+									<InlineLink data-sensitive className="text-white-10 underline" href={urls.vrchatProfile(image.author_id)}>
 										{image.author_name || image.author_id}
 									</InlineLink>
 								),
 								world: (
-									<InlineLink className="text-white-10 underline" href={urls.vrchatWorld(image.world_id)}>
+									<InlineLink data-sensitive className="text-white-10 underline" href={urls.vrchatWorld(image.world_id)}>
 										{image.world_name || "_"}
 									</InlineLink>
 								)
@@ -278,6 +280,7 @@ export const ProfileImageDisplay: React.FC<ProfileImageDisplayProps> = ({
 	const firstImageId = images[0]?.id;
 	const [expandedImage, setExpandedImage] = useState(false);
 	const session = useOptionalSession();
+	const own = session?.user.id === user.id;
 	const dialogs = useDialog();
 	const { t } = useTranslation();
 
@@ -371,6 +374,7 @@ export const ProfileImageDisplay: React.FC<ProfileImageDisplayProps> = ({
 										image.id === imageId ? "opacity-100" : "absolute opacity-0"
 									)}
 									image={image}
+									own={own}
 									priority={imageIndex === 0}
 								/>
 							))
@@ -417,6 +421,7 @@ export const ProfileImageDisplay: React.FC<ProfileImageDisplayProps> = ({
 										priority
 										className="relative! aspect-auto size-auto! max-h-[80vh] min-h-0 shrink object-cover touch-callout-default"
 										image={currentImage}
+										own={own}
 									/>
 									{vrchat && currentImage.world_id && (
 										<div className="absolute right-[calc(0.5rem+var(--safe-area-inset-right,0rem))] bottom-2 z-20 flex items-center gap-2 rounded-full bg-black-70/80 px-2 pt-1 pb-[3px] text-xs text-white-20 opacity-80 shadow-brand-1 transition-opacity hover:opacity-100 desktop:right-4 desktop:bottom-4 desktop:gap-4 desktop:pt-2 desktop:pr-3.5 desktop:pb-1.5 desktop:pl-3 desktop:text-sm">
@@ -426,7 +431,7 @@ export const ProfileImageDisplay: React.FC<ProfileImageDisplayProps> = ({
 												href={urls.vrchatWorld(currentImage.world_id)}
 											>
 												<VRChatIcon className="size-3.5 desktop:size-4" />
-												<span className="max-w-56 truncate desktop:max-w-80 desktop:pb-0">{currentImage.world_name || "_"}</span>
+												<span data-sensitive className="max-w-56 truncate desktop:max-w-80 desktop:pb-0">{currentImage.world_name || "_"}</span>
 											</InlineLink>
 											{canSearchWorld && (
 												<button

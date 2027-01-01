@@ -14,6 +14,7 @@ export interface PillProps extends RefAttributes<HTMLElement>, PropsWithChildren
 	href?: string;
 	hocusable?: boolean;
 	small?: boolean;
+	"data-sensitive"?: boolean;
 	className?: string;
 	onClick?: MouseEventHandler<HTMLElement>;
 }
@@ -25,6 +26,7 @@ export function Pill(props: PillProps) {
 		hocusable = true,
 		small = false,
 		href,
+		"data-sensitive": sensitive,
 		className,
 		children,
 		onClick,
@@ -57,16 +59,17 @@ export function Pill(props: PillProps) {
 				onPointerLeave={() => setHocused(false)}
 			>
 				{Icon && <Icon className="h-4" />}
-				<m.div
+				<m.span
 					animate={
 						href && hocused ? { marginRight: "1.5rem" } : { marginRight: 0 }
 					}
 					className="flex items-center gap-2"
+					data-sensitive={sensitive}
 					initial={{ marginRight: 0 }}
 					transition={{ type: "tween" }}
 				>
 					{children}
-				</m.div>
+				</m.span>
 				{href && hocused && (
 					<m.div
 						animate={{ opacity: 1 }}

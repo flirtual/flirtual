@@ -165,7 +165,7 @@ export const ProfileDropdownModerateSubmenu: FC<
 										This action cannot be undone. This action will permanently
 										delete the account
 										{" "}
-										<InlineLink href={urls.profile(user)}>
+										<InlineLink data-sensitive href={urls.profile(user)}>
 											{user.profile.display_name || t("unnamed_user")}
 										</InlineLink>
 										{" "}

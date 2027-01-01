@@ -660,6 +660,7 @@ const EntryImages: FC<{ images: Array<EntryImage>; small?: boolean }> = ({ image
 									</div>
 								)}
 								<Image
+									data-sensitive
 									alt=""
 									className="relative mx-auto max-h-[80vh] w-auto object-contain touch-callout-default"
 									src={current.full}

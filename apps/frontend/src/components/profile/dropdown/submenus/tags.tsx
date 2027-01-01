@@ -24,7 +24,7 @@ export const ProfileDropdownTagsSubmenu: FC<
 	return (
 		<DropdownMenuSub>
 			{children}
-			<DropdownMenuSubContent>
+			<DropdownMenuSubContent data-sensitive>
 				<DropdownMenuLabel>Profile tags</DropdownMenuLabel>
 				<DropdownMenuSeparator />
 				{userTags.map((tag) => {

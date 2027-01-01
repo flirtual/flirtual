@@ -78,6 +78,7 @@ export function PillEntryList<T extends EntryText, Key extends QueryKey>({
 						<TooltipTrigger asChild>
 							<div>
 								<Pill
+									data-sensitive
 									className={twMerge(
 										"vision:bg-white-30/70",
 										links.length > 0
@@ -92,7 +93,7 @@ export function PillEntryList<T extends EntryText, Key extends QueryKey>({
 							</div>
 						</TooltipTrigger>
 						{(definition || definitionLink) && (
-							<TooltipContent>
+							<TooltipContent data-sensitive>
 								{definition}
 								{" "}
 								{definitionLink && (

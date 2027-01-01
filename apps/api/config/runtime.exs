@@ -534,6 +534,7 @@ if sentry_dsn do
     release: version,
     traces_sample_rate: traces_sample_rate,
     logs: [level: if(enable_logs?, do: :info)],
+    before_send: {FlirtualWeb.Endpoint, :report_once},
     integrations: [
       oban: [
         capture_errors: true,

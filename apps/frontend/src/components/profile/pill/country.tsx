@@ -41,6 +41,7 @@ export const CountryPill: FC<CountryPillProps> = ({
 
 	return (
 		<Pill
+			data-sensitive
 			small
 			className={twMerge(
 				"shrink-0 py-0",

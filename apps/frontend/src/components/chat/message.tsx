@@ -74,6 +74,7 @@ const ReactionPickerButton: FC<{ className: string; onPick: (emoji: string) => v
 			</PopoverTrigger>
 			<PopoverContent
 				data-chat-popover
+				data-sensitive
 				className="h-[min(320px,var(--radix-popover-content-available-height))] w-[min(352px,calc(100vw-1rem))] overflow-hidden rounded-2xl shadow-brand-1"
 				sideOffset={4}
 				onOpenAutoFocus={(event) => event.preventDefault()}
@@ -135,7 +136,7 @@ const ReactionButton: FC<{ reaction: ChatReaction; disabled: boolean; onToggle: 
 					{userIds.length > 1 && <span className="p-1 text-[0.85rem]">{userIds.length}</span>}
 				</button>
 			</TooltipTrigger>
-			<TooltipContent className="max-w-60 text-sm">{nameList}</TooltipContent>
+			<TooltipContent data-sensitive className="max-w-60 text-sm">{nameList}</TooltipContent>
 		</Tooltip>
 	);
 };

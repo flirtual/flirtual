@@ -52,7 +52,7 @@ export const ModerationMessageDialog: FC = withSuspense(() => {
 					.catch(toasts.addError);
 			}}
 		>
-			{session.user.moderator_message}
+			<span data-sensitive>{session.user.moderator_message}</span>
 		</TrustAndSafetyDialog>
 	);
 });

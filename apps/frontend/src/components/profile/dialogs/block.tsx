@@ -6,6 +6,7 @@ import { blockUserMutation } from "@flirtual/api-client/react-query";
 import type { User } from "~/api/user";
 import { Button } from "~/components/button";
 import { DialogFooter } from "~/components/dialog/dialog";
+import { SensitiveText } from "~/components/sensitive-text";
 import { invalidateMatch, invalidateQueues } from "~/hooks/use-queue";
 import { useToast } from "~/hooks/use-toast";
 
@@ -28,7 +29,10 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 
 	const { isPending, mutate: block } = useMutation({
 		...blockUserMutation(),
-		onSuccess: () => toasts.add(t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })),
+		onSuccess: () => toasts.add({
+			children: <SensitiveText i18nKey="blocked_name" sensitive={{ name: user.profile.display_name || t("unnamed_user") }} />,
+			value: t("blocked_name", { name: user.profile.display_name || t("unnamed_user") })
+		}),
 		onError: toasts.addError,
 		onSettled: () => {
 			window.scrollTo({ top: 0, behavior: "smooth" });
@@ -46,9 +50,7 @@ export const BlockDialog: FC<PropsWithChildren<{ user: User }>> = ({
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
-						{t("block_name", {
-							name: user.profile.display_name || user.profile.slug
-						})}
+						<SensitiveText i18nKey="block_name" sensitive={{ name: user.profile.display_name || user.profile.slug }} />
 					</AlertDialogTitle>
 				</AlertDialogHeader>
 				<AlertDialogDescription>{t("block_confirm_description")}</AlertDialogDescription>

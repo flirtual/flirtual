@@ -54,6 +54,8 @@ export const UserThumbnail: FC<UserThumbnailProps> = ({ className, ...props }) =
 	);
 };
 
+const replayPlaceholder = "bg-brand-gradient";
+
 export type UserImageProps = { src?: string; blurHash?: string } & Omit<ImageProps, "src">;
 
 export const UserImage: React.FC<UserImageProps> = ({ src, blurHash, ...props }) => {
@@ -100,11 +102,11 @@ export const UserImage: React.FC<UserImageProps> = ({ src, blurHash, ...props })
 		<Image
 			{...props}
 			suppressHydrationWarning
-			className={twMerge(
+			className={`${replayPlaceholder} ${twMerge(
 				"aspect-square shrink-0 bg-cover bg-center bg-no-repeat object-cover text-transparent",
 				!loaded && "bg-black-30/25",
 				props.className
-			)}
+			)}`}
 			style={{
 				backgroundImage: background ? `url(${background})` : "none",
 				...props.style

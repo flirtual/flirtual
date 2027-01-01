@@ -1,5 +1,4 @@
 import { Search } from "lucide-react";
-import { Suspense } from "react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
@@ -15,6 +14,7 @@ import { urls } from "~/urls";
 
 import { KindIcon } from "./kind-icon";
 import { LoadFailed } from "./load-failed";
+import { WhenNearby } from "./when-nearby";
 
 // As many as fit across a phone.
 const rowFits = 4;
@@ -46,6 +46,7 @@ const MatchFace: FC<{ active: boolean } & Conversation> = ({ id, kind, userId, i
 						/>
 					)}
 					<UserAvatar
+						data-sensitive
 						className="absolute inset-1.25 size-15.5 rounded-full"
 						height={62}
 						user={user}
@@ -56,7 +57,7 @@ const MatchFace: FC<{ active: boolean } & Conversation> = ({ id, kind, userId, i
 				<KindIcon className="-right-0.5 -bottom-0.5" kind={kind} />
 			</div>
 			<span
-				data-mask
+				data-sensitive
 				className={twMerge("max-w-full truncate text-[0.8125rem] leading-4.5", unopened && "font-bold", active && "text-theme-2")}
 			>
 				{user.profile.display_name || t("unnamed_user")}
@@ -98,9 +99,14 @@ export const NewMatchesRow: FC<{
 								{pending
 									? Array.from({ length: rowFits }, (_, index) => <MatchFaceSkeleton key={index} />)
 									: conversations.map((conversation) => (
-											<Suspense key={conversation.id} fallback={<MatchFaceSkeleton />}>
+											<WhenNearby
+												key={conversation.id}
+												fallback={<MatchFaceSkeleton />}
+												reach="inset-y-0 right-0 -left-40"
+												userId={conversation.userId}
+											>
 												<MatchFace {...conversation} active={activeConversationId === conversation.id} />
-											</Suspense>
+											</WhenNearby>
 										))}
 								{browses && (
 									<Link

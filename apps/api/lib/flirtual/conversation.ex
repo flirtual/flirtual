@@ -140,6 +140,7 @@ defmodule Flirtual.Conversation do
   # TalkJS can't filter by what a conversation's last message is, so a filtered page reads
   # through full ones until it's filled, or this many requests have been made.
   @filtered_requests 5
+  @filtered_first_limit 30
   @filtered_limit 100
 
   @doc """
@@ -149,16 +150,15 @@ defmodule Flirtual.Conversation do
   """
   def list(user_id, token \\ nil, started \\ nil) do
     cursor = Cursor.decode(token)
+    limit = if is_nil(started), do: cursor.limit, else: @filtered_first_limit
 
     with {:ok, {conversations, before}} <-
-           collect(user_id, cursor.before, cursor.limit, started, @filtered_requests) do
+           collect(user_id, cursor.before, cursor.limit, started, limit, @filtered_requests) do
       {:ok, {conversations, cursor |> Cursor.next(before) |> Cursor.encode()}}
     end
   end
 
-  defp collect(user_id, before, wanted, started, requests) do
-    limit = if is_nil(started), do: wanted, else: @filtered_limit
-
+  defp collect(user_id, before, wanted, started, limit, requests) do
     with {:ok, data} <- fetch_page(user_id, before, limit) do
       matching =
         for item <- data,
@@ -184,7 +184,7 @@ defmodule Flirtual.Conversation do
           before = data |> List.last() |> position()
 
           with {:ok, {more, before}} <-
-                 collect(user_id, before, missing, started, requests - 1),
+                 collect(user_id, before, missing, started, @filtered_limit, requests - 1),
                do: {:ok, {conversations ++ more, before}}
       end
     end

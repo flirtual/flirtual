@@ -204,12 +204,12 @@ function TooltipContent({
 TooltipContent.displayName = "TooltipContent";
 
 const MinimalTooltip: React.FC<
-	React.PropsWithChildren<{ content: React.ReactNode }>
-> = ({ children, content }) => {
+	React.PropsWithChildren<{ content: React.ReactNode; "data-sensitive"?: boolean }>
+> = ({ children, content, ...props }) => {
 	return (
 		<Tooltip>
 			<TooltipTrigger asChild>{children}</TooltipTrigger>
-			<TooltipContent>{content}</TooltipContent>
+			<TooltipContent {...props}>{content}</TooltipContent>
 		</Tooltip>
 	);
 };

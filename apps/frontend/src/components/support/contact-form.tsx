@@ -38,7 +38,7 @@ const AttachmentsInput: FC<{
 							className="flex items-center gap-2 rounded-xl bg-white-40 px-4 py-2 text-sm shadow-brand-1 dark:bg-black-60"
 						>
 							<Paperclip className="size-4 shrink-0 opacity-75" />
-							<span className="min-w-0 flex-1 truncate">{file.name}</span>
+							<span data-sensitive className="min-w-0 flex-1 truncate">{file.name}</span>
 							<button
 								className="shrink-0 opacity-75 hover:opacity-100"
 								disabled={disabled}

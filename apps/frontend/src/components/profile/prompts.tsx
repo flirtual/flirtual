@@ -22,7 +22,7 @@ export const ProfilePrompts: FC<{
 					<h2 className="text-base opacity-70">
 						{promptsById[prompt]?.name || prompt}
 					</h2>
-					<p className="text-lg whitespace-pre-wrap select-children">
+					<p data-sensitive className="text-lg whitespace-pre-wrap select-children">
 						{response}
 					</p>
 				</div>

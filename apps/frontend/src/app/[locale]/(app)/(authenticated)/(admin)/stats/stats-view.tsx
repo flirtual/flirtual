@@ -176,7 +176,7 @@ const StatsContent: FC = () => {
 
 export const StatsView: FC = () => (
 	<ModelCard
-		data-block
+		data-sensitive
 		className="desktop:max-w-5xl"
 		containerProps={{ className: "gap-8" }}
 		title="Stats"

@@ -6,6 +6,7 @@ import { withSuspense } from "with-suspense";
 
 import { profileColors } from "~/colors";
 import { Html } from "~/components/html";
+import { SensitiveText } from "~/components/sensitive-text";
 import { countriesOptions, gamesOptions, gendersOptions, interestsOptions, kinksOptions, languagesOptions, platformsOptions, promptsOptions, relationshipsOptions, reportReasonsOptions, sexualitiesOptions } from "~/data";
 import { timezones, vrTags } from "~/features";
 import { usePreferences } from "~/hooks/use-preferences";
@@ -128,7 +129,6 @@ export const Profile = withSuspense(({
 			}
 			data-profile-colors={user.profile.color_1 && user.profile.color_2 ? "" : undefined}
 			{...elementProps}
-			data-mask
 			className={twMerge(
 				"-mr-(--content-inset-right,0rem) -ml-(--content-inset-left,0rem) flex w-[calc(100%+var(--content-inset-left,0rem)+var(--content-inset-right,0rem))] vision:bg-none desktop:mx-0 desktop:w-full desktop:max-w-lg desktop:rounded-3xl desktop:bg-brand-gradient desktop:p-1 desktop:shadow-brand-1",
 				className
@@ -142,6 +142,7 @@ export const Profile = withSuspense(({
 					<div className="absolute bottom-0 flex w-full flex-col gap-2 p-8 pr-[calc(2rem+var(--content-inset-right,0rem))] pl-[calc(2rem+var(--content-inset-left,0rem))] text-white-10 desktop:px-8">
 						<div className="pointer-events-auto flex w-fit items-baseline gap-4 font-montserrat">
 							<span
+								data-sensitive
 								className={twMerge(
 									"col-span-10 line-clamp-1 shrink text-4xl font-bold break-all text-shadow-brand",
 									me.tags?.includes("moderator") && "select-text"
@@ -152,7 +153,7 @@ export const Profile = withSuspense(({
 							</span>
 							{user.age && (
 								<div className="col-span-2 flex h-fit shrink-0 items-center gap-2">
-									<span className="text-3xl leading-none text-shadow-brand">
+									<span data-sensitive className="text-3xl leading-none text-shadow-brand">
 										{user.age}
 									</span>
 									{user.tags?.includes("verified") && (
@@ -214,12 +215,13 @@ export const Profile = withSuspense(({
 											copy: discordConnection
 												? (
 														<InlineLink
+															data-sensitive
 															className="underline"
 															highlight={false}
 															href={me.status === "visible" ? discordConnection.url ?? null : null}
 														/>
 													)
-												: <span />
+												: <span data-sensitive />
 										}}
 										i18nKey="discord_username"
 										values={{ name: escapeHtml(discordName) }}
@@ -246,6 +248,7 @@ export const Profile = withSuspense(({
 											components={{
 												copy: (
 													<InlineLink
+														data-sensitive
 														className="underline"
 														highlight={false}
 														href={url}
@@ -267,6 +270,7 @@ export const Profile = withSuspense(({
 										components={{
 											copy: (
 												<InlineLink
+													data-sensitive
 													className="underline"
 													highlight={false}
 													href={metaConnection.url ?? null}
@@ -292,9 +296,7 @@ export const Profile = withSuspense(({
 										)
 									: (
 											<span className="text-xl italic dark:text-white-20 vision:text-white-20">
-												{t("other_new_to_vr", {
-													name: user.profile.display_name || t("unnamed_user")
-												})}
+												<SensitiveText i18nKey="other_new_to_vr" sensitive={{ name: user.profile.display_name || t("unnamed_user") }} />
 											</span>
 										)
 							)

@@ -2,6 +2,7 @@ import type { LucideProps } from "lucide-react";
 import { Clock1, Clock2, Clock3, Clock4, Clock5, Clock6, Clock7, Clock8, Clock9, Clock10, Clock11, Clock12 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { SensitiveText } from "~/components/sensitive-text";
 import { wallClockInTimezone } from "~/date";
 import { useSession } from "~/hooks/use-session";
 import { useLocale } from "~/i18n";
@@ -57,12 +58,14 @@ export const TimeDiff: React.FC<TimeDiffProps> = ({ diff, displayName }) => {
 			<TooltipTrigger asChild>
 				<div className="pointer-events-auto flex items-center gap-2">
 					<ClockIcon className="size-4" />
-					<span className="font-montserrat font-semibold text-shadow-brand">
+					<span data-sensitive className="font-montserrat font-semibold text-shadow-brand">
 						{formattedDiff}
 					</span>
 				</div>
 			</TooltipTrigger>
-			<TooltipContent>{t("its_time_for_name", { time: formattedTime, name: displayName })}</TooltipContent>
+			<TooltipContent>
+				<SensitiveText i18nKey="its_time_for_name" sensitive={{ time: formattedTime, name: displayName }} />
+			</TooltipContent>
 		</Tooltip>
 	);
 };

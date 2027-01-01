@@ -114,7 +114,7 @@ export const WarnDialog: FC<{
 									{(field) => (
 										<>
 											<InputLabel {...field.labelProps}>Target</InputLabel>
-											<div className="flex items-center gap-4">
+											<div data-sensitive className="flex items-center gap-4">
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">
@@ -226,7 +226,7 @@ export const WarnDialog: FC<{
 										size="sm"
 										type={message.props.value ? "informative" : "warning"}
 									>
-										{user.profile.display_name || t("unnamed_user")}
+										<span data-sensitive>{user.profile.display_name || t("unnamed_user")}</span>
 										{" "}
 										still has an
 										{" "}

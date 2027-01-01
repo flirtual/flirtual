@@ -156,7 +156,7 @@ export const ProfileModeratorInfo: FC<{
 
 	return (
 		<div
-			data-block
+			data-sensitive
 			className="-mx-4 flex flex-col gap-4 rounded-xl bg-white-30 px-4 py-3 font-mono shadow-brand-inset select-children dark:bg-black-90/80 dark:text-white-20 vision:bg-white-30/70"
 		>
 			<button className="flex items-center gap-2" type="button" onClick={() => setShown(!shown)}>

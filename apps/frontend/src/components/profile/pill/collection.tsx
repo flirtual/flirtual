@@ -127,6 +127,7 @@ export const PillCollection: FC<{ user: User }> = (props) => {
 					{personalityLabels.map((personalityLabel) => (
 						<Pill
 							key={personalityLabel}
+							data-sensitive
 							active={
 								session.user.id !== user.id
 								&& sessionPersonalityLabels.includes(personalityLabel)
@@ -142,6 +143,7 @@ export const PillCollection: FC<{ user: User }> = (props) => {
 				{interests.map(({ key, name, active }) => (
 					<Pill
 						key={key}
+						data-sensitive
 						active={active}
 						href={editable ? urls.settings.interests : undefined}
 					>
@@ -162,6 +164,7 @@ export const PillCollection: FC<{ user: User }> = (props) => {
 			{nsfw && user.profile.domsub && (
 				<div className="flex w-full flex-wrap gap-2">
 					<Pill
+						data-sensitive
 						active={
 							session.user.id !== user.id
 							&& isDomsubMatch(user.profile.domsub, session.user.profile.domsub)
@@ -175,6 +178,7 @@ export const PillCollection: FC<{ user: User }> = (props) => {
 			{user.profile.monopoly && (
 				<div className="flex w-full flex-wrap gap-2">
 					<Pill
+						data-sensitive
 						active={
 							session.user.id !== user.id
 							&& session.user.profile.monopoly === user.profile.monopoly

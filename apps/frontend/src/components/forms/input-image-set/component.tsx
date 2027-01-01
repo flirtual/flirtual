@@ -184,6 +184,7 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 									<SortableItem id={image.id} key={image.id}>
 										<ArrangeableImage
 											className={max && (imageIndex + 1 > max) ? "opacity-25" : ""}
+											data-sensitive={type === "report" || undefined}
 											src={image.src}
 											onDelete={() => {
 												onChange?.(value.filter((_, index) => imageIndex !== index));
@@ -200,6 +201,7 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 					)}
 					{fullPreviewImage && (
 						<ArrangeableImageDialog
+							data-sensitive={type === "report" || undefined}
 							image={fullPreviewImage}
 							onOpenChange={(visible) => {
 								if (!visible) setFullPreviewId(null);
@@ -266,15 +268,17 @@ export const InputImageSet: FC<InputImageSetProps> = (props) => {
 };
 
 const ArrangeableImageDialog: React.FC<{
+	"data-sensitive"?: boolean;
 	image: ImageSetValue;
 	onOpenChange: Dispatch<boolean>;
-}> = ({ image, onOpenChange }) => {
+}> = ({ image, onOpenChange, ...props }) => {
 	const { t } = useTranslation();
 
 	return (
 		<Dialog open onOpenChange={onOpenChange}>
 			<DialogContent className="pointer-events-none w-fit overflow-hidden p-0 desktop:max-w-[calc(95svw-var(--safe-area-inset-left,0rem)-var(--safe-area-inset-right,0rem))]">
 				<UserImage
+					{...props}
 					alt={t("profile_picture")}
 					blurHash={image.blurHash}
 					className="relative! mx-auto aspect-auto size-auto! max-h-[80vh] rounded-2.5xl object-cover"

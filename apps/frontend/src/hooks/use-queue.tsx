@@ -55,12 +55,18 @@ function useLikeStreak(mode: ProspectKind) {
 	);
 }
 
-export function invalidateMatch(userId: string) {
+export function invalidateResponse(userId: string) {
 	queryClient.removeQueries({ queryKey: likesYouKey() });
 	return Promise.all([
-		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
-		invalidate({ queryKey: getLikesSummaryQueryKey() }),
+		invalidate({ queryKey: getLikesSummaryQueryKey() })
+	]);
+}
+
+export function invalidateMatch(userId: string) {
+	return Promise.all([
+		invalidateResponse(userId),
+		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }
@@ -178,7 +184,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 					? { match: false, match_kind: null, ...(await undoResponse({ path: { kind: mode } })).data }
 					: (await respondToProspect({ path: { kind: mode }, body: { target_id: userId, type: action, source } })).data;
 
-				void invalidateMatch(finalUserId);
+				void (match || action === "undo" ? invalidateMatch : invalidateResponse)(finalUserId);
 
 				if (conversationId && action === "undo")
 					// HACK: Talk.js doesn't send us an update event when we manually delete a conversation on un-match.

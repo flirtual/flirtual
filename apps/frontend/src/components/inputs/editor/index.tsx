@@ -47,7 +47,6 @@ export const InputEditor: React.FC<InputEditorProps> = ({
 	return (
 		<div className="flex flex-col gap-1">
 			<ReactQuill
-				data-block
 				formats={[
 					"header",
 					"bold",
