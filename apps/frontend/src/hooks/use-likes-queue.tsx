@@ -26,12 +26,18 @@ import type { LikesYouPage } from "./use-likes-you";
 import { invalidateQueues } from "./use-queue";
 import { useToast } from "./use-toast";
 
-function invalidateMatch(userId: string) {
+function invalidateResponse(userId: string) {
 	return Promise.all([
-		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: relationshipKey(userId) }),
 		invalidate({ queryKey: likesYouKey() }),
-		invalidate({ queryKey: getLikesSummaryQueryKey() }),
+		invalidate({ queryKey: getLikesSummaryQueryKey() })
+	]);
+}
+
+function invalidateMatch(userId: string) {
+	return Promise.all([
+		invalidateResponse(userId),
+		invalidate({ queryKey: userKey(userId) }),
 		invalidate({ queryKey: conversationsKey() })
 	]);
 }
@@ -145,7 +151,7 @@ export function useLikesQueue(mode: ProspectKind = "love", options: UseLikesQueu
 					body: { target_id: userId, type: action, source: "likes" }
 				});
 
-				void invalidateMatch(userId);
+				void (match ? invalidateMatch : invalidateResponse)(userId);
 
 				if (match && conversationId) {
 					const dialog = (
