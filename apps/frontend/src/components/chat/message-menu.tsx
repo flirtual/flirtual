@@ -186,6 +186,7 @@ export const MessageMenu: FC<{
 	return createPortal(
 		<div
 			data-message-menu
+			data-sensitive
 			className="contents select-none [-webkit-user-select:none] touch-callout-none"
 			ref={overlay}
 			style={{ visibility: layout ? undefined : "hidden" }}

@@ -13,6 +13,7 @@ import {
 	DialogHeader,
 	DialogTitle
 } from "~/components/dialog/dialog";
+import { SensitiveText } from "~/components/sensitive-text";
 
 import { byProfile, ProfileImagesCard } from "./profile-images-card";
 
@@ -70,7 +71,7 @@ export const SearchWorldDialog: FC<SearchWorldDialogProps> = ({
 					<DialogTitle className="flex items-center justify-center gap-4 desktop:justify-start">
 						<span>
 							{worldName
-								? t("photos_from_world_named", { world: worldName })
+								? <SensitiveText i18nKey="photos_from_world_named" sensitive={{ world: worldName }} />
 								: t("photos_from_world")}
 						</span>
 						<Badge white className="text-theme-2">

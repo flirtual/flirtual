@@ -77,6 +77,7 @@ export const Conversation = withSuspense<{ id: string }>(({ id: conversationId }
 			<div data-dark-backdrop className={headerClassName}>
 				<BackButton />
 				<InlineLink
+					data-sensitive
 					className="flex items-center gap-4 hocus:no-underline"
 					href={urls.profile(user)}
 					state={{ conversationId }}
@@ -88,7 +89,7 @@ export const Conversation = withSuspense<{ id: string }>(({ id: conversationId }
 						variant="icon"
 						width={40}
 					/>
-					<span data-mask className={nameClassName}>
+					<span className={nameClassName}>
 						{user.profile.display_name || t("unnamed_user")}
 					</span>
 				</InlineLink>

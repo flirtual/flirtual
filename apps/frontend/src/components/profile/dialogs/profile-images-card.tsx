@@ -47,6 +47,7 @@ export const ProfileImagesCard = withSuspense<{
 
 	return (
 		<Link
+			data-sensitive
 			className="group relative aspect-square overflow-hidden rounded-xl bg-black-70 shadow-brand-1"
 			href={urls.profile(user)}
 			onClick={onNavigate}
@@ -88,7 +89,7 @@ export const ProfileImagesCard = withSuspense<{
 			)}
 			<div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-1.5 p-3 text-white-10">
 				<div className="flex items-baseline gap-2 font-montserrat">
-					<span data-mask className="line-clamp-1 text-lg leading-tight font-bold break-all text-shadow-brand">
+					<span className="line-clamp-1 text-lg leading-tight font-bold break-all text-shadow-brand">
 						{user.profile.display_name || t("unnamed_user")}
 					</span>
 					{user.age && (

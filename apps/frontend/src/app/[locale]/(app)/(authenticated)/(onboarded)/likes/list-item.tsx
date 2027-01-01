@@ -46,6 +46,7 @@ export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profile
 		>
 			<div className="flex items-center bg-white-30 dark:bg-black-60 vision:bg-white-10/50 desktop:rounded-xl">
 				<UserAvatar
+					data-sensitive
 					className="my-2 mr-0 ml-2 size-18 shrink-0 rounded-lg desktop:m-0 desktop:size-20 desktop:rounded-none desktop:rounded-l-xl"
 					height={80}
 					user={user}
@@ -53,13 +54,13 @@ export const LikeListItem: FC<LikeListItemProps> = withSuspense(({ kind, profile
 					width={80}
 				/>
 				<div className="flex w-1 grow flex-col justify-center gap-1 px-4">
-					<span data-mask className="truncate font-montserrat text-lg leading-tight font-semibold">
+					<span data-sensitive className="truncate font-montserrat text-lg leading-tight font-semibold">
 						{user.profile.display_name || t("unnamed_user")}
 					</span>
 					<div className="flex items-center justify-between gap-4">
 						<div className="flex flex-wrap gap-2">
 							{user.age && (
-								<Pill small className="h-8 bg-white-20 dark:bg-black-40 vision:bg-white-30/70">
+								<Pill data-sensitive small className="h-8 bg-white-20 dark:bg-black-40 vision:bg-white-30/70">
 									{user.age}
 								</Pill>
 							)}

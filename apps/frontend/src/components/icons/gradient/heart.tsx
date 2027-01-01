@@ -12,7 +12,7 @@ export const HeartIcon: React.FC<GradientIconProps> = ({
 	return (
 		<svg
 			enableBackground="new 0 0 512.001 512.001"
-			fill={gradient ? "var(--fill)" : "currentColor"}
+			fill={gradient ? `url(#${id})` : "currentColor"}
 			style={{ "--fill": `url(#${id})` } as CSSProperties}
 			version="1.1"
 			viewBox="0 0 512 512"

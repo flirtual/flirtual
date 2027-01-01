@@ -9,7 +9,7 @@ import {
 	useMemo,
 	useState
 } from "react";
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { twMerge } from "tailwind-merge";
 
@@ -30,13 +30,14 @@ export interface CreateToast {
 	icon?: IconComponent;
 	duration?: ToastDuration;
 	value: string;
+	children?: ReactNode;
 }
 
 export interface Toast {
 	id: string;
 	type: ToastType;
 	icon: IconComponent;
-	children: string;
+	children: ReactNode;
 	ttl: number | null;
 	remove: () => void;
 }
@@ -72,7 +73,7 @@ const ToastItem: React.FC<Omit<Toast, "key">> = ({ type, icon: Icon, children, r
 			onClick={() => remove()}
 		>
 			<Icon className="size-5 shrink-0" strokeWidth={2} />
-			<span data-mask className="font-montserrat font-semibold">
+			<span className="font-montserrat font-semibold">
 				{children}
 			</span>
 		</button>
@@ -102,7 +103,7 @@ export const ToastProvider: React.FC<PropsWithChildren> = ({ children }) => {
 	const add = useCallback(
 		async (options: CreateToast | string) => {
 			if (typeof options === "string") options = { value: options };
-			const { type = "success", icon, duration = "short", value } = options;
+			const { type = "success", icon, duration = "short", value, children = value } = options;
 
 			// See https://capacitorjs.com/docs/apis/toast
 			const ttl = duration === "short" ? 2000 : 3500;
@@ -149,7 +150,7 @@ export const ToastProvider: React.FC<PropsWithChildren> = ({ children }) => {
 				type,
 				icon: icon || (type === "success" ? Check : AlertTriangle),
 				ttl,
-				children: value,
+				children,
 				remove: () => {
 					remove(toast);
 				}

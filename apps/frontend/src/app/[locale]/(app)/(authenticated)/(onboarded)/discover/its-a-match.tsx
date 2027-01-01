@@ -46,7 +46,7 @@ export const ItsAMatch: FC<ItsAMatchProps> = ({ userId, conversationId, kind, on
 							<Trans
 								components={{
 									name: (
-										<InlineLink href={urls.profile(user)}>
+										<InlineLink data-sensitive href={urls.profile(user)}>
 											{user.profile.display_name || t("unnamed_user")}
 										</InlineLink>
 									)
@@ -63,6 +63,7 @@ export const ItsAMatch: FC<ItsAMatchProps> = ({ userId, conversationId, kind, on
 							/>
 							<Icon className="size-12 shrink-0" />
 							<UserAvatar
+								data-sensitive
 								className="size-32 rounded-3xl"
 								height={256}
 								user={user}

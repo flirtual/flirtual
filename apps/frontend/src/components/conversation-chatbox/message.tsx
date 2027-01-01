@@ -421,7 +421,7 @@ function ReactionButton({ summary, messageId, disabled, common }: {
 					{count > 1 && <span className="p-1 text-[0.85rem]!">{count}</span>}
 				</button>
 			</TooltipTrigger>
-			<TooltipContent className="max-w-60 text-sm">{nameList}</TooltipContent>
+			<TooltipContent data-sensitive className="max-w-60 text-sm">{nameList}</TooltipContent>
 		</Tooltip>
 	);
 }

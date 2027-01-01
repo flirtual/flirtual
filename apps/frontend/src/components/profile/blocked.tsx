@@ -20,7 +20,7 @@ export const BlockedProfile: React.FC<{ user: User }> = ({ user }) => {
 				<Trans
 					shouldUnescape
 					components={{
-						highlight: <span className="font-semibold" />
+						highlight: <span data-sensitive className="font-semibold" />
 					}}
 					i18nKey="blocked_profile_notice"
 					values={{ name: escapeHtml(user.profile.display_name || t("unnamed_user")) }}

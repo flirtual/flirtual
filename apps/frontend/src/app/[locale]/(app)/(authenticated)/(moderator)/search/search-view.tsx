@@ -71,7 +71,7 @@ const ColumnEmail: FC<{ userId: string }> = ({ userId }) => {
 	if (!user) return null;
 
 	return (
-		<MinimalTooltip content={user.email}>
+		<MinimalTooltip data-sensitive content={user.email}>
 			<div
 				className={twMerge(
 					"w-[12em] truncate",
@@ -174,7 +174,7 @@ const ColumnStatus: FC<{ userId: string }> = ({ userId }) => {
 						)}
 					/>
 				</TooltipTrigger>
-				<TooltipContent className="flex flex-col gap-1">
+				<TooltipContent data-sensitive className="flex flex-col gap-1">
 					{user?.banned_at
 						? (
 								<>
@@ -397,7 +397,7 @@ export const SearchView: React.FC = () => {
 
 	return (
 		<ModelCard
-			data-block
+			data-sensitive
 			className={twMerge("desktop:max-w-7xl", dragging && "opacity-50")}
 			containerProps={{ className: "gap-8 min-h-screen" }}
 			title="Search"

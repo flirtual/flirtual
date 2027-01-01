@@ -49,7 +49,7 @@ export const Chat: FC<{
 	const [first] = useState(() => ({ conversationId, bodyLoaded }));
 
 	return (
-		<div data-block data-chatbox className={twMerge(frame, className)} {...props} ref={followChat}>
+		<div data-chatbox data-sensitive className={twMerge(frame, className)} {...props} ref={followChat}>
 			{session && (
 				<ChatBody
 					key={conversationId}

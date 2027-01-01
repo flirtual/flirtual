@@ -29,6 +29,7 @@ export const LikesYouButton: FC = withSuspense(() => {
 					{thumbnails.map((thumbnail) => (
 						<UserImage
 							key={thumbnail}
+							data-sensitive
 							alt=""
 							className="size-12 rounded-full not-last:mask-[radial-gradient(circle_at_3.625rem_50%,transparent_1.625rem,black_1.65625rem)]"
 							draggable={false}
@@ -43,7 +44,7 @@ export const LikesYouButton: FC = withSuspense(() => {
 				<span className="font-montserrat leading-5.5 font-semibold text-balance">
 					{t(user.premium ? "likes_you" : "see_who_likes_you")}
 				</span>
-				<span data-mask className="flex items-center gap-3 text-sm leading-5 font-bold">
+				<span className="flex items-center gap-3 text-sm leading-5 font-bold">
 					{love > 0 && (
 						<span className="flex items-center gap-1">
 							{love > 99 ? "99+" : love}

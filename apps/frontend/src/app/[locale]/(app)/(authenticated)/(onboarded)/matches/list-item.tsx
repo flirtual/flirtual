@@ -71,6 +71,7 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 		>
 			<div className="relative shrink-0">
 				<UserAvatar
+					data-sensitive
 					className={twMerge(
 						"size-14 rounded-full",
 						!official && "mask-[radial-gradient(circle_at_3rem_3rem,transparent_0.75rem,black_0.78125rem)]"
@@ -85,7 +86,7 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 			<div className="flex min-w-0 grow flex-col gap-0.5">
 				<div className="flex items-baseline gap-3">
 					<div className="flex min-w-0 grow items-center gap-2">
-						<span data-mask className="truncate font-montserrat text-[1.0625rem] leading-5.5 font-semibold">
+						<span data-sensitive className="truncate font-montserrat text-[1.0625rem] leading-5.5 font-semibold">
 							{user.profile.display_name || t("unnamed_user")}
 						</span>
 						{official && (
@@ -104,11 +105,11 @@ export const ConversationListItem: FC<ConversationListItemProps> = (props) => {
 				</div>
 				<div className="flex items-center gap-3">
 					<span
-						data-mask
 						className={twMerge(
 							"min-w-0 grow truncate leading-5.5 text-black-60 dark:text-white-40",
 							unread && "font-bold"
 						)}
+						data-sensitive={(lastMessage && lastMessage.kind !== "match") || undefined}
 					>
 						{lastMessage && lastMessage.kind !== "match"
 							? replaceEmojis((lastMessage.senderId !== userId && !lastMessage.system)

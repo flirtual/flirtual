@@ -368,7 +368,7 @@ export const ModerationQueue: FC = () => {
 
 	return (
 		<ModelCard
-			data-block
+			data-sensitive
 			className="desktop:max-w-4xl"
 			containerProps={{ className: "gap-6 min-h-screen" }}
 			title="Mod Queue"

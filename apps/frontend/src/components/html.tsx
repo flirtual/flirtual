@@ -13,7 +13,7 @@ export const Html: React.FC<HtmlProps> = ({ children, ...props }) => {
 
 	return (
 		<span
-			data-mask
+			data-sensitive
 			className={twMerge(
 				"prose dark:prose-invert vision:prose-invert",
 				props.className

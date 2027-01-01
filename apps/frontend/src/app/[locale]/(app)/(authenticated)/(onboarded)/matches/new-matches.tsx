@@ -46,6 +46,7 @@ const MatchFace: FC<{ active: boolean } & Conversation> = ({ id, kind, userId, i
 						/>
 					)}
 					<UserAvatar
+						data-sensitive
 						className="absolute inset-1.25 size-15.5 rounded-full"
 						height={62}
 						user={user}
@@ -56,7 +57,7 @@ const MatchFace: FC<{ active: boolean } & Conversation> = ({ id, kind, userId, i
 				<KindIcon className="-right-0.5 -bottom-0.5" kind={kind} />
 			</div>
 			<span
-				data-mask
+				data-sensitive
 				className={twMerge("max-w-full truncate text-[0.8125rem] leading-4.5", unopened && "font-bold", active && "text-theme-2")}
 			>
 				{user.profile.display_name || t("unnamed_user")}

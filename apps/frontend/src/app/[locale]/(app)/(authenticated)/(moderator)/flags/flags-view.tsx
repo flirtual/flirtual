@@ -242,7 +242,7 @@ export const FlagsView: React.FC = () => {
 
 	return (
 		<ModelCard
-			data-block
+			data-sensitive
 			className="desktop:max-w-7xl"
 			containerProps={{ className: "gap-8 min-h-screen" }}
 			title="Flags"

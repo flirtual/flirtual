@@ -204,6 +204,7 @@ export const MessageMenu: FC<{
 	return createPortal(
 		<div
 			data-message-menu
+			data-sensitive
 			style={{
 				visibility: layout ? undefined : "hidden",
 				"--reaction-picker-max-width": `${pickerWidth}px`,

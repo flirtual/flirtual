@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router";
 
 import { unmatchUser } from "@flirtual/api-client";
+import { SensitiveText } from "~/components/sensitive-text";
 import { unmatched } from "~/hooks/use-queue";
 import { useSession } from "~/hooks/use-session";
 import { useToast } from "~/hooks/use-toast";
@@ -51,7 +52,10 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 					type="button"
 					onClick={async () => {
 						await unmatchUser({ path: { user_id: user.id } })
-							.then(() => toasts.add(t("unmatched_name", { name: user.profile.display_name || t("unnamed_user") })))
+							.then(() => toasts.add({
+								children: <SensitiveText i18nKey="unmatched_name" sensitive={{ name: user.profile.display_name || t("unnamed_user") }} />,
+								value: t("unmatched_name", { name: user.profile.display_name || t("unnamed_user") })
+							}))
 							.catch(toasts.addError);
 
 						await unmatched(user.id);
@@ -66,15 +70,18 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 		return (
 			<div className="flex w-full items-center justify-between gap-4 rounded-xl bg-brand-gradient px-4 py-2 shadow-brand-1">
 				<span className="text-xl wrap-anywhere text-theme-overlay">
-					{t(`you_responded_to_profile`, {
-						status:
-							relationship.type === "like"
-								? relationship.kind === "love"
-									? "liked"
-									: "homied"
-								: "passed",
-						name: user.profile.display_name || t("unnamed_user")
-					})}
+					<SensitiveText
+						values={{
+							status:
+								relationship.type === "like"
+									? relationship.kind === "love"
+										? "liked"
+										: "homied"
+									: "passed"
+						}}
+						i18nKey="you_responded_to_profile"
+						sensitive={{ name: user.profile.display_name || t("unnamed_user") }}
+					/>
 				</span>
 				<Button
 					className="shrink-0"
@@ -97,10 +104,11 @@ export const RelationActions: React.FC<{ userId: string; direct: boolean }> = ({
 			<div className="flex items-center gap-2.5 rounded-xl bg-brand-gradient px-4 py-2 shadow-brand-1">
 				<Icon className="size-6 shrink-0 text-theme-overlay" gradient={false} />
 				<span className="text-xl wrap-anywhere text-theme-overlay">
-					{t(`profile_responded_to_you`, {
-						status: relationship.liked_me === "love" ? "liked" : "homied",
-						name: user.profile.display_name || t("unnamed_user")
-					})}
+					<SensitiveText
+						i18nKey="profile_responded_to_you"
+						sensitive={{ name: user.profile.display_name || t("unnamed_user") }}
+						values={{ status: relationship.liked_me === "love" ? "liked" : "homied" }}
+					/>
 				</span>
 			</div>
 		);

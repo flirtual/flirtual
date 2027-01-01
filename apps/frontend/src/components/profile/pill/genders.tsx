@@ -72,6 +72,7 @@ export const GenderPills: FC<GenderPillsProps> = ({
 						<TooltipTrigger asChild>
 							<div>
 								<Pill
+									data-sensitive
 									className={twMerge(
 										className,
 										genderIndex !== 0 && small && simple && "hidden desktop:flex"
@@ -84,7 +85,7 @@ export const GenderPills: FC<GenderPillsProps> = ({
 							</div>
 						</TooltipTrigger>
 						{(definition || definitionLink) && (
-							<TooltipContent>
+							<TooltipContent data-sensitive>
 								{definition}
 								{" "}
 								{definitionLink && (

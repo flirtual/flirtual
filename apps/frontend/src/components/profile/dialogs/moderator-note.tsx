@@ -73,7 +73,7 @@ export const ModeratorNoteDialog: FC<{ user: User; onClose: () => void }> = ({ u
 									{(field) => (
 										<>
 											<InputLabel {...field.labelProps}>Target</InputLabel>
-											<div className="flex items-center gap-4">
+											<div data-sensitive className="flex items-center gap-4">
 												<UserThumbnail user={user} />
 												<div className="flex flex-col">
 													<span className="text-lg leading-none font-semibold">

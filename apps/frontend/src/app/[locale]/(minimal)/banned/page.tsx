@@ -58,7 +58,7 @@ export default function BannedPage() {
 				</p>
 				<p>{t("banned_description")}</p>
 				{reason && (
-					<p data-mask className="whitespace-pre-wrap">
+					<p data-sensitive className="whitespace-pre-wrap">
 						<Trans
 							components={{ strong: <strong className="font-bold" /> }}
 							i18nKey="banned_reason"

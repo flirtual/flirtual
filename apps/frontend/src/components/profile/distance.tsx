@@ -31,12 +31,12 @@ export const Distance: React.FC<DistanceProps> = ({ distance }) => {
 			<TooltipTrigger asChild>
 				<div className="pointer-events-auto flex items-center gap-2">
 					<MapPin className="size-4" />
-					<span className="font-montserrat font-semibold text-shadow-brand">
+					<span data-sensitive className="font-montserrat font-semibold text-shadow-brand">
 						{distance}
 					</span>
 				</div>
 			</TooltipTrigger>
-			<TooltipContent>{tooltip}</TooltipContent>
+			<TooltipContent data-sensitive>{tooltip}</TooltipContent>
 		</Tooltip>
 	);
 };

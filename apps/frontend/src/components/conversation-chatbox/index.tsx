@@ -135,8 +135,8 @@ export const ConversationChatbox: FC<
 
 	return (
 		<div
-			data-block
 			data-chatbox
+			data-sensitive
 			className={twMerge("group/chatbox", frame, className)}
 			{...props}
 			ref={followChatbox}

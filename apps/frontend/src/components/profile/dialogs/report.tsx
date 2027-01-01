@@ -105,13 +105,13 @@ export const ReportDialog: FC<PropsWithChildren<{ user: User }>> = ({
 									<FormField name="targetId">
 										{() => (
 											<div className="flex items-center gap-4">
-												<UserThumbnail user={user} />
+												<UserThumbnail data-sensitive user={user} />
 												<div className="flex flex-col">
-													<span className="text-lg leading-none font-semibold">
+													<span data-sensitive className="text-lg leading-none font-semibold">
 														{user.profile.display_name || t("unnamed_user")}
 													</span>
 													{session?.user.tags?.includes("moderator") && (
-														<span className="font-mono text-sm brightness-75">
+														<span data-sensitive className="font-mono text-sm brightness-75">
 															{user.id}
 														</span>
 													)}

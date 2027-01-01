@@ -91,7 +91,7 @@ export const SubscriptionForm: FC = () => {
 				</div>
 			)}
 			{shown.length > 0 && (
-				<div data-mask className="flex flex-col gap-4">
+				<div className="flex flex-col gap-4">
 					<h1 className="text-2xl font-semibold">
 						{t(active.length > 0 ? "active_subscription" : "inactive_subscription")}
 					</h1>
