@@ -1,8 +1,5 @@
 defmodule AshShortUUID.Implementation do
   @moduledoc false
-  # The callbacks of `AshShortUUID` and every type defined with `use AshShortUUID`. Each type
-  # gets small clauses that pass its encoder to the functions below, so the logic isn't
-  # copied into every type module.
 
   defmacro define(encoder) do
     quote do
@@ -55,8 +52,6 @@ defmodule AshShortUUID.Implementation do
       Used by AshJsonApi and other OpenAPI generators. Returns a plain map with OpenAPI's keys.
       """
       @spec json_schema(Keyword.t()) :: map()
-      # The example is a fixed UUID (RFC 9562's DNS namespace) encoded, so the document a
-      # schema goes into is the same every time it's built.
       def json_schema(_constraints),
         do: %{
           type: :string,
