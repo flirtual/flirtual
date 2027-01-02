@@ -67,6 +67,10 @@
     cursor: pointer;
   }
 
+  img:not([src], [alt]) {
+    content: linear-gradient(transparent, transparent);
+  }
+
   /* Brand gradients blend in OKLab where supported; elsewhere this stays empty, leaving sRGB. */
   @supports (background-image: linear-gradient(in oklab, red, red)) {
     :root {

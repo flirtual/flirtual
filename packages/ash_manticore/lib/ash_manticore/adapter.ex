@@ -22,8 +22,6 @@ defmodule AshManticore.Adapter do
     {:nocache, {System.unique_integer([:positive]), statement}}
   end
 
-  # Ecto writes a single struct's changes by primary key; the data layer uses
-  # `update_all` and `delete_all`, whose WHERE clauses SphinxQL renders.
   @impl true
   def update(_meta, _schema_meta, _fields, _filters, _returning, _opts), do: by_query!()
 
@@ -39,8 +37,6 @@ defmodule AshManticore.Adapter do
   def loaders({:array, :integer}, type), do: [&load_multi/1, type]
   def loaders(_, type), do: [type]
 
-  # https://manual.manticoresearch.com/Creating_a_table/Data_types: a bool is a one-bit
-  # integer, and a multi-value attribute comes back as its values joined with commas.
   defp load_boolean(0), do: {:ok, false}
   defp load_boolean(1), do: {:ok, true}
   defp load_boolean(other), do: {:ok, other}

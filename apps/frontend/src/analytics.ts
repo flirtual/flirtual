@@ -85,6 +85,9 @@ export async function setupAnalytics() {
 
 		internal_or_test_user_hostname: null,
 
+		mask_personal_data_properties: true,
+		custom_personal_data_properties: ["", "token", "email"],
+
 		before_send: (event) => {
 			if (!event) return event;
 

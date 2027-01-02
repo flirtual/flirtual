@@ -23,6 +23,7 @@ jobs:
       actions: read
     outputs:
       packages: ${{ steps.changes.outputs.changed }}
+      hex: ${{ fromJSON(steps.changes.outputs.results).hex }}
 
     steps:
       - name: Checkout
@@ -63,10 +64,16 @@ jobs:
       - name: Test
         run: pnpm -r --filter './packages/*' run test
 
+  hex:
+    name: Hex packages
+    needs: changes
+    if: needs.changes.outputs.hex != 'false'
+    uses: ./.github/workflows/hex-check.yaml
+
   packages:
     name: Packages
-    if: always() && needs.changes.outputs.packages != 'false'
-    needs: [changes, check]
+    if: always() && (needs.changes.outputs.packages != 'false' || needs.changes.outputs.hex != 'false')
+    needs: [changes, check, hex]
     runs-on: ubuntu-latest
     steps:
       - name: Determine overall status

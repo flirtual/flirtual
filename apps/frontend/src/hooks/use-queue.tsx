@@ -5,6 +5,7 @@ import { getLikesSummaryQueryKey } from "@flirtual/api-client/react-query";
 import { ItsAMatch } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match";
 import { OutOfLikesPasses } from "~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes";
 import { preloadProfile } from "~/components/profile";
+import { useNavigate } from "~/i18n";
 import { log } from "~/log";
 import type { ProspectKind, Queue, QueueResponse, ResponseSource } from "~/matchmaking";
 import { prospectKinds } from "~/matchmaking";
@@ -21,6 +22,7 @@ import {
 	useQuery,
 	userKey,
 } from "~/query";
+import { urls } from "~/urls";
 import { emptyArray } from "~/utilities";
 
 import { useDialog } from "./use-dialog";
@@ -77,6 +79,7 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 	const queryKey = useMemo(() => queueKey(mode), [mode]);
 	const dialogs = useDialog();
 	const toasts = useToast();
+	const navigate = useNavigate();
 
 	const likeStreak = useLikeStreak(mode);
 
@@ -143,8 +146,8 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 		};
 	}), [queryKey]);
 
-	const remove = useCallback((userId: string, kind: ProspectKind = mode) => mutate<Queue>(queueKey(kind), (queue) => {
-		if (!queue) return queue;
+	const remove = useCallback((userId: string, kind: ProspectKind = mode) => mutate<QueueResponse>(queueKey(kind), (queue) => {
+		if (!queue || "error" in queue) return queue;
 
 		return {
 			...queue,
@@ -228,7 +231,10 @@ export function useQueue(mode: ProspectKind = "love", source: ResponseSource = m
 				const code = apiErrorCode(reason);
 				if (code === undefined) throw reason;
 
-				if (code === "confirm_email" || code === "finish_profile") return { error: code };
+				if (code === "confirm_email" || code === "finish_profile") {
+					if (source === "direct") void navigate(urls.discover(mode === "friend" ? "homies" : "dates"));
+					return { error: code };
+				}
 
 				await invalidate({ queryKey });
 				if (

@@ -151,7 +151,7 @@ defmodule Flirtual.Matchmaking.Prospect do
         action: :destroy,
         read_action: :of_hidden_users,
         get_by: [target_id: :user_id],
-        delivery: {AshOban.Signals, queue: :default}
+        delivery: {AshOban.Signals, queue: :default, unique: false}
     end
   end
 

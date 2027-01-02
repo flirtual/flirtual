@@ -28,6 +28,7 @@ const Chatbox: FC<ChatboxProps> = ({ userId, conversationId, colorScheme, enterS
 			"--t-font-size-lg": `${fontSize + 2}px`
 		} as CSSProperties}
 		appId={talkjsAppId}
+		beforeSendMessage={({ referencedMessage }) => ({ referencedMessage: referencedMessage?.id ?? null })}
 		chatHeaderVisible={false}
 		className="size-full"
 		colorScheme={colorScheme}

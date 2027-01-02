@@ -15,6 +15,8 @@ def deps do
 end
 ```
 
+It needs Elixir 1.17 and Ash 3.25 or later.
+
 ## Usage
 
 Use `AshShortUUID` like any other attribute type:

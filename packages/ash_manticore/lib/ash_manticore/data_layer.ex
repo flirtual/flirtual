@@ -27,7 +27,7 @@ defmodule AshManticore.DataLayer do
   @moduledoc """
   An Ash data layer for Manticore Search.
 
-  Reads and writes are built by `AshSql` as Ecto queries and rendered as SphinxQL by
+  Reads and writes are built by AshSql as Ecto queries and rendered as SphinxQL by
   `AshManticore.Adapter`, so filters, sorts and expression calculations work as they do in
   AshPostgres, within what Manticore can do:
 
@@ -99,7 +99,6 @@ defmodule AshManticore.DataLayer do
   def can?(_, :expression_calculation), do: true
   def can?(_, :expression_calculation_sort), do: true
   def can?(_, {:filter_expr, %module{}}), do: module in @filter_exprs
-  # Ash asks about a function it has already evaluated to a value, as `-0.5` from `-(0.5)`.
   def can?(_, {:filter_expr, value}), do: not Ash.Expr.expr?(value)
   def can?(_, _), do: false
 
@@ -165,7 +164,6 @@ defmodule AshManticore.DataLayer do
   @impl true
   def run_query(query, resource) do
     with {:ok, query} <- AshSql.Sort.apply_sort(query, query.__ash_bindings__[:sort], resource) do
-      # AshSql keeps the sort as an `order` window too, for queries that wrap this one.
       query = %{query | windows: Keyword.delete(query.windows, :order)}
       option = query.__ash_bindings__.context[:data_layer][:option] || []
 
@@ -225,7 +223,6 @@ defmodule AshManticore.DataLayer do
     error -> {:error, Ash.Error.to_ash_error(error, __STACKTRACE__)}
   end
 
-  # Manticore's REPLACE swaps in the whole document, so it can't keep stored values.
   defp check_upsert(resource, options) do
     keys = options[:upsert_keys]
     fields = options[:upsert_fields]
@@ -240,8 +237,7 @@ defmodule AshManticore.DataLayer do
       fields in [nil, :replace_all] or is_tuple(fields) ->
         :ok
 
-      Enum.sort(List.delete(fields, :id)) ==
-          Enum.sort(List.delete(Enum.to_list(Ash.Resource.Info.attribute_names(resource)), :id)) ->
+      Enum.all?(Ash.Resource.Info.attribute_names(resource), &(&1 in [:id | fields])) ->
         :ok
 
       true ->

@@ -34,9 +34,6 @@ defmodule AshManticore.SqlImplementation do
   @impl true
   def multicolumn_distinct?, do: false
 
-  # SphinxQL has `IF(condition, then, else)` rather than `CASE`, and `IN(mva, value, ...)`,
-  # true when any value of a multi-value attribute is listed:
-  # https://manual.manticoresearch.com/Functions/Arrays_and_conditions_functions
   @impl true
   def expr(
         query,

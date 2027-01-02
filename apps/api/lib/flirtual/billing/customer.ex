@@ -259,7 +259,7 @@ defmodule Flirtual.Billing.Customer do
       on :user_changed, :sync_chargebee,
         read_action: :with_chargebee_customer,
         get_by: [id: :user_id],
-        delivery: {AshOban.Signals, queue: :billing}
+        delivery: {AshOban.Signals, queue: :billing, unique: false}
     end
   end
 

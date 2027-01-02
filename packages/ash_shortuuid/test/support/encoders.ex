@@ -1,6 +1,5 @@
 defmodule AshShortUUID.Test.PrefixedID do
   @moduledoc false
-  # IDs with a `usr_` prefix, as shortuuid's README allows. The type is its own encoder.
   @behaviour ShortUUID.Behaviour
 
   use AshShortUUID, encoder: __MODULE__

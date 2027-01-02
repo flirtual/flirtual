@@ -40,6 +40,14 @@ packages:
   - *workspace
   - *self
 
+hex:
+  - packages/ash_manticore/**
+  - packages/ash_shortuuid/**
+  - compose.yaml
+  - .github/workflows/packages.yaml
+  - .github/workflows/hex-check.yaml
+  - *self
+
 tus-server:
   - apps/tus-server/**
   - .github/workflows/tus-server.yaml
