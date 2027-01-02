@@ -59,6 +59,10 @@ defmodule Flirtual.Timezones do
     "America/Coral_Harbour" => "America/Atikokan",
     "Antarctica/South_Pole" => "Antarctica/McMurdo",
     "Atlantic/Jan_Mayen" => "Arctic/Longyearbyen",
+    "CST6CDT" => "America/Chicago",
+    "EST5EDT" => "America/New_York",
+    "MST7MDT" => "America/Denver",
+    "PST8PDT" => "America/Los_Angeles",
     "Pacific/Yap" => "Pacific/Chuuk"
   }
 
