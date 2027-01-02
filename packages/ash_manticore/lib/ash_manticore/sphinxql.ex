@@ -54,14 +54,11 @@ defmodule AshManticore.SphinxQL do
     end
   end
 
-  # Manticore's default for `max_matches`: https://manual.manticoresearch.com/Searching/Options
   @default_max_matches 1000
 
   @comparisons [:==, :!=, :<, :>, :<=, :>=]
   @operators [==: " = ", !=: " != ", <: " < ", >: " > ", <=: " <= ", >=: " >= "] ++
                [+: " + ", -: " - ", *: " * ", /: " / ", and: " AND ", or: " OR "]
-
-  ## Statements
 
   @doc "Renders a `SELECT`."
   def all(%Ecto.Query{} = query) do
@@ -191,8 +188,6 @@ defmodule AshManticore.SphinxQL do
     }
   end
 
-  ## Values
-
   @doc """
   Writes `params` into a rendered statement, giving SQL text for the text protocol.
 
@@ -201,9 +196,7 @@ defmodule AshManticore.SphinxQL do
   `offset + limit` when that is higher, and a query without a limit is limited to it.
   """
   def interpolate(%Statement{parts: parts}, params, opts \\ []) do
-    params = List.to_tuple(params)
-
-    render(parts, params, opts)
+    render(parts, List.to_tuple(params), opts)
   end
 
   defp render(parts, params, opts) do
@@ -282,15 +275,11 @@ defmodule AshManticore.SphinxQL do
     raise ArgumentError, "Manticore can't store #{inspect(value)}"
   end
 
-  # Manticore reads a backslash in a string literal as an escape, as MySQL does:
-  # https://manual.manticoresearch.com/Searching/Full_text_matching/Escaping
   defp escape_string(value) do
     value
     |> :binary.replace("\\", "\\\\", [:global])
     |> :binary.replace("'", "\\'", [:global])
   end
-
-  ## Clauses
 
   defp check_supported!(query) do
     for {clause, empty} <- [
@@ -350,21 +339,25 @@ defmodule AshManticore.SphinxQL do
         {{op, condition}, state}
       end)
 
-    [{_, first} | rest] = conditions
-
-    combined =
-      Enum.reduce(rest, ["(", first, ")"], fn {op, condition}, acc ->
-        [acc, if(op == :or, do: " OR (", else: " AND ("), condition, ")"]
-      end)
-
-    {[" WHERE ", combined], state}
+    {where_clause(conditions), state}
   end
 
-  # A condition SphinxQL's WHERE takes as written, or the alias of a hoisted expression.
+  defp where_clause([{_, first} | rest]) do
+    [
+      " WHERE (",
+      first,
+      ")"
+      | Enum.map(rest, fn {op, condition} -> [boolean_operator(op), "(", condition, ")"] end)
+    ]
+  end
+
+  defp boolean_operator(:and), do: " AND "
+  defp boolean_operator(:or), do: " OR "
+
   defp condition({op, _, [left, right]}, state) when op in [:and, :or] do
     {left, state} = condition(left, state)
     {right, state} = condition(right, state)
-    {["(", left, if(op == :and, do: " AND ", else: " OR "), right, ")"], state}
+    {["(", left, boolean_operator(op), right, ")"], state}
   end
 
   defp condition({:not, _, [inner]}, state) do
@@ -386,29 +379,18 @@ defmodule AshManticore.SphinxQL do
   defp write_where(%{wheres: []}), do: []
 
   defp write_where(%{wheres: wheres} = query) do
-    conditions =
-      Enum.map(wheres, fn %BooleanExpr{op: op, expr: expression} ->
-        {op, write_condition(expression, query)}
-      end)
-
-    [{_, first} | rest] = conditions
-
-    [
-      " WHERE (",
-      first,
-      ")"
-      | Enum.map(rest, fn {op, condition} ->
-          [if(op == :or, do: " OR (", else: " AND ("), condition, ")"]
-        end)
-    ]
+    wheres
+    |> Enum.map(fn %BooleanExpr{op: op, expr: expression} ->
+      {op, write_condition(expression, query)}
+    end)
+    |> where_clause()
   end
 
-  # UPDATE and DELETE have no select list to hoist into.
   defp write_condition({op, _, [left, right]}, query) when op in [:and, :or] do
     [
       "(",
       write_condition(left, query),
-      if(op == :and, do: " AND ", else: " OR "),
+      boolean_operator(op),
       write_condition(right, query),
       ")"
     ]
@@ -492,7 +474,6 @@ defmodule AshManticore.SphinxQL do
   defp values({:^, _, [start, length]}),
     do: {:ok, Enum.map(start..(start + length - 1)//1, &{:param, &1})}
 
-  # A list parameter whose length is known only when it runs.
   defp values(%Tagged{value: {:^, _, [index]}}), do: {:ok, {:list, index}}
   defp values(%Tagged{value: value}), do: values(value)
 
@@ -538,7 +519,6 @@ defmodule AshManticore.SphinxQL do
     {[" ORDER BY ", terms |> Enum.reverse() |> Enum.intersperse(", ")], state}
   end
 
-  # Manticore attributes always hold a value, so where nils sort is moot.
   defp direction(direction, _query)
        when direction in [:asc, :asc_nulls_first, :asc_nulls_last],
        do: "ASC"
@@ -549,8 +529,6 @@ defmodule AshManticore.SphinxQL do
 
   defp direction(direction, query),
     do: raise(Ecto.QueryError, query: query, message: "unsupported sort #{inspect(direction)}")
-
-  ## Expressions
 
   defp column({{:., _, [{:&, _, [0]}, field]}, _, []}) when is_atom(field) or is_binary(field),
     do: {:ok, field}
@@ -617,7 +595,6 @@ defmodule AshManticore.SphinxQL do
     [?`, name, ?`]
   end
 
-  # Flattens iodata into binaries and parameter references, merging adjacent text.
   defp flatten(iodata) do
     iodata
     |> do_flatten([])

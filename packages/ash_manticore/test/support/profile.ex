@@ -1,7 +1,5 @@
 defmodule AshManticore.Test.Profile do
   @moduledoc false
-  # The search document `Flirtual.Search` stores today: tags, languages and boosts are hashed
-  # into 63-bit integers, dates are Unix seconds, and `id` hashes the user's id in `uid`.
 
   use Ash.Resource,
     domain: AshManticore.Test.Domain,
@@ -64,7 +62,6 @@ defmodule AshManticore.Test.Profile do
   end
 
   calculations do
-    # A slice of matchmaking's weighted score (`Flirtual.Search.compile_factor/2`).
     calculate :score, :float do
       argument :boost, :integer, allow_nil?: false
       argument :boost_weight, :float, default: 0.0
@@ -72,7 +69,6 @@ defmodule AshManticore.Test.Profile do
       argument :active_weight, :float, default: 0.0
       argument :random_weight, :float, default: 0.0
 
-      # Activity halves every 14 days (1_209_600 seconds).
       calculation expr(
                     ^arg(:boost_weight) * if(has(boosts, ^arg(:boost)), do: 1.0, else: 0.0) +
                       ^arg(:active_weight) *
@@ -83,7 +79,6 @@ defmodule AshManticore.Test.Profile do
                   )
     end
 
-    # Matchmaking's same-country boost for people without a geolocation of their own.
     calculate :missing_geo_boost, :float do
       argument :boost, :integer, allow_nil?: false
 

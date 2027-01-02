@@ -1,7 +1,5 @@
 defmodule AshManticore.Adapter.Connection do
   @moduledoc false
-  # MyXQL's connection, speaking only the text protocol: statements arrive as
-  # `AshManticore.SphinxQL.Statement`s and their values are written in before they're sent.
 
   @behaviour Ecto.Adapters.SQL.Connection
 
@@ -62,7 +60,6 @@ defmodule AshManticore.Adapter.Connection do
   def insert(prefix, table, header, rows, on_conflict, returning, placeholders, _opts),
     do: insert(prefix, table, header, rows, on_conflict, returning, placeholders)
 
-  # The adapter's `insert/6` calls the connection without options.
   def insert(_prefix, table, header, rows, on_conflict, returning, _placeholders) do
     no_returning!(returning)
     SphinxQL.insert(table, header, rows, on_conflict)

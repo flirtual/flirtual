@@ -26,8 +26,6 @@ defmodule AshManticoreTest do
 
   defp by_id, do: Ash.Query.sort(Profile, :id)
 
-  # Bug: an attribute typed `int` (unsigned) or `multi` (32-bit) would wrap negative
-  # personality values and 63-bit hashes.
   test "create_table makes a real-time table typed from the attributes" do
     %{rows: rows} = Ecto.Adapters.SQL.query!(Repo, "DESC ash_manticore_profiles")
 
@@ -56,8 +54,6 @@ defmodule AshManticoreTest do
            ]
   end
 
-  # Bug: a quote or backslash left unescaped, a multi-value attribute or bool read back as
-  # Manticore's text, or a signed column wrapping.
   test "a created document reads back as it was written" do
     create!(%{
       id: 9_223_372_036_854_775_807,
@@ -80,7 +76,6 @@ defmodule AshManticoreTest do
     assert profile.lat == 1.5
   end
 
-  # Bug: create rendered as REPLACE would silently overwrite the existing document.
   test "create refuses an id that already exists" do
     create!(%{id: 1, uid: "first"})
 
@@ -88,7 +83,6 @@ defmodule AshManticoreTest do
     assert [%{uid: "first"}] = Ash.read!(Profile)
   end
 
-  # Bug: upsert rendered as INSERT fails on the existing id.
   test "upsert replaces the stored document" do
     Ash.create!(Profile, %{id: 1, uid: "first", tags: [1, 2], country: 5}, action: :upsert)
     Ash.create!(Profile, %{id: 1, uid: "second", country: 6}, action: :upsert)
@@ -96,7 +90,6 @@ defmodule AshManticoreTest do
     assert [%{id: 1, uid: "second", tags: [], country: 6}] = Ash.read!(Profile)
   end
 
-  # Bug: a bulk upsert refused because Ash lists the primary key among the fields it replaces.
   test "a bulk upsert replacing every field replaces the stored documents" do
     create!(%{id: 1, uid: "first", tags: [1]})
 
@@ -109,7 +102,6 @@ defmodule AshManticoreTest do
              Profile |> Ash.Query.sort(:id) |> Ash.read!()
   end
 
-  # Bug: REPLACE would reset every attribute the upsert was meant to keep.
   test "an upsert that keeps some stored fields is refused" do
     create!(%{id: 1, uid: "first", tags: [1]})
 
@@ -120,7 +112,6 @@ defmodule AshManticoreTest do
     assert [%{country: 0, tags: [1]}] = Ash.read!(Profile)
   end
 
-  # Bug: a bulk create writing only one of the rows, or one group of rows.
   test "bulk create writes every row" do
     %Ash.BulkResult{status: :success} =
       Ash.bulk_create(
@@ -167,9 +158,6 @@ defmodule AshManticoreTest do
       :ok
     end
 
-    # Bug: each row names the SphinxQL a filter must become; a wrong operator, a lost
-    # NOT or OR, an MVA tested by equality, or an expression left in WHERE (which Manticore
-    # rejects) fails its row.
     test "select the matching documents" do
       for {filter, expected} <- [
             {Ash.Query.filter(by_id(), nsfw == true), [2]},
@@ -202,8 +190,6 @@ defmodule AshManticoreTest do
       :ok
     end
 
-    # Bug: SphinxQL can't ORDER BY an expression, only an alias, and the aliased column must
-    # not shift the record's own fields.
     test "is loaded and sorted on" do
       arguments = %{boost: 5, boost_weight: 2.0, now: 1_000_000, active_weight: 1.0}
 
@@ -220,7 +206,6 @@ defmodule AshManticoreTest do
              ]
     end
 
-    # Bug: NOT rendered only in WHERE, so a loaded expression holding one raises.
     test "may negate a column" do
       boosts =
         Profile
@@ -232,7 +217,6 @@ defmodule AshManticoreTest do
       assert boosts == [{1, 1.0}, {2, 0.0}, {3, 0.0}]
     end
 
-    # Bug: rand() evaluated once in Elixir would give every row the same score.
     test "draws rand() per row" do
       scores =
         Profile
@@ -245,7 +229,6 @@ defmodule AshManticoreTest do
     end
   end
 
-  # Bug: the points' coordinates swapped, read as radians, or the distance given in metres.
   test "geodist measures kilometres between points in degrees" do
     create!(%{id: 1, lat: 43.6532, lon: -79.3832})
     create!(%{id: 2, lat: 45.5019, lon: -73.5674})
@@ -262,7 +245,6 @@ defmodule AshManticoreTest do
       :ok
     end
 
-    # Bug: without a LIMIT Manticore returns only 20 rows.
     test "a read without a limit returns every row" do
       assert length(Ash.read!(Profile)) == 25
     end
@@ -271,7 +253,6 @@ defmodule AshManticoreTest do
       assert ids(by_id() |> Ash.Query.limit(2) |> Ash.Query.offset(3)) == [4, 5]
     end
 
-    # Bug: Manticore refuses an offset past max_matches unless OPTION raises it.
     test "an offset past max_matches reads nothing rather than failing" do
       assert ids(by_id() |> Ash.Query.limit(5) |> Ash.Query.offset(1500)) == []
     end
@@ -281,14 +262,12 @@ defmodule AshManticoreTest do
       assert ids(Ash.Query.offset(by_id(), 1500)) == []
     end
 
-    # Bug: the query's OPTION settings never reaching the statement.
     test "OPTION settings come from the query context" do
       query = Ash.Query.set_context(by_id(), %{data_layer: %{option: [max_matches: 3]}})
       assert ids(query) == [1, 2, 3]
     end
   end
 
-  # Bug: UPDATE not writing a multi-value attribute, or writing other rows.
   test "update writes the changed attributes" do
     profile = create!(%{id: 1, uid: "a", tags: [1]})
     create!(%{id: 2, uid: "b", tags: [1]})
@@ -299,7 +278,6 @@ defmodule AshManticoreTest do
              Ash.read!(by_id())
   end
 
-  # Bug: an update that matched no row reported as a success.
   test "updating a destroyed document fails" do
     profile = create!(%{id: 1, uid: "a"})
     Ash.destroy!(profile)
@@ -308,7 +286,6 @@ defmodule AshManticoreTest do
              Ash.update(profile, %{uid: "b"})
   end
 
-  # Bug: DELETE removing other rows, or a second destroy reported as a success.
   test "destroy removes only that document" do
     profile = create!(%{id: 1, uid: "a"})
     create!(%{id: 2, uid: "b"})
