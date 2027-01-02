@@ -16,10 +16,12 @@ vi.stubEnv("VITE_BRAND_REPOSITORY_URL", "https://github.com/flirtual/flirtual");
 vi.mock("~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/its-a-match", () => ({ ItsAMatch: () => null }));
 vi.mock("~/app/[locale]/(app)/(authenticated)/(onboarded)/discover/out-of-likes-passes", () => ({ OutOfLikesPasses: () => null }));
 vi.mock("~/components/profile", () => ({ preloadProfile: async () => {} }));
+vi.mock("~/i18n", async (original) => ({ ...await original<object>(), useNavigate: () => navigate }));
 vi.mock("./use-dialog", () => ({ useDialog: () => ({ add: () => {}, remove: () => {} }) }));
 vi.mock("./use-toast", () => ({ useToast: () => ({ addError: () => {} }) }));
 vi.mock("./use-unread-conversations", () => ({ useUnreadConversations: () => ({ setUnreadConversations: () => {} }) }));
 
+const navigate = vi.hoisted(() => vi.fn());
 const request = vi.fn<typeof fetch>();
 vi.stubGlobal("fetch", request);
 
@@ -46,7 +48,7 @@ let current: ReturnType<typeof useQueue>;
 let root: ReturnType<typeof createRoot>;
 
 function Harness(): ReactNode {
-	const queue = useQueue("love");
+	const queue = useQueue("love", "direct");
 	useEffect(() => void (current = queue));
 	return null;
 }
@@ -86,4 +88,15 @@ it("refreshes the chat lists and the profile after a match", async () => {
 it("refreshes the chat lists and the profile after an undo", async () => {
 	await answer(() => current.undo(), { conversation_id: "conversation" });
 	expect(stale()).toEqual(["conversations", "user", "relationship"]);
+});
+
+it("opens Browse when a like from a profile needs a finished profile first", async () => {
+	const unfinished = { error: "finish_profile" };
+	queryClient.setQueryData(queueKey("love"), unfinished);
+	queryClient.setQueryData(queueKey("friend"), unfinished);
+	request.mockImplementation(async () => Response.json({ errors: [{ code: "finish_profile" }] }, { status: 403 }));
+
+	await act(async () => current.like("after"));
+	await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith("/dates"));
+	expect(queryClient.getQueryData(queueKey("love"))).toEqual(unfinished);
 });
