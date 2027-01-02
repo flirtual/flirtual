@@ -223,7 +223,7 @@ defmodule Flirtual.ScreenshotSeeds do
 
   defp start! do
     guard!()
-    {:ok, _} = Application.ensure_all_started([:postgrex, :myxql, :ecto_sql, :tz])
+    {:ok, _} = Application.ensure_all_started([:postgrex, :myxql, :ecto_sql, :tz, :localize])
     {:ok, _} = Repo.start_link(pool_size: 2, log: false)
     {:ok, _} = Flirtual.Search.Repo.start_link(pool_size: 1, log: false)
 
@@ -286,7 +286,7 @@ defmodule Flirtual.ScreenshotSeeds do
         timeout: :infinity
       )
 
-    if short_ids != [], do: Flirtual.Search.delete_users(short_ids)
+    if short_ids != [], do: Flirtual.Search.remove_users!(short_ids, authorize?: false)
     File.rm_rf!(uploads_directory())
 
     IO.puts("Removed #{length(ids)} screenshot accounts and everything referencing them.")
@@ -359,7 +359,6 @@ defmodule Flirtual.ScreenshotSeeds do
       %{
         id: id,
         email: email(account),
-        slug: slug(account),
         password_hash: password_hash,
         born_at: Date.add(~D[1996-03-14], index * 211),
         email_confirmed_at: ago(30),
@@ -399,6 +398,7 @@ defmodule Flirtual.ScreenshotSeeds do
       Map.merge(
         %{
           user_id: id,
+          slug: slug(account),
           display_name: account.name,
           biography: Map.get(account, :biography, biography(account)),
           country: "us",
