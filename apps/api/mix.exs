@@ -146,7 +146,7 @@ defmodule Flirtual.MixProject do
       {:ash_credo, "== 0.21.0", only: [:dev, :test], runtime: false},
       {:mix_audit, "== 2.1.5", only: [:dev, :test], runtime: false},
       {:sobelow, "== 0.20.0", only: [:dev, :test], runtime: false},
-      {:tidewave, "== 0.9.2", only: :dev},
+      {:tidewave, "== 0.9.3", only: :dev},
       {:igniter, "== 0.9.0", only: [:dev, :test]},
       {:usage_rules, "== 1.3.1", only: :dev},
       {:vrchat, "~> 1.20.0"}
