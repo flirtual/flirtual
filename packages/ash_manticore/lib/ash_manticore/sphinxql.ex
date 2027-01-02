@@ -239,7 +239,7 @@ defmodule AshManticore.SphinxQL do
     options = Keyword.get(opts, :option, [])
     offset = offset || 0
     max_matches = Keyword.get(options, :max_matches, @default_max_matches)
-    limit = limit || max_matches - offset
+    limit = limit || max_matches
     options = Keyword.put(options, :max_matches, max(max_matches, offset + limit))
 
     [

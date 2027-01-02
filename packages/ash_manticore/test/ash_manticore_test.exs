@@ -276,6 +276,11 @@ defmodule AshManticoreTest do
       assert ids(by_id() |> Ash.Query.limit(5) |> Ash.Query.offset(1500)) == []
     end
 
+    test "an offset without a limit reads the rows after it" do
+      assert ids(Ash.Query.offset(by_id(), 22)) == [23, 24, 25]
+      assert ids(Ash.Query.offset(by_id(), 1500)) == []
+    end
+
     # Bug: the query's OPTION settings never reaching the statement.
     test "OPTION settings come from the query context" do
       query = Ash.Query.set_context(by_id(), %{data_layer: %{option: [max_matches: 3]}})
