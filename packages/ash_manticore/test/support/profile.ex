@@ -8,7 +8,7 @@ defmodule AshManticore.Test.Profile do
     data_layer: AshManticore.DataLayer
 
   manticore do
-    repo(AshManticore.Test.Repo)
+    repo AshManticore.Test.Repo
     table "ash_manticore_profiles"
   end
 

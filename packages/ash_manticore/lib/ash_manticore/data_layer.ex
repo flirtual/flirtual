@@ -27,7 +27,7 @@ defmodule AshManticore.DataLayer do
   @moduledoc """
   An Ash data layer for Manticore Search.
 
-  Reads and writes are built by `AshSql` as Ecto queries and rendered as SphinxQL by
+  Reads and writes are built by AshSql as Ecto queries and rendered as SphinxQL by
   `AshManticore.Adapter`, so filters, sorts and expression calculations work as they do in
   AshPostgres, within what Manticore can do:
 

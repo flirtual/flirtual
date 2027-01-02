@@ -25,6 +25,8 @@ def deps do
 end
 ```
 
+It needs Elixir 1.17 and Ash 3.37 or later, and is tested against Manticore 32.
+
 ## Usage
 
 A repo on the adapter, with MyXQL's options (Manticore's MySQL port is 9306):
@@ -34,6 +36,17 @@ defmodule MyApp.SearchRepo do
   use Ecto.Repo, otp_app: :my_app, adapter: AshManticore.Adapter
 end
 ```
+
+```elixir
+config :my_app, MyApp.SearchRepo,
+  hostname: "localhost",
+  port: 9306,
+  username: "manticore"
+```
+
+Start the repo in your application's supervision tree. Set a username, even though Manticore
+accepts any by default: MyXQL otherwise takes it from the `USER` environment variable, which a
+container may not have.
 
 A resource on the data layer:
 
@@ -81,6 +94,10 @@ defmodule MyApp.Search.Profile do
 end
 ```
 
+Both `manticore` options are required: `repo` is the `Ecto.Repo` above, and `table` is the
+real-time table that holds the resource. Add `:ash_manticore` to `import_deps` in your
+`.formatter.exs` to keep them free of parentheses.
+
 Create its table with `AshManticore.DataLayer.create_table(MyApp.Search.Profile)`, then read
 it sorted by the score:
 
@@ -103,6 +120,7 @@ MyApp.Search.Profile
 - `if/2`, `abs/1`, `exp/1`, `geodist/4` and `rand/0` work in filters, sorts and calculations.
   Arithmetic is typed as Ash types it, so wrap an integer column in `type(..., :float)` before
   mixing it with floats.
+- A string is cut at its first NUL byte.
 - An upsert replaces the whole document, so `upsert_fields` that keep stored values are
   refused.
 - Update and destroy work one record at a time and aren't atomic: give update actions
@@ -117,8 +135,12 @@ MyApp.Search.Profile
 The tests run against a real Manticore:
 
 ```sh
-docker run --rm -d -p 9306:9306 manticoresearch/manticore:28.4.4
+docker run --rm -d -p 9306:9306 manticoresearch/manticore:32.1.3
 mix test
 ```
 
 `MANTICORE_HOST` and `MANTICORE_PORT` point them elsewhere.
+
+## License
+
+MIT; see [LICENSE](LICENSE).
